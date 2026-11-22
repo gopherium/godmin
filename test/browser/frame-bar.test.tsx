@@ -78,6 +78,14 @@ test('stacks the canvas over the sidebar under a bar and keeps its 12px corners'
 	expect(canvas.borderTopLeftRadius).toBe('12px')
 })
 
+test.each([1280, 781])('paints the canvas at %ipx in its seed, its plain surface, with no shadow', async (width) => {
+	await drawFrameAt(width)
+
+	const canvas = getComputedStyle(document.querySelector('.godmin-layout__canvas') as Element)
+	expect(canvas.backgroundColor).toBe('rgb(252, 252, 252)')
+	expect(canvas.boxShadow).toBe('none')
+})
+
 test('lets the canvas meet the window start, end and corners below 782px under the bar', async () => {
 	await drawFrameAt(781)
 
