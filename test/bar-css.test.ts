@@ -3,7 +3,7 @@
 import { expect, test } from 'vitest'
 
 import { blockOf, blocksOf, ruleOf } from './css-rules.js'
-import { installedFile } from './styles.js'
+import { base, installedFile } from './styles.js'
 
 /** The canvas of a frame with a bar, weighed as the canvas class alone so the small window rules still win. */
 const BAR_CANVAS = ':where(.godmin-layout--bar) .godmin-layout__canvas'
@@ -82,6 +82,42 @@ test('spaces the end of the bar 4px apart, 12px in from what comes before it', (
 	expect(end).toMatch(/padding-inline-start:\s*var\(--wpds-dimension-padding-md\);/)
 })
 
+test('groups the places 4px apart, 12px in from each side and 8px after what comes before them', () => {
+	const group = ruleOf('.godmin-bar__global')
+
+	expect(group).toMatch(/display:\s*flex;/)
+	expect(group).toMatch(/(?:^|\s)flex:\s*none;/)
+	expect(group).toMatch(/align-items:\s*center;/)
+	expect(group).toMatch(/(?:^|\s)gap:\s*var\(--wpds-dimension-gap-xs\);/)
+	expect(group).toMatch(/padding-inline:\s*var\(--wpds-dimension-padding-md\);/)
+	expect(group).toMatch(
+		/margin-inline-start:\s*calc\(var\(--wpds-dimension-padding-md\) - var\(--wpds-dimension-gap-xs\)\);/,
+	)
+	expect(base).not.toContain('.godmin-bar__global::after')
+})
+
+test('squares every place as the WPDS icon button squares itself, its glyph 1px into the border', () => {
+	const button = ruleOf('.godmin-bar__button')
+
+	expect(button).toMatch(/--wp-ui-button-aspect-ratio:\s*1;/)
+	expect(button).toMatch(/--wp-ui-button-padding-inline:\s*0px;/)
+	expect(button).toMatch(/--wp-ui-button-min-width:\s*unset;/)
+	expect(button).toMatch(/(?:^|\s)flex:\s*none;/)
+	expect(ruleOf('.godmin-bar__button > svg')).toMatch(/(?:^|\s)margin:\s*-1px;/)
+})
+
+test('leaves the colours and the ring of every place to the WPDS minimal neutral button', () => {
+	expect(ruleOf('.godmin-bar__button')).not.toMatch(/(?:^|\s)(?:color|background|border|outline)[\w-]*:/)
+	expect(base).not.toMatch(/\.godmin-bar__button:/)
+})
+
+test('draws the panel of the bell 280px wide, its title 4px over the line under it', () => {
+	expect(ruleOf('.godmin-bar__notifications')).toMatch(/inline-size:\s*280px;/)
+	expect(ruleOf('.godmin-bar__notifications-title')).toMatch(
+		/margin-block-end:\s*var\(--wpds-dimension-gap-xs\);/,
+	)
+})
+
 test('stacks the canvas over the sidebar under a bar, so the canvas covers the sidebar where they meet', () => {
 	const canvas = ruleOf(BAR_CANVAS)
 
@@ -95,6 +131,13 @@ test('lifts the tooltips of the frame over the canvas, through the property the 
 	expect(installedFile('@wordpress/ui/build-module/tooltip/popup.mjs')).toMatch(
 		/z-index:var\(--wp-ui-tooltip-z-index,/,
 	)
+})
+
+test('maps the bar tooltips from the two tokens the installed WPDS tooltip still paints with', () => {
+	const popup = installedFile('@wordpress/ui/build-module/tooltip/popup.mjs')
+
+	expect(popup).toMatch(/background-color:var\(--wpds-color-background-surface-neutral-strong,/)
+	expect(popup).toMatch(/(?:^|[;{])color:var\(--wpds-color-foreground-content-neutral,/)
 })
 
 test('sets the canvas flush under the bar and beside the sidebar, 8px from the window end and bottom', () => {
