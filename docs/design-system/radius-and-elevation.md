@@ -99,17 +99,16 @@ gives them.
 
 WordPress names four levels of elevation: extra small, small, medium
 and large. The higher the level, the more a surface asks for
-attention. A dialog sits at the top. godmin draws three shadows that
+attention. A dialog sits at the top. godmin draws two shadows that
 show depth:
 
 | Surface | Shadow |
 | --- | --- |
-| The canvas | `0 1px 2px rgb(0 0 0 / 0.08)`. None below `EDGE_BREAKPOINT` |
 | A toast | The WordPress small elevation, the one the snackbar uses. [Colors, corners and shadow](./toasts.md#colors-corners-and-shadow) writes out its four layers |
 | The navigation drawer | `2px 0 8px rgba(0, 0, 0, 0.2)`, the shadow of the phone sidebar in WordPress's new admin. In a right-to-left language it turns to `-2px 0 8px rgba(0, 0, 0, 0.2)`, so it falls on the inner edge of the drawer, which opens at the right as [the drawer](./frame.md#the-drawer) says |
 
-A bleed canvas keeps the canvas shadow. The sidebar has no shadow.
-Dialogs, menus and popovers keep the shadow their design system
+The canvas, the bar and the sidebar draw no shadow, as in the new
+WordPress admin. Dialogs, menus and popovers keep the shadow their design system
 package draws, because godmin sets none for them.
 
 One more shadow draws a line, not depth. A focused toast with no

@@ -290,9 +290,9 @@ As the screen gets narrower, the frame changes at two of the widths
 - The sidebar goes away. In its place you get a top bar, like the
   WordPress admin bar on a phone. Its menu button opens the same
   sidebar, menu and footer, in a drawer.
-- The canvas stretches to the screen edges, with no margin, no
-  rounded corners and no shadow, the way a WordPress admin page meets
-  a small screen.
+- The canvas stretches to the screen edges, with no margin and no
+  rounded corners, the way a WordPress admin page meets a small
+  screen.
 
 Below `DENSE_BREAKPOINT` the canvas also uses tighter padding.
 
@@ -358,10 +358,10 @@ The theme provider works out every grey from the background you
 give it. With the default chrome color, the sidebar and the top bar
 come out `#1d2428`, one step from the WordPress admin bar, `#1d2327`.
 
-With the default canvas color, the canvas comes out white, like a
-WordPress page, with the exact WordPress greys, row lines `#f0f0f0`
-and muted text `#707070`. A white canvas `background` moves every
-grey a step lighter.
+With the default canvas color, the canvas comes out `#fcfcfc`, the
+seed itself, like a screen of the new WordPress admin, with the exact
+WordPress greys, row lines `#f0f0f0` and muted text `#707070`. A
+white canvas `background` moves every grey a step lighter.
 
 Dialogs, drawers, menus, popovers and selects you open inside the
 frame do not take these colors. They use the `AdminRoot` color

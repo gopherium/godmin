@@ -69,8 +69,9 @@ are. `Page` marks such a list region `godmin-page__list--wide`.
   `--wpds-border-width-xs` (1px) wide in
   `--wpds-color-stroke-surface-neutral-weak` marks it.
 - The frozen cells paint the list background,
-  `--wpds-color-background-surface-neutral-strong` unless your app
-  sets `--wp-dataviews-color-background`, and on a selected row its
+  `--wp-dataviews-color-background`, which the canvas sets to its own
+  colour, or `--wpds-color-background-surface-neutral-strong` where
+  nothing sets it, as DataViews does, and on a selected row its
   tint, `--wpds-color-background-interactive-brand-weak-active`. So
   the cells that scroll pass under them.
 - The frozen header cells stay over the rest of the header row, and
@@ -167,7 +168,8 @@ shows:
   along the inside of its edge, twice as wide as
   `--wpds-border-width-focus` (2px), so 4px, or 3px on a high density
   screen, and a `--wpds-border-width-xs` (1px) line in
-  `--wpds-color-background-surface-neutral-strong` just inside that.
+  `--wpds-color-background-surface-neutral`, the canvas colour, just
+  inside that.
   The ring paints over the table, its frozen cells and its pinned
   actions, and under every toast, menu and dialog. The region turns
   the browser's own ring off, `outline: none`, as wp-admin does on

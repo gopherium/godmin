@@ -1403,11 +1403,11 @@ every other one is an outline compact button:
 
 The frame seeds the canvas with the design system default background,
 which [the three seeds](./design-system/color.md#the-three-seeds)
-gives. The canvas then paints white, the row lines are `#f0f0f0` and
-the muted text `#707070`, as in WordPress. The canvas also sets
-`--wp-dataviews-color-background`, so the list, its sticky header and
-its footer stay the same white as the page around them. You do
-nothing.
+gives. The canvas then paints that seed, `#fcfcfc`, the row lines are
+`#f0f0f0` and the muted text `#707070`, as in WordPress. The canvas
+also sets `--wp-dataviews-color-background`, so the list, its sticky
+header and its footer stay the same colour as the page around them.
+You do nothing.
 
 ## The accent colour
 
