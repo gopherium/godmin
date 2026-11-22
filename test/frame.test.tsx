@@ -309,7 +309,7 @@ test('paints the canvas from the default WordPress palette when no colour is giv
 	renderFrame()
 	const canvas = screen.getByRole('main')
 
-	expect(tokenAround(canvas, '--wpds-color-background-surface-neutral-strong')).toBe('#fff')
+	expect(tokenAround(canvas, '--wpds-color-background-surface-neutral')).toBe('#fcfcfc')
 	expect(tokenAround(canvas, '--wpds-color-stroke-surface-neutral-weak')).toBe('#f0f0f0')
 	expect(tokenAround(canvas, '--wpds-color-stroke-interactive-neutral-strong')).toBe('#6c6c6c')
 	expect(tokenAround(canvas, '--wpds-color-stroke-interactive-neutral')).toBe('#8b8b8b')

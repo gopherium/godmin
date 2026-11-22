@@ -80,10 +80,9 @@ is the padding between its edge and the screen inside it.
 - The gutter above and below is `--godmin-canvas-gutter-block`, set to
   `--wpds-dimension-padding-lg` (16px).
 - Below `EDGE_BREAKPOINT` (782px) the canvas meets the screen edges.
-  It drops its margin, its rounded corners and its shadow.
+  It drops its margin and its rounded corners.
   [Corners from the tokens](./radius-and-elevation.md#corners-from-the-tokens)
-  and [Elevation](./radius-and-elevation.md#elevation) give the
-  corners and the shadow.
+  gives the corners.
 
 The canvas scrolls its screen inside itself. The page never scrolls,
 so on a phone the browser's bar stays where it is. A DataViews list
