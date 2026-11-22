@@ -5,6 +5,7 @@ import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 
+import type { ComponentProps, ReactElement } from 'react'
 import { expect, expectTypeOf, test } from 'vitest'
 
 import manifest from '../package.json'
@@ -200,9 +201,12 @@ test('the router entry hands out the hook that reads the path the router has sho
 	expect(typeof router.useShownPath).toBe('function')
 })
 
-test.each(['frame.tsx', 'screen-title.ts'])('%s reaches no router, so the main entry speaks without one', (file) => {
-	expect(packagesReachedFrom(join(source, file)).has('@tanstack/react-router')).toBe(false)
-})
+test.each(['frame.tsx', 'frame-bar.tsx', 'screen-title.ts'])(
+	'%s reaches no router, so the main entry speaks without one',
+	(file) => {
+		expect(packagesReachedFrom(join(source, file)).has('@tanstack/react-router')).toBe(false)
+	},
+)
 
 test('the screen titles reach React, the announcer and the translations alone', () => {
 	expect([...packagesReachedFrom(join(source, 'screen-title.ts'))].sort()).toEqual([
@@ -259,6 +263,10 @@ test('the main entry hands out the list view types of the router entry, to type 
 	expectTypeOf<MainEntry.ListViewShape>().toEqualTypeOf<Shape>()
 	expectTypeOf<MainEntry.ListView<Shape>>().toEqualTypeOf<RouterEntry.ListView<Shape>>()
 	expectTypeOf<MainEntry.ListDefaults>().toEqualTypeOf<RouterEntry.ListDefaults>()
+})
+
+test('the main entry hands out the props of the bar, a glyph for Menu to show', () => {
+	expectTypeOf<MainEntry.FrameBarProps['logo']>().toEqualTypeOf<ReactElement<ComponentProps<'svg'>> | undefined>()
 })
 
 test('the router entry hands out the three sections a menu row may name, those of the new admin', () => {

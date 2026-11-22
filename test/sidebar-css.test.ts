@@ -3,7 +3,7 @@
 import { expect, test } from 'vitest'
 
 import { blockOf, ruleOf } from './css-rules.js'
-import { DRAWER_BACKDROP, base, drawerModule } from './styles.js'
+import { DRAWER_BACKDROP, base, drawerModule, installedFile } from './styles.js'
 
 test('names the sidebar width once, 240px as the new admin draws its menu, and sizes the sidebar with it', () => {
 	expect(ruleOf(':root')).toMatch(/--godmin-nav-sidebar-width:\s*240px/)
@@ -70,11 +70,15 @@ test('sets the backdrop opacity @wordpress/ui fades its black backdrop to, so th
 	expect(backdrop).toContain('opacity:calc(var(--backdrop-opacity)*(1 - var(--drawer-swipe-progress)))')
 })
 
-test('keeps Menu the 52 by 46 box of the top bar, the slot of the WordPress phone admin bar', () => {
-	const menu = ruleOf('.godmin-layout__menu')
+/** The rules of Menu below 782px, where it fills the slot of the WordPress phone admin bar. */
+const PHONE_MENU = () => ruleOf('.godmin-layout__menu', blockOf('@media (max-width: 781px)'))
+
+test('keeps Menu the 52 by 46 box of the top bar below 782px, the slot of the WordPress phone admin bar', () => {
+	const menu = PHONE_MENU()
 
 	expect(menu).toMatch(/(?:^|\s)inline-size:\s*52px;/)
 	expect(menu).toMatch(/(?:^|\s)block-size:\s*46px;/)
+	expect(menu).toMatch(/--wp-ui-button-aspect-ratio:\s*auto;/)
 })
 
 test('draws the top bar 46px tall, as the WordPress admin bar is on a narrow screen', () => {
@@ -91,23 +95,42 @@ test('keeps no gap or end room in the top bar, since Menu stands alone in it wit
 	expect(bar).not.toMatch(/padding-inline/)
 })
 
-test('fits Menu to its slot with no padding, no floor and square corners, so the WPDS button fills it', () => {
-	const menu = ruleOf('.godmin-layout__menu')
+test('fits Menu to its slot below 782px with no padding and square corners, so the WPDS button fills it', () => {
+	const menu = PHONE_MENU()
 
-	expect(menu).toMatch(/(?:^|\s)flex:\s*none;/)
-	expect(menu).toMatch(/--wp-ui-button-padding-inline:\s*0px;/)
 	expect(menu).toMatch(/--wp-ui-button-padding-block:\s*0px;/)
-	expect(menu).toMatch(/--wp-ui-button-min-width:\s*unset;/)
 	expect(menu).toMatch(/border-radius:\s*0;/)
 })
 
+test('squares Menu from 782px as the WPDS icon button squares itself, keeping its own corners and ring', () => {
+	const menu = ruleOf('.godmin-layout__menu')
+
+	expect(menu).toMatch(/(?:^|\s)flex:\s*none;/)
+	expect(menu).toMatch(/--wp-ui-button-aspect-ratio:\s*1;/)
+	expect(menu).toMatch(/--wp-ui-button-padding-inline:\s*0px;/)
+	expect(menu).toMatch(/--wp-ui-button-min-width:\s*unset;/)
+	expect(menu).not.toMatch(/(?:^|\s)(?:inline-size|block-size|border-radius|outline-offset):/)
+	expect(ruleOf('.godmin-layout__menu > svg')).toMatch(/(?:^|\s)margin:\s*-1px;/)
+})
+
+test('takes the square of Menu from the installed WPDS icon button, whose glyph sits 1px into the border', () => {
+	const iconButton = installedFile('@wordpress/ui/build-module/icon-button/icon-button.mjs')
+
+	expect(iconButton).toContain(
+		'--wp-ui-button-aspect-ratio:1;--wp-ui-button-padding-inline:0px;--wp-ui-button-min-width:unset',
+	)
+	expect(iconButton).toMatch(/__icon\{margin:-1px\}/)
+})
+
 test('leaves the colours of Menu to the WPDS minimal neutral button, with no state rule of its own', () => {
-	expect(ruleOf('.godmin-layout__menu')).not.toMatch(/(?:^|\s)(?:color|background|border|cursor|display):/)
+	for (const menu of [ruleOf('.godmin-layout__menu'), PHONE_MENU()]) {
+		expect(menu).not.toMatch(/(?:^|\s)(?:color|background|border|cursor|display):/)
+	}
 	expect(base).not.toMatch(/\.godmin-layout__menu:/)
 })
 
-test('rings Menu inside its slot by the width of the ring, on any focus but a press as WPDS rings it', () => {
-	const menu = ruleOf('.godmin-layout__menu')
+test('rings Menu inside its slot below 782px by the ring width, on any focus but a press as WPDS rings it', () => {
+	const menu = PHONE_MENU()
 
 	expect(menu).toMatch(/outline-offset:\s*calc\(-1 \* var\(--wpds-border-width-focus\)\);/)
 	expect(menu).not.toMatch(/(?:^|\s)outline:/)

@@ -198,6 +198,16 @@ body {
 		min-block-size: 0;
 	}
 
+	.godmin-layout--bar > .godmin-layout__sidebar--hidden {
+		visibility: hidden;
+		opacity: 0;
+		transform: translateX(-24px);
+	}
+
+	.godmin-layout--bar > .godmin-layout__sidebar--hidden:dir(rtl) {
+		transform: translateX(24px);
+	}
+
 	.godmin-bar {
 		position: relative;
 		grid-row: 1;
@@ -239,14 +249,14 @@ body {
 	}
 
 	.godmin-layout__menu {
+		--wp-ui-button-aspect-ratio: 1;
 		--wp-ui-button-padding-inline: 0px;
-		--wp-ui-button-padding-block: 0px;
 		--wp-ui-button-min-width: unset;
 		flex: none;
-		inline-size: 52px;
-		block-size: 46px;
-		border-radius: 0;
-		outline-offset: calc(-1 * var(--wpds-border-width-focus));
+	}
+
+	.godmin-layout__menu > svg {
+		margin: -1px;
 	}
 
 	.godmin-bar__tip {
@@ -403,6 +413,28 @@ body {
 
 	:where(.godmin-layout--bar:not(:has(> .godmin-layout__sidebar))) .godmin-layout__canvas {
 		margin-inline-start: 8px;
+	}
+
+	.godmin-layout--bar.godmin-layout--menu-hidden .godmin-layout__canvas {
+		margin-inline-start: calc(8px - var(--godmin-nav-sidebar-width));
+	}
+
+	@media not (prefers-reduced-motion) {
+		.godmin-layout--menu-moving > .godmin-layout__sidebar {
+			transition-property: transform, visibility, opacity;
+			transition-duration: var(--wpds-motion-duration-md), 0s, 0s;
+			transition-timing-function: var(--wpds-motion-easing-balanced);
+		}
+
+		.godmin-layout--menu-moving > .godmin-layout__sidebar--hidden {
+			transition-duration: var(--wpds-motion-duration-md), 0s, var(--wpds-motion-duration-md);
+			transition-delay: 0s, var(--wpds-motion-duration-md), 0s;
+			transition-timing-function: var(--wpds-motion-easing-balanced), linear, cubic-bezier(0.55, 0, 1, 0.45);
+		}
+
+		:where(.godmin-layout--menu-moving) .godmin-layout__canvas {
+			transition: margin-inline-start var(--wpds-motion-duration-md) var(--wpds-motion-easing-balanced);
+		}
 	}
 
 	.godmin-layout__notices {
@@ -1715,6 +1747,15 @@ body {
 		.godmin-layout__canvas {
 			margin: 0;
 			border-radius: 0;
+		}
+
+		.godmin-layout__menu {
+			--wp-ui-button-aspect-ratio: auto;
+			--wp-ui-button-padding-block: 0px;
+			inline-size: 52px;
+			block-size: 46px;
+			border-radius: 0;
+			outline-offset: calc(-1 * var(--wpds-border-width-focus));
 		}
 
 		.godmin-navigation__screen-wrapper {

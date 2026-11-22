@@ -101,6 +101,8 @@ export interface SidebarAppOptions {
 	later?: ComponentType
 	/** The sidebar screen of a thing, a drilldown row to a chat and a row to another thing when absent. */
 	thing?: ComponentType
+	/** Whether the frame draws its bar, no bar when absent. */
+	bar?: boolean
 }
 
 /**
@@ -111,11 +113,19 @@ export interface SidebarAppOptions {
  * @returns The router, not drawn yet.
  */
 export function sidebarAppRouter(path: string, options: SidebarAppOptions = {}) {
-	const { can = holdsEvery, label, rows = ROOT_ROWS, later = laterScreen, thing: thingSidebar = thingScreen } = options
+	const {
+		can = holdsEvery,
+		label,
+		rows = ROOT_ROWS,
+		later = laterScreen,
+		thing: thingSidebar = thingScreen,
+		bar = false,
+	} = options
 	const rootRoute = createRootRoute({
 		component: function Layout() {
 			return (
 				<Frame.Root location={useFrameLocation()} appName="Acme">
+					{bar ? <Frame.Bar /> : null}
 					<Frame.Sidebar
 						menuLabel="Open navigation"
 						label={label}

@@ -2,7 +2,7 @@
 
 import { expect, test } from 'vitest'
 
-import { blockOf, ruleOf } from './css-rules.js'
+import { blockOf, blocksOf, ruleOf } from './css-rules.js'
 import { installedFile } from './styles.js'
 
 /** The canvas of a frame with a bar, weighed as the canvas class alone so the small window rules still win. */
@@ -108,6 +108,68 @@ test('sets the canvas flush under the bar and beside the sidebar, 8px from the w
 
 test('keeps the canvas 8px from the start edge too in a frame with a bar and no sidebar', () => {
 	expect(ruleOf(LONE_CANVAS)).toMatch(/margin-inline-start:\s*8px;/)
+})
+
+/** The canvas of a frame whose sidebar a Menu press is hiding or showing. */
+const MOVING_CANVAS = ':where(.godmin-layout--menu-moving) .godmin-layout__canvas'
+
+/** The sidebar under a bar once a reader hid it with Menu. */
+const HIDDEN_SIDEBAR = '.godmin-layout--bar > .godmin-layout__sidebar--hidden'
+
+/** The motion rules of the stylesheet, which reduced motion leaves out. */
+const MOTION = () => blocksOf('@media not (prefers-reduced-motion)').join('\n')
+
+test('hides the sidebar under a bar out of sight, faded and 24px toward the start edge', () => {
+	const hidden = ruleOf(HIDDEN_SIDEBAR)
+
+	expect(hidden).toMatch(/visibility:\s*hidden;/)
+	expect(hidden).toMatch(/(?:^|\s)opacity:\s*0;/)
+	expect(hidden).toMatch(/transform:\s*translateX\(-24px\);/)
+	expect(ruleOf(`${HIDDEN_SIDEBAR}:dir(rtl)`)).toMatch(/transform:\s*translateX\(24px\);/)
+})
+
+test('moves the sidebar back in 200ms on the balanced curve, shown and opaque at once', () => {
+	const sidebar = ruleOf('.godmin-layout--menu-moving > .godmin-layout__sidebar', MOTION())
+
+	expect(sidebar).toMatch(/transition-property:\s*transform, visibility, opacity;/)
+	expect(sidebar).toMatch(/transition-duration:\s*var\(--wpds-motion-duration-md\), 0s, 0s;/)
+	expect(sidebar).toMatch(/transition-timing-function:\s*var\(--wpds-motion-easing-balanced\);/)
+})
+
+test('moves and fades the sidebar out over 200ms as it hides, then hides it once the fade ends', () => {
+	const hidden = ruleOf('.godmin-layout--menu-moving > .godmin-layout__sidebar--hidden', MOTION())
+
+	expect(hidden).toMatch(
+		/transition-duration:\s*var\(--wpds-motion-duration-md\), 0s, var\(--wpds-motion-duration-md\);/,
+	)
+	expect(hidden).toMatch(/transition-delay:\s*0s, var\(--wpds-motion-duration-md\), 0s;/)
+	expect(hidden).toMatch(
+		/transition-timing-function:\s*var\(--wpds-motion-easing-balanced\), linear, cubic-bezier\(0\.55, 0, 1, 0\.45\);/,
+	)
+})
+
+test('slides the canvas over a hidden sidebar to 8px from the window start, in 200ms on the balanced curve', () => {
+	expect(ruleOf('.godmin-layout--bar.godmin-layout--menu-hidden .godmin-layout__canvas')).toMatch(
+		/margin-inline-start:\s*calc\(8px - var\(--godmin-nav-sidebar-width\)\);/,
+	)
+	expect(ruleOf(MOVING_CANVAS, MOTION())).toMatch(
+		/transition:\s*margin-inline-start var\(--wpds-motion-duration-md\) var\(--wpds-motion-easing-balanced\);/,
+	)
+})
+
+test('moves the sidebar and the canvas only while a Menu press moves them, never as the frame draws or folds', () => {
+	const motion = MOTION()
+
+	for (const selector of ['.godmin-layout--bar > .godmin-layout__sidebar', HIDDEN_SIDEBAR, BAR_CANVAS]) {
+		expect(motion, selector).not.toContain(`${selector} {`)
+	}
+	expect(motion).not.toContain('.godmin-layout--bar:has(> .godmin-layout__sidebar)')
+})
+
+test('moves nothing under the bar outside the motion rules, so reduced motion hides and shows at once', () => {
+	for (const selector of ['.godmin-layout--bar > .godmin-layout__sidebar', HIDDEN_SIDEBAR, BAR_CANVAS]) {
+		expect(ruleOf(selector), selector).not.toMatch(/transition/)
+	}
 })
 
 test('leaves the small window rule that sets the canvas against the screen edges below 782px', () => {

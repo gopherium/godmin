@@ -3,12 +3,12 @@
 import { __ } from '@wordpress/i18n'
 import { ThemeProvider } from '@wordpress/theme'
 import { Drawer, Text, VisuallyHidden } from '@wordpress/ui'
-import { Children, createContext, useContext, useEffect, useId, useRef, useState } from 'react'
+import { Children, createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import type { ComponentProps, ReactNode } from 'react'
 
 import { SMALL_VIEWPORT } from './breakpoints.js'
 import { Bar, Menu } from './frame-bar.js'
-import { DrawerContext, FrameContext, FramePartsContext, useDrawer } from './frame-state.js'
+import { DrawerContext, FrameContext, FramePartsContext, useDrawer, useFrameParts } from './frame-state.js'
 import type { DrawerState, FrameParts } from './frame-state.js'
 import { NavigationStateContext, createNavigationState, takeDrawerStays } from './navigation-state.js'
 import type { NavigationState } from './navigation-state.js'
@@ -41,18 +41,50 @@ export interface FrameRootProps {
 	canvasColor?: ThemeColor
 }
 
+/** What a frame draws, which its drawer and its sidebar follow. */
+interface FrameShape {
+	/** Whether the window is narrower than 782px. */
+	small: boolean
+	/** Whether the frame draws a bar, whose Menu stays drawn at every width. */
+	bar: boolean
+	/** Whether the frame draws a sidebar. */
+	sidebar: boolean
+}
+
 /**
- * Holds the drawer of a frame, which the frame shuts on a page change no drilldown row or Back made, and on a widen.
- * @param small - Whether the window is narrower than 782px.
+ * Holds whether a Menu press is moving the sidebar, from the press until the window crosses 782px or the
+ * sidebar is drawn anew.
+ * @param shape - What the frame draws.
+ * @returns Whether the sidebar is moving, and what starts a move.
+ */
+function useSidebarMove({ small, sidebar }: FrameShape): [boolean, () => void] {
+	const [moving, setMoving] = useState(false)
+	const [drawnAs, setDrawnAs] = useState({ small, sidebar })
+	if (drawnAs.small !== small || drawnAs.sidebar !== sidebar) {
+		setDrawnAs({ small, sidebar })
+		setMoving(false)
+	}
+	return [moving, () => setMoving(true)]
+}
+
+/**
+ * Holds the drawer of a frame and whether a reader hid its sidebar. The frame shuts the drawer on a page change
+ * no drilldown row or Back made, on a widen, which puts the focus on the Menu of a bar, and once its sidebar goes.
+ * @param shape - What the frame draws.
  * @param location - The location the frame shows.
  * @param navigation - The moves the sidebar parts record.
  * @returns The drawer state.
  */
-function useFrameDrawer(small: boolean, location: string | undefined, navigation: NavigationState): DrawerState {
+function useFrameDrawer(shape: FrameShape, location: string | undefined, navigation: NavigationState): DrawerState {
+	const { small, bar, sidebar } = shape
 	const [open, setDrawerOpen] = useState(false)
+	const [hidden, setSidebarHidden] = useState(false)
+	const [moving, startMove] = useSidebarMove(shape)
 	const id = useId()
+	const sidebarId = useId()
 	const menu = useRef<HTMLButtonElement>(null)
 	const closedByFrame = useRef(false)
+	const keepsDrawer = small && sidebar
 	useEffect(() => {
 		if (!takeDrawerStays(navigation, location)) {
 			closedByFrame.current = true
@@ -60,49 +92,79 @@ function useFrameDrawer(small: boolean, location: string | undefined, navigation
 		}
 	}, [location, navigation])
 	useEffect(() => {
-		if (!small) {
-			closedByFrame.current = true
-			setDrawerOpen(false)
+		if (!open || keepsDrawer) {
+			return
 		}
-	}, [small])
+		if (bar && sidebar) {
+			const button = menu.current as HTMLButtonElement
+			button.focus()
+		}
+		closedByFrame.current = true
+		setDrawerOpen(false)
+	}, [open, keepsDrawer, bar, sidebar])
 	const setOpen = (next: boolean) => {
 		closedByFrame.current = false
 		setDrawerOpen(next)
 	}
+	const setHidden = (next: boolean) => {
+		startMove()
+		setSidebarHidden(next)
+	}
 	const finalFocus = () => (closedByFrame.current ? false : menu.current)
-	return { open, id, menu, setOpen, finalFocus }
+	return { open, id, menu, setOpen, finalFocus, sidebarId, hidden, setHidden, moving }
+}
+
+/** What the parts drawn in a frame tell it, and the parts that tell it. */
+interface PartRegistry {
+	/** Whether a bar is drawn. */
+	bar: boolean
+	/** The name of Menu while a sidebar is drawn, nothing while none is. */
+	menuLabel: string | undefined
+	/** The parts that register through the frame. */
+	parts: FrameParts
 }
 
 /**
- * Counts the bars drawn in a frame, which register as they mount and leave as they unmount.
- * @returns Whether a bar is drawn, and the parts that register through it.
+ * Holds what the parts drawn in a frame tell it as they mount and unmount: the bars drawn, and the sidebar's Menu name.
+ * @returns Whether a bar is drawn, the name of Menu while a sidebar is drawn, and the parts that register.
  */
-function useBarRegistry(): [boolean, FrameParts] {
+function usePartRegistry(): PartRegistry {
 	const [bars, setBars] = useState(0)
+	const [menuLabel, setMenuLabel] = useState<string>()
 	const [parts] = useState<FrameParts>(() => ({
 		registerBar: () => {
 			setBars((count) => count + 1)
 			return () => setBars((count) => count - 1)
 		},
+		registerSidebar: (label) => {
+			setMenuLabel(label)
+			return () => setMenuLabel(undefined)
+		},
 	}))
-	return [bars > 0, parts]
+	return { bar: bars > 0, menuLabel, parts }
 }
 
 /**
  * Returns the classes of the frame element.
- * @param small - Whether the window is narrower than 782px.
- * @param bar - Whether the frame draws a bar.
+ * @param shape - What the frame draws.
+ * @param drawer - Whether a reader hid the sidebar, and whether a Menu press is moving it.
  * @returns The class names, space separated.
  */
-function frameClasses(small: boolean, bar: boolean): string {
-	const marks = [small ? ' godmin-layout--small' : '', bar ? ' godmin-layout--bar' : '']
+function frameClasses({ small, bar, sidebar }: FrameShape, drawer: Pick<DrawerState, 'hidden' | 'moving'>): string {
+	const wide = bar && sidebar && !small
+	const marks = [
+		small ? ' godmin-layout--small' : '',
+		bar ? ' godmin-layout--bar' : '',
+		wide && drawer.hidden ? ' godmin-layout--menu-hidden' : '',
+		wide && drawer.moving ? ' godmin-layout--menu-moving' : '',
+	]
 	return `godmin-layout${marks.join('')}`
 }
 
 /**
  * Frames an admin application, folding its sidebar away on a narrow viewport, holds the moves its sidebar
- * parts share, its drawer and whether it draws a bar, and speaks the title of each new screen and sets the
- * tab title from it.
+ * parts share, its drawer, whether a reader hid its sidebar and the parts it draws, and speaks the title
+ * of each new screen and sets the tab title from it.
  * @param props - The regions, the current location, the shown path, the app name, and the region colors.
  * @returns The frame element.
  */
@@ -118,17 +180,18 @@ function Root({
 	const [layout, setLayout] = useState<HTMLElement | null>(null)
 	const [navigation] = useState(createNavigationState)
 	const [titles] = useState(createScreenTitles)
-	const drawer = useFrameDrawer(small, location, navigation)
-	const [bar, parts] = useBarRegistry()
+	const { bar, menuLabel, parts } = usePartRegistry()
+	const shape = { small, bar, sidebar: menuLabel !== undefined }
+	const drawer = useFrameDrawer(shape, location, navigation)
 	return (
 		<ThemeProvider color={chromeColor}>
-			<FrameContext.Provider value={{ small, location, layout, navigation, appName, bar }}>
+			<FrameContext.Provider value={{ small, location, layout, navigation, appName, bar, menuLabel }}>
 				<FramePartsContext.Provider value={parts}>
 					<DrawerContext.Provider value={drawer}>
 						<NavigationStateContext.Provider value={navigation}>
 							<ScreenTitleContext.Provider value={titles}>
 								<TitleWatch titles={titles} shownPath={shownPath} location={location} appName={appName} />
-								<div ref={setLayout} className={frameClasses(small, bar)}>
+								<div ref={setLayout} className={frameClasses(shape, drawer)}>
 									<CanvasColorContext.Provider value={canvasColor}>
 										{children}
 									</CanvasColorContext.Provider>
@@ -194,8 +257,29 @@ function SidebarIdentity() {
 }
 
 /**
- * Renders the admin nav, as a sidebar when there is room and as a top bar
- * with a drawer when there is not, its identity block, content and footer in both.
+ * Renders the sidebar column beside the canvas, a nav Menu names, out of sight and reach while a reader hid it.
+ * @param props - The nav name and the sidebar content.
+ * @returns The nav element.
+ */
+function SidebarColumn({ label, children }: { label: string; children: ReactNode }) {
+	const { bar } = useContext(FrameContext)
+	const drawer = useDrawer()
+	const hidden = bar && drawer.hidden
+	return (
+		<nav
+			id={drawer.sidebarId}
+			className={hidden ? 'godmin-layout__sidebar godmin-layout__sidebar--hidden' : 'godmin-layout__sidebar'}
+			aria-label={label}
+			inert={hidden}
+		>
+			{children}
+		</nav>
+	)
+}
+
+/**
+ * Renders the admin nav, as a sidebar when there is room and as a drawer when there is not, under a top bar
+ * in a frame with no bar, its identity block, content and footer in both, and tells the frame it is drawn.
  * @param props - The sidebar content, the menu button label, the nav name, the footer and its note.
  * @returns The sidebar element.
  */
@@ -206,8 +290,10 @@ function Sidebar({
 	footer,
 	footerNote,
 }: FrameSidebarProps) {
-	const { small } = useContext(FrameContext)
+	const { small, bar } = useContext(FrameContext)
 	const drawer = useDrawer()
+	const { registerSidebar } = useFrameParts()
+	useLayoutEffect(() => registerSidebar(menuLabel), [registerSidebar, menuLabel])
 	const content = (
 		<>
 			<SidebarIdentity />
@@ -216,15 +302,11 @@ function Sidebar({
 		</>
 	)
 	if (!small) {
-		return (
-			<nav className="godmin-layout__sidebar" aria-label={label}>
-				{content}
-			</nav>
-		)
+		return <SidebarColumn label={label}>{content}</SidebarColumn>
 	}
 	return (
 		<>
-			<TopBar menuLabel={menuLabel} />
+			{bar ? null : <TopBar menuLabel={menuLabel} />}
 			<SidebarDrawer drawer={drawer} label={label}>
 				{content}
 			</SidebarDrawer>
