@@ -26,7 +26,7 @@ export type { Trigger } from './focus-back.js'
 export { FormDialog } from './form-dialog.js'
 export type { FormDialogProps } from './form-dialog.js'
 export { Frame } from './frame.js'
-export type { FrameBarProps } from './frame-bar.js'
+export type { FrameBarAccount, FrameBarProps } from './frame-bar.js'
 export type {
 	CanvasMode,
 	FrameCanvasProps,

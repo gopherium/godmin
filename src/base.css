@@ -241,6 +241,26 @@ body {
 		padding-inline-start: var(--wpds-dimension-padding-md);
 	}
 
+	.godmin-bar__global {
+		display: flex;
+		flex: none;
+		align-items: center;
+		gap: var(--wpds-dimension-gap-xs);
+		padding-inline: var(--wpds-dimension-padding-md);
+		margin-inline-start: calc(var(--wpds-dimension-padding-md) - var(--wpds-dimension-gap-xs));
+	}
+
+	.godmin-bar__button {
+		--wp-ui-button-aspect-ratio: 1;
+		--wp-ui-button-padding-inline: 0px;
+		--wp-ui-button-min-width: unset;
+		flex: none;
+	}
+
+	.godmin-bar__button > svg {
+		margin: -1px;
+	}
+
 	.godmin-layout__topbar {
 		display: flex;
 		flex-shrink: 0;
@@ -262,6 +282,14 @@ body {
 	.godmin-bar__tip {
 		background-color: var(--godmin-bar-tip-background);
 		color: var(--godmin-bar-tip-foreground);
+	}
+
+	.godmin-bar__notifications {
+		inline-size: 280px;
+	}
+
+	.godmin-bar__notifications-title {
+		margin-block-end: var(--wpds-dimension-gap-xs);
 	}
 
 	.godmin-layout__drawer {
@@ -338,21 +366,6 @@ body {
 		overflow-x: hidden;
 		overflow-y: auto;
 		contain: content;
-	}
-
-	.godmin-sidebar__footer {
-		display: flex;
-		flex-direction: column;
-		flex-shrink: 0;
-		gap: 8px;
-		padding: 16px;
-		border-top: 1px solid var(--wpds-color-stroke-surface-neutral);
-	}
-
-	.godmin-sidebar__footer-note {
-		color: var(--wpds-color-foreground-content-neutral-weak);
-		font-size: var(--wpds-typography-font-size-sm);
-		line-height: var(--wpds-typography-line-height-xs);
 	}
 
 	.godmin-menu-count__badge {

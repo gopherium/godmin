@@ -2,6 +2,7 @@
 
 import { RouterProvider } from '@tanstack/react-router'
 import { render, screen, within } from '@testing-library/react'
+import { Menu } from '@wordpress/ui'
 import { afterEach, expect, test } from 'vitest'
 import { commands, page, userEvent } from 'vitest/browser'
 
@@ -19,13 +20,22 @@ afterEach(() => {
 	document.documentElement.removeAttribute('dir')
 })
 
-/** Draws a frame with a bar, a sidebar of two rows and a canvas holding one button, at a width. */
+/** Draws a frame with a bar showing an account, a sidebar of two rows and a canvas holding one button, at a width. */
 async function drawMenuFrame(width: number) {
 	await page.viewport(width, 800)
 	render(
 		<AdminRoot writeTimeout={PATIENT_LIMIT}>
 			<Frame.Root>
-				<Frame.Bar />
+				<Frame.Bar
+					account={{
+						name: 'Maria Perez',
+						menu: (
+							<Menu.Item>
+								<Menu.ItemLabel>Log out</Menu.ItemLabel>
+							</Menu.Item>
+						),
+					}}
+				/>
 				<Frame.Sidebar>
 					<a href="#first">First row</a>
 					<a href="#second">Second row</a>
@@ -281,12 +291,20 @@ test('hides the sidebar at once under reduced motion, with nothing left moving',
 	expect(canvas().getBoundingClientRect().x).toBe(8)
 })
 
-test('moves the focus from Menu into the canvas on Tab while the sidebar is hidden', async () => {
+/** Tabs from Menu across the places at the end of the bar to Account, the last of them. */
+async function tabToAccount() {
+	await userEvent.tab()
+	await userEvent.tab()
+	expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Account' }))
+}
+
+test('moves the focus from Account into the canvas on Tab while the sidebar is hidden', async () => {
 	await drawMenuFrame(1280)
 	await userEvent.tab()
 	await commands.reduceMotion(true)
 	await userEvent.keyboard('{Enter}')
 	await expect.poll(() => menu().getAttribute('aria-expanded')).toBe('false')
+	await tabToAccount()
 
 	await userEvent.tab()
 
@@ -301,6 +319,7 @@ test('keeps the fading sidebar out of the Tab order while it still shows, 60ms i
 	holdMovesAt(60)
 
 	expect(getComputedStyle(nav()).visibility).toBe('visible')
+	await tabToAccount()
 	await userEvent.tab()
 	expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Canvas action' }))
 })

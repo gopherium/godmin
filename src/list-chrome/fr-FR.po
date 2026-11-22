@@ -26,6 +26,10 @@ msgid "AM"
 msgstr "AM"
 
 #, fuzzy
+msgid "Account"
+msgstr "Compte"
+
+#, fuzzy
 msgid "Admin"
 msgstr "Administration"
 
@@ -171,6 +175,10 @@ msgid "Monday"
 msgstr "lundi"
 
 #, fuzzy
+msgid "New"
+msgstr "Nouveau"
+
+#, fuzzy
 msgid "No results found"
 msgstr "Aucun résultat trouvé"
 
@@ -268,6 +276,10 @@ msgstr "Mer"
 #, fuzzy
 msgid "Wednesday"
 msgstr "mercredi"
+
+#, fuzzy
+msgid "You’re all caught up."
+msgstr "Vous êtes à jour."
 
 #, fuzzy
 msgid "am"

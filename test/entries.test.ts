@@ -5,7 +5,7 @@ import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 
-import type { ComponentProps, ReactElement } from 'react'
+import type { ComponentProps, ReactElement, ReactNode } from 'react'
 import { expect, expectTypeOf, test } from 'vitest'
 
 import manifest from '../package.json'
@@ -267,6 +267,12 @@ test('the main entry hands out the list view types of the router entry, to type 
 
 test('the main entry hands out the props of the bar, a glyph for Menu to show', () => {
 	expectTypeOf<MainEntry.FrameBarProps['logo']>().toEqualTypeOf<ReactElement<ComponentProps<'svg'>> | undefined>()
+})
+
+test('the main entry hands out the reader the bar shows, rows to create and an account menu', () => {
+	expectTypeOf<MainEntry.FrameBarProps['create']>().toEqualTypeOf<ReactNode>()
+	expectTypeOf<MainEntry.FrameBarProps['account']>().toEqualTypeOf<MainEntry.FrameBarAccount | undefined>()
+	expectTypeOf<MainEntry.FrameBarAccount>().toEqualTypeOf<{ name: string; avatar?: string; menu: ReactNode }>()
 })
 
 test('the router entry hands out the three sections a menu row may name, those of the new admin', () => {
