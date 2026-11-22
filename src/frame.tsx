@@ -213,27 +213,6 @@ export interface FrameSidebarProps {
 	menuLabel?: string
 	/** The name of the column's nav and of the drawer, godmin's translated "Admin" when absent. */
 	label?: string
-	/** What sits under the menu and never moves, such as the account panel. */
-	footer?: ReactNode
-	/** One short line of small grey text under the footer, such as the version. */
-	footerNote?: ReactNode
-}
-
-/**
- * Renders the sidebar footer: the panel, then the note, or nothing when the app gives neither.
- * @param props - The footer panel and the note.
- * @returns The footer element, or null.
- */
-function SidebarFooter({ footer, footerNote }: Pick<FrameSidebarProps, 'footer' | 'footerNote'>) {
-	if (footer === undefined && footerNote === undefined) {
-		return null
-	}
-	return (
-		<div className="godmin-sidebar__footer">
-			{footer}
-			{footerNote === undefined ? null : <div className="godmin-sidebar__footer-note">{footerNote}</div>}
-		</div>
-	)
 }
 
 /**
@@ -279,17 +258,11 @@ function SidebarColumn({ label, children }: { label: string; children: ReactNode
 
 /**
  * Renders the admin nav, as a sidebar when there is room and as a drawer when there is not, under a top bar
- * in a frame with no bar, its identity block, content and footer in both, and tells the frame it is drawn.
- * @param props - The sidebar content, the menu button label, the nav name, the footer and its note.
+ * in a frame with no bar, its identity block and content in both, and tells the frame it is drawn.
+ * @param props - The sidebar content, the menu button label and the nav name.
  * @returns The sidebar element.
  */
-function Sidebar({
-	children,
-	menuLabel = __('Menu'),
-	label = __('Admin'),
-	footer,
-	footerNote,
-}: FrameSidebarProps) {
+function Sidebar({ children, menuLabel = __('Menu'), label = __('Admin') }: FrameSidebarProps) {
 	const { small, bar } = useContext(FrameContext)
 	const drawer = useDrawer()
 	const { registerSidebar } = useFrameParts()
@@ -298,7 +271,6 @@ function Sidebar({
 		<>
 			<SidebarIdentity />
 			<div className="godmin-sidebar__content">{children}</div>
-			<SidebarFooter footer={footer} footerNote={footerNote} />
 		</>
 	)
 	if (!small) {

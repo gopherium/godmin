@@ -11,10 +11,12 @@ import {
 } from '@tanstack/react-router'
 import { act, fireEvent, screen } from '@testing-library/react'
 import { comment, page, people, post } from '@wordpress/icons'
+import { Menu } from '@wordpress/ui'
 import type { ComponentType } from 'react'
 
 import { DrilldownItem } from '../src/drilldown-item.js'
 import { Frame } from '../src/frame.js'
+import type { FrameBarAccount } from '../src/frame-bar.js'
 import type { MenuItem } from '../src/menu-item.js'
 import { Navigation } from '../src/navigation.js'
 import { NavigationItem } from '../src/navigation-item.js'
@@ -105,9 +107,24 @@ export interface SidebarAppOptions {
 	bar?: boolean
 }
 
+/** The reader the bar of the app shows, with the two rows of the new admin's Account menu. */
+const APP_READER: FrameBarAccount = {
+	name: 'Maria Perez',
+	menu: (
+		<>
+			<Menu.Item disabled>
+				<Menu.ItemLabel>Edit profile</Menu.ItemLabel>
+			</Menu.Item>
+			<Menu.Item>
+				<Menu.ItemLabel>Log out</Menu.ItemLabel>
+			</Menu.Item>
+		</>
+	),
+}
+
 /**
- * Returns a router drawing a whole admin: a frame whose sidebar holds a Navigation over the root rows
- * with an account footer and a version note, and a canvas holding the page.
+ * Returns a router drawing a whole admin: a frame whose sidebar holds a Navigation over the root rows,
+ * under a bar showing the reader's account when asked, and a canvas holding the page.
  * @param path - The address to start at.
  * @param options - The check, the nav name, the root rows, the later screen and the thing screen.
  * @returns The router, not drawn yet.
@@ -125,13 +142,8 @@ export function sidebarAppRouter(path: string, options: SidebarAppOptions = {}) 
 		component: function Layout() {
 			return (
 				<Frame.Root location={useFrameLocation()} appName="Acme">
-					{bar ? <Frame.Bar /> : null}
-					<Frame.Sidebar
-						menuLabel="Open navigation"
-						label={label}
-						footer={<button type="button">Maria Perez</button>}
-						footerNote="v1.2.3"
-					>
+					{bar ? <Frame.Bar account={APP_READER} /> : null}
+					<Frame.Sidebar menuLabel="Open navigation" label={label}>
 						<Navigation items={rows} home={<Link to="/posts" />} can={can} />
 					</Frame.Sidebar>
 					<Frame.Canvas>
