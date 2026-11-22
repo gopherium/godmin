@@ -94,7 +94,7 @@ test('draws a line of the surface colour just inside the ring, where WordPress d
 	expect(ruleOf(RING)).toMatch(
 		new RegExp(
 			String.raw`box-shadow:\s*inset 0 0 0 calc\(2 \* var\(--wpds-border-width-focus\) \+ ` +
-				String.raw`var\(--wpds-border-width-xs\)\) var\(--wpds-color-background-surface-neutral-strong\);`,
+				String.raw`var\(--wpds-border-width-xs\)\) var\(--wpds-color-background-surface-neutral\);`,
 		),
 	)
 })

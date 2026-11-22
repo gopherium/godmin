@@ -33,7 +33,7 @@ The [frame](./layout.md#the-frame) sets two themes. A theme is the set of token 
 | --- | --- |
 | Page body | `--wpds-color-background-surface-neutral` |
 | Sidebar, top bar and drawer | `--wpds-color-background-surface-neutral-weak` |
-| Canvas | `--wpds-color-background-surface-neutral-strong` |
+| Canvas | `--wpds-color-background-surface-neutral` |
 | Text | `--wpds-color-foreground-content-neutral` |
 | Muted text, such as the `footerNote` line of the sidebar | `--wpds-color-foreground-content-neutral-weak` |
 | Identity block of the menu | The app name in `--wpds-color-foreground-content-neutral`, the host under it in `--wpds-color-foreground-content-neutral-weak` |
