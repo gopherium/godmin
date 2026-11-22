@@ -80,6 +80,10 @@ msgid "AM"
 msgstr "AM"
 
 #, fuzzy
+msgid "Account"
+msgstr "Compte"
+
+#, fuzzy
 msgid "Add item"
 msgstr "Ajouter un élément"
 
@@ -301,6 +305,10 @@ msgid "Monday"
 msgstr "lundi"
 
 #, fuzzy
+msgid "New"
+msgstr "Nouveau"
+
+#, fuzzy
 msgid "No items found"
 msgstr "Aucun élément trouvé"
 
@@ -490,6 +498,10 @@ msgstr "mer"
 #, fuzzy
 msgid "Wednesday"
 msgstr "mercredi"
+
+#, fuzzy
+msgid "You’re all caught up."
+msgstr "Vous êtes à jour."
 
 #, fuzzy
 msgid "a day"

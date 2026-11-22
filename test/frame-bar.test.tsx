@@ -514,7 +514,7 @@ test('draws the logo nowhere in a frame with a bar and no sidebar', () => {
 		</Frame.Root>,
 	)
 
-	expect(screen.getByRole('banner').querySelector('svg')).toBeNull()
+	expect(screen.getByRole('banner').querySelector('.godmin-bar__start svg')).toBeNull()
 })
 
 test('keeps the logo in the Menu of the bar below 782px, since the one button shows one glyph', () => {

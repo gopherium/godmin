@@ -154,7 +154,7 @@ test('paints the drawer with the sidebar column fill, the fill of the sticky tit
 	expect(ruleOf('.godmin-layout__drawer')).toMatch(fill)
 })
 
-test('lets the sidebar content take the room above the footer and scroll in it, hiding a sideways slide', () => {
+test('lets the sidebar content take the room under the identity block and scroll, hiding a sideways slide', () => {
 	const content = ruleOf('.godmin-sidebar__content')
 
 	expect(content).toMatch(/(?:^|\s)flex:\s*1 1 0;/)
@@ -164,26 +164,8 @@ test('lets the sidebar content take the room above the footer and scroll in it, 
 	expect(content).toMatch(/contain:\s*content;/)
 })
 
-test('draws the sidebar footer as the Site Editor draws its save hub, a padded column under a weak line', () => {
-	const footer = ruleOf('.godmin-sidebar__footer')
-
-	expect(footer).toMatch(/display:\s*flex;/)
-	expect(footer).toMatch(/flex-direction:\s*column;/)
-	expect(footer).toMatch(/flex-shrink:\s*0;/)
-	expect(footer).toMatch(/(?:^|\s)gap:\s*8px;/)
-	expect(footer).toMatch(/(?:^|\s)padding:\s*16px;/)
-	expect(footer).toMatch(/border-top:\s*1px solid var\(--wpds-color-stroke-surface-neutral\);/)
-})
-
-test('sets the sidebar footer note in small weak text', () => {
-	const note = ruleOf('.godmin-sidebar__footer-note')
-
-	expect(note).toMatch(/font-size:\s*var\(--wpds-typography-font-size-sm\);/)
-	expect(note).toMatch(/(?:^|\s)color:\s*var\(--wpds-color-foreground-content-neutral-weak\);/)
-})
-
-test('sets the footer note on the 16px line WordPress gives 12px text, in the column and the drawer alike', () => {
-	expect(ruleOf('.godmin-sidebar__footer-note')).toMatch(/line-height:\s*var\(--wpds-typography-line-height-xs\);/)
+test('draws no sidebar footer, since the account sits at the end of the bar', () => {
+	expect(base).not.toContain('godmin-sidebar__footer')
 })
 
 test('fills the sidebar content with the menu, a flex column', () => {
