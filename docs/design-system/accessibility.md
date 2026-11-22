@@ -163,6 +163,7 @@ jump straight to one.
 
 | Part | Role | Name |
 | --- | --- | --- |
+| The bar `Frame.Bar` draws | `banner` | None, as the page's one banner |
 | The canvas | `main` | None |
 | The sidebar on a wide screen, menu and footer together | `navigation` | "Admin", or the `label` of `Frame.Sidebar` |
 | The drawer on a small screen | `dialog` | "Admin", or the `label` of `Frame.Sidebar` |

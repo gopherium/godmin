@@ -7,9 +7,9 @@ import { Children, createContext, useContext, useEffect, useId, useRef, useState
 import type { ComponentProps, ReactNode } from 'react'
 
 import { SMALL_VIEWPORT } from './breakpoints.js'
-import { Menu } from './frame-bar.js'
-import { DrawerContext, FrameContext, useDrawer } from './frame-state.js'
-import type { DrawerState } from './frame-state.js'
+import { Bar, Menu } from './frame-bar.js'
+import { DrawerContext, FrameContext, FramePartsContext, useDrawer } from './frame-state.js'
+import type { DrawerState, FrameParts } from './frame-state.js'
 import { NavigationStateContext, createNavigationState, takeDrawerStays } from './navigation-state.js'
 import type { NavigationState } from './navigation-state.js'
 import { ScreenTitleContext, TitleWatch, createScreenTitles } from './screen-title.js'
@@ -74,8 +74,35 @@ function useFrameDrawer(small: boolean, location: string | undefined, navigation
 }
 
 /**
+ * Counts the bars drawn in a frame, which register as they mount and leave as they unmount.
+ * @returns Whether a bar is drawn, and the parts that register through it.
+ */
+function useBarRegistry(): [boolean, FrameParts] {
+	const [bars, setBars] = useState(0)
+	const [parts] = useState<FrameParts>(() => ({
+		registerBar: () => {
+			setBars((count) => count + 1)
+			return () => setBars((count) => count - 1)
+		},
+	}))
+	return [bars > 0, parts]
+}
+
+/**
+ * Returns the classes of the frame element.
+ * @param small - Whether the window is narrower than 782px.
+ * @param bar - Whether the frame draws a bar.
+ * @returns The class names, space separated.
+ */
+function frameClasses(small: boolean, bar: boolean): string {
+	const marks = [small ? ' godmin-layout--small' : '', bar ? ' godmin-layout--bar' : '']
+	return `godmin-layout${marks.join('')}`
+}
+
+/**
  * Frames an admin application, folding its sidebar away on a narrow viewport, holds the moves its sidebar
- * parts share and its drawer, and speaks the title of each new screen and sets the tab title from it.
+ * parts share, its drawer and whether it draws a bar, and speaks the title of each new screen and sets the
+ * tab title from it.
  * @param props - The regions, the current location, the shown path, the app name, and the region colors.
  * @returns The frame element.
  */
@@ -92,22 +119,24 @@ function Root({
 	const [navigation] = useState(createNavigationState)
 	const [titles] = useState(createScreenTitles)
 	const drawer = useFrameDrawer(small, location, navigation)
-	const classes = small ? 'godmin-layout godmin-layout--small' : 'godmin-layout'
+	const [bar, parts] = useBarRegistry()
 	return (
 		<ThemeProvider color={chromeColor}>
-			<FrameContext.Provider value={{ small, location, layout, navigation, appName }}>
-				<DrawerContext.Provider value={drawer}>
-					<NavigationStateContext.Provider value={navigation}>
-						<ScreenTitleContext.Provider value={titles}>
-							<TitleWatch titles={titles} shownPath={shownPath} location={location} appName={appName} />
-							<div ref={setLayout} className={classes}>
-								<CanvasColorContext.Provider value={canvasColor}>
-									{children}
-								</CanvasColorContext.Provider>
-							</div>
-						</ScreenTitleContext.Provider>
-					</NavigationStateContext.Provider>
-				</DrawerContext.Provider>
+			<FrameContext.Provider value={{ small, location, layout, navigation, appName, bar }}>
+				<FramePartsContext.Provider value={parts}>
+					<DrawerContext.Provider value={drawer}>
+						<NavigationStateContext.Provider value={navigation}>
+							<ScreenTitleContext.Provider value={titles}>
+								<TitleWatch titles={titles} shownPath={shownPath} location={location} appName={appName} />
+								<div ref={setLayout} className={frameClasses(small, bar)}>
+									<CanvasColorContext.Provider value={canvasColor}>
+										{children}
+									</CanvasColorContext.Provider>
+								</div>
+							</ScreenTitleContext.Provider>
+						</NavigationStateContext.Provider>
+					</DrawerContext.Provider>
+				</FramePartsContext.Provider>
 			</FrameContext.Provider>
 		</ThemeProvider>
 	)
@@ -308,4 +337,4 @@ function Canvas({ children, canvas = 'padded', notices }: FrameCanvasProps) {
 /**
  * The admin frame, whose regions are present when their element is rendered.
  */
-export const Frame = { Root, Sidebar, Canvas }
+export const Frame = { Root, Bar, Sidebar, Canvas }
