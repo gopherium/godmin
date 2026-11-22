@@ -16,16 +16,43 @@ export interface FrameState {
 	navigation: NavigationState
 	/** The name of the app, which heads the menu and the drawer. */
 	appName: string | undefined
+	/** Whether the frame draws a bar across its top. */
+	bar: boolean
 }
 
-/** The frame a part sits in, a wide one with nothing recorded outside any Frame.Root. */
+/** The frame a part sits in, a wide one with no bar and nothing recorded outside any Frame.Root. */
 export const FrameContext = createContext<FrameState>({
 	small: false,
 	location: undefined,
 	layout: null,
 	navigation: createNavigationState(),
 	appName: undefined,
+	bar: false,
 })
+
+/** The parts that tell a frame they are drawn, which a Frame.Root lays out around them. */
+export interface FrameParts {
+	/** Tells the frame a bar is drawn, and returns what tells it the bar is gone. */
+	registerBar: () => () => void
+}
+
+/** The parts of the frame a part sits in, which a Frame.Root holds. */
+export const FramePartsContext = createContext<FrameParts | undefined>(undefined)
+
+/** The error a bar throws with no Frame.Root above it. */
+const NO_BAR_FRAME = 'Frame.Bar must sit inside a Frame.Root, which lays it out.'
+
+/**
+ * Returns the parts of the frame around a bar.
+ * @returns The frame parts.
+ */
+export function useFrameParts(): FrameParts {
+	const parts = useContext(FramePartsContext)
+	if (parts === undefined) {
+		throw new Error(NO_BAR_FRAME)
+	}
+	return parts
+}
 
 /** The drawer that holds the sidebar below 782px, which Menu opens. */
 export interface DrawerState {

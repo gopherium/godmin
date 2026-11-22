@@ -1,0 +1,115 @@
+// SPDX-License-Identifier: Apache-2.0
+
+import { expect, test } from 'vitest'
+
+import { blockOf, ruleOf } from './css-rules.js'
+import { installedFile } from './styles.js'
+
+/** The canvas of a frame with a bar, weighed as the canvas class alone so the small window rules still win. */
+const BAR_CANVAS = ':where(.godmin-layout--bar) .godmin-layout__canvas'
+
+/** The canvas of a frame with a bar and no sidebar beside the canvas. */
+const LONE_CANVAS = ':where(.godmin-layout--bar:not(:has(> .godmin-layout__sidebar))) .godmin-layout__canvas'
+
+test('names the bar height once on the root, 64px as the new admin draws its bar', () => {
+	expect(ruleOf(':root')).toMatch(/--godmin-bar-height:\s*64px;/)
+})
+
+test('lays a frame with a bar out as a grid, the bar row over a row that holds the canvas alone', () => {
+	const frame = ruleOf('.godmin-layout--bar')
+
+	expect(frame).toMatch(/display:\s*grid;/)
+	expect(frame).toMatch(/grid-template-rows:\s*var\(--godmin-bar-height\) minmax\(0, 1fr\);/)
+	expect(frame).toMatch(/grid-template-columns:\s*minmax\(0, 1fr\);/)
+})
+
+test('gives the sidebar a column of its own width beside the canvas, under the bar', () => {
+	const sidebar = ruleOf('.godmin-layout--bar > .godmin-layout__sidebar')
+
+	expect(ruleOf('.godmin-layout--bar:has(> .godmin-layout__sidebar)')).toMatch(
+		/grid-template-columns:\s*var\(--godmin-nav-sidebar-width\) minmax\(0, 1fr\);/,
+	)
+	expect(sidebar).toMatch(/grid-row:\s*2;/)
+	expect(sidebar).toMatch(/grid-column:\s*1;/)
+	expect(sidebar).toMatch(/min-block-size:\s*0;/)
+})
+
+test('draws the bar as a row across the whole frame, its items centred and 4px apart, with no padding', () => {
+	const bar = ruleOf('.godmin-bar')
+
+	expect(bar).toMatch(/grid-row:\s*1;/)
+	expect(bar).toMatch(/grid-column:\s*1 \/ -1;/)
+	expect(bar).toMatch(/display:\s*flex;/)
+	expect(bar).toMatch(/align-items:\s*center;/)
+	expect(bar).toMatch(/(?:^|\s)gap:\s*var\(--wpds-dimension-gap-xs\);/)
+	expect(bar).toMatch(/min-width:\s*0;/)
+	expect(bar).not.toMatch(/padding/)
+})
+
+test('lets the frame surface show through the bar, with no fill, shadow, line or stacking of its own', () => {
+	const bar = ruleOf('.godmin-bar')
+
+	expect(bar).toMatch(/position:\s*relative;/)
+	expect(bar).toMatch(/(?:^|\s)color:\s*var\(--wpds-color-foreground-content-neutral\);/)
+	expect(bar).not.toMatch(/background|box-shadow|border|z-index/)
+})
+
+test('holds the start of the bar in a square as tall as the bar, its content centred', () => {
+	const start = ruleOf('.godmin-bar__start')
+
+	expect(start).toMatch(/display:\s*flex;/)
+	expect(start).toMatch(/(?:^|\s)flex:\s*none;/)
+	expect(start).toMatch(/align-items:\s*center;/)
+	expect(start).toMatch(/justify-content:\s*center;/)
+	expect(start).toMatch(/inline-size:\s*var\(--godmin-bar-height\);/)
+	expect(start).toMatch(/block-size:\s*var\(--godmin-bar-height\);/)
+})
+
+test('lets the middle of the bar take the free room, so the end of the bar sits at the end edge', () => {
+	const middle = ruleOf('.godmin-bar__middle')
+
+	expect(middle).toMatch(/(?:^|\s)flex:\s*1;/)
+	expect(middle).toMatch(/min-width:\s*0;/)
+})
+
+test('spaces the end of the bar 4px apart, 12px in from what comes before it', () => {
+	const end = ruleOf('.godmin-bar__end')
+
+	expect(end).toMatch(/display:\s*flex;/)
+	expect(end).toMatch(/(?:^|\s)flex:\s*none;/)
+	expect(end).toMatch(/align-items:\s*center;/)
+	expect(end).toMatch(/(?:^|\s)gap:\s*var\(--wpds-dimension-gap-xs\);/)
+	expect(end).toMatch(/padding-inline-start:\s*var\(--wpds-dimension-padding-md\);/)
+})
+
+test('stacks the canvas over the sidebar under a bar, so the canvas covers the sidebar where they meet', () => {
+	const canvas = ruleOf(BAR_CANVAS)
+
+	expect(ruleOf('.godmin-layout--bar > .godmin-layout__sidebar')).toMatch(/z-index:\s*0;/)
+	expect(canvas).toMatch(/position:\s*relative;/)
+	expect(canvas).toMatch(/z-index:\s*1;/)
+})
+
+test('lifts the tooltips of the frame over the canvas, through the property the installed WPDS tooltip reads', () => {
+	expect(ruleOf('.godmin-layout')).toMatch(/--wp-ui-tooltip-z-index:\s*2;/)
+	expect(installedFile('@wordpress/ui/build-module/tooltip/popup.mjs')).toMatch(
+		/z-index:var\(--wp-ui-tooltip-z-index,/,
+	)
+})
+
+test('sets the canvas flush under the bar and beside the sidebar, 8px from the window end and bottom', () => {
+	const canvas = ruleOf(BAR_CANVAS)
+
+	expect(canvas).toMatch(/grid-row:\s*2;/)
+	expect(canvas).toMatch(/grid-column:\s*-2 \/ -1;/)
+	expect(canvas).toMatch(/margin-block:\s*0 8px;/)
+	expect(canvas).toMatch(/margin-inline:\s*0 8px;/)
+})
+
+test('keeps the canvas 8px from the start edge too in a frame with a bar and no sidebar', () => {
+	expect(ruleOf(LONE_CANVAS)).toMatch(/margin-inline-start:\s*8px;/)
+})
+
+test('leaves the small window rule that sets the canvas against the screen edges below 782px', () => {
+	expect(blockOf('@media (max-width: 781px)')).toMatch(/\.godmin-layout__canvas \{\s*margin:\s*0;/)
+})

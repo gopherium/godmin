@@ -150,6 +150,7 @@ body {
 	:root {
 		--godmin-nav-sidebar-width: 240px;
 		--godmin-nav-drawer-width: 300px;
+		--godmin-bar-height: 64px;
 		--godmin-canvas-margin: 16px;
 		--godmin-navigation-slide-distance: 50px;
 		--godmin-navigation-slide-duration: 140ms;
@@ -161,12 +162,23 @@ body {
 		background: var(--wpds-color-background-surface-neutral-weak);
 		color: var(--wpds-color-foreground-content-neutral);
 		--wp-ui-drawer-z-index: 2;
+		--wp-ui-tooltip-z-index: 2;
 		--godmin-bar-tip-background: var(--wpds-color-background-surface-neutral-strong);
 		--godmin-bar-tip-foreground: var(--wpds-color-foreground-content-neutral);
 	}
 
 	.godmin-layout--small {
 		flex-direction: column;
+	}
+
+	.godmin-layout--bar {
+		display: grid;
+		grid-template-rows: var(--godmin-bar-height) minmax(0, 1fr);
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.godmin-layout--bar:has(> .godmin-layout__sidebar) {
+		grid-template-columns: var(--godmin-nav-sidebar-width) minmax(0, 1fr);
 	}
 
 	.godmin-layout__sidebar {
@@ -177,6 +189,46 @@ body {
 		width: var(--godmin-nav-sidebar-width);
 		padding: 0;
 		box-sizing: border-box;
+	}
+
+	.godmin-layout--bar > .godmin-layout__sidebar {
+		grid-row: 2;
+		grid-column: 1;
+		z-index: 0;
+		min-block-size: 0;
+	}
+
+	.godmin-bar {
+		position: relative;
+		grid-row: 1;
+		grid-column: 1 / -1;
+		display: flex;
+		align-items: center;
+		gap: var(--wpds-dimension-gap-xs);
+		min-width: 0;
+		color: var(--wpds-color-foreground-content-neutral);
+	}
+
+	.godmin-bar__start {
+		display: flex;
+		flex: none;
+		align-items: center;
+		justify-content: center;
+		inline-size: var(--godmin-bar-height);
+		block-size: var(--godmin-bar-height);
+	}
+
+	.godmin-bar__middle {
+		flex: 1;
+		min-width: 0;
+	}
+
+	.godmin-bar__end {
+		display: flex;
+		flex: none;
+		align-items: center;
+		gap: var(--wpds-dimension-gap-xs);
+		padding-inline-start: var(--wpds-dimension-padding-md);
 	}
 
 	.godmin-layout__topbar {
@@ -339,6 +391,19 @@ body {
 
 	.godmin-layout:has(> .godmin-layout__sidebar) .godmin-layout__canvas {
 		margin-inline-start: 0;
+	}
+
+	:where(.godmin-layout--bar) .godmin-layout__canvas {
+		position: relative;
+		z-index: 1;
+		grid-row: 2;
+		grid-column: -2 / -1;
+		margin-block: 0 8px;
+		margin-inline: 0 8px;
+	}
+
+	:where(.godmin-layout--bar:not(:has(> .godmin-layout__sidebar))) .godmin-layout__canvas {
+		margin-inline-start: 8px;
 	}
 
 	.godmin-layout__notices {

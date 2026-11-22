@@ -4,7 +4,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react'
 import { resetLocaleData, setLocaleData } from '@wordpress/i18n'
 import { menu } from '@wordpress/icons'
 import { Button, Icon } from '@wordpress/ui'
-import { afterEach, expect, test } from 'vitest'
+import { afterEach, expect, onTestFinished, test, vi } from 'vitest'
 
 import { Frame } from '../src/frame.js'
 import spanish from '../src/list-chrome/es-ES.js'
@@ -124,4 +124,102 @@ test('shows the name the app gives Menu in its tooltip', async () => {
 	act(() => menuButton('Open the menu').focus())
 
 	expect(classesOf(await screen.findByText('Open the menu'))).toContain('godmin-bar__tip')
+})
+
+/**
+ * Renders a frame with a bar over a canvas, a sidebar between them unless the test leaves it out.
+ * @param bar - Whether the frame draws its bar.
+ * @param sidebar - Whether the frame draws its sidebar.
+ * @returns The frame tree.
+ */
+function barFrame(bar = true, sidebar = true) {
+	return (
+		<Frame.Root>
+			{bar ? <Frame.Bar /> : null}
+			{sidebar ? (
+				<Frame.Sidebar>
+					<nav aria-label="Sections" />
+				</Frame.Sidebar>
+			) : null}
+			<Frame.Canvas>
+				<p>Canvas content</p>
+			</Frame.Canvas>
+		</Frame.Root>
+	)
+}
+
+/**
+ * Returns the frame element the test drew.
+ * @returns The element Frame.Root lays out.
+ */
+function frameElement(): Element {
+	return document.querySelector('.godmin-layout') as Element
+}
+
+test('draws the bar as the one banner of the page, a header straight inside the frame with no name', () => {
+	renderAdmin(barFrame())
+
+	const banners = screen.getAllByRole('banner')
+	expect(banners).toHaveLength(1)
+	expect(banners[0].tagName).toBe('HEADER')
+	expect(classesOf(banners[0])).toEqual(['godmin-bar'])
+	expect(banners[0].parentElement).toBe(frameElement())
+	expect(banners[0].hasAttribute('aria-label')).toBe(false)
+	expect(banners[0].hasAttribute('aria-labelledby')).toBe(false)
+})
+
+test('draws no banner in a frame with no bar', () => {
+	renderAdmin(barFrame(false))
+
+	expect(screen.queryAllByRole('banner')).toEqual([])
+})
+
+test('lays the bar out as its start, its middle and its end, in that order', () => {
+	renderAdmin(barFrame())
+
+	expect([...screen.getByRole('banner').children].map(classesOf)).toEqual([
+		['godmin-bar__start'],
+		['godmin-bar__middle'],
+		['godmin-bar__end'],
+	])
+})
+
+test('marks the frame as laid out around a bar while one is drawn, and drops the mark once it goes', () => {
+	const drawn = renderAdmin(barFrame())
+
+	expect(classesOf(frameElement())).toContain('godmin-layout--bar')
+
+	drawn.rerender(barFrame(false))
+
+	expect(classesOf(frameElement())).not.toContain('godmin-layout--bar')
+})
+
+test('marks a frame with a bar and no sidebar as laid out around the bar', () => {
+	renderAdmin(barFrame(true, false))
+
+	expect(classesOf(frameElement())).toContain('godmin-layout--bar')
+})
+
+test('keeps the same bar on both sides of 782px, so the window crossing the fold redraws nothing in it', () => {
+	setViewport({ width: 1280 })
+	renderAdmin(barFrame())
+	const bar = screen.getByRole('banner')
+
+	act(() => setViewport({ width: 781 }))
+
+	expect(screen.getByRole('banner')).toBe(bar)
+	expect(classesOf(frameElement())).toContain('godmin-layout--bar')
+
+	act(() => setViewport({ width: 782 }))
+
+	expect(screen.getByRole('banner')).toBe(bar)
+})
+
+test('tells an app it drew the bar outside a Frame.Root rather than failing silently', () => {
+	const quiet = vi.spyOn(console, 'error').mockImplementation(() => {})
+	onTestFinished(() => {
+		quiet.mockRestore()
+	})
+
+	expect(() => renderAdmin(<Frame.Bar />)).toThrow('Frame.Bar must sit inside a Frame.Root, which lays it out.')
 })

@@ -1,8 +1,24 @@
 import { menu } from '@wordpress/icons'
 import { Button, Icon, Tooltip } from '@wordpress/ui'
-import { useContext } from 'react'
+import { useContext, useLayoutEffect } from 'react'
 
-import { FrameContext, useDrawer } from './frame-state.js'
+import { FrameContext, useDrawer, useFrameParts } from './frame-state.js'
+
+/**
+ * Renders the bar across the top of the frame, the page's one banner: its start, its middle and its end.
+ * @returns The bar element.
+ */
+export function Bar() {
+	const { registerBar } = useFrameParts()
+	useLayoutEffect(() => registerBar(), [registerBar])
+	return (
+		<header className="godmin-bar">
+			<div className="godmin-bar__start" />
+			<div className="godmin-bar__middle" />
+			<div className="godmin-bar__end" />
+		</header>
+	)
+}
 
 /**
  * Renders Menu, the minimal neutral button that opens the drawer, named and tooltipped by its label.

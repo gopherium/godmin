@@ -90,6 +90,7 @@ const SHOT_STYLE = [
 
 /** The browser tests of the frame, which run in Chromium, Firefox and WebKit. */
 const ENGINE_TESTS = [
+	'test/browser/frame-bar.test.tsx',
 	'test/browser/frame-menu.test.tsx',
 	'test/browser/menu-head.test.tsx',
 	'test/browser/menu-rows.test.tsx',
