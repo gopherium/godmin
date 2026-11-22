@@ -18,9 +18,11 @@ export interface FrameState {
 	appName: string | undefined
 	/** Whether the frame draws a bar across its top. */
 	bar: boolean
+	/** The name of Menu, from the sidebar drawn in the frame, nothing while no sidebar is drawn. */
+	menuLabel: string | undefined
 }
 
-/** The frame a part sits in, a wide one with no bar and nothing recorded outside any Frame.Root. */
+/** The frame a part sits in, a wide one with no bar, no sidebar and nothing recorded outside any Frame.Root. */
 export const FrameContext = createContext<FrameState>({
 	small: false,
 	location: undefined,
@@ -28,12 +30,15 @@ export const FrameContext = createContext<FrameState>({
 	navigation: createNavigationState(),
 	appName: undefined,
 	bar: false,
+	menuLabel: undefined,
 })
 
 /** The parts that tell a frame they are drawn, which a Frame.Root lays out around them. */
 export interface FrameParts {
 	/** Tells the frame a bar is drawn, and returns what tells it the bar is gone. */
 	registerBar: () => () => void
+	/** Tells the frame a sidebar is drawn with the name of its Menu, and returns what tells it the sidebar is gone. */
+	registerSidebar: (menuLabel: string) => () => void
 }
 
 /** The parts of the frame a part sits in, which a Frame.Root holds. */
@@ -54,7 +59,7 @@ export function useFrameParts(): FrameParts {
 	return parts
 }
 
-/** The drawer that holds the sidebar below 782px, which Menu opens. */
+/** What Menu works: the drawer that holds the sidebar below 782px, and the sidebar it hides from 782px. */
 export interface DrawerState {
 	/** Whether the drawer is open. */
 	open: boolean
@@ -66,6 +71,14 @@ export interface DrawerState {
 	setOpen: (open: boolean) => void
 	/** Returns where the focus goes as the drawer closes: Menu, or nowhere when the frame closed it. */
 	finalFocus: () => HTMLElement | null | false
+	/** The id of the sidebar nav, which Menu names from 782px. */
+	sidebarId: string
+	/** Whether the reader hid the sidebar with Menu, kept for the page's life and read from 782px only. */
+	hidden: boolean
+	/** Hides the sidebar, or shows it again, moving it from 782px. */
+	setHidden: (hidden: boolean) => void
+	/** Whether a Menu press is moving the sidebar, until the window crosses 782px or the sidebar is drawn anew. */
+	moving: boolean
 }
 
 /** The drawer of the frame a part sits in, which a Frame.Root holds. */

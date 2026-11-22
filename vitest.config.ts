@@ -92,6 +92,7 @@ const SHOT_STYLE = [
 const ENGINE_TESTS = [
 	'test/browser/frame-bar.test.tsx',
 	'test/browser/frame-menu.test.tsx',
+	'test/browser/menu.test.tsx',
 	'test/browser/menu-head.test.tsx',
 	'test/browser/menu-rows.test.tsx',
 	'test/browser/menu-sections.test.tsx',
