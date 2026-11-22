@@ -39,6 +39,15 @@ Render `Frame.Sidebar` and then `Frame.Canvas` straight inside
 its areas out in a row from the start edge, which is the left in
 English, so the sidebar sits at the start.
 
+`Frame.Bar` adds the bar of WordPress's new admin across the top of
+the frame. Render it first, straight inside `Frame.Root`. The bar is
+`--godmin-bar-height` (64px) tall and paints no surface of its own,
+so the bar and the sidebar read as one surface. Its start is a 64px
+square, and its end sits at the window's end edge. The sidebar and
+the canvas sit in a row under it. The canvas sits flush under the bar
+and beside the sidebar, 8px from the window's end and bottom edges,
+and 8px from the start edge too in a frame with no sidebar.
+
 Below `EDGE_BREAKPOINT` (782px) the frame turns into a column. A
 top bar takes the place of the sidebar, above the canvas:
 
@@ -60,10 +69,12 @@ top bar takes the place of the sidebar, above the canvas:
 The canvas is a panel. Its margin is the space around it. Its gutter
 is the padding between its edge and the screen inside it.
 
-- The margin is `--godmin-canvas-margin` (16px). Beside the sidebar
-  the canvas has no margin on that side, because the sidebar menu
-  keeps its own space at that edge. With no sidebar on screen, as
-  under the top bar, the margin runs on all four sides.
+- In a frame with no bar, the margin is `--godmin-canvas-margin`
+  (16px). Beside the sidebar the canvas has no margin on that side,
+  because the sidebar menu keeps its own space at that edge. With no
+  sidebar on screen, as under the top bar, the margin runs on all four
+  sides. In a frame with a bar, [the frame](#the-frame) gives the
+  canvas's place.
 - The gutter at each side is `--godmin-canvas-gutter`, 24px, or 16px
   below `DENSE_BREAKPOINT` (640px).
 - The gutter above and below is `--godmin-canvas-gutter-block`, set to
@@ -136,11 +147,11 @@ adds or subtracts two of them, such as
 `calc(var(--wpds-dimension-gap-lg) + var(--wpds-dimension-gap-xs))`
 for a 20px gap.
 
-The frame's own sizes are plain pixels, not tokens. They are the
-sidebar width, the drawer width, the canvas margin, the side gutter
-and the top bar. The sidebar menu sets most of its spacing in plain
-pixels too. The first four sizes have custom properties of their own,
-which
+The frame's own sizes are plain pixels, not tokens. They are the bar
+height, the sidebar width, the drawer width, the canvas margin, the
+side gutter and the top bar. The sidebar menu sets most of its spacing
+in plain pixels too. The first five sizes have custom properties of
+their own, which
 [public custom properties](./custom-properties.md#public-custom-properties)
 lists.
 
