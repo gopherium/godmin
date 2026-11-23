@@ -70,10 +70,10 @@ test('sets the backdrop opacity @wordpress/ui fades its black backdrop to, so th
 	expect(backdrop).toContain('opacity:calc(var(--backdrop-opacity)*(1 - var(--drawer-swipe-progress)))')
 })
 
-/** The rules of Menu below 782px, where it fills the slot of the WordPress phone admin bar. */
-const PHONE_MENU = () => ruleOf('.godmin-layout__menu', blockOf('@media (max-width: 781px)'))
+/** The one rule of Menu and the places below 782px, where each fills a slot of the WordPress phone admin bar. */
+const PHONE_MENU = () => ruleOf('.godmin-layout__menu,\n\t\t.godmin-bar__button', blockOf('@media (max-width: 781px)'))
 
-test('keeps Menu the 52 by 46 box of the top bar below 782px, the slot of the WordPress phone admin bar', () => {
+test('keeps Menu and the places 52 by 46 below 782px in one rule, the slot of the WordPress phone admin bar', () => {
 	const menu = PHONE_MENU()
 
 	expect(menu).toMatch(/(?:^|\s)inline-size:\s*52px;/)
@@ -95,7 +95,7 @@ test('keeps no gap or end room in the top bar, since Menu stands alone in it wit
 	expect(bar).not.toMatch(/padding-inline/)
 })
 
-test('fits Menu to its slot below 782px with no padding and square corners, so the WPDS button fills it', () => {
+test('fits Menu and the places to their slots below 782px with no padding and square corners', () => {
 	const menu = PHONE_MENU()
 
 	expect(menu).toMatch(/--wp-ui-button-padding-block:\s*0px;/)
@@ -122,14 +122,14 @@ test('takes the square of Menu from the installed WPDS icon button, whose glyph 
 	expect(iconButton).toMatch(/__icon\{margin:-1px\}/)
 })
 
-test('leaves the colours of Menu to the WPDS minimal neutral button, with no state rule of its own', () => {
+test('leaves the colours of Menu at every width to the WPDS minimal neutral button, with no state rule', () => {
 	for (const menu of [ruleOf('.godmin-layout__menu'), PHONE_MENU()]) {
 		expect(menu).not.toMatch(/(?:^|\s)(?:color|background|border|cursor|display):/)
 	}
 	expect(base).not.toMatch(/\.godmin-layout__menu:/)
 })
 
-test('rings Menu inside its slot below 782px by the ring width, on any focus but a press as WPDS rings it', () => {
+test('rings Menu and the places inside their slots below 782px by the ring width, on any focus but a press', () => {
 	const menu = PHONE_MENU()
 
 	expect(menu).toMatch(/outline-offset:\s*calc\(-1 \* var\(--wpds-border-width-focus\)\);/)

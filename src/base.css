@@ -1757,12 +1757,26 @@ body {
 	/* Small viewport overrides live together at the end of the sheet, so they
 	   always win over the rules above them without extra specificity. */
 	@media (max-width: 781px) {
+		:root {
+			--godmin-bar-height: 46px;
+		}
+
 		.godmin-layout__canvas {
 			margin: 0;
 			border-radius: 0;
 		}
 
-		.godmin-layout__menu {
+		.godmin-bar__start {
+			inline-size: auto;
+		}
+
+		.godmin-bar__global {
+			gap: 0;
+			padding-inline: 0;
+		}
+
+		.godmin-layout__menu,
+		.godmin-bar__button {
 			--wp-ui-button-aspect-ratio: auto;
 			--wp-ui-button-padding-block: 0px;
 			inline-size: 52px;
