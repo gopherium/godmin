@@ -81,6 +81,16 @@ function boxOf(element: Element): number[] {
 	return [box.x, box.y, box.width, box.height]
 }
 
+/** Returns the colour a token resolves to inside the frame, where the tooltips are drawn. */
+function frameColour(property: 'color' | 'backgroundColor', token: string): string {
+	const probe = document.createElement('span')
+	probe.style[property] = `var(${token})`
+	document.querySelector('.godmin-layout')?.append(probe)
+	const value = getComputedStyle(probe)[property]
+	probe.remove()
+	return value
+}
+
 /** Returns the element at the middle of another element's box. */
 function atMiddleOf(element: Element): Element | null {
 	const box = element.getBoundingClientRect()
@@ -178,6 +188,40 @@ test('keeps the keyboard focus on the one Menu as the window narrows past 782px 
 	expect(button.matches(':focus-visible')).toBe(true)
 })
 
+test('reshapes Menu at once as the window crosses 782px, the slot below and the square from 782px', async () => {
+	await drawMenuFrame(1280)
+	const bar = document.querySelector('.godmin-bar') as HTMLElement
+
+	await page.viewport(781, 800)
+	await folded(true)
+
+	expect(bar.getAnimations({ subtree: true })).toEqual([])
+	expect(boxOf(menu())).toEqual([0, 0, 52, 46])
+
+	await page.viewport(782, 800)
+	await folded(false)
+
+	expect(bar.getAnimations({ subtree: true })).toEqual([])
+	expect(boxOf(menu())).toEqual([12, 12, 40, 40])
+})
+
+test('shows the tooltip of Menu under the 46px bar at 390px in the chrome colours, over the canvas', async () => {
+	await drawMenuFrame(390)
+
+	await userEvent.tab()
+
+	expect(document.activeElement).toBe(menu())
+	const tip = await screen.findByText('Menu', { selector: '.godmin-bar__tip' })
+	await expect
+		.poll(() => [tip.getBoundingClientRect().y, Math.round(tip.getBoundingClientRect().height)])
+		.toEqual([50, 25])
+	const box = tip.getBoundingClientRect()
+	expect(tip.contains(document.elementFromPoint(box.x + box.width / 2, box.bottom - 1))).toBe(true)
+	const style = getComputedStyle(tip)
+	expect(style.backgroundColor).toBe(frameColour('backgroundColor', '--wpds-color-background-surface-neutral-strong'))
+	expect(style.color).toBe(frameColour('color', '--wpds-color-foreground-content-neutral'))
+})
+
 test('tells a screen reader the sidebar shows at 1280 and the drawer is shut at 760, with no press', async () => {
 	await drawMenuFrame(1280)
 
@@ -223,6 +267,20 @@ test.each([
 
 	await expect.poll(() => screen.queryByRole('dialog')).toBeNull()
 	await expect.poll(() => document.activeElement).toBe(menu(APP_MENU))
+})
+
+test('shuts the drawer and opens nothing on a tap where Account shows under the dimmed page at 390px', async () => {
+	await drawBarAppAt('/posts', 390)
+	await openDrawerFromKeyboard()
+	const [x, y, width, height] = boxOf(screen.getByRole('button', { name: 'Account', hidden: true }))
+
+	await userEvent.click(screen.getByTestId('drawer-backdrop'), {
+		position: { x: x + width / 2, y: y + height / 2 },
+	})
+
+	await expect.poll(() => screen.queryByRole('dialog')).toBeNull()
+	expect(screen.queryByRole('menu')).toBeNull()
+	expect(screen.getByRole('button', { name: 'Account' }).getAttribute('aria-expanded')).toBe('false')
 })
 
 test('gives the focus back to nothing once a page picked in the drawer of a bar frame closes it', async () => {

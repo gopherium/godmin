@@ -11,8 +11,15 @@ const BAR_CANVAS = ':where(.godmin-layout--bar) .godmin-layout__canvas'
 /** The canvas of a frame with a bar and no sidebar beside the canvas. */
 const LONE_CANVAS = ':where(.godmin-layout--bar:not(:has(> .godmin-layout__sidebar))) .godmin-layout__canvas'
 
-test('names the bar height once on the root, 64px as the new admin draws its bar', () => {
+/** The rules of the stylesheet below 782px, where the bar takes its phone shape. */
+const SMALL = () => blockOf('@media (max-width: 781px)')
+
+test('names the bar height on the root, 64px as the new admin draws its bar from 782px', () => {
 	expect(ruleOf(':root')).toMatch(/--godmin-bar-height:\s*64px;/)
+})
+
+test('names the bar height 46px on the root below 782px, as WordPress draws its phone admin bar', () => {
+	expect(ruleOf(':root', SMALL())).toMatch(/--godmin-bar-height:\s*46px;/)
 })
 
 test('lays a frame with a bar out as a grid, the bar row over a row that holds the canvas alone', () => {
@@ -54,7 +61,7 @@ test('lets the frame surface show through the bar, with no fill, shadow, line or
 	expect(bar).not.toMatch(/background|box-shadow|border|z-index/)
 })
 
-test('holds the start of the bar in a square as tall as the bar, its content centred', () => {
+test('holds the start of the bar in a square as tall as the bar from 782px, its content centred', () => {
 	const start = ruleOf('.godmin-bar__start')
 
 	expect(start).toMatch(/display:\s*flex;/)
@@ -63,6 +70,13 @@ test('holds the start of the bar in a square as tall as the bar, its content cen
 	expect(start).toMatch(/justify-content:\s*center;/)
 	expect(start).toMatch(/inline-size:\s*var\(--godmin-bar-height\);/)
 	expect(start).toMatch(/block-size:\s*var\(--godmin-bar-height\);/)
+})
+
+test('lets the start of the bar hug Menu below 782px, so Menu fills its slot at the start edge', () => {
+	const start = ruleOf('.godmin-bar__start', SMALL())
+
+	expect(start).toMatch(/inline-size:\s*auto;/)
+	expect(start).not.toMatch(/block-size/)
 })
 
 test('lets the middle of the bar take the free room, so the end of the bar sits at the end edge', () => {
@@ -96,6 +110,13 @@ test('groups the places 4px apart, 12px in from each side and 8px after what com
 	expect(base).not.toContain('.godmin-bar__global::after')
 })
 
+test('sets the places in flush slots below 782px, with no gap and no end padding, Account at the end edge', () => {
+	const group = ruleOf('.godmin-bar__global', SMALL())
+
+	expect(group).toMatch(/(?:^|\s)gap:\s*0;/)
+	expect(group).toMatch(/padding-inline:\s*0;/)
+})
+
 test('squares every place as the WPDS icon button squares itself, its glyph 1px into the border', () => {
 	const button = ruleOf('.godmin-bar__button')
 
@@ -106,8 +127,22 @@ test('squares every place as the WPDS icon button squares itself, its glyph 1px 
 	expect(ruleOf('.godmin-bar__button > svg')).toMatch(/(?:^|\s)margin:\s*-1px;/)
 })
 
-test('leaves the colours and the ring of every place to the WPDS minimal neutral button', () => {
+test('fits every place below 782px to the 52 by 46 slot of Menu, square cornered and ringed inside it', () => {
+	const slot = ruleOf('.godmin-bar__button', SMALL())
+
+	expect(slot).toMatch(/--wp-ui-button-aspect-ratio:\s*auto;/)
+	expect(slot).toMatch(/--wp-ui-button-padding-block:\s*0px;/)
+	expect(slot).toMatch(/(?:^|\s)inline-size:\s*52px;/)
+	expect(slot).toMatch(/(?:^|\s)block-size:\s*46px;/)
+	expect(slot).toMatch(/border-radius:\s*0;/)
+	expect(slot).toMatch(/outline-offset:\s*calc\(-1 \* var\(--wpds-border-width-focus\)\);/)
+})
+
+test('leaves the colours of every place to the WPDS minimal neutral button, with no state rule of its own', () => {
 	expect(ruleOf('.godmin-bar__button')).not.toMatch(/(?:^|\s)(?:color|background|border|outline)[\w-]*:/)
+	expect(ruleOf('.godmin-bar__button', SMALL())).not.toMatch(
+		/(?:^|\s)(?:color|background|border|cursor|display|outline):/,
+	)
 	expect(base).not.toMatch(/\.godmin-bar__button:/)
 })
 

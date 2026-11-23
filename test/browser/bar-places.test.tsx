@@ -22,7 +22,7 @@ afterEach(() => {
 	document.documentElement.removeAttribute('dir')
 })
 
-/** Draws a frame whose bar holds New, Notifications and Account, at a width, with a picture when given. */
+/** Draws a frame whose bar holds Menu, New, Notifications and Account over a canvas holding one button, at a width. */
 async function drawPlacesAt(width: number, avatar?: string) {
 	await page.viewport(width, 800)
 	render(
@@ -48,7 +48,7 @@ async function drawPlacesAt(width: number, avatar?: string) {
 					<a href="#first">First row</a>
 				</Frame.Sidebar>
 				<Frame.Canvas>
-					<p>Screen</p>
+					<button type="button">Canvas action</button>
 				</Frame.Canvas>
 			</Frame.Root>
 		</AdminRoot>,
@@ -107,6 +107,113 @@ test.each([1920, 1280, 1024, 900, 782])(
 	},
 )
 
+/** Returns the box of the glyph or the picture a place shows. */
+function markOf(button: HTMLElement): number[] {
+	return boxOf(button.firstElementChild as Element)
+}
+
+test.each([781, 600, 390, 320])(
+	'sets New, Notifications and Account in flush 52 by 46 slots at the end edge of the 46px bar at %ipx',
+	async (width) => {
+		await drawPlacesAt(width)
+
+		await expect.poll(() => boxOf(place('Account'))).toEqual([width - 52, 0, 52, 46])
+		expect(boxOf(place('New'))).toEqual([width - 156, 0, 52, 46])
+		expect(boxOf(place('Notifications'))).toEqual([width - 104, 0, 52, 46])
+		expect(boxOf(place('Menu'))).toEqual([0, 0, 52, 46])
+		for (const name of ['New', 'Notifications', 'Account']) {
+			expect(markOf(place(name)), name).toEqual([boxOf(place(name))[0] + 14, 11, 24, 24])
+		}
+		expect(boxOf(place('New'))[0] - 52, 'the empty room between Menu and New').toBe(width - 208)
+	},
+)
+
+test('mirrors the 46px bar on a right to left page at 390px, Menu at the right edge and Account at x 0', async () => {
+	document.documentElement.dir = 'rtl'
+	await drawPlacesAt(390)
+
+	await expect.poll(() => boxOf(place('Menu'))).toEqual([338, 0, 52, 46])
+	expect(['Account', 'Notifications', 'New'].map((name) => boxOf(place(name)).slice(0, 2))).toEqual([
+		[0, 0],
+		[52, 0],
+		[104, 0],
+	])
+})
+
+test('fits the 46px bar in a 320px window with no sideways scroll, each slot ending at the next', async () => {
+	await drawPlacesAt(320)
+
+	await expect.poll(() => boxOf(place('Account'))[0]).toBe(268)
+	expect([document.documentElement.scrollWidth, document.documentElement.clientWidth]).toEqual([320, 320])
+	const slots = ['New', 'Notifications', 'Account'].map((name) => place(name).getBoundingClientRect())
+	expect(slots.map((slot) => slot.right)).toEqual([216, 268, 320])
+	expect(slots.slice(1).map((slot) => slot.x)).toEqual([216, 268])
+})
+
+test('rings Menu and each place inside its slot at 390px in Tab order, then Tab moves on to the canvas', async () => {
+	await drawPlacesAt(390)
+	await expect.poll(() => boxOf(place('Menu'))).toEqual([0, 0, 52, 46])
+
+	for (const name of ['Menu', 'New', 'Notifications', 'Account']) {
+		await userEvent.tab()
+
+		expect(document.activeElement, name).toBe(place(name))
+		const style = getComputedStyle(place(name))
+		expect([style.outlineStyle, style.outlineWidth, style.outlineOffset], name).toEqual(['solid', '2px', '-2px'])
+	}
+	await userEvent.tab()
+	expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Canvas action' }))
+})
+
+test('fills the whole square slot of a place at 390px on focus, clear at rest, with square corners', async () => {
+	await drawPlacesAt(390)
+	await commands.reduceMotion(true)
+	await userEvent.tab()
+
+	const active = frameColour('backgroundColor', '--wpds-color-background-interactive-neutral-weak-active')
+	for (const name of ['New', 'Notifications', 'Account']) {
+		const style = getComputedStyle(place(name))
+		const corners = [style.borderTopLeftRadius, style.borderTopRightRadius]
+		corners.push(style.borderBottomLeftRadius, style.borderBottomRightRadius)
+		expect(corners, name).toEqual(['0px', '0px', '0px', '0px'])
+		expect(style.backgroundColor, name).toBe('rgba(0, 0, 0, 0)')
+
+		await userEvent.tab()
+
+		expect(document.activeElement, name).toBe(place(name))
+		await expect.poll(() => getComputedStyle(place(name)).backgroundColor, { message: name }).toBe(active)
+	}
+})
+
+/** The places whose popups open on a phone, each with the role of its popup, a window width and a direction. */
+const PHONE_POPUPS = [
+	['New', 'menu', 320, 'ltr'],
+	['New', 'menu', 390, 'rtl'],
+	['Notifications', 'dialog', 320, 'ltr'],
+	['Notifications', 'dialog', 320, 'rtl'],
+	['Notifications', 'dialog', 390, 'ltr'],
+	['Account', 'menu', 320, 'rtl'],
+	['Account', 'menu', 390, 'ltr'],
+	['Account', 'menu', 390, 'rtl'],
+] as const
+
+test.each(PHONE_POPUPS)(
+	'opens the popup of %s, a %s, 8px under its slot at y 54 and inside a %ipx window, %s',
+	async (name, role, width, dir) => {
+		document.documentElement.dir = dir
+		await drawPlacesAt(width)
+		await commands.reduceMotion(true)
+
+		await userEvent.click(place(name))
+
+		const popup = await screen.findByRole(role)
+		await expect.poll(() => boxOf(popup)[1]).toBe(54)
+		const [x, , popupWidth] = boxOf(popup)
+		expect(x).toBeGreaterThanOrEqual(0)
+		expect(x + popupWidth).toBeLessThanOrEqual(document.documentElement.clientWidth)
+	},
+)
+
 test('spans the group of places 152px from x 1128 and the end of the bar 172px from x 1108 at 1280px', async () => {
 	await drawPlacesAt(1280)
 
@@ -160,19 +267,23 @@ test('shows the two initials of the reader in Account when there is no picture',
 	expect(place('Account').querySelector('img')).toBeNull()
 })
 
-test('keeps an open Account menu open as the window crosses 782px both ways', async () => {
-	await drawPlacesAt(1280)
+test('keeps an open Account menu open as the window crosses 782px both ways, 8px under its place', async () => {
+	await drawPlacesAt(782)
+	await commands.reduceMotion(true)
 	await userEvent.click(place('Account'))
 	const menu = await screen.findByRole('menu')
+	await expect.poll(() => boxOf(menu)[1]).toBe(60)
 
 	await page.viewport(781, 800)
 	await folded(true)
 
+	await expect.poll(() => boxOf(menu)[1]).toBe(54)
 	expectStillOpen(menu)
 
 	await page.viewport(782, 800)
 	await folded(false)
 
+	await expect.poll(() => boxOf(menu)[1]).toBe(60)
 	expectStillOpen(menu)
 })
 
