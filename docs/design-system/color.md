@@ -13,9 +13,9 @@ godmin does not pick a color for each part of the screen. It picks three seed co
 | Canvas | `canvasColor` on `Frame.Root` | `{ background: '#fcfcfc' }` |
 | Accent | `color` on `AdminRoot` | `{ primary: '#3858e9' }` |
 
-- The chrome is the part of the frame around the canvas: the sidebar, or on a small screen the top bar and the drawer its menu button opens. Its dark seed is godmin's own.
+- The chrome is the part of the frame around the canvas: [the bar](./admin-bar.md) across the top, the sidebar, and the drawer that the Menu button opens on a small screen. Its dark seed is godmin's own. A frame with no bar shows a top bar on a small screen instead of the bar.
 - The canvas is the panel that shows the current screen. Its seed is the design system's default background.
-- The accent is the design system's own blue. It paints the brand tokens, such as `--wpds-color-foreground-interactive-brand`. It also paints the focus ring, `--wpds-color-stroke-focus`. The focus ring is the outline that shows which control has keyboard focus.
+- The accent is the design system's own blue. It paints the brand tokens, such as `--wpds-color-foreground-interactive-brand`. So it also paints the text of a sidebar row under the pointer, on focus and on the current page. It paints the focus ring too, `--wpds-color-stroke-focus`. The focus ring is the outline that shows which control has keyboard focus.
 
 Each prop takes the color object of the theme provider, with a `background`, a `primary` or both. A seed must be fully opaque, such as a hex value. The theme provider throws an error on a see-through one.
 
@@ -27,26 +27,28 @@ A product changes colors through these three props only. [Coloring the regions](
 
 ## Which token paints each part
 
-The [frame](./layout.md#the-frame) sets two themes. A theme is the set of token values that its seeds give. The chrome theme covers the whole frame. The canvas theme covers the canvas inside it. So one token can be dark in the sidebar and light on the canvas. The drawer opens inside the frame, so it keeps the chrome theme. The page body under the frame reads the theme of `AdminRoot`.
+The [frame](./layout.md#the-frame) sets two themes. A theme is the set of token values that its seeds give. The chrome theme covers the whole frame. The canvas theme covers the canvas inside it. So one token can be dark in the bar and the sidebar and light on the canvas. The drawer opens inside the frame, so it keeps the chrome theme. The page body under the frame reads the theme of `AdminRoot`.
 
 | Part | Token |
 | --- | --- |
 | Page body | `--wpds-color-background-surface-neutral` |
-| Sidebar, top bar and drawer | `--wpds-color-background-surface-neutral-weak` |
+| The bar, the title box behind its trail, the sidebar and the drawer | `--wpds-color-background-surface-neutral-weak` |
 | Canvas | `--wpds-color-background-surface-neutral` |
 | Text | `--wpds-color-foreground-content-neutral` |
-| Muted text, such as the `footerNote` line of the sidebar | `--wpds-color-foreground-content-neutral-weak` |
-| Identity block of the menu | The app name in `--wpds-color-foreground-content-neutral`, the host under it in `--wpds-color-foreground-content-neutral-weak` |
+| Muted text, such as the slash between the links in the title box | `--wpds-color-foreground-content-neutral-weak` |
+| Identity block of the menu | The app name in `--wpds-color-foreground-content-neutral`, the address under it in `--wpds-color-foreground-content-neutral-weak` |
 | Label of a menu section | `--wpds-color-foreground-content-neutral-weak`, bold |
-| Line between parts, such as above the sidebar footer | `--wpds-color-stroke-surface-neutral` |
+| Line around a part, such as the border of the title box | `--wpds-color-stroke-surface-neutral` |
 | Lighter line, such as under the page tabs or between the rows of a `godmin-table` | `--wpds-color-stroke-surface-neutral-weak` |
 | The open part of a row that opens under a `godmin-table` row, `godmin-table__detail-body` | `--wpds-color-background-surface-neutral-strong`, inside a `--wpds-color-stroke-surface-neutral` line, its text in `--wpds-color-foreground-content-neutral` |
 | Sidebar row | `--wpds-color-foreground-interactive-neutral`, and `--wpds-color-foreground-interactive-brand-active` under the pointer or with focus, with no fill |
 | Current sidebar row | `--wpds-color-foreground-interactive-brand-active`, bold, with no fill |
-| Menu, the menu button of the top bar | A WPDS minimal neutral button: `--wpds-color-foreground-interactive-neutral` on `--wpds-color-background-interactive-neutral-weak`, which is clear, and `--wpds-color-foreground-interactive-neutral-active` on `--wpds-color-background-interactive-neutral-weak-active` under the pointer, while pressed and with any focus |
-| Tooltip of Menu | `--wpds-color-foreground-content-neutral` on `--wpds-color-background-surface-neutral-strong`, read in the chrome theme |
+| Menu and the places, New, Notifications and Account | Each a WPDS minimal neutral button: `--wpds-color-foreground-interactive-neutral` on `--wpds-color-background-interactive-neutral-weak`, which is clear, and `--wpds-color-foreground-interactive-neutral-active` on `--wpds-color-background-interactive-neutral-weak-active` under the pointer, while pressed and with any focus |
+| The bar's tooltips, on Menu, New and Notifications | `--wpds-color-foreground-content-neutral` on `--wpds-color-background-surface-neutral-strong`, read in the chrome theme |
 | Focus ring | `--wpds-color-stroke-focus` |
 | Count pill | a `--wpds-color-foreground-interactive-neutral-strong` digit on `--wpds-color-background-thumb-brand` |
+
+Menu is the button at the start of the bar. The title box sits in the middle of the bar. It holds the trail, a row of links to the screens above the current one, then the current screen's title. The places are the buttons at the end of the bar. [The admin bar](./admin-bar.md) gives each part.
 
 The count pill is the small number beside a sidebar row, as [a count beside a row](../framing-an-application.md#a-count-beside-a-row) shows. Page tabs and the `godmin-table` paint with design tokens too. [PageTabs](../screens.md#pagetabs) and [Stylesheet helpers](../screens.md#stylesheet-helpers) describe how they look.
 
