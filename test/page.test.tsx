@@ -11,11 +11,12 @@ import { afterEach, expect, test, vi } from 'vitest'
 import { Frame } from '../src/frame.js'
 import spanish from '../src/list-chrome/es-ES.js'
 import { LoadingScreen } from '../src/loading.js'
+import { NavigationScreen } from '../src/navigation-screen.js'
 import { PageBreadcrumb, PageBreadcrumbs } from '../src/page-breadcrumbs.js'
 import { ErrorNotice, LoadMore, Page, PageTitle, SectionTitle } from '../src/page.js'
 import { ScreenTitleContext, createScreenTitles } from '../src/screen-title.js'
 import type { ScreenTitles } from '../src/screen-title.js'
-import { installTestEnvironment, renderAdmin, setViewport } from '../src/testing.js'
+import { installTestEnvironment, renderAdmin, setViewport, textClasses } from '../src/testing.js'
 
 installTestEnvironment()
 
@@ -978,18 +979,91 @@ test('mounts the actions of the next screen once as the frame moves to it, never
 	expect(pageHeader()).toBeNull()
 })
 
-test('keeps the header of an outer Page in the page while the inner Page names the screen in the box', () => {
-	renderAdmin(
+test('draws the sections of the next screen at h2 from its first commit as a frame with a bar moves to it', () => {
+	const seen: string[] = []
+	/**
+	 * Notes the element the section of its screen is drawn as once it first mounts, and moves the focus to it.
+	 * @returns Nothing.
+	 */
+	function SectionProbe() {
+		useLayoutEffect(() => {
+			const section = document.getElementById('next-section') as HTMLElement
+			seen.push(section.tagName)
+			section.focus()
+		}, [])
+		return null
+	}
+	const drawn = renderAdmin(
 		inBarFrame(
-			<Page title="Settings">
-				<Page title="General">fields</Page>
+			<Page key="contacts" title="Contacts">
+				body
 			</Page>,
 		),
 	)
 
-	expect(within(titleBox() as HTMLElement).getByRole('heading').textContent).toBe('General')
-	expect(within(pageHeader() as HTMLElement).getByRole('heading').textContent).toBe('Settings')
+	drawn.rerender(
+		inBarFrame(
+			<Page key="tasks" title="Tasks" headingLevel={2}>
+				<SectionTitle id="next-section" tabIndex={-1}>
+					Today
+				</SectionTitle>
+				<SectionProbe />
+			</Page>,
+		),
+	)
+
+	expect(seen).toEqual(['H2'])
+	expect(document.activeElement).toBe(screen.getByRole('heading', { level: 2, name: 'Today' }))
+})
+
+/**
+ * Returns every heading of the page in document order, as its element name and its text.
+ * @returns The element name and the text of each heading.
+ */
+function outline(): string[][] {
+	return [...document.querySelectorAll('h1, h2, h3, h4, h5, h6')].map((heading) => [
+		heading.tagName,
+		heading.textContent ?? '',
+	])
+}
+
+/** An outer Page with a section of its own, around an inner Page that names the screen. */
+const NESTED_PAGES = (
+	<Page title="Settings">
+		<SectionTitle>Account</SectionTitle>
+		<Page title="General" headingLevel={2}>
+			<SectionTitle>Fields</SectionTitle>
+		</Page>
+	</Page>
+)
+
+test('keeps the header of an outer Page in the page while the inner Page names the screen in the box', () => {
+	renderAdmin(inBarFrame(NESTED_PAGES))
+
+	expect(within(titleBox() as HTMLElement).getByRole('heading', { level: 1 }).textContent).toBe('General')
+	expect(within(pageHeader() as HTMLElement).getByRole('heading', { level: 2 }).textContent).toBe('Settings')
 	expect(document.querySelectorAll('.godmin-page__header')).toHaveLength(1)
+	expect(outline()).toEqual([
+		['H1', 'General'],
+		['H2', 'Settings'],
+		['H3', 'Account'],
+		['H2', 'Fields'],
+	])
+})
+
+test('titles an outer Page with an h2 below 782px in a frame with a bar, the inner Page keeping the one h1', () => {
+	setViewport({ width: 781 })
+	renderAdmin(inBarFrame(NESTED_PAGES))
+
+	const [outer, inner] = document.querySelectorAll('.godmin-page__header')
+	expect(within(outer as HTMLElement).getAllByRole('heading')[0].tagName).toBe('H2')
+	expect(within(inner as HTMLElement).getByRole('heading', { level: 1 }).textContent).toBe('General')
+	expect(outline()).toEqual([
+		['H2', 'Settings'],
+		['H3', 'Account'],
+		['H1', 'General'],
+		['H2', 'Fields'],
+	])
 })
 
 test('sets the subtitle as the first line of a Page that names the screen in the box, before its tabs', () => {
@@ -1039,6 +1113,166 @@ test.each([
 	const header = document.querySelector('.godmin-page__header') as HTMLElement
 	expect(within(header).getByRole('heading', { level: 1 }).textContent).toBe('Contacts')
 	expect(document.querySelector('.godmin-bar__box')).toBeNull()
+})
+
+/** A Page that asks for a level 2 title, with sections in its body and its aside. */
+const LEVEL_TWO_REPORTS = (
+	<Page title="Reports" headingLevel={2} aside={<SectionTitle>Details</SectionTitle>}>
+		<SectionTitle>Overview</SectionTitle>
+		<SectionTitle level={3}>Sub fields</SectionTitle>
+	</Page>
+)
+
+test.each([
+	{ width: 1280, where: 'in the box', holder: titleBox },
+	{ width: 781, where: 'in the page header', holder: pageHeader },
+])('makes the title of the screen the h1 $where in a frame with a bar, whatever headingLevel says', (row) => {
+	setViewport({ width: row.width })
+	renderAdmin(inBarFrame(LEVEL_TWO_REPORTS))
+
+	expect(within(row.holder() as HTMLElement).getByRole('heading', { level: 1, name: 'Reports' })).not.toBeNull()
+	expect(outline()).toEqual([
+		['H1', 'Reports'],
+		['H2', 'Overview'],
+		['H3', 'Sub fields'],
+		['H2', 'Details'],
+	])
+	expect([...screen.getByText('Overview').classList]).toEqual(expect.arrayContaining(textClasses('heading-lg')))
+	expect([...screen.getByText('Sub fields').classList]).toEqual(expect.arrayContaining(textClasses('heading-md')))
+})
+
+test.each([
+	{ where: 'in a frame with no bar at 1280px', width: 1280, tree: inBarFrame(LEVEL_TWO_REPORTS, false) },
+	{ where: 'in a frame with no bar at 781px', width: 781, tree: inBarFrame(LEVEL_TWO_REPORTS, false) },
+	{ where: 'outside any frame', width: 1280, tree: LEVEL_TWO_REPORTS },
+])('keeps the levels headingLevel asks for $where', ({ width, tree }) => {
+	setViewport({ width })
+	renderAdmin(tree)
+
+	expect(outline()).toEqual([
+		['H2', 'Reports'],
+		['H3', 'Overview'],
+		['H4', 'Sub fields'],
+		['H3', 'Details'],
+	])
+})
+
+test.each([1280, 781])('keeps the level a PageTitle asks for in a frame with no bar at %ipx, in place', (width) => {
+	setViewport({ width })
+	renderAdmin(
+		inBarFrame(
+			<>
+				<PageTitle level={2}>Maria Perez</PageTitle>
+				<Page title="Contacts">
+					<PageTitle>Inner</PageTitle>
+				</Page>
+			</>,
+			false,
+		),
+	)
+
+	expect(outline()).toEqual([
+		['H2', 'Maria Perez'],
+		['H1', 'Contacts'],
+		['H1', 'Inner'],
+	])
+})
+
+test('makes a PageTitle outside any Page the h1 in the box from 782px, whatever its level says', () => {
+	renderAdmin(
+		inBarFrame(
+			<div className="acme-thread__header">
+				<PageTitle level={2}>Maria Perez</PageTitle>
+			</div>,
+		),
+	)
+
+	expect(outline()).toEqual([['H1', 'Maria Perez']])
+	expect(within(titleBox() as HTMLElement).getByRole('heading', { level: 1, name: 'Maria Perez' })).not.toBeNull()
+	expect(document.querySelector('.acme-thread__header')?.childNodes).toHaveLength(0)
+})
+
+test('makes a PageTitle outside any Page the h1 in place below 782px, at its own size, whatever its level says', () => {
+	setViewport({ width: 781 })
+	renderAdmin(
+		inBarFrame(
+			<div className="acme-thread__header">
+				<PageTitle level={2} variant="heading-md">
+					Maria Perez
+				</PageTitle>
+			</div>,
+		),
+	)
+
+	const title = within(document.querySelector('.acme-thread__header') as HTMLElement).getByRole('heading', {
+		level: 1,
+		name: 'Maria Perez',
+	})
+	expect([...title.classList]).toEqual(expect.arrayContaining(textClasses('heading-md')))
+	expect(titleBox()).toBeNull()
+	expect(screen.queryByRole('heading', { level: 2 })).toBeNull()
+})
+
+test('makes a PageTitle whose child is not text the h1 in place in a frame with a bar, naming no box', () => {
+	renderAdmin(
+		inBarFrame(
+			<PageTitle level={2}>
+				<span>Contacts</span>
+			</PageTitle>,
+		),
+	)
+
+	expect(outline()).toEqual([['H1', 'Contacts']])
+	expect(titleBox()).toBeNull()
+})
+
+test('draws a PageTitle inside a Page as an h2 in a frame with a bar, the Page title the one h1', () => {
+	renderAdmin(
+		inBarFrame(
+			<Page title="Contacts">
+				<PageTitle>Inner</PageTitle>
+			</Page>,
+		),
+	)
+
+	expect(within(titleBox() as HTMLElement).getByRole('heading', { level: 1, name: 'Contacts' })).not.toBeNull()
+	expect(screen.getByRole('heading', { level: 2, name: 'Inner' }).closest('.godmin-layout__canvas')).not.toBeNull()
+	expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+})
+
+test.each([
+	{
+		width: 1280,
+		where: 'in the box at 1280px, beside the h1 of the sub menu',
+		holder: titleBox,
+		titles: ['General', 'Settings'],
+	},
+	{
+		width: 781,
+		where: 'alone in the page header at 781px, the drawer shut',
+		holder: pageHeader,
+		titles: ['General'],
+	},
+])('makes the title of a screen beside a sub menu the h1 $where', ({ width, holder, titles }) => {
+	setViewport({ width })
+	renderAdmin(
+		<Frame.Root>
+			<Frame.Bar />
+			<Frame.Sidebar>
+				<NavigationScreen title="Settings">
+					<p>Rows</p>
+				</NavigationScreen>
+			</Frame.Sidebar>
+			<Frame.Canvas>
+				<Page title="General" headingLevel={2}>
+					Fields
+				</Page>
+			</Frame.Canvas>
+		</Frame.Root>,
+	)
+
+	expect(within(holder() as HTMLElement).getByRole('heading', { level: 1, name: 'General' })).not.toBeNull()
+	expect(screen.getAllByRole('heading', { level: 1 }).map((heading) => heading.textContent)).toEqual(titles)
 })
 
 test('leaves the middle of the bar empty on a screen that draws no Page and no PageTitle', () => {
