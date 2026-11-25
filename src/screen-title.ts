@@ -80,19 +80,51 @@ export function createScreenTitles(): ScreenTitles {
 }
 
 /**
+ * Listens to the titles of no frame, for a part drawn outside any frame.
+ * @returns The function that stops listening, which has nothing to stop.
+ */
+function hearNothing(): () => void {
+	return () => {}
+}
+
+/**
+ * Returns whether a report is the deepest the frame holds.
+ * @param titles - The titles of the frame, undefined outside any frame.
+ * @param title - The title the part reports, undefined for a part that reports none.
+ * @param held - The report the part made, undefined until it is made.
+ * @returns False with no frame or no title, undefined until the report is made, then whether it is the deepest.
+ */
+function answerOf(
+	titles: ScreenTitles | undefined,
+	title: string | undefined,
+	held: TitleReport | undefined,
+): boolean | undefined {
+	if (titles === undefined || title === undefined) {
+		return false
+	}
+	return held === undefined ? undefined : titles.deepest() === held
+}
+
+/**
  * Reports a screen title to the frame around it while the screen is mounted.
  * @param title - The title, undefined for a screen that reports none.
  * @param depth - How many Pages hold the one that reports.
  * @param waiting - Whether the title only names the kind of record while the record loads.
+ * @returns Undefined until its report is made, then whether its report is the deepest, false with none.
  */
-export function useReportTitle(title: string | undefined, depth: number, waiting: boolean): void {
+export function useReportTitle(title: string | undefined, depth: number, waiting: boolean): boolean | undefined {
 	const titles = useContext(ScreenTitleContext)
+	const [held, setHeld] = useState<TitleReport>()
 	useLayoutEffect(() => {
 		if (titles === undefined || title === undefined) {
+			setHeld(undefined)
 			return
 		}
-		return titles.report({ title, depth, waiting })
+		const report = { title, depth, waiting }
+		setHeld(report)
+		return titles.report(report)
 	}, [titles, title, depth, waiting])
+	return useSyncExternalStore(titles?.subscribe ?? hearNothing, () => answerOf(titles, title, held))
 }
 
 /**
