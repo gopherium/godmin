@@ -1,23 +1,26 @@
 ---
 title: Motion
-description: The sidebar slide, the phone drawer, the toast motion, the fade of a loading screen and a table row that opens in a godmin admin, the design tokens that time them, and what changes when a reader asks for less motion.
+description: The sidebar slide, the phone drawer, hiding the menu, the toast motion, the fade of a loading screen and a table row that opens in a godmin admin, the design tokens that time them, and what changes when a reader asks for less motion.
 ---
 
 godmin's own motion is short and small. The sidebar slides a new
 menu screen in, and the drawer on a small screen slides in and out.
-Toasts grow in and fade, and the toasts around them slide along. A
-loading screen that fills the canvas or stands outside the frame
-waits a moment, then fades in. A row that opens under a table row
-grows and fades, and the chevron of its label turns, as
-[rows that open](#rows-that-open) gives. godmin's stylesheet animates
-nothing else. Besides the drawer and that row, only the shade and the
-focus ring of a page tab fade, over 0.1s. Every other hover and focus
-look changes at once.
+On a wide window, the Menu button of the admin bar slides the sidebar
+out of sight and back. Toasts grow in and fade, and the toasts around
+them slide along. A loading screen that fills the canvas or stands
+outside the frame waits a moment, then fades in. A row that opens
+under a table row grows and fades, and the chevron of its label turns,
+as [rows that open](#rows-that-open) gives. godmin's stylesheet
+animates nothing else. Besides the drawer, the menu as it hides and
+that row, only the shade and the focus ring of a page tab fade, over
+0.1s. Every other hover and focus look changes at once.
 
-godmin times the drawer itself, as
-[the drawer](./frame.md#the-drawer) on the frame page gives. Other
-parts that WordPress packages draw keep the motion those packages
-give them, such as the spinners and the pulse of a list that loads.
+godmin times the drawer and hiding the menu itself, as
+[the drawer](./frame.md#the-drawer) on the frame page and
+[hiding the menu](./admin-bar.md#hiding-the-menu) on the admin bar
+page give. Other parts that WordPress packages draw keep the motion
+those packages give them, such as the spinners, the pulse of a list
+that loads and the short color change of a `@wordpress/ui` button.
 The dialogs move as [motion](./dialogs.md#motion) on the dialogs page
 says.
 
@@ -26,20 +29,21 @@ says.
 A design token is a value the WordPress Design System names, written
 as a CSS custom property. A custom property is a CSS variable. A
 duration is how long an animation takes. An easing is the curve its
-speed follows from start to end. godmin times its motion with four
+speed follows from start to end. godmin times its motion with five
 design tokens:
 
 | Token | Value | What it times |
 | --- | --- | --- |
 | `--wpds-motion-duration-lg` | 300ms | Toast motion, see [Motion](./toasts.md#motion) |
-| `--wpds-motion-duration-md` | 200ms | The phone drawer, see [The drawer](./frame.md#the-drawer) |
+| `--wpds-motion-duration-md` | 200ms | The phone drawer and hiding the menu, see [The drawer](./frame.md#the-drawer) and [Hiding the menu](./admin-bar.md#hiding-the-menu) |
 | `--wpds-motion-duration-sm` | 100ms | Toast motion, see [Motion](./toasts.md#motion) |
 | `--wpds-motion-duration-xs` | 50ms | Toast motion, see [Motion](./toasts.md#motion) |
+| `--wpds-motion-easing-balanced` | `cubic-bezier(0.4, 0, 0.2, 1)` | Hiding the menu, see [Hiding the menu](./admin-bar.md#hiding-the-menu) |
 
 Some values have no token: the sidebar slide, the curve of the
-drawer, the wait and the fade of a loading screen, the motion of a
-row that opens, and the rest of the toast motion. The sections
-below cover them.
+drawer, the curve of the menu's fade as it hides, the wait and the
+fade of a loading screen, the motion of a row that opens, and the rest
+of the toast motion. The sections below cover them.
 
 ## The sidebar slide
 
@@ -62,6 +66,16 @@ the start edge and back out, and its backdrop fades with it. A swipe
 ends as fast as the finger let go.
 [The drawer](./frame.md#the-drawer) on the frame page gives its time
 and its curve.
+
+## Hiding the menu
+
+On a wide window, the Menu button at the start of the admin bar hides
+the sidebar and shows it again. A hide slides the sidebar toward the
+start edge as it fades out. A show slides it back. The start of the
+canvas moves with it.
+[Hiding the menu](./admin-bar.md#hiding-the-menu) on the admin bar
+page gives how far it moves, how long it takes, its curves and when
+it plays.
 
 ## Toasts
 
@@ -110,7 +124,7 @@ gone.
 
 A reader can ask their system for less motion. The browser then
 reports `prefers-reduced-motion: reduce` to CSS, and godmin changes
-six things:
+seven things:
 
 - A loading screen that fills the canvas or stands outside the frame
   shows at once when its wait ends, with no fade. Its wait stays, so
@@ -127,8 +141,12 @@ six things:
 - A row that opens under a table row opens and closes at once, and the
   chevron of its label turns at once, as
   [rows that open](#rows-that-open) says.
+- Hiding and showing the menu happen at once. The start of the canvas
+  moves with them in one step.
 
 [Reduced motion](./frame.md#reduced-motion) on the frame page says
-what the frame does. Loading keeps its spinners turning, and a list
+what the frame does.
+[Reduced motion](./admin-bar.md#reduced-motion) on the admin bar page
+says what the bar does. Loading keeps its spinners turning, and a list
 holds its old rows still. [Reduced motion](./loading.md#reduced-motion) on the loading
 page says what loading does.

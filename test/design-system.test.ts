@@ -392,6 +392,20 @@ const BACKDROP_SWIPING = "[role='presentation'][data-swiping]:has(+ * > .godmin-
 
 /** Each frame value the frame page gives. */
 const FRAME: ValueTable = { page: 'frame.md', values: valuesOf([
+	['.godmin-sidebar__identity', 'padding', 'The menu', 'The block is padded'],
+	['.godmin-sidebar__identity', 'gap', 'The menu', 'The block is padded'],
+	['.godmin-sidebar__name', 'font-weight', 'The menu', 'The app name takes'],
+	['.godmin-sidebar__address', 'color', 'The menu', 'The host takes'],
+	['.godmin-navigation__root', 'padding-block-start', 'The menu', 'On the root screen'],
+	['.godmin-navigation-group__label', 'color', 'The menu', "A group's label"],
+	['.godmin-navigation-group__label', 'font-weight', 'The menu', "A group's label"],
+	['.godmin-navigation-group__label', 'margin-block-end', 'The menu', "A group's label"],
+	['.godmin-navigation-item', 'min-height', 'The menu', 'at least 32px tall'],
+	['.godmin-navigation-item', 'margin-block-end', 'The menu', 'at least 32px tall'],
+	['.godmin-navigation-item', 'color', 'The menu', 'at rest'],
+	['.godmin-navigation-item:is(:hover, :focus)', 'color', 'The menu', 'at rest'],
+	[".godmin-navigation-item[aria-current='page']", 'font-weight', 'The menu', 'The current row takes'],
+	['.godmin-navigation-item__icon', 'inline-size', 'The menu', "A row's 24px icon"],
 	[':root', '--godmin-navigation-slide-distance', 'The sidebar slide', 'to one side'],
 	[':root', '--godmin-navigation-slide-duration', 'The sidebar slide', 'curve'],
 	['.godmin-navigation__screen-wrapper', 'animation-timing-function', 'The sidebar slide', 'curve'],
@@ -400,6 +414,62 @@ const FRAME: ValueTable = { page: 'frame.md', values: valuesOf([
 	['.godmin-layout__drawer[data-ending-style]', 'transition-duration', 'The drawer', 'lets go'],
 	[BACKDROP_SWIPING, 'transition-duration', 'The drawer', 'drags'],
 	['.godmin-layout', 'height', 'The frame on a phone', 'the browser leaves'],
+]) }
+
+/** The rule that times the sidebar while a press of Menu hides or shows it. */
+const MENU_MOVING = '.godmin-layout--menu-moving > .godmin-layout__sidebar'
+
+/** The rule that times the sidebar while a press of Menu hides it. */
+const MENU_HIDING = '.godmin-layout--menu-moving > .godmin-layout__sidebar--hidden'
+
+/** The rule that moves the start of the canvas while a press of Menu hides or shows the sidebar. */
+const CANVAS_MOVING = ':where(.godmin-layout--menu-moving) .godmin-layout__canvas'
+
+/** The rule that keeps the canvas off the start edge in a frame with a bar and no sidebar. */
+const CANVAS_ALONE = ':where(.godmin-layout--bar:not(:has(> .godmin-layout__sidebar))) .godmin-layout__canvas'
+
+/** The trail of the screen inside the title box. */
+const BOX_TRAIL = '.godmin-bar__box > .godmin-page__breadcrumbs'
+
+/** The rule that gives the bar its height below `EDGE_BREAKPOINT`, from the block that opens it. */
+const PHONE_BAR = '@media (max-width: 781px) {\n\t\t:root'
+
+/** The rule that gives Menu and each place their slot in the bar below `EDGE_BREAKPOINT`. */
+const PHONE_SLOT = '.godmin-layout__menu,\n\t\t.godmin-bar__button'
+
+/** Each admin bar value the admin bar page gives. */
+const ADMIN_BAR: ValueTable = { page: 'admin-bar.md', values: valuesOf([
+	[':root', '--godmin-bar-height', 'The bar', 'From 782px up the bar'],
+	[MENU_MOVING, 'transition-duration', 'Hiding the menu', 'A hide moves'],
+	[MENU_MOVING, 'transition-timing-function', 'Hiding the menu', 'A hide moves'],
+	[MENU_HIDING, 'transition-timing-function', 'Hiding the menu', 'A hide moves'],
+	[MENU_HIDING, 'transition-delay', 'Hiding the menu', 'A hide moves'],
+	['.godmin-layout--bar > .godmin-layout__sidebar--hidden', 'transform', 'Hiding the menu', 'A hide moves'],
+	[CANVAS_MOVING, 'transition', 'Hiding the menu', 'The canvas start moves'],
+	[':root', '--godmin-bar-box-width', 'The title box', 'The box is'],
+	['.godmin-bar__box', 'block-size', 'The title box', 'tall, 12px'],
+	['.godmin-bar__box', 'border', 'The title box', 'Its border'],
+	['.godmin-bar__box', 'border-radius', 'The title box', 'Its corners'],
+	['.godmin-bar__box', 'padding-inline', 'The title box', 'at its start and'],
+	['.godmin-bar__box', 'gap', 'The title box', 'three columns'],
+	['.godmin-bar__box', 'background', 'The title box', 'Behind it'],
+	[`${BOX_TRAIL} :is(a, .godmin-page__separator)`, 'font-size', 'The title box', 'Its links and slashes'],
+	[`${BOX_TRAIL} :is(a, .godmin-page__separator)`, 'font-weight', 'The title box', 'Its links and slashes'],
+	[`${BOX_TRAIL} :is(a, .godmin-page__separator)`, 'line-height', 'The title box', 'Its links and slashes'],
+	[`${BOX_TRAIL} .godmin-page__separator`, 'color', 'The title box', 'Each slash paints'],
+	['.godmin-bar__box-end', 'gap', 'Actions in the box', 'after the main'],
+	['.godmin-bar__global', 'gap', 'The places', 'from the next'],
+	['.godmin-bar__global', 'padding-inline', 'The places', 'The group of places'],
+	['.godmin-bar__global', 'margin-inline-start', 'The places', 'The group of places'],
+	['.godmin-bar__end', 'padding-inline-start', 'The places', 'The end of the bar pads'],
+	['.godmin-bar__notifications', 'inline-size', 'Notifications', '280px'],
+	['.godmin-bar__notifications-title', 'margin-block-end', 'Notifications', 'Its title sits'],
+	['.godmin-layout', '--godmin-bar-tip-foreground', 'Tooltips', 'read in the chrome'],
+	['.godmin-layout', '--godmin-bar-tip-background', 'Tooltips', 'read in the chrome'],
+	[CANVAS_ALONE, 'margin-inline-start', 'The canvas under the bar', 'start edge too'],
+	[PHONE_BAR, '--godmin-bar-height', 'On a phone', 'The bar is'],
+	[PHONE_SLOT, 'inline-size', 'On a phone', 'Each slot is'],
+	[PHONE_SLOT, 'block-size', 'On a phone', 'Each slot is'],
 ]) }
 
 /** The section of the frame page on what a screen reader hears when the screen changes. */
@@ -429,8 +499,22 @@ const FRAME_LOOKS = [
 	['usage/screens.md', 'NavigationScreen'],
 ]
 
+/** The sections of other pages that speak of the bar, by page and heading, that point to the admin bar page instead. */
+const BAR_LOOKS = [
+	['layout.md', 'The frame'],
+	['layout.md', 'Breakpoints'],
+	['layout.md', 'Right-to-left languages'],
+	['motion.md', 'Hiding the menu'],
+	['motion.md', 'Reduced motion'],
+	['accessibility.md', 'The focus ring'],
+	['accessibility.md', 'Where focus goes'],
+	['usage/framing-an-application.md', 'The admin bar'],
+	['usage/framing-an-application.md', 'What happens on a small screen'],
+	['usage/screens.md', 'Page'],
+]
+
 /** The value tables of the Design System pages that give values the stylesheet sets. */
-const VALUE_TABLES = [TOASTS, LOADING, LISTS, RECORDS, FRAME]
+const VALUE_TABLES = [TOASTS, LOADING, LISTS, RECORDS, FRAME, ADMIN_BAR]
 
 /** The pixel values the lists page gives that no usage section on how a list looks may repeat. */
 const LIST_NUMBERS = [24, 48, 16, 8, 13, 12, 20, 64, 32, 4, 640, 782, 783, 280].map(
@@ -614,6 +698,7 @@ test.each([
 	'record-pages.md',
 	'dialogs.md',
 	'frame.md',
+	'admin-bar.md',
 ])('the Design System holds %s', (name) => {
 	expect([...pages.keys()]).toContain(name)
 })
@@ -1279,6 +1364,19 @@ test('the other pages leave every frame value, as the stylesheet sets it by sele
 	expect(found.filter((line) => !line.endsWith(': '))).toEqual([])
 })
 
+test('the other pages leave every bar value, as the stylesheet sets it by selector, to the admin bar page', () => {
+	const values = [...new Set(valuesGiven(ADMIN_BAR).flatMap((given) => given.parts.filter((part) => part !== '')))]
+	const found = BAR_LOOKS.map(([page, heading]) => {
+		const section = sections.get(page)?.get(heading)
+		const given = section === undefined ? ['no such section'] : values.filter((value) => standsIn(value, section))
+		const unlinked = section !== undefined && !section.includes('admin-bar.md#') ? ['no link to the bar page'] : []
+		return `${page} ${heading}: ${[...given, ...unlinked].join(' ')}`
+	})
+
+	expect(values, 'the admin bar values the guard looks for').toContain('46px')
+	expect(found.filter((line) => !line.endsWith(': '))).toEqual([])
+})
+
 test('the frame page gives how long a record may hold its title, as the screen title store sets it', () => {
 	const passage = passagesOf(sections.get('frame.md')?.get(SPOKEN)).find((text) =>
 		text.includes('loads after it opens'),
@@ -1302,13 +1400,29 @@ test('the frame page names the width the sidebar slide stops below, as the style
 	expect(section).toContain(`\`${edge}\` (${below + 1}px)`)
 })
 
-test('the motion page points the tokens of the drawer motion to the frame page', () => {
-	const tokens = valuesGiven(FRAME).flatMap((given) => given.parts.filter((part) => part.startsWith('--wpds-motion-')))
-	const rows = (pages.get('motion.md') ?? '')
+/** Returns the motion tokens the values of a value table hold, each once. */
+function motionTokensOf(table: ValueTable): string[] {
+	const parts = valuesGiven(table).flatMap((given) => given.parts)
+	return [...new Set(parts.filter((part) => part.startsWith('--wpds-motion-')))]
+}
+
+/** Returns the rows of the motion page's token table that start with one of some tokens. */
+function motionRowsOf(tokens: string[]): string[] {
+	return (pages.get('motion.md') ?? '')
 		.split('\n')
 		.filter((line) => tokens.some((token) => line.startsWith(`| \`${token}\``)))
-	const pointed = '| The phone drawer, see [The drawer](./frame.md#the-drawer) |'
+}
 
+/** The link a motion token row gives to the section of the admin bar page on hiding the menu. */
+const HIDING_LINK = '[Hiding the menu](./admin-bar.md#hiding-the-menu)'
+
+test('the motion page points the tokens the drawer shares with hiding the menu to the frame and bar pages', () => {
+	const hiding = motionTokensOf(ADMIN_BAR)
+	const tokens = motionTokensOf(FRAME)
+	const rows = motionRowsOf(tokens)
+	const pointed = `| The phone drawer and hiding the menu, see [The drawer](./frame.md#the-drawer) and ${HIDING_LINK} |`
+
+	expect(tokens.filter((token) => !hiding.includes(token)), 'a drawer token that hides no menu').toEqual([])
 	expect(rows.length, 'the motion page names the tokens of the drawer motion').toBeGreaterThan(0)
 	expect(rows.filter((row) => !row.endsWith(pointed))).toEqual([])
 })
@@ -1341,4 +1455,17 @@ test('the pages say the disclosure pattern moves no focus, never that it asks fo
 
 	expect(focus.filter((text) => text.includes('The WAI-ARIA disclosure pattern moves no focus'))).toHaveLength(1)
 	expect(passages.filter((text) => FOCUS_ASKED.test(text))).toEqual([])
+})
+
+test('the motion page points the tokens only hiding the menu takes to the bar page, with their values', () => {
+	const drawer = motionTokensOf(FRAME)
+	const tokens = motionTokensOf(ADMIN_BAR).filter((token) => !drawer.includes(token))
+	const rows = motionRowsOf(tokens)
+	const setTo = (token: string) => groupOf(new RegExp(`${token}:\\s*([^;]+);`).exec(tokenSheet))
+	const valued = tokens.map((token) => `| \`${token}\` | \`${setTo(token)}\` |`)
+
+	expect(tokens, 'the tokens only hiding the menu takes').toContain('--wpds-motion-easing-balanced')
+	expect(rows, 'the motion page names each token once').toHaveLength(tokens.length)
+	expect(rows.filter((row) => !row.endsWith(`| Hiding the menu, see ${HIDING_LINK} |`))).toEqual([])
+	expect(valued.filter((start) => !rows.some((row) => row.startsWith(start)))).toEqual([])
 })
