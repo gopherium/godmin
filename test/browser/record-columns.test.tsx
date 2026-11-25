@@ -38,18 +38,18 @@ const GAP = 24
 const DETAILS = 400
 
 /** The page width the frame leaves at the window the tests open on. */
-const ROOM = 976
+const ROOM = 984
 
 /** The page width the frame leaves on a phone. */
 const PHONE_ROOM = 358
 
 /** The page width the columns fold at, and the window that gives it. */
 const FOLD = 824
-const FOLD_WINDOW = 1128
+const FOLD_WINDOW = 1120
 
 /** The page width the columns fold at on a bleed canvas, and the window that gives it. */
 const BLEED_FOLD = 832
-const BLEED_WINDOW = 1088
+const BLEED_WINDOW = 1080
 
 /** The room a classic scrollbar takes from a line. */
 const BAR = 15
@@ -76,12 +76,18 @@ const LONG_TITLE = 'Invoice for the sample customer '.repeat(12)
 /** The height of the title row. */
 const TITLE_ROW = 32
 
+/** The height of a line of the trail in the box of the bar. */
+const BOX_LINE = 20
+
 /** The least room a title keeps beside its breadcrumbs. */
 const TITLE_FLOOR = 120
 
 /** The colours WordPress paints a breadcrumb link and its slash with. */
 const LINK_COLOUR = '--wpds-color-foreground-interactive-neutral'
 const SLASH_COLOUR = '--wpds-color-stroke-surface-neutral'
+
+/** The colour the new admin paints the slash in the box of the bar with. */
+const BOX_SLASH_COLOUR = '--wpds-color-foreground-content-neutral-weak'
 
 /** The headings of a table wider than a column. */
 const WIDE_COLUMNS = ['Reference', 'Description', 'Customer', 'Quantity', 'Delivered', 'Warehouse', 'Carrier']
@@ -115,14 +121,14 @@ const HEAD = '.godmin-page__head'
 
 /** Where the columns sit at each window width, from the widest. */
 const FITS: Fit[] = [
-	{ width: 1920, room: 1616, beside: true },
-	{ width: 1280, room: 976, beside: true },
-	{ width: 1128, room: 824, beside: true },
-	{ width: 1127, room: 823, beside: false },
-	{ width: 1024, room: 720, beside: false },
-	{ width: 1023, room: 719, beside: false },
-	{ width: 783, room: 479, beside: false },
-	{ width: 782, room: 478, beside: false },
+	{ width: 1920, room: 1624, beside: true },
+	{ width: 1280, room: 984, beside: true },
+	{ width: 1120, room: 824, beside: true },
+	{ width: 1119, room: 823, beside: false },
+	{ width: 1024, room: 728, beside: false },
+	{ width: 1023, room: 727, beside: false },
+	{ width: 783, room: 487, beside: false },
+	{ width: 782, room: 486, beside: false },
 	{ width: 781, room: 733, beside: false },
 	{ width: 390, room: 358, beside: false },
 ]
@@ -269,6 +275,20 @@ function tokenStyle(property: 'color' | 'fontWeight', token: string): string {
 	probe.style[property] = `var(${token})`
 	find('.godmin-page').append(probe)
 	const value = getComputedStyle(probe)[property]
+	probe.remove()
+	return value
+}
+
+/**
+ * Returns the colour a token gives a text inside the frame, where the bar is drawn.
+ * @param token - The token.
+ * @returns The computed colour.
+ */
+function frameStyle(token: string): string {
+	const probe = document.createElement('span')
+	probe.style.color = `var(${token})`
+	find('.godmin-layout').append(probe)
+	const value = getComputedStyle(probe).color
 	probe.remove()
 	return value
 }
@@ -551,34 +571,60 @@ test('draws no second line under tabs', async () => {
 	near(boxOf(SPLIT).top, boxOf('.godmin-page__tabs').bottom, 'the split starts at the tab line')
 })
 
-test.each([
-	{ width: 1280, room: ROOM },
-	{ width: 390, room: PHONE_ROOM },
-])('keeps a long title and Save on one line at $width', async ({ width, room }) => {
-	await page.viewport(width, 800)
-	render(<Record title={LONG_TITLE} />)
-	await settled(room)
-	const head = find(HEAD)
-	const title = find('.godmin-page__title')
-	const links = [...document.querySelectorAll<HTMLElement>('.godmin-page__breadcrumbs li:not(.godmin-page__current)')]
+/**
+ * Checks the title of a row gives way while each link of its trail keeps its width.
+ * @param row - The element holding the trail.
+ */
+function titleGivesWay(row: Element) {
+	const title = row.querySelector('.godmin-page__title') as HTMLElement
+	const links = [...row.querySelectorAll<HTMLElement>('.godmin-page__breadcrumbs li:not(.godmin-page__current)')]
 
-	near(boxOf(HEAD).height, TITLE_ROW, 'the row stays one line')
-	near(boxOf(`${HEAD} button`).right, boxOf(HEAD).right, 'Save ends at the row end')
 	expect(title.scrollWidth, 'the title gives way').toBeGreaterThan(title.clientWidth)
 	expect(links.length).toBeGreaterThan(0)
 	for (const link of links) {
 		expect(link.scrollWidth, 'the links keep their width').toBeLessThanOrEqual(link.clientWidth)
 	}
+}
+
+test('keeps a long title and Save on one line in the box of the bar at 1280', async () => {
+	render(<Record title={LONG_TITLE} />)
+	await settled(ROOM)
+	const box = find('.godmin-bar__box')
+
+	expect(boxOf('.godmin-bar__box .godmin-page__breadcrumbs ul').height, 'the trail stays one line').toBeLessThan(
+		2 * BOX_LINE,
+	)
+	near(boxOf('.godmin-bar__box-end button').right, boxOf('.godmin-bar__box').right - 5, 'Save ends at the box end')
+	titleGivesWay(box)
+	expect(box.scrollWidth, 'nothing runs past the box').toBeLessThanOrEqual(box.clientWidth)
+})
+
+test('keeps a long title and Save on one line in the page header at 390', async () => {
+	await page.viewport(390, 800)
+	render(<Record title={LONG_TITLE} />)
+	await settled(PHONE_ROOM)
+	const head = find(HEAD)
+
+	near(boxOf(HEAD).height, TITLE_ROW, 'the row stays one line')
+	near(boxOf(`${HEAD} button`).right, boxOf(HEAD).right, 'Save ends at the row end')
+	titleGivesWay(head)
 	expect(head.scrollWidth, 'nothing runs past the row').toBeLessThanOrEqual(head.clientWidth)
 })
 
-test.each([
-	{ width: 1280, room: ROOM },
-	{ width: 390, room: PHONE_ROOM },
-])('keeps a short title on the line of its breadcrumbs at $width', async ({ width, room }) => {
-	await page.viewport(width, 800)
+test('keeps a short title on the line of its breadcrumbs in the box at 1280', async () => {
 	render(<Record />)
-	await settled(room)
+	await settled(ROOM)
+
+	expect(boxOf('.godmin-bar__box .godmin-page__breadcrumbs ul').height, 'the trail stays one line').toBeLessThan(
+		2 * BOX_LINE,
+	)
+	expect(document.querySelector('.godmin-layout__canvas .godmin-page__header')).toBeNull()
+})
+
+test('keeps a short title on the line of its breadcrumbs in the page header at 390', async () => {
+	await page.viewport(390, 800)
+	render(<Record />)
+	await settled(PHONE_ROOM)
 
 	near(boxOf(HEAD).height, TITLE_ROW, 'the row stays one line')
 })
@@ -620,16 +666,26 @@ test('keeps the title in view and moves wide actions under it on a phone', async
 	expect(find(HEAD).scrollWidth, 'nothing runs past the row').toBeLessThanOrEqual(find(HEAD).clientWidth)
 })
 
-test('paints the breadcrumb link and the slash from the tokens', () => {
+test('paints the breadcrumb link and the slash in the page header from the tokens of the canvas at 390', async () => {
+	await page.viewport(390, 800)
 	render(<Record />)
+	await settled(PHONE_ROOM)
 
 	expect(getComputedStyle(find('.godmin-page__breadcrumbs a')).color).toBe(tokenStyle('color', LINK_COLOUR))
 	expect(getComputedStyle(find('.godmin-page__separator')).color).toBe(tokenStyle('color', SLASH_COLOUR))
 })
 
+test('paints the breadcrumb link and the slash in the box from the tokens of the bar at 1280', async () => {
+	render(<Record />)
+	await settled(ROOM)
+
+	expect(getComputedStyle(find('.godmin-bar__box a')).color).toBe(frameStyle(LINK_COLOUR))
+	expect(getComputedStyle(find('.godmin-bar__box .godmin-page__separator')).color).toBe(frameStyle(BOX_SLASH_COLOUR))
+})
+
 test('gives the main work the page when the details render nothing', async () => {
 	renderRecord(<Nothing />, <div>Lines</div>)
-	await expect.poll(() => boxOf('.godmin-page__header').width).toBe(ROOM)
+	await expect.poll(() => boxOf('.godmin-page').width).toBe(ROOM)
 
 	near(boxOf(MAIN).width - 2 * RING_ROOM, ROOM, 'the work fills the page')
 	expect(getComputedStyle(find(ASIDE)).display, 'the details take no room').toBe('none')

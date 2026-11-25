@@ -121,12 +121,12 @@ async function scrollsAlone() {
 	const split = find('.godmin-page__split')
 	const canvas = find('.godmin-layout__canvas')
 	await expect(work.scrollHeight - work.clientHeight, 'the work overflows').toBeGreaterThan(SHIFT)
-	const before = { ...columnsOf(), title: boxOf('.godmin-page__header').top }
+	const before = { ...columnsOf(), title: boxOf('.godmin-bar__box').top }
 	work.scrollTop = SHIFT
 	const after = columnsOf()
 	await meets(after.main.top, before.main.top - SHIFT, 'the work moved')
 	await meets(after.details.top, before.details.top, 'the details stayed beside it')
-	await meets(boxOf('.godmin-page__header').top, before.title, 'the title stayed')
+	await meets(boxOf('.godmin-bar__box').top, before.title, 'the title stayed')
 	await meets(split.scrollHeight, split.clientHeight, 'the split has nothing to scroll')
 	await meets(canvas.scrollHeight, canvas.clientHeight, 'the canvas has nothing to scroll')
 }
