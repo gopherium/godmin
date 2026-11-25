@@ -26,7 +26,7 @@ import {
 	useFrameLocation,
 	useShownPath,
 } from '../src/router.js'
-import { onlyAt } from './frames.js'
+import { AdminBar, onlyAt } from './frames.js'
 import { find } from './measure.js'
 
 /** How long a story waits for its screen to show. */
@@ -46,7 +46,7 @@ const ROWS: readonly MenuItem[] = [
 /** Renders a page beside the sidebar with a title and one line. */
 function TextPage({ title, line }: { title: string; line: string }) {
 	return (
-		<Page title={title} headingLevel={2}>
+		<Page title={title}>
 			<p>{line}</p>
 		</Page>
 	)
@@ -77,6 +77,7 @@ function ToolsScreen() {
 function Layout() {
 	return (
 		<Frame.Root shownPath={useShownPath()} location={useFrameLocation()} appName="Admin">
+			<AdminBar />
 			<Frame.Sidebar>
 				<Navigation items={ROWS} home={<Link to="/posts" />} />
 			</Frame.Sidebar>
@@ -152,9 +153,12 @@ function link(canvasElement: HTMLElement, name: string): HTMLElement {
 	return within(canvasElement).getByRole('link', { name })
 }
 
-/** Waits for the page with a title to show. */
+/** Waits for the page with a title to show, its title the h1 in the box of the bar or, on a phone, in its header. */
 async function shows(canvasElement: HTMLElement, title: string) {
-	await within(canvasElement).findByRole('heading', { level: 2, name: title }, { timeout: WAIT })
+	const heading = await within(canvasElement).findByRole('heading', { level: 1, name: title }, { timeout: WAIT })
+	const place = matchMedia('(min-width: 782px)').matches ? '.godmin-bar__box' : '.godmin-page__header'
+	await expect(heading.closest(place), 'the title in its place').not.toBeNull()
+	await expect(find('header.godmin-bar')).toBeInTheDocument()
 }
 
 /** Waits until Back holds the focus and nothing moves, then returns Back. */
@@ -247,9 +251,10 @@ export const SubMenuLoading: Story = {
 		await userEvent.click(link(canvasElement, 'Tools'))
 		await waitFor(() => expect(link(canvasElement, 'Posts')).not.toHaveAttribute('aria-current'), { timeout: WAIT })
 		await settles()
-		await expect(within(canvasElement).queryByRole('heading', { level: 1 }), 'no root heading').toBeNull()
-		await expect(within(canvasElement).getByRole('heading', { level: 2, name: 'Posts' })).toBeInTheDocument()
-		await expect(canvasElement.querySelector('[aria-current]'), 'no row filled').toBeNull()
+		const menu = within(within(canvasElement).getByRole('navigation', { name: 'Admin' }))
+		await expect(menu.queryByRole('heading', { level: 1 }), 'no root heading').toBeNull()
+		await expect(within(find('.godmin-bar__box')).getByRole('heading', { level: 1, name: 'Posts' })).toBeInTheDocument()
+		await expect(canvasElement.querySelector('[aria-current]'), 'no row current').toBeNull()
 	},
 }
 
@@ -287,8 +292,8 @@ export const RouteNotFound: Story = {
 	play: async ({ canvasElement }) => {
 		await shows(canvasElement, 'Route not found')
 		await settles()
-		const screen = within(find('.godmin-page'))
-		await expect(screen.getByRole('heading', { level: 2, name: 'Route not found' })).toBeInTheDocument()
-		await expect(screen.getByText("The page you're looking for does not exist")).toBeInTheDocument()
+		const box = within(find('.godmin-bar__box'))
+		await expect(box.getByRole('heading', { level: 1, name: 'Route not found' })).toBeInTheDocument()
+		await expect(within(find('.godmin-page')).getByText("The page you're looking for does not exist")).toBeInTheDocument()
 	},
 }
