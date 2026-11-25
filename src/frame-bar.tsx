@@ -31,20 +31,21 @@ export interface FrameBarProps {
 
 /**
  * Renders the bar across the top of the frame, the page's one banner: Menu at its start while the frame draws
- * a sidebar, its middle, and its end holding New, Notifications and Account.
+ * a sidebar, its middle, where the title box is drawn, and its end holding New, Notifications and Account.
  * @param props - The glyph Menu shows, the rows of New and the reader Account shows.
  * @returns The bar element.
  */
 export function Bar({ logo, create, account }: FrameBarProps) {
 	const { registerBar } = useFrameParts()
 	const { menuLabel } = useContext(FrameContext)
-	useLayoutEffect(() => registerBar(), [registerBar])
+	const middle = useRef<HTMLDivElement>(null)
+	useLayoutEffect(() => registerBar(middle.current as HTMLDivElement), [registerBar])
 	return (
 		<header className="godmin-bar">
 			<div className="godmin-bar__start">
 				{menuLabel === undefined ? null : <Menu label={menuLabel} logo={logo} />}
 			</div>
-			<div className="godmin-bar__middle" />
+			<div className="godmin-bar__middle" ref={middle} />
 			<div className="godmin-bar__end">
 				<div className="godmin-bar__global">
 					{create === undefined ? null : <NewPlace rows={create} />}
