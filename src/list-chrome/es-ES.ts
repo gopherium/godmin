@@ -286,6 +286,7 @@ const catalog: DefaultDomainCatalog = {
 	'a year': ['un año'],
 	am: ['am'],
 	'an hour': ['una hora'],
+	'aria label\u0004Breadcrumbs': ['Migas de pan'],
 	'menu item requiring further input\u0004%s…': ['%s…'],
 	'paging\u0004<div>Page</div>%1$s<div>of %2$d</div>': ['<div>Página</div>%1$s<div>de %2$d</div>'],
 	pm: ['pm'],

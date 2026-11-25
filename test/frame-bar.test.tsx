@@ -10,6 +10,7 @@ import { afterEach, expect, onTestFinished, test, vi } from 'vitest'
 
 import { Frame } from '../src/frame.js'
 import spanish from '../src/list-chrome/es-ES.js'
+import { Page } from '../src/page.js'
 import { installTestEnvironment, renderAdmin, setViewport } from '../src/testing.js'
 import { renderSidebarApp } from './sidebar-app.js'
 
@@ -216,6 +217,47 @@ test('keeps the same bar on both sides of 782px, so the window crossing the fold
 	act(() => setViewport({ width: 782 }))
 
 	expect(screen.getByRole('banner')).toBe(bar)
+})
+
+/**
+ * Renders a frame whose canvas holds a Page titled Contacts, with a bar over it unless the test leaves it out.
+ * @param bar - Whether the frame draws its bar.
+ * @returns The frame tree.
+ */
+function pageFrame(bar = true) {
+	return (
+		<Frame.Root>
+			{bar ? <Frame.Bar /> : null}
+			<Frame.Canvas>
+				<Page title="Contacts">
+					<p>Rows</p>
+				</Page>
+			</Frame.Canvas>
+		</Frame.Root>
+	)
+}
+
+test('hands the middle of the bar to the frame, where the Page that names the screen draws its box', () => {
+	renderAdmin(pageFrame())
+
+	const middle = screen.getByRole('banner').children[1]
+	expect(classesOf(middle)).toEqual(['godmin-bar__middle'])
+	expect([...middle.children].map(classesOf)).toEqual([['godmin-bar__box']])
+	expect(document.querySelector('.godmin-layout__canvas .godmin-page__header')).toBeNull()
+})
+
+test('gives the box back to the page header once the bar goes, and takes it again once the bar comes back', () => {
+	const drawn = renderAdmin(pageFrame())
+
+	drawn.rerender(pageFrame(false))
+
+	expect(document.querySelector('.godmin-bar__box')).toBeNull()
+	expect(document.querySelector('.godmin-layout__canvas .godmin-page__header')).not.toBeNull()
+
+	drawn.rerender(pageFrame())
+
+	expect(document.querySelector('.godmin-bar__middle > .godmin-bar__box')).not.toBeNull()
+	expect(document.querySelector('.godmin-layout__canvas .godmin-page__header')).toBeNull()
 })
 
 /** A 24px glyph the bar hands Menu. */

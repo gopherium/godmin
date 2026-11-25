@@ -559,13 +559,16 @@ test.each([
 	render(<Record title={LONG_TITLE} />)
 	await settled(room)
 	const head = find(HEAD)
-	const title = find('.godmin-page__heading > :last-child')
-	const trail = find('.godmin-page__breadcrumbs')
+	const title = find('.godmin-page__title')
+	const links = [...document.querySelectorAll<HTMLElement>('.godmin-page__breadcrumbs li:not(.godmin-page__current)')]
 
 	near(boxOf(HEAD).height, TITLE_ROW, 'the row stays one line')
 	near(boxOf(`${HEAD} button`).right, boxOf(HEAD).right, 'Save ends at the row end')
 	expect(title.scrollWidth, 'the title gives way').toBeGreaterThan(title.clientWidth)
-	expect(trail.scrollWidth, 'the links keep their width').toBeLessThanOrEqual(trail.clientWidth)
+	expect(links.length).toBeGreaterThan(0)
+	for (const link of links) {
+		expect(link.scrollWidth, 'the links keep their width').toBeLessThanOrEqual(link.clientWidth)
+	}
 	expect(head.scrollWidth, 'nothing runs past the row').toBeLessThanOrEqual(head.clientWidth)
 })
 
@@ -585,10 +588,10 @@ test('keeps a long trail clear of Save and the title in view on a phone', async 
 	render(<HeaderRecord links={['Customer accounts', 'Northern region invoices']} actions={['Save']} />)
 	await settled(PHONE_ROOM)
 	const save = boxOf(`${HEAD} button`)
-	const title = boxOf('.godmin-page__heading > :last-child')
+	const title = boxOf('.godmin-page__title')
 
 	const first = boxOf('.godmin-page__breadcrumbs li:first-child')
-	const last = boxOf('.godmin-page__breadcrumbs li:last-child')
+	const last = boxOf('.godmin-page__breadcrumbs li:nth-last-child(2)')
 
 	expect(last.top, 'the links wrap whole').toBeGreaterThan(first.top)
 	expect(last.right, 'the links stop before Save').toBeLessThanOrEqual(save.left)
@@ -610,7 +613,7 @@ test('keeps the title in view and moves wide actions under it on a phone', async
 	await page.viewport(390, 844)
 	render(<HeaderRecord links={['Invoices']} actions={['Send to customer', 'Save changes']} />)
 	await settled(PHONE_ROOM)
-	const title = boxOf('.godmin-page__heading > :last-child')
+	const title = boxOf('.godmin-page__title')
 
 	expect(title.width, 'the title stays in view').toBeGreaterThanOrEqual(TITLE_FLOOR)
 	expect(boxOf(`${HEAD} button`).top, 'the actions sit under the title').toBeGreaterThanOrEqual(title.bottom)
