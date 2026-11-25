@@ -15,7 +15,7 @@ import {
 import { render, screen, within } from '@testing-library/react'
 import { DataViews } from '@wordpress/dataviews'
 import { moreHorizontal } from '@wordpress/icons'
-import { Button, IconButton, InputControl, Menu } from '@wordpress/ui'
+import { Button, Icon, IconButton, InputControl, Menu } from '@wordpress/ui'
 import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { afterEach, expect, test } from 'vitest'
@@ -491,6 +491,55 @@ test('sets a second action 4px after the first, a 32px square ending 5px inside 
 	expect(more.left - add.right).toBeCloseTo(4, 1)
 	expect(rounded(more).slice(2)).toEqual([32, 32])
 	expect(more.right).toBeCloseTo(find('.godmin-bar__box').getBoundingClientRect().right - 5, 1)
+})
+
+/**
+ * Returns the outline a WordPress glyph draws.
+ * @param glyph - The glyph.
+ * @returns The path data of every path it draws.
+ */
+function outlineOf(glyph: typeof moreHorizontal): string[] {
+	const { container, unmount } = render(<Icon icon={glyph} />)
+	const paths = [...container.querySelectorAll('path')].map((path) => path.getAttribute('d') ?? '')
+	unmount()
+	return paths
+}
+
+test('opens More options at the end of the box, its menu aligned to its end edge, drawing moreHorizontal', async () => {
+	await commands.reduceMotion(true)
+	const flat = outlineOf(moreHorizontal)
+	await drawAt(
+		1280,
+		<Page
+			title="Posts"
+			actions={
+				<Menu.Root>
+					<Menu.Trigger
+						render={
+							<IconButton variant="minimal" tone="neutral" size="compact" icon={moreHorizontal} label="More options" />
+						}
+					/>
+					<Menu.Popup positioner={<Menu.Positioner align="end" />}>
+						<Menu.Item>
+							<Menu.ItemLabel>Empty Trash</Menu.ItemLabel>
+						</Menu.Item>
+					</Menu.Popup>
+				</Menu.Root>
+			}
+		>
+			<p>Rows</p>
+		</Page>,
+	)
+	const more = within(find('.godmin-bar__box')).getByRole('button', { name: 'More options' })
+
+	more.click()
+	const popup = await screen.findByRole('menu')
+
+	expect([...more.querySelectorAll('path')].map((path) => path.getAttribute('d'))).toEqual(flat)
+	await expect
+		.poll(() => Math.abs(popup.getBoundingClientRect().right - more.getBoundingClientRect().right))
+		.toBeLessThan(1)
+	expect(within(popup).getByRole('menuitem').textContent).toBe('Empty Trash')
 })
 
 test('mirrors the box right to left, 8px at the right and the actions at the left, setting no direction', async () => {
