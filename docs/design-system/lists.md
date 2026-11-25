@@ -12,14 +12,21 @@ up. This page gives every value of how a list looks.
 - The list reaches the left, right and bottom edges of the canvas.
   DataViews pads its toolbar, its table and its footer by
   `--wpds-dimension-padding-2xl` (24px) on each side, so the rows
-  start where the page title starts and the row lines run from edge
+  start where the page's text starts and the row lines run from edge
   to edge, as in WordPress.
 - The title row of a list page pads by `--wpds-dimension-padding-2xl`
   less the canvas gutter. Where the gutter is narrower than the list's
   own padding, the title still lines up with the list.
   [The canvas](./layout.md#the-canvas) gives the gutter.
-- A notice or any other part before the list lines up with the title,
-  `--wpds-dimension-padding-2xl` in from the canvas edge.
+- From `EDGE_BREAKPOINT` (782px) in a frame with a bar, the title
+  sits in the bar and the page draws no header. A subtitle is then the
+  page's first line. It pads by `--wpds-dimension-padding-2xl` less
+  the canvas gutter, so it lines up with the list.
+- With no subtitle there, the list starts at the canvas top edge,
+  right under the bar, with no line above it. The search box then
+  sits 16px down, the top padding of the DataViews toolbar.
+- A notice or any other part before the list lines up with the page's
+  text, `--wpds-dimension-padding-2xl` in from the canvas edge.
 - The list region keeps `--wpds-dimension-gap-lg` (16px) between a
   notice and the list.
 - Under page tabs the search box sits 16px under the tab line, the top
@@ -114,8 +121,9 @@ the description under it as the WordPress subscriber list does:
   `--wpds-dimension-gap-xs` more space under it.
 - Its buttons sit `--wpds-dimension-gap-md` (12px) under the
   description and `--wpds-dimension-gap-xs` apart, side by side from
-  480px wide and one above the other below that. The add button keeps
-  its default size.
+  480px wide and one above the other below that. The add button is
+  outline and neutral, with the short word and hidden name of the
+  list's main action, and keeps its default size.
 - In a DataViews list it sits in the middle of the space between the
   toolbar and the bottom of the canvas, as DataViews centres what it
   shows in place of rows. The footer goes away while the list is
