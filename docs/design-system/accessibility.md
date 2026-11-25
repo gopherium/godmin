@@ -29,10 +29,16 @@ with Tab, and Enter presses the control that holds it. godmin draws
 its own rings only when the reader uses the keyboard, the state CSS
 calls `:focus-visible`. A mouse click draws none of them. A checkbox
 or a button from `@wordpress/components` draws WordPress's own focus
-style on any focus, a mouse click included. Menu, the menu button of
-the top bar, is a WPDS button and rings the WPDS way, on any focus
-except while it is pressed. So a browser that focuses a button on a
-click leaves Menu ringed after one.
+style on any focus, a mouse click included.
+
+Menu and the places of the bar, New, Notifications and Account, are
+buttons from `@wordpress/ui`. They ring the way `@wordpress/ui` does,
+on any focus except while they are pressed. So a browser that focuses
+a button on a click leaves the button ringed after one. Safari and
+Firefox do not always focus a button on a click, so no ring shows
+there. [Menu](./admin-bar.md#menu) and
+[the places](./admin-bar.md#the-places) on the admin bar page say
+where each button sits.
 
 Except on a toast and a list region, every ring godmin draws is the
 same line,
@@ -47,7 +53,8 @@ same line,
 | Part | Where the ring sits |
 | --- | --- |
 | A sidebar row, and Back on a sidebar screen | Outside the part, as far out as the ring is wide. A row's ring sits in the 4px gap to the next row |
-| Menu, the menu button of the top bar | Inside its slot, as far in as the ring is wide |
+| Menu and the places of the bar | Outside the button from `EDGE_BREAKPOINT` (782px). Below it, inside the button's slot, as far in as the ring is wide |
+| Menu in the top bar of a frame with no bar | Inside its slot, as far in as the ring is wide |
 | The title link of a `godmin-table`, the label that opens one of its rows, a `godmin-table-scroll` box and a row of `RepeatRows` | 2px outside the part |
 | A page tab | Around its label, not around the whole height of the tab |
 | A toast | Its own rings, as [keyboard](./toasts.md#keyboard) on the toasts page shows. A plain toast keeps the browser's ring too |
@@ -59,21 +66,33 @@ mouse focus. The toast region draws none. Tab never stops on it, and
 only a toast that leaves or a click on a toast focuses it. A list
 region draws the WordPress region ring instead, as wp-admin turns the
 browser's ring off on every `div`. Draw a ring of your own with the
-same line, on `:focus-visible`, so it matches.
+same line, on `:focus-visible`, so it matches. That rule is for the
+controls of your screens. The bar follows `@wordpress/ui` instead, as
+said above.
 
 ## Where focus goes
 
 In the sidebar menu, a drilldown row is a row that opens a sub menu.
-The drawer is the panel that holds the sidebar on a small screen. The
-sidebar moves focus in these cases only:
+The drawer is the panel that holds the sidebar on a small screen. On
+a wide screen, Menu on the bar hides the menu and shows it again. The
+sidebar and Menu move focus in these cases only:
 
 | The reader | Focus goes to |
 | --- | --- |
 | Opens a sub menu with a drilldown row | Back. On a screen with no Back, the first control the Tab key reaches. On a screen with no control, the screen itself, so focus stays in the sidebar |
 | Presses Back | The drilldown row that opened the sub menu, even after the reader opened pages inside it. When that row is gone, or the sub menu opened another way, the first control of the screen Back lands on |
 | Opens a page with any other link | Nowhere. The sidebar moves no focus, and a drawer it closes gives the focus back to nothing |
+| Shows the hidden menu with Enter or Space on Menu | The first link or button of the menu, such as Back on a sub menu |
+| Shows the hidden menu with a click or a tap, or hides the menu | It stays on Menu |
 | Closes the drawer with Escape, its close button or a tap on the backdrop | Menu. After a tap, Chrome on Android and Samsung Internet give it back to nothing |
-| Widens the window to `EDGE_BREAKPOINT` or more with the drawer open | Nowhere. The drawer shuts and the sidebar takes its place |
+| Presses Escape in the popup of New, Notifications or Account | The place that opened the popup |
+| Widens the window to `EDGE_BREAKPOINT` or more with the drawer open | Menu in a frame with a bar. Nowhere in a frame with no bar. The drawer shuts and the sidebar takes its place |
+| Resizes the window across `EDGE_BREAKPOINT` with the focus on an action of the page header or the title box | Nowhere. The actions move between the two and mount again, so the action that held the focus is gone |
+
+[Hiding the menu](./admin-bar.md#hiding-the-menu) on the admin bar
+page shows how Menu hides the menu, and
+[the title box](./admin-bar.md#the-title-box) shows where the actions
+sit.
 
 The title of a sidebar screen never takes focus. A move to another
 screen moves no focus either. A screen reader hears the new screen's
@@ -165,26 +184,42 @@ jump straight to one.
 | --- | --- | --- |
 | The bar `Frame.Bar` draws | `banner` | None, as the page's one banner |
 | The canvas | `main` | None |
-| The sidebar on a wide screen, menu and footer together | `navigation` | "Admin", or the `label` of `Frame.Sidebar` |
+| The sidebar on a wide screen | `navigation` | "Admin", or the `label` of `Frame.Sidebar` |
 | The drawer on a small screen | `dialog` | "Admin", or the `label` of `Frame.Sidebar` |
 | The tabs of a page | `navigation` | The `label` of [`PageTabs`](../screens.md#pagetabs) |
 | The list of a list page | `region` | The `listLabel` of [`Page`](../screens.md#page), when given |
 | The details of a record page | `region` | The `asideLabel` of [`Page`](../screens.md#page), when given |
-| The breadcrumbs of a page | `navigation` | The `label` of [`PageBreadcrumbs`](../screens.md#pagebreadcrumbs) |
+| The trail of a page, which ends in its title | `navigation` | The `label` of [`PageBreadcrumbs`](../screens.md#pagebreadcrumbs), or "Breadcrumbs" when the screen passes none |
 
 The sidebar menu draws no landmark of its own, and the drawer holds
 no region. So a screen reader meets the sidebar under one name only.
 [The sidebar](../framing-an-application.md#the-sidebar) shows how to
 pass `label`.
 
+Every `Page` draws a trail, even with no breadcrumbs. From
+`EDGE_BREAKPOINT` (782px) in a frame with a bar, the trail of the
+screen sits in the title box, inside the bar's banner. Below that
+width, or in a frame with no bar, it sits in the page header. When one
+`Page` sits inside another, each draws its own trail. So a screen
+reader meets two trails, both named Breadcrumbs when neither `Page`
+is given breadcrumbs.
+[The title box](./admin-bar.md#the-title-box) on the admin bar page
+shows what the box holds.
+
 Every control godmin draws is named in words. A glyph, a small
 picture such as an icon, is never the name:
 
 - Every icon godmin draws itself, such as a row icon, a chevron, the
-  Back glyph or the menu glyph, is hidden from screen readers. The
-  control around it carries the name.
+  Back glyph, the menu glyph or a glyph of the bar, is hidden from
+  screen readers. The control around it carries the name.
 - The initials avatar is hidden, because the name beside it already
   says who it is.
+- Account's picture has an empty `alt`, so a screen reader skips it.
+  The button says "Account".
+- While Account shows initials, such as MP, its name is still
+  "Account", as in WordPress's new admin. Someone who works the page
+  by voice says "Account", not the letters they see.
+  [Account](./admin-bar.md#account) says what an axe check reports.
 
 The current page carries `aria-current="page"`. A sidebar row turns
 bold from that mark, so what the eye sees and what a screen reader
@@ -217,6 +252,9 @@ aloud when it changes.
 | Part | What a screen reader hears | Set up in |
 | --- | --- | --- |
 | A new screen | Its title, assertively, once the path changes. Nothing on the first load | [What a screen reader hears when the screen changes](./frame.md#what-a-screen-reader-hears-when-the-screen-changes) |
+| Menu | "Menu, button", with your `menuLabel` in place of Menu when you pass one, and whether it is expanded or collapsed. From `EDGE_BREAKPOINT` (782px) that says whether the menu shows. Below it, whether the drawer is open | [Menu](./admin-bar.md#menu) |
+| A row of New or Account that cannot be used yet | Its name, and that it is dimmed or unavailable. The arrow keys still reach it, and a press does nothing | [New](./admin-bar.md#new) |
+| Notifications | Its name, Notifications, and that it opens a dialog. Pressed, a dialog titled Notifications that says "You’re all caught up." | [Notifications](./admin-bar.md#notifications) |
 | A toast | Its message, politely. Never its action | [What a screen reader hears](./toasts.md#what-a-screen-reader-hears) |
 | A loading screen | The `label` sentence, from a visually hidden status. The spinner is hidden | [What a screen reader hears](./loading.md#what-a-screen-reader-hears) |
 | A list that loads | Nothing on its first load, as in WordPress. A table or a grid is marked busy on a later load | [What a screen reader hears](./loading.md#what-a-screen-reader-hears) |
@@ -267,6 +305,8 @@ gives no label a fixed width:
 - A sidebar row label takes the room its icon, count and chevron
   leave. A longer label wraps, and the row grows, since the row sets
   only a smallest height.
+- The app name and the address under it each stay on one line. A long
+  one ends in an ellipsis.
 - A long title on a sidebar screen breaks onto the next line.
 - A toast grows with its message, then wraps, as
   [size](./toasts.md#size) on the toasts page shows. Both columns of
@@ -275,10 +315,15 @@ gives no label a fixed width:
   longer fit beside it. Beside breadcrumbs the title ends in an
   ellipsis first, and they move once it reaches its smallest width.
   A form row and the header line of a log list wrap the same way.
+- The title box keeps its trail on one line. Only the title shrinks,
+  and a long one ends in an ellipsis. The links and the actions keep
+  their room.
 - The page tabs keep each label on one line. A tab row too long for
   its page scrolls and fades the edge it cuts.
 
 In a right-to-left language the chevrons, the sub menu slide, the
 phone drawer and the fade of the tab row turn around, as
 [right-to-left languages](./layout.md#right-to-left-languages)
-explains.
+explains. The bar turns around too. Menu sits at the right end and the
+places at the left. The hidden menu moves to the right as it goes, and
+the title box mirrors.
