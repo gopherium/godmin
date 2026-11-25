@@ -1,11 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import { Button } from '@wordpress/ui'
+import { Button, Menu } from '@wordpress/ui'
 import type { ReactNode } from 'react'
 
 import { Frame } from '../src/frame.js'
 import type { CanvasMode } from '../src/frame.js'
-import { NavigationScreen } from '../src/navigation-screen.js'
 import { Page } from '../src/page.js'
 import { PageBreadcrumb, PageBreadcrumbs } from '../src/page-breadcrumbs.js'
 
@@ -20,14 +19,47 @@ export function onlyAt(viewport: 'medium' | 'phone') {
 	}
 }
 
-/** Renders an admin frame with a sidebar and a canvas holding what it is given. */
+/** Renders the bar of the sample admin: New with Post, a greyed Media and User, and Account for Maria Perez. */
+export function AdminBar() {
+	return (
+		<Frame.Bar
+			create={
+				<>
+					<Menu.Item>
+						<Menu.ItemLabel>Post</Menu.ItemLabel>
+					</Menu.Item>
+					<Menu.Item disabled>
+						<Menu.ItemLabel>Media</Menu.ItemLabel>
+					</Menu.Item>
+					<Menu.Item>
+						<Menu.ItemLabel>User</Menu.ItemLabel>
+					</Menu.Item>
+				</>
+			}
+			account={{
+				name: 'Maria Perez',
+				menu: (
+					<>
+						<Menu.Item disabled>
+							<Menu.ItemLabel>Edit profile</Menu.ItemLabel>
+						</Menu.Item>
+						<Menu.Item>
+							<Menu.ItemLabel>Log out</Menu.ItemLabel>
+						</Menu.Item>
+					</>
+				),
+			}}
+		/>
+	)
+}
+
+/** Renders an admin frame with the bar, a sidebar and a canvas holding what it is given. */
 export function Admin({ canvas, children }: { canvas?: CanvasMode; children: ReactNode }) {
 	return (
-		<Frame.Root location="/">
+		<Frame.Root location="/" appName="Acme">
+			<AdminBar />
 			<Frame.Sidebar>
-				<NavigationScreen title="Admin">
-					<p>Menu</p>
-				</NavigationScreen>
+				<p>Menu</p>
 			</Frame.Sidebar>
 			<Frame.Canvas canvas={canvas}>{children}</Frame.Canvas>
 		</Frame.Root>
@@ -77,7 +109,6 @@ export function RecordPage({
 		<Admin canvas={canvas}>
 			<Page
 				title={title}
-				headingLevel={2}
 				aside={aside}
 				asideLabel={asideLabel}
 				breadcrumbs={

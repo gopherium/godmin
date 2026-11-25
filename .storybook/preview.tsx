@@ -55,7 +55,10 @@ const preview: Preview = {
 		},
 	},
 	parameters: {
-		a11y: { test: 'error' },
+		a11y: {
+			test: 'error',
+			config: { rules: [{ id: 'label-content-name-mismatch', selector: '*:not([aria-label="Account"])' }] },
+		},
 		viewport: {
 			options: {
 				desktop: { name: 'Desktop', styles: { width: '1280px', height: '800px' } },

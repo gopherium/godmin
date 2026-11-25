@@ -21,7 +21,7 @@ const FOLD = 824
 const REACH = 24
 
 /** The window that gives the fold, with the sidebar on screen. */
-const FOLDS = [{ window: 1128 }]
+const FOLDS = [{ window: 1120 }]
 
 /** Returns how far a box holds content past its height. */
 function overflowOf(selector: string): number {
