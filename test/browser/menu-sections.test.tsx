@@ -12,14 +12,14 @@ import { sidebarAppRouter } from '../sidebar-app.js'
 /** A write time limit in milliseconds no test here runs into. */
 const PATIENT_LIMIT = 60_000
 
-/** A menu that opens with a section, as AlphOne's opens with Content. */
+/** A menu that opens with a section, such as Content. */
 const SECTIONS_FIRST: readonly MenuItem[] = [
 	{ label: 'Posts', to: '/posts', group: 'content' },
 	{ label: 'Pages', to: '/pages', group: 'content' },
 	{ label: 'Users', to: '/users', group: 'manage' },
 ]
 
-/** A menu that opens with a row outside any section, as Gophenberg's opens with Updates. */
+/** A menu that opens with a row outside any section, such as Updates. */
 const ROW_FIRST: readonly MenuItem[] = [
 	{ label: 'Posts', to: '/posts' },
 	{ label: 'Pages', to: '/pages', group: 'content' },
