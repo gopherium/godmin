@@ -7,9 +7,9 @@ import { Button, Icon } from '@wordpress/ui'
 import type { ComponentProps } from 'react'
 import { afterEach, expect, test } from 'vitest'
 
-import { ListEmpty, ListNoResults, Page } from '../src/index'
+import { Frame, ListEmpty, ListNoResults, Page } from '../src/index'
 import spanish from '../src/list-chrome/es-ES.js'
-import { installTestEnvironment, renderAdmin } from '../src/testing.js'
+import { installTestEnvironment, renderAdmin, setViewport } from '../src/testing.js'
 
 installTestEnvironment()
 
@@ -74,6 +74,27 @@ test('names an empty list one level under the title of a level 2 page, at the si
 		'Users',
 	])
 })
+
+test.each([1280, 781])(
+	'names an empty list in an h2 under the screen title at %ipx in a frame with a bar, whatever headingLevel says',
+	(width) => {
+		setViewport({ width })
+		renderAdmin(
+			<Frame.Root>
+				<Frame.Bar />
+				<Frame.Canvas>
+					<Page title="Users" headingLevel={2} list>
+						<ListEmpty icon={people} title="No users found" />
+					</Page>
+				</Frame.Canvas>
+			</Frame.Root>,
+		)
+
+		expect(screen.getByRole('heading', { level: 1, name: 'Users' })).not.toBeNull()
+		expect(screen.getByRole('heading', { level: 2, name: 'No users found' })).not.toBeNull()
+		expect(screen.queryByRole('heading', { level: 3 })).toBeNull()
+	},
+)
 
 test('names an empty list in an h2 inside a level 1 page, one level under its title', () => {
 	renderAdmin(
