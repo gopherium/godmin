@@ -74,6 +74,7 @@ const catalog: ListChromeCatalog = {
 	Wednesday: ['mercredi'],
 	'You’re all caught up.': ['Vous êtes à jour.'],
 	am: ['am'],
+	'aria label\u0004Breadcrumbs': ['Fil d’Ariane'],
 	pm: ['pm'],
 	'start of week\u00041': ['1'],
 }

@@ -151,6 +151,7 @@ body {
 		--godmin-nav-sidebar-width: 240px;
 		--godmin-nav-drawer-width: 300px;
 		--godmin-bar-height: 64px;
+		--godmin-bar-box-width: min(480px, 40vw);
 		--godmin-canvas-margin: 16px;
 		--godmin-navigation-slide-distance: 50px;
 		--godmin-navigation-slide-duration: 140ms;
@@ -833,25 +834,13 @@ body {
 		min-block-size: var(--wpds-dimension-size-md);
 	}
 
-	.godmin-page__heading {
-		display: flex;
-		flex: 1 1 calc(var(--wpds-dimension-surface-width-xs) / 2);
-		flex-wrap: wrap;
-		align-items: center;
-		min-inline-size: 0;
-	}
-
-	.godmin-page__heading > :last-child {
-		flex: 1 1 calc(var(--wpds-dimension-surface-width-xs) / 2);
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-
 	.godmin-page__breadcrumbs {
-		flex: none;
-		max-inline-size: 100%;
 		overflow-wrap: anywhere;
+	}
+
+	.godmin-page__breadcrumbs:has(.godmin-page__current:not(:only-child)) {
+		flex: 1 1 calc(var(--wpds-dimension-surface-width-xs) / 2);
+		min-inline-size: 0;
 	}
 
 	.godmin-page__breadcrumbs ul {
@@ -863,6 +852,22 @@ body {
 		list-style: none;
 	}
 
+	.godmin-page__breadcrumbs li:not(.godmin-page__current) {
+		flex: none;
+		max-inline-size: 100%;
+	}
+
+	.godmin-page__current:not(:only-child) {
+		flex: 1 1 calc(var(--wpds-dimension-surface-width-xs) / 2);
+		min-inline-size: 0;
+	}
+
+	.godmin-page__current:not(:only-child) > .godmin-page__title {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
 	.godmin-page__separator {
 		margin-inline: var(--wpds-dimension-gap-sm);
 		color: var(--wpds-color-stroke-surface-neutral);
@@ -871,6 +876,75 @@ body {
 
 	.godmin-page__subtitle {
 		padding-block-end: var(--wpds-dimension-padding-xs);
+		color: var(--wpds-color-foreground-content-neutral-weak);
+	}
+
+	.godmin-bar__box {
+		position: absolute;
+		inset: 0;
+		display: grid;
+		grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr);
+		align-items: center;
+		gap: var(--wpds-dimension-gap-sm);
+		box-sizing: border-box;
+		inline-size: var(--godmin-bar-box-width);
+		block-size: var(--wpds-dimension-size-lg);
+		margin: auto;
+		padding-inline: var(--wpds-dimension-padding-sm) var(--wpds-dimension-padding-xs);
+		border: var(--wpds-border-width-xs) solid var(--wpds-color-stroke-surface-neutral);
+		border-radius: var(--wpds-border-radius-lg);
+		background: var(--wpds-color-background-surface-neutral-weak);
+	}
+
+	.godmin-bar__box[hidden] {
+		display: none;
+	}
+
+	.godmin-bar__box-start {
+		display: flex;
+		align-items: center;
+	}
+
+	.godmin-bar__box-end {
+		display: flex;
+		align-items: center;
+		justify-content: flex-end;
+		gap: var(--wpds-dimension-gap-xs);
+	}
+
+	.godmin-bar__box > .godmin-page__breadcrumbs {
+		min-inline-size: 0;
+	}
+
+	.godmin-bar__box > .godmin-page__breadcrumbs ul {
+		flex-wrap: nowrap;
+		justify-content: center;
+	}
+
+	.godmin-bar__box > .godmin-page__breadcrumbs li:not(.godmin-page__current) {
+		max-inline-size: none;
+	}
+
+	.godmin-bar__box > .godmin-page__breadcrumbs .godmin-page__current {
+		flex: 0 1 auto;
+		min-inline-size: 0;
+	}
+
+	.godmin-bar__box > .godmin-page__breadcrumbs :is(a, .godmin-page__separator) {
+		font-size: var(--wpds-typography-font-size-md);
+		font-weight: var(--wpds-typography-font-weight-default);
+		line-height: var(--wpds-typography-line-height-sm);
+	}
+
+	.godmin-bar__box > .godmin-page__breadcrumbs .godmin-page__title {
+		margin: 0;
+		padding: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.godmin-bar__box > .godmin-page__breadcrumbs .godmin-page__separator {
 		color: var(--wpds-color-foreground-content-neutral-weak);
 	}
 
@@ -898,6 +972,11 @@ body {
 
 	.godmin-page > .godmin-page__tabs + .godmin-page__split {
 		margin-block-start: calc(-1 * var(--wpds-dimension-gap-lg));
+		border-block-start: none;
+	}
+
+	.godmin-page:not(.godmin-page .godmin-page) > .godmin-page__split:first-child {
+		margin-block-start: calc(-1 * var(--godmin-canvas-gutter-block, 0px));
 		border-block-start: none;
 	}
 
@@ -955,6 +1034,10 @@ body {
 	.godmin-page > .godmin-page__list:has(> .dataviews-wrapper) {
 		flex-shrink: 1;
 		min-block-size: 0;
+	}
+
+	.godmin-page:not(.godmin-page .godmin-page) > .godmin-page__list:first-child:has(> .dataviews-wrapper:first-child) {
+		margin-block-start: calc(-1 * var(--godmin-canvas-gutter-block, 0px));
 	}
 
 	.godmin-list {
@@ -1155,6 +1238,10 @@ body {
 	}
 
 	.godmin-page:has(> .godmin-page__list) > .godmin-page__header {
+		padding-inline: calc(var(--wpds-dimension-padding-2xl) - var(--godmin-canvas-gutter, 0px));
+	}
+
+	.godmin-page:has(> .godmin-page__list) > .godmin-page__subtitle {
 		padding-inline: calc(var(--wpds-dimension-padding-2xl) - var(--godmin-canvas-gutter, 0px));
 	}
 

@@ -20,10 +20,10 @@ import { afterEach, expect, test, vi } from 'vitest'
 
 import { Frame } from '../src/frame.js'
 import { LoadingScreen } from '../src/loading.js'
-import { Page } from '../src/page.js'
+import { Page, PageTitle } from '../src/page.js'
 import { routerDefaults, useFrameLocation, useShownPath } from '../src/router.js'
 import { TITLE_WAIT } from '../src/screen-title.js'
-import { getAnnouncement, installTestEnvironment, renderAdmin } from '../src/testing.js'
+import { getAnnouncement, installTestEnvironment, renderAdmin, setViewport } from '../src/testing.js'
 
 installTestEnvironment()
 
@@ -59,6 +59,10 @@ interface TitleAppOptions {
 	recordLayout?: RecordLayout
 	/** Whether the router draws under StrictMode. */
 	strict?: boolean
+	/** Whether the frame draws a bar, whose box names the screen from 782px. */
+	bar?: boolean
+	/** What the conversation waits for before it knows its contact, nothing when absent. */
+	thread?: Promise<void>
 }
 
 /** The name each record shows once it has loaded, by its id. */
@@ -156,6 +160,7 @@ function titleAppRouter(path: string, options: TitleAppOptions = {}) {
 		const at = useFrameLocation()
 		return (
 			<Frame.Root shownPath={shownPath ? shown : undefined} location={location ? at : undefined} appName={appName}>
+				{options.bar === true ? <Frame.Bar /> : null}
 				<Frame.Canvas>
 					<Outlet />
 				</Frame.Canvas>
@@ -167,6 +172,15 @@ function titleAppRouter(path: string, options: TitleAppOptions = {}) {
 	}
 	function Bare() {
 		return useSettled(options.bare) ? <BareScreen /> : <LoadingScreen label="Loading" />
+	}
+	function Thread() {
+		const known = useSettled(options.thread)
+		return (
+			<div>
+				<PageTitle waiting={!known}>{known ? 'Maria Perez' : 'Conversation'}</PageTitle>
+				<p>Messages</p>
+			</div>
+		)
 	}
 	function Record() {
 		const { contactId } = useParams({ strict: false }) as { contactId: string }
@@ -194,6 +208,7 @@ function titleAppRouter(path: string, options: TitleAppOptions = {}) {
 		child('/settings', titled('Settings')),
 		child('/bare', Bare),
 		child('/plain', () => <p>Plain screen</p>),
+		child('/thread', Thread),
 		child('/nested', () => (
 			<Page title="Settings">
 				<Page title="General">
@@ -816,4 +831,127 @@ test('reads the tab title pattern from the reader language, so a right to left c
 	await renderTitleApp('/contacts', { appName: 'Acme' })
 
 	expect(document.title).toBe('Acme › Contacts')
+})
+
+/** Returns the title the box of the bar shows, undefined while no box is drawn. */
+function boxTitle(): string | undefined {
+	return document.querySelector('.godmin-bar__box .godmin-page__title')?.textContent ?? undefined
+}
+
+test('names the screen the same in the box, the tab and the speech on the first load and on a move', async () => {
+	const router = await renderTitleApp('/contacts', { bar: true, appName: 'Acme' })
+	const spoken = listenAssertive()
+	const first = [boxTitle(), document.title]
+
+	await moveTo(router, '/settings')
+
+	expect(first).toEqual(['Contacts', 'Contacts ‹ Acme'])
+	expect([boxTitle(), document.title, spoken()]).toEqual(['Settings', 'Settings ‹ Acme', ['Settings']])
+})
+
+test('names the inner of two nested Pages in the box and in the speech, the outer keeping its header', async () => {
+	const router = await renderTitleApp('/contacts', { bar: true })
+	const spoken = listenAssertive()
+
+	await moveTo(router, '/nested')
+
+	expect(boxTitle()).toBe('General')
+	expect(spoken()).toEqual(['General'])
+	expect(document.querySelector('.godmin-page__header .godmin-page__title')?.textContent).toBe('Settings')
+})
+
+test('names the kind of a held record in the box at once, while the tab and the speech wait for its name', async () => {
+	const record = held()
+	const router = await renderTitleApp('/contacts', { bar: true, appName: 'Acme', records: { c1: record.promise } })
+	const spoken = listenAssertive()
+
+	await moveTo(router, '/contacts/$contactId', { params: { contactId: 'c1' } })
+	const waiting = [boxTitle(), document.title, spoken()]
+	await act(async () => {
+		record.release()
+	})
+	await afterFrames()
+
+	expect(waiting).toEqual(['Contact', 'Contacts ‹ Acme', []])
+	expect([boxTitle(), document.title, spoken()]).toEqual(['Maria Perez', 'Maria Perez ‹ Acme', ['Maria Perez']])
+})
+
+test('names the kind of a held record in the box, the tab and the speech at the cap', async () => {
+	const records = { c1: new Promise<void>(() => {}) }
+	const router = await renderTitleApp('/contacts', { bar: true, appName: 'Acme', records })
+	const spoken = listenAssertive()
+	vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+	await moveTo(router, '/contacts/$contactId', { params: { contactId: 'c1' } })
+
+	await advance(TITLE_WAIT)
+
+	expect([boxTitle(), document.title, spoken()]).toEqual(['Contact', 'Contact ‹ Acme', ['Contact']])
+})
+
+test('empties the box on a screen with no Page, keeping the last tab title', async () => {
+	const router = await renderTitleApp('/contacts', { bar: true, appName: 'Acme' })
+
+	await moveTo(router, '/plain')
+
+	expect(document.querySelector('.godmin-bar__middle')?.childNodes).toHaveLength(0)
+	expect(document.title).toBe('Contacts ‹ Acme')
+})
+
+test('speaks nothing and keeps the tab title as the window crosses 782px both ways, then speaks a move', async () => {
+	setViewport({ width: 1280 })
+	const router = await renderTitleApp('/contacts', { bar: true, appName: 'Acme' })
+	const spoken = listenAssertive()
+
+	act(() => setViewport({ width: 781 }))
+	await afterFrames()
+	const narrow = [boxTitle(), document.querySelector('.godmin-page__header .godmin-page__title')?.textContent]
+	act(() => setViewport({ width: 782 }))
+	await afterFrames()
+	const crossed = [boxTitle(), document.title, spoken()]
+	await moveTo(router, '/settings')
+
+	expect(narrow).toEqual([undefined, 'Contacts'])
+	expect(crossed).toEqual(['Contacts', 'Contacts ‹ Acme', []])
+	expect(spoken()).toEqual(['Settings'])
+})
+
+test('keeps the first load silent under StrictMode, drawing one h1, in the box', async () => {
+	const spoken = listenAssertive()
+
+	await renderTitleApp('/contacts', { bar: true, strict: true })
+
+	const titles = screen.getAllByRole('heading', { level: 1 })
+	expect(spoken()).toEqual([])
+	expect(titles).toHaveLength(1)
+	expect(titles[0].closest('.godmin-bar__box')).not.toBeNull()
+})
+
+test('holds the tab and the speech for a PageTitle that waits, its box showing its text at once', async () => {
+	const thread = held()
+	const router = await renderTitleApp('/contacts', { bar: true, appName: 'Acme', thread: thread.promise })
+	const spoken = listenAssertive()
+
+	await moveTo(router, '/thread')
+	const waiting = [boxTitle(), document.title, spoken()]
+	await act(async () => {
+		thread.release()
+	})
+	await afterFrames()
+
+	expect(waiting).toEqual(['Conversation', 'Contacts ‹ Acme', []])
+	expect([boxTitle(), document.title, spoken()]).toEqual(['Maria Perez', 'Maria Perez ‹ Acme', ['Maria Perez']])
+})
+
+test('speaks the words of a PageTitle that still waits at the cap', async () => {
+	const router = await renderTitleApp('/contacts', { bar: true, thread: new Promise(() => {}) })
+	const spoken = listenAssertive()
+	vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+	await moveTo(router, '/thread')
+
+	await advance(TITLE_WAIT - 1)
+	const before = spoken()
+	await advance(1)
+
+	expect(before).toEqual([])
+	expect(spoken()).toEqual(['Conversation'])
 })

@@ -136,6 +136,15 @@ test('the i18n package is a required peer, which every app already has through t
 	expect(meta[i18nPackage]).toBeUndefined()
 })
 
+test('react-dom is a required peer in the window of react, as the main entry draws the title box through it', () => {
+	const peers = manifest.peerDependencies as Record<string, string | undefined>
+	const meta = manifest.peerDependenciesMeta as Record<string, { optional?: boolean } | undefined>
+
+	expect(packagesReachedFrom(join(source, 'index.ts')).has('react-dom')).toBe(true)
+	expect(peers['react-dom']).toBe(peers.react)
+	expect(meta['react-dom']).toBeUndefined()
+})
+
 test('no source file reaches the components package, so no entry ever loads the WordPress components', () => {
 	const files = readdirSync(source, { recursive: true, encoding: 'utf8' }).filter((name) => /\.tsx?$/.test(name))
 
@@ -201,7 +210,7 @@ test('the router entry hands out the hook that reads the path the router has sho
 	expect(typeof router.useShownPath).toBe('function')
 })
 
-test.each(['frame.tsx', 'frame-bar.tsx', 'screen-title.ts'])(
+test.each(['frame.tsx', 'frame-bar.tsx', 'title-box.tsx', 'screen-title.ts'])(
 	'%s reaches no router, so the main entry speaks without one',
 	(file) => {
 		expect(packagesReachedFrom(join(source, file)).has('@tanstack/react-router')).toBe(false)

@@ -221,6 +221,11 @@ msgid "Between (inc)"
 msgstr "Entre (incl.)"
 
 #, fuzzy
+msgctxt "aria label"
+msgid "Breadcrumbs"
+msgstr "Migas de pan"
+
+#, fuzzy
 msgid "Cancel"
 msgstr "Cancelar"
 

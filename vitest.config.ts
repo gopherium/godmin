@@ -97,6 +97,7 @@ const ENGINE_TESTS = [
 	'test/browser/menu-head.test.tsx',
 	'test/browser/menu-rows.test.tsx',
 	'test/browser/menu-sections.test.tsx',
+	'test/browser/title-box.test.tsx',
 ]
 
 /** Returns a fresh headless Chromium setup with grayscale text and no font hinting, its default arguments less any left out. */

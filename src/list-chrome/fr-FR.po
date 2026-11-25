@@ -56,6 +56,11 @@ msgid "Back"
 msgstr "Retour"
 
 #, fuzzy
+msgctxt "aria label"
+msgid "Breadcrumbs"
+msgstr "Fil d’Ariane"
+
+#, fuzzy
 msgid "Close"
 msgstr "Fermer"
 

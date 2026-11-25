@@ -1,21 +1,27 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import { screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { resetLocaleData, setLocaleData } from '@wordpress/i18n'
 import { Text } from '@wordpress/ui'
-import { createRef } from 'react'
+import { Suspense, createRef, use, useLayoutEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { afterEach, expect, test, vi } from 'vitest'
 
+import { Frame } from '../src/frame.js'
+import spanish from '../src/list-chrome/es-ES.js'
 import { LoadingScreen } from '../src/loading.js'
+import { PageBreadcrumb, PageBreadcrumbs } from '../src/page-breadcrumbs.js'
 import { ErrorNotice, LoadMore, Page, PageTitle, SectionTitle } from '../src/page.js'
 import { ScreenTitleContext, createScreenTitles } from '../src/screen-title.js'
 import type { ScreenTitles } from '../src/screen-title.js'
-import { installTestEnvironment, renderAdmin } from '../src/testing.js'
+import { installTestEnvironment, renderAdmin, setViewport } from '../src/testing.js'
 
 installTestEnvironment()
 
 afterEach(() => {
 	vi.restoreAllMocks()
+	resetLocaleData()
 })
 
 /**
@@ -200,37 +206,60 @@ test('wraps the actions of the page head under the title once they no longer fit
 	expect((container.querySelector('.godmin-page__head') as HTMLElement).style.flexWrap).toBe('wrap')
 })
 
-test('draws no heading wrapper with no breadcrumbs', () => {
+/** The trail an app gives a record page: one link back to the contacts. */
+const CONTACTS_TRAIL = (
+	<PageBreadcrumbs label="Breadcrumbs">
+		<PageBreadcrumb href="/contacts">Contacts</PageBreadcrumb>
+	</PageBreadcrumbs>
+)
+
+test('draws a page with no breadcrumbs as a navigation named Breadcrumbs that holds only its title', () => {
 	const { container } = renderAdmin(<Page title="Reports">body</Page>)
 
-	expect(container.querySelector('.godmin-page__heading')).toBeNull()
+	const trail = screen.getByRole('navigation', { name: 'Breadcrumbs' })
+	const items = within(trail).getAllByRole('listitem')
+	expect(container.querySelector('.godmin-page__head > .godmin-page__breadcrumbs:first-child')).toBe(trail)
+	expect(items).toHaveLength(1)
+	expect(items[0].firstElementChild).toBe(screen.getByRole('heading', { level: 1, name: 'Reports' }))
+	expect(within(trail).queryByRole('link')).toBeNull()
 })
 
-test.each([[false], [null]])('treats breadcrumbs given as %s as no breadcrumbs', (breadcrumbs) => {
-	const { container } = renderAdmin(
+test.each([[false], [null]])('treats breadcrumbs given as %s as none, naming its own trail', (breadcrumbs) => {
+	renderAdmin(
 		<Page title="Reports" breadcrumbs={breadcrumbs}>
 			body
 		</Page>,
 	)
 
-	expect(container.querySelector('.godmin-page__heading')).toBeNull()
+	expect(screen.getAllByRole('navigation').map((nav) => nav.getAttribute('aria-label'))).toEqual(['Breadcrumbs'])
 })
 
-test('draws the breadcrumbs before the title, inside the title row', () => {
+test('names its own trail in the reader language from the words godmin ships', () => {
+	setLocaleData(spanish)
+	renderAdmin(<Page title="Reports">body</Page>)
+
+	expect(screen.getByRole('navigation', { name: 'Migas de pan' })).not.toBeNull()
+})
+
+test('ends the trail an app gives with the page title, after the links and their slashes', () => {
 	const { container } = renderAdmin(
-		<Page title="Maria Perez" breadcrumbs={<a href="/contacts">Contacts</a>}>
+		<Page title="Maria Perez" breadcrumbs={CONTACTS_TRAIL}>
 			body
 		</Page>,
 	)
 
-	const heading = container.querySelector('.godmin-page__head > .godmin-page__heading:first-child')
-	expect(heading?.firstElementChild?.textContent).toBe('Contacts')
-	expect(heading?.lastElementChild).toBe(screen.getByRole('heading', { level: 1, name: 'Maria Perez' }))
+	const trail = screen.getByRole('navigation', { name: 'Breadcrumbs' })
+	const items = within(trail).getAllByRole('listitem')
+	expect(container.querySelector('.godmin-page__head > :first-child')).toBe(trail)
+	expect(items.map((item) => item.textContent)).toEqual(['Contacts/', 'Maria Perez'])
+	expect(items[1].firstElementChild).toBe(screen.getByRole('heading', { level: 1, name: 'Maria Perez' }))
+	expect(within(items[1]).queryByRole('link')).toBeNull()
+	expect(screen.getAllByRole('navigation')).toHaveLength(1)
 })
 
 test('lets the title row wrap beside breadcrumbs, as on any page', () => {
 	const { container } = renderAdmin(
-		<Page title="Maria Perez" breadcrumbs={<a href="/contacts">Contacts</a>}>
+		<Page title="Maria Perez" breadcrumbs={CONTACTS_TRAIL}>
 			body
 		</Page>,
 	)
@@ -240,13 +269,24 @@ test('lets the title row wrap beside breadcrumbs, as on any page', () => {
 
 test('keeps the heading level beside breadcrumbs', () => {
 	renderAdmin(
-		<Page title="Maria Perez" headingLevel={2} breadcrumbs={<a href="/contacts">Contacts</a>}>
+		<Page title="Maria Perez" headingLevel={2} breadcrumbs={CONTACTS_TRAIL}>
 			body
 		</Page>,
 	)
 
-	expect(screen.getByRole('heading', { level: 2, name: 'Maria Perez' })).not.toBeNull()
+	const title = screen.getByRole('heading', { level: 2, name: 'Maria Perez' })
+	expect(title.parentElement?.parentElement?.parentElement).toBe(screen.getByRole('navigation'))
 	expect(screen.queryByRole('heading', { level: 1 })).toBeNull()
+})
+
+test('sets no direction on the trail or its title, as admin-ui sets none', () => {
+	const { container } = renderAdmin(
+		<Page title="Maria Perez" breadcrumbs={CONTACTS_TRAIL}>
+			body
+		</Page>,
+	)
+
+	expect(container.querySelector('[dir]')).toBeNull()
 })
 
 test('sets the subtitle under the row of the title and the actions, as the WordPress page header does', () => {
@@ -702,7 +742,7 @@ test('reports nothing for a PageTitle whose child is not text', () => {
 	expect(titles.deepest()).toBeUndefined()
 })
 
-test('reports once for a Page, never for the PageTitle it draws or one inside it', () => {
+test('reports once for a Page, never for a PageTitle inside it', () => {
 	const titles = createScreenTitles()
 	const report = vi.spyOn(titles, 'report')
 	renderAdmin(
@@ -774,4 +814,377 @@ test('reports the title no longer waiting once its LoadingScreen leaves', () => 
 	)
 
 	expect(titles.deepest()).toEqual({ title: 'Maria Perez', depth: 1, waiting: false })
+})
+
+/**
+ * Returns a frame whose canvas holds a tree, with a bar over it unless the test leaves it out.
+ * @param tree - What the canvas holds.
+ * @param bar - Whether the frame draws its bar.
+ * @returns The frame tree.
+ */
+function inBarFrame(tree: ReactNode, bar = true) {
+	return (
+		<Frame.Root>
+			{bar ? <Frame.Bar /> : null}
+			<Frame.Canvas>{tree}</Frame.Canvas>
+		</Frame.Root>
+	)
+}
+
+/**
+ * Returns the box the bar draws in its middle, null while none is drawn.
+ * @returns The box element, or null.
+ */
+function titleBox(): HTMLElement | null {
+	return document.querySelector('.godmin-bar__middle > .godmin-bar__box')
+}
+
+/**
+ * Returns the page header a screen draws in the canvas, null while none is drawn there.
+ * @returns The header element, or null.
+ */
+function pageHeader(): HTMLElement | null {
+	return document.querySelector('.godmin-layout__canvas .godmin-page__header')
+}
+
+/** How many times each counted action mounted and unmounted, by its name. */
+const counted = new Map<string, { on: number; off: number }>()
+
+afterEach(() => {
+	counted.clear()
+})
+
+/**
+ * Returns how many times a counted action mounted and unmounted.
+ * @param name - The name of the action.
+ * @returns The two counts, both 0 for an action never drawn.
+ */
+function countsOf(name: string) {
+	return counted.get(name) ?? { on: 0, off: 0 }
+}
+
+/**
+ * Renders a button that counts each time it mounts and unmounts, as an action whose state a remount would lose.
+ * @param props - The name of the button.
+ * @returns The button element.
+ */
+function CountedAction({ name }: { name: string }) {
+	useLayoutEffect(() => {
+		counted.set(name, { ...countsOf(name), on: countsOf(name).on + 1 })
+		return () => {
+			counted.set(name, { ...countsOf(name), off: countsOf(name).off + 1 })
+		}
+	}, [name])
+	return <button type="button">{name}</button>
+}
+
+/**
+ * Renders a record screen whose title follows its name field, with a counted Save among its actions.
+ * @returns The page element.
+ */
+function RecordScreen() {
+	const [name, setName] = useState('Maria')
+	return (
+		<Page title={name} actions={<CountedAction name="Save" />}>
+			<input aria-label="Name" value={name} onChange={(event) => setName(event.target.value)} />
+		</Page>
+	)
+}
+
+test('draws the title in the box at the body size of the links, 13px at weight 400, as the new admin does', () => {
+	const body = sampledClasses(<Text id="sample" variant="body-md" />)
+
+	renderAdmin(inBarFrame(<Page title="Contacts">body</Page>))
+
+	const title = within(titleBox() as HTMLElement).getByRole('heading', { level: 1, name: 'Contacts' })
+	expect([...title.classList]).toEqual(expect.arrayContaining([...body, 'godmin-page__title']))
+})
+
+test('draws the trail, the title and the actions of the Page in a box in the middle of the bar, with no header', () => {
+	renderAdmin(inBarFrame(<Page title="Contacts" actions={<CountedAction name="Add" />}>body</Page>))
+
+	const box = titleBox() as HTMLElement
+	const trail = within(screen.getByRole('banner')).getByRole('navigation', { name: 'Breadcrumbs' })
+	expect([...box.children].map((part) => part.classList[0])).toEqual([
+		'godmin-bar__box-start',
+		'godmin-page__breadcrumbs',
+		'godmin-bar__box-end',
+	])
+	expect(box.firstElementChild?.childNodes).toHaveLength(0)
+	expect(box.children[1]).toBe(trail)
+	expect(within(trail).getByRole('heading', { level: 1, name: 'Contacts' })).not.toBeNull()
+	expect(box.lastElementChild?.textContent).toBe('Add')
+	expect(screen.getAllByRole('navigation', { name: 'Breadcrumbs' })).toHaveLength(1)
+	expect(pageHeader()).toBeNull()
+	expect(screen.getByText('body').closest('.godmin-layout__canvas')).not.toBeNull()
+})
+
+test('draws neither the page header nor the box on the first render of a Page, from 782px', () => {
+	const seen: Array<Element | null> = []
+	/**
+	 * Notes what the page drew around it once it first mounts.
+	 * @returns Nothing.
+	 */
+	function Probe() {
+		useLayoutEffect(() => {
+			seen.push(document.querySelector('.godmin-page__header, .godmin-bar__box'))
+		}, [])
+		return null
+	}
+	renderAdmin(
+		inBarFrame(
+			<Page title="Contacts">
+				<Probe />
+			</Page>,
+		),
+	)
+
+	expect(seen).toEqual([null])
+	expect(titleBox()).not.toBeNull()
+})
+
+test('mounts the actions once as a screen opens, and keeps them while its title follows each keystroke', async () => {
+	renderAdmin(inBarFrame(<RecordScreen />))
+	const save = screen.getByRole('button', { name: 'Save' })
+
+	await userEvent.type(screen.getByRole('textbox', { name: 'Name' }), ' Perez')
+
+	expect(countsOf('Save')).toEqual({ on: 1, off: 0 })
+	expect(screen.getByRole('button', { name: 'Save' })).toBe(save)
+	expect(titleBox()?.contains(save)).toBe(true)
+	expect(within(screen.getByRole('banner')).getByRole('heading', { level: 1 }).textContent).toBe('Maria Perez')
+})
+
+test('mounts the actions of the next screen once as the frame moves to it, never in a page header', () => {
+	const drawn = renderAdmin(
+		inBarFrame(
+			<Page key="contacts" title="Contacts" actions={<CountedAction name="Add contact" />}>
+				body
+			</Page>,
+		),
+	)
+
+	drawn.rerender(
+		inBarFrame(
+			<Page key="tasks" title="Tasks" actions={<CountedAction name="Add task" />}>
+				body
+			</Page>,
+		),
+	)
+
+	expect(countsOf('Add contact')).toEqual({ on: 1, off: 1 })
+	expect(countsOf('Add task')).toEqual({ on: 1, off: 0 })
+	expect(titleBox()?.contains(screen.getByRole('button', { name: 'Add task' }))).toBe(true)
+	expect(pageHeader()).toBeNull()
+})
+
+test('keeps the header of an outer Page in the page while the inner Page names the screen in the box', () => {
+	renderAdmin(
+		inBarFrame(
+			<Page title="Settings">
+				<Page title="General">fields</Page>
+			</Page>,
+		),
+	)
+
+	expect(within(titleBox() as HTMLElement).getByRole('heading').textContent).toBe('General')
+	expect(within(pageHeader() as HTMLElement).getByRole('heading').textContent).toBe('Settings')
+	expect(document.querySelectorAll('.godmin-page__header')).toHaveLength(1)
+})
+
+test('sets the subtitle as the first line of a Page that names the screen in the box, before its tabs', () => {
+	renderAdmin(
+		inBarFrame(
+			<Page title="Contacts" subtitle="Everyone you work with." tabs={<p>Tabs</p>}>
+				body
+			</Page>,
+		),
+	)
+
+	const subtitle = screen.getByText('Everyone you work with.')
+	expect(subtitle.tagName).toBe('P')
+	expect(document.querySelector('.godmin-page')?.firstElementChild).toBe(subtitle)
+	expect(subtitle.nextElementSibling?.classList.contains('godmin-page__tabs')).toBe(true)
+	expect(titleBox()?.textContent).not.toContain('Everyone')
+})
+
+test('moves the actions into the page header below 782px and back into the box from 782px, one copy at a time', () => {
+	setViewport({ width: 1280 })
+	renderAdmin(inBarFrame(<Page title="Contacts" actions={<CountedAction name="Add" />}>body</Page>))
+
+	act(() => setViewport({ width: 781 }))
+	const narrow = screen.getAllByRole('button', { name: 'Add' })
+	const narrowBox = titleBox()
+
+	act(() => setViewport({ width: 782 }))
+	const wide = screen.getAllByRole('button', { name: 'Add' })
+
+	expect(narrow).toHaveLength(1)
+	expect(narrowBox).toBeNull()
+	expect(narrow[0].closest('.godmin-page__header')).not.toBeNull()
+	expect(wide).toHaveLength(1)
+	expect(titleBox()?.contains(wide[0])).toBe(true)
+	expect(pageHeader()).toBeNull()
+	expect(countsOf('Add')).toEqual({ on: 3, off: 2 })
+})
+
+test.each([
+	{ where: 'in a frame with a bar below 782px', width: 781, tree: inBarFrame(<Page title="Contacts">body</Page>) },
+	{ where: 'in a frame with no bar', width: 1280, tree: inBarFrame(<Page title="Contacts">body</Page>, false) },
+	{ where: 'outside any frame', width: 1280, tree: <Page title="Contacts">body</Page> },
+])('keeps the page header and draws no box $where', ({ width, tree }) => {
+	setViewport({ width })
+	renderAdmin(tree)
+
+	const header = document.querySelector('.godmin-page__header') as HTMLElement
+	expect(within(header).getByRole('heading', { level: 1 }).textContent).toBe('Contacts')
+	expect(document.querySelector('.godmin-bar__box')).toBeNull()
+})
+
+test('leaves the middle of the bar empty on a screen that draws no Page and no PageTitle', () => {
+	renderAdmin(inBarFrame(<p>Plain</p>))
+
+	expect(document.querySelector('.godmin-bar__middle')?.childNodes).toHaveLength(0)
+})
+
+test('draws a PageTitle outside any Page in the box from 782px, the one item of its trail, nothing in place', () => {
+	renderAdmin(
+		inBarFrame(
+			<div className="acme-thread__header">
+				<PageTitle>Maria Perez</PageTitle>
+			</div>,
+		),
+	)
+
+	const box = titleBox() as HTMLElement
+	const trail = within(box).getByRole('navigation', { name: 'Breadcrumbs' })
+	const items = within(trail).getAllByRole('listitem')
+	expect(items).toHaveLength(1)
+	expect(items[0].firstElementChild).toBe(within(box).getByRole('heading', { level: 1, name: 'Maria Perez' }))
+	expect(box.lastElementChild?.childNodes).toHaveLength(0)
+	expect(document.querySelector('.acme-thread__header')?.childNodes).toHaveLength(0)
+})
+
+test('draws a PageTitle outside any Page in place below 782px in a frame with a bar', () => {
+	setViewport({ width: 781 })
+	renderAdmin(
+		inBarFrame(
+			<div className="acme-thread__header">
+				<PageTitle>Maria Perez</PageTitle>
+			</div>,
+		),
+	)
+
+	const header = document.querySelector('.acme-thread__header') as HTMLElement
+	expect(within(header).getByRole('heading', { level: 1, name: 'Maria Perez' })).not.toBeNull()
+	expect(titleBox()).toBeNull()
+})
+
+test('leaves a PageTitle whose child is not text in place, naming no box', () => {
+	renderAdmin(
+		inBarFrame(
+			<PageTitle>
+				<span>Contacts</span>
+			</PageTitle>,
+		),
+	)
+
+	expect(screen.getByRole('heading', { level: 1, name: 'Contacts' }).closest('.godmin-layout__canvas')).not.toBeNull()
+	expect(titleBox()).toBeNull()
+})
+
+test('leaves the box to a Page beside a PageTitle drawn outside it, drawing that PageTitle in place', () => {
+	renderAdmin(
+		inBarFrame(
+			<>
+				<PageTitle>Conversation</PageTitle>
+				<Page title="Contacts">body</Page>
+			</>,
+		),
+	)
+
+	expect(within(titleBox() as HTMLElement).getByRole('heading').textContent).toBe('Contacts')
+	expect(screen.getByRole('heading', { name: 'Conversation' }).closest('.godmin-layout__canvas')).not.toBeNull()
+})
+
+/**
+ * Renders the body of a page, which waits on a promise once it is given one.
+ * @param props - The promise to wait on, nothing to wait on when absent.
+ * @returns The body element.
+ */
+function WaitingBody({ wait }: { wait?: Promise<void> }) {
+	if (wait !== undefined) {
+		use(wait)
+	}
+	return <p>Ready</p>
+}
+
+/**
+ * Renders a page whose Load action makes its body wait on a promise that never settles, outside any transition.
+ * @param props - The title of the page.
+ * @returns The page element.
+ */
+function LoadingAgainPage({ title }: { title: string }) {
+	const [wait, setWait] = useState<Promise<void>>()
+	return (
+		<Page
+			title={title}
+			actions={
+				<button type="button" onClick={() => setWait(new Promise<void>(() => {}))}>
+					Load
+				</button>
+			}
+		>
+			<WaitingBody wait={wait} />
+		</Page>
+	)
+}
+
+/**
+ * Returns the boxes of the bar a reader can see.
+ * @returns The box elements that are not hidden.
+ */
+function shownBoxes(): HTMLElement[] {
+	return [...document.querySelectorAll<HTMLElement>('.godmin-bar__box')].filter((box) => !box.hidden)
+}
+
+test('hides the box of a Page that a Suspense boundary hides, so no stale box or action stays in the bar', () => {
+	renderAdmin(
+		inBarFrame(
+			<Suspense fallback={<p>Loading</p>}>
+				<LoadingAgainPage title="General" />
+			</Suspense>,
+		),
+	)
+
+	fireEvent.click(screen.getByRole('button', { name: 'Load' }))
+
+	expect(screen.getByText('Loading')).not.toBeNull()
+	expect(shownBoxes()).toEqual([])
+	expect(screen.queryByRole('button', { name: 'Load' })).toBeNull()
+})
+
+test('leaves one box, the outer Page, once a Suspense boundary hides the inner Page that named the screen', () => {
+	renderAdmin(
+		inBarFrame(
+			<Page title="Settings">
+				<Suspense fallback={<p>Loading</p>}>
+					<LoadingAgainPage title="General" />
+				</Suspense>
+			</Page>,
+		),
+	)
+
+	fireEvent.click(screen.getByRole('button', { name: 'Load' }))
+
+	expect(shownBoxes()).toHaveLength(1)
+	expect(within(shownBoxes()[0]).getByRole('heading').textContent).toBe('Settings')
+})
+
+test('reports a PageTitle given waiting as waiting, while its box shows its text at once', () => {
+	const { titles } = renderInFrame(<PageTitle waiting>Conversation</PageTitle>)
+	renderAdmin(inBarFrame(<PageTitle waiting>Conversation</PageTitle>))
+
+	expect(titles.deepest()).toEqual({ title: 'Conversation', depth: 0, waiting: true })
+	expect(within(titleBox() as HTMLElement).getByRole('heading').textContent).toBe('Conversation')
 })
