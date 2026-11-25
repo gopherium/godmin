@@ -39,8 +39,9 @@ Render it from the pending flag of your request. Where you put it
 decides how it shows:
 
 - Inside the `Page`, when you know the title. The title stays while
-  the data loads, and the spinner shows at once at the top of the
-  page, under the title, as on a WordPress screen.
+  the data loads, in the page header or, from 782px in a frame with a
+  bar, in the bar. The spinner shows at once at the top of the page,
+  as on a WordPress screen.
 - Inside a dialog, when nothing of the dialog body is known yet. It
   shows at once there too.
   [When to ask first](./design-system/dialogs.md#when-to-ask-first)
