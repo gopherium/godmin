@@ -53,16 +53,19 @@ When it shows and where it sits depend on what is around it:
 
 - Inside a `Page` it shows at once, with no wait and no fade, as a
   WordPress screen shows the spinner under its title. The spinner
-  sits at the top of the page content, centred across, with the
-  page's own gap between it and the title. The title stays on screen.
-  In a page with an `aside` it sits at the top of its column, centred
-  across that column.
+  sits at the top of the page content, centred across. The title
+  stays on screen. Below 782px, or in a frame with no bar, the title
+  sits above the spinner, with the page's own gap between them. From
+  782px in a frame with a bar the title stays in the bar, so the
+  spinner sits under the subtitle, or at the top of the page when
+  there is none. In a page with an `aside` it sits at the top of its
+  column, centred across that column.
 - Inside a dialog it shows at once too, and takes only the space it
   gets.
-- Inside a sidebar screen it shows at once too, under the screen's
-  title, as in the sidebar of the WordPress Site Editor. That holds
-  on a phone, where the sidebar opens as a drawer, and on a wide
-  window alike.
+- Inside a sub menu it shows at once too, under the title row of its
+  `NavigationScreen`, as in the sidebar of the WordPress Site Editor.
+  That holds on a phone, where the menu opens in a drawer, and on a
+  wide window alike.
 - Directly in the canvas, with no page around it, nothing of the
   screen is known yet. It shows nothing for its first 200ms, so a
   load that ends sooner shows no spinner. Then it fades in over
@@ -162,7 +165,7 @@ reader who asks for less motion. While a list or a screen loads:
   a table stay at `0.5` opacity until the next rows arrive.
 - A loading screen in the canvas or outside the frame keeps its wait,
   since a wait is no motion, and then shows at once with no fade.
-  Inside a `Page`, a sidebar screen or a dialog nothing changes, since
-  it never moves.
+  Inside a `Page`, a sub menu or a dialog nothing changes, since it
+  never moves.
 - A skeleton stops its pulse. Its package does that on its own.
 - An image takes the place of its skeleton at once, with no fade.
