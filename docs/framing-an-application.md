@@ -1,15 +1,16 @@
 ---
 title: Framing an application
-description: The Frame component gives your app a sidebar and a content canvas, and folds the sidebar into a drawer on small screens.
+description: The Frame component gives your app an admin bar, a sidebar menu and a content canvas, and folds the menu into a drawer below 782px.
 ---
 
-`Frame` gives your application its layout: a sidebar on the left,
-and a content area beside it, called the canvas. WordPress uses the
-same two names.
+`Frame` gives your application its layout in three parts: an admin
+bar across the top, a sidebar on the left, and a content area beside
+it, called the canvas. WordPress uses the same names.
 
 ```tsx
 <Frame.Root location={pathname}>
-	<Frame.Sidebar footer={<AccountPanel />} footerNote="Version 1.4.0">
+	<Frame.Bar account={account} />
+	<Frame.Sidebar>
 		<YourMenu />
 	</Frame.Sidebar>
 	<Frame.Canvas canvas={mode}>
@@ -22,10 +23,13 @@ A region exists because you render its element. There is no
 `showSidebar` flag, so an application without navigation simply does
 not render a `Frame.Sidebar`. That frame is still not a full canvas,
 as [no full canvas](./design-system/frame.md#no-full-canvas) says.
+The bar works the same way. A frame with no `Frame.Bar` has no bar,
+and on a small screen it shows a top bar in its place.
 
 Every component's props interface is exported under its own name,
-`FrameRootProps`, `FrameSidebarProps` and `FrameCanvasProps`, for when
-you wrap one in a component of your own.
+`FrameRootProps`, `FrameBarProps`, `FrameSidebarProps` and
+`FrameCanvasProps`, for when you wrap one in a component of your own.
+`FrameBarAccount` is the type of the bar's `account`.
 
 ## The sidebar
 
@@ -40,22 +44,123 @@ example.com, as WordPress's new admin heads its menu. Both lines are
 plain text, never a heading or a link. With no `appName` the host shows
 alone. The menu scrolls under them, and they stay put.
 
-Two props fill the bottom of the sidebar:
-
-- `footer` sits under the menu and never moves, such as the account
-  panel.
-- `footerNote` is one short line of small grey text under the footer,
-  such as the version.
-
 On a wide screen the sidebar is one `nav` named "Admin", as WordPress's
 new admin names its menu, so a screen reader can jump to it. On a small
 screen the drawer carries the same name. Pass `label` to give both
 another name.
 
+## The admin bar
+
+`Frame.Bar` draws the admin bar of WordPress's new admin across the
+top of the frame. Render it first inside `Frame.Root`, so it comes
+first in the Tab order, as it does on screen. Draw one bar per frame.
+`Frame.Bar` throws outside a `Frame.Root`, since the frame lays it
+out. [The bar](./design-system/admin-bar.md#the-bar) gives how each
+part of it looks.
+
+The bar holds, from start to end:
+
+- Menu, while the frame draws a `Frame.Sidebar`. On a wide screen it
+  hides the sidebar and shows it again. The sidebar stays hidden from
+  page to page until Menu shows it or the page reloads. On a small
+  screen Menu opens the drawer. `menuLabel` on `Frame.Sidebar` names
+  it.
+- The title box, on a wide screen. It shows the screen's trail, its
+  title and its actions. A `Page` fills it, or a `PageTitle` outside
+  any `Page`, as [Page](./screens.md#page) says. You put nothing there
+  yourself.
+- New, when you pass `create`.
+- Notifications, in every frame with a bar.
+- Account, when you pass `account`.
+
+`Frame.Bar` takes three props, and each one is optional:
+
+- `logo` is the glyph Menu shows, such as one from `@wordpress/icons`.
+  Its type is `ReactElement<ComponentProps<'svg'>>`, the type the
+  design system's `Icon` takes for its `icon`. Without it Menu shows
+  the menu glyph.
+- `create` holds the rows of New. Without it there is no New.
+- `account` is the reader Account shows. Without it there is no
+  Account.
+
+Here is a bar for MyApp:
+
+```tsx
+import { useNavigate } from '@tanstack/react-router'
+import { Frame } from '@gopherium/godmin'
+import { useLogout, useSession } from '@gopherium/react-auth'
+import { Menu } from '@wordpress/ui'
+
+function NewItems() {
+	const navigate = useNavigate()
+	return (
+		<>
+			<Menu.Item onClick={() => navigate({ to: '/posts/new' })}>
+				<Menu.ItemLabel>Post</Menu.ItemLabel>
+			</Menu.Item>
+			<Menu.Item disabled>
+				<Menu.ItemLabel>Media</Menu.ItemLabel>
+			</Menu.Item>
+		</>
+	)
+}
+
+function AccountItems() {
+	const logout = useLogout()
+	return (
+		<>
+			<Menu.Item disabled>
+				<Menu.ItemLabel>Edit profile</Menu.ItemLabel>
+			</Menu.Item>
+			<Menu.Item onClick={() => logout.mutate()}>
+				<Menu.ItemLabel>Log out</Menu.ItemLabel>
+			</Menu.Item>
+		</>
+	)
+}
+
+function AdminBar() {
+	const user = useSession().data
+	return <Frame.Bar create={<NewItems />} account={user ? { name: user.name, menu: <AccountItems /> } : undefined} />
+}
+```
+
+The rows of New follow WordPress's new admin:
+
+- Each row is a `Menu.Item` from `@wordpress/ui` whose press goes to
+  a create page. The menu closes as the reader presses it. Never use a
+  `Menu.LinkItem`, which leaves the menu open.
+- Name a row with a bare singular noun, such as Post.
+- Mark a row `disabled` while its create page is not built yet, as
+  Media is. The reader still reaches it with the arrow keys, and Enter
+  does nothing.
+- Leave out a row the reader has no right to use.
+
+`account` takes three fields:
+
+- `name` is the reader's name. Account shows its initials while there
+  is no picture to show, so Maria Perez shows MP.
+- `avatar` is the address of the reader's picture. Without it the
+  initials show alone.
+- `menu` holds the rows of the Account menu. godmin draws no rows of
+  its own there, so write them as `Menu.Item` rows, as `AccountItems`
+  does. Mark a row `disabled` while it cannot be used yet, as Edit
+  profile is.
+
+The bell of Notifications always shows and takes no prop. Its panel
+says "You’re all caught up.", the placeholder WordPress's new admin
+shows today. Nothing fills it yet.
+
+WordPress's new admin also puts Search between New and Notifications.
+godmin leaves Search out until an app has a command palette, and keeps
+no space for it.
+
+Only your app fills the bar. A plugin adds nothing to it.
+
 ## The sidebar menu
 
-With TanStack Router, godmin ships the sidebar menu of the WordPress
-Site Editor. `NavigationScreen` comes from `@gopherium/godmin`, and
+With TanStack Router, godmin ships the sidebar menu of WordPress's new
+admin. `NavigationScreen` comes from `@gopherium/godmin`, and
 the other parts come from `@gopherium/godmin/router`. Each part has
 the name WordPress's new admin gives it:
 
@@ -66,7 +171,8 @@ the name WordPress's new admin gives it:
 | `NavigationList` | The list of rows on a screen |
 | `NavigationItem` | A row that goes to a page |
 | `DrilldownItem` | A row that opens a sub menu, with a chevron at its end |
-| `MenuItem` | A row as data |
+| `MenuItem` | A row as data, with an optional group |
+| `MenuGroup` | The names of the sections a row can sit in |
 
 Put `Navigation` in the sidebar and give it your rows as data:
 
@@ -76,7 +182,6 @@ import { Frame } from '@gopherium/godmin'
 import { Navigation, useCanvas, useFrameLocation, useShownPath } from '@gopherium/godmin/router'
 import type { MenuItem } from '@gopherium/godmin/router'
 import { can, useSession } from '@gopherium/react-auth'
-import { AccountPanel } from '@gopherium/react-auth/wpds'
 import { comment, page, post } from '@wordpress/icons'
 
 const menu: MenuItem[] = [
@@ -89,7 +194,8 @@ function Layout() {
 	const user = useSession().data
 	return (
 		<Frame.Root location={useFrameLocation()} shownPath={useShownPath()} appName="MyApp">
-			<Frame.Sidebar footer={<AccountPanel />}>
+			<AdminBar />
+			<Frame.Sidebar>
 				<Navigation
 					items={menu}
 					home={<Link to="/posts" />}
@@ -114,7 +220,8 @@ function Layout() {
 `shownPath` and `appName` on `Frame.Root` make the frame speak the
 title of each new screen and set the browser tab title, as
 [routes and the frame](#routes-and-the-frame) says. `appName` also
-heads the sidebar, as [the sidebar](#the-sidebar) says.
+heads the sidebar, as [the sidebar](#the-sidebar) says. `AdminBar` is
+the bar that [the admin bar](#the-admin-bar) builds.
 
 Each row is a link with its icon, a glyph from `@wordpress/icons`,
 then its label. A row with no icon keeps a blank in its place when
@@ -276,8 +383,10 @@ with no section draws one list, as before.
 
 ## The canvas on a wide screen
 
-On a wide screen the canvas is a panel with a margin around it, the
-way the WordPress Site Editor frames its canvas.
+In a frame with a bar, the canvas sits right under the bar, as
+[the canvas under the bar](./design-system/admin-bar.md#the-canvas-under-the-bar)
+says. In a frame with no bar, the canvas is a panel with a margin
+around it, the way the WordPress Site Editor frames its canvas.
 [The canvas](./design-system/layout.md#the-canvas) gives the size of
 that margin and when the canvas leaves it out.
 
@@ -285,11 +394,16 @@ that margin and when the canvas leaves it out.
 
 As the screen gets narrower, the frame changes at two of the widths
 [Breakpoints](./design-system/layout.md#breakpoints) lists. Below
-`EDGE_BREAKPOINT` two things happen together:
+`EDGE_BREAKPOINT` these things happen together:
 
-- The sidebar goes away. In its place you get a top bar, like the
-  WordPress admin bar on a phone. Its menu button opens the same
-  sidebar, menu and footer, in a drawer.
+- The bar takes its phone shape, as
+  [on a phone](./design-system/admin-bar.md#on-a-phone) says. A frame
+  with no bar shows a top bar instead, like the WordPress admin bar on
+  a phone.
+- The sidebar goes away. Menu, in the bar or in the top bar, opens the
+  same menu in a drawer, headed by the name of your app.
+- The title box gives way to the page header. The screen's trail, its
+  title and its actions show at the top of the page.
 - The canvas stretches to the screen edges, with no margin and no
   rounded corners, the way a WordPress admin page meets a small
   screen.
@@ -308,10 +422,11 @@ when the reader opens another page. It stays open when a sub menu
 opens or Back closes one, so the reader can pick a row in it. On a
 phone a sub menu shows at once inside it, with no slide.
 
-The top bar holds Menu alone, with no name of your app beside it, since
-the drawer opens with that name. `menuLabel` on `Frame.Sidebar` names
-Menu, the menu button, and its tooltip. It defaults to "Menu", the word
-of WordPress's new admin and of its admin bar on a phone.
+Neither the bar nor the top bar shows the name of your app beside
+Menu, since the drawer opens with that name. `menuLabel` on
+`Frame.Sidebar` names Menu, the menu button, and its tooltip, at every
+width. It defaults to "Menu", the word of WordPress's new admin and of
+its admin bar on a phone.
 
 The widths are exported, so your own rules can change at the same
 points as the frame and as WordPress.
@@ -326,12 +441,16 @@ const sheet = useMediaQuery(`(max-width: ${SHEET_BREAKPOINT - 1}px)`)
 
 ## godmin's own words
 
-The frame and the sidebar draw a few words of their own: "Admin",
-"Back", "Menu", the section labels "Content", "Design" and "Manage",
-and "Close navigation panel". The last one names a close button at
-the end of the drawer, which only a screen reader meets. `ListNoResults` draws two more: "No
-results found" and the line under it, "Try adjusting your search or
-filters to find what you're looking for." The tab title puts the
+The frame, the bar, the sidebar and `Page` draw a few words of their
+own: "Back", "Admin", "Menu", "Close navigation panel", "New",
+"Notifications", "You’re all caught up.", "Account", "Breadcrumbs",
+and the section labels "Content", "Design" and "Manage". "Close
+navigation panel" names a close button at the end of the drawer, which
+only a screen reader meets. "Breadcrumbs" names the trail that holds
+each `Page` title, which a screen reader meets as a navigation.
+`ListNoResults` draws two more: "No results found" and the line under
+it, "Try adjusting your search or filters to find what you're looking
+for." The tab title puts the
 screen title and the app name together as `%1$s ‹ %2$s`, and the not
 found screen of `routerDefaults()` says "Route not found" with the
 line "The page you're looking for does not exist". A dialog whose
@@ -355,8 +474,8 @@ them, and
 gives the token each region paints with.
 
 The theme provider works out every grey from the background you
-give it. With the default chrome color, the sidebar and the top bar
-come out `#1d2428`, one step from the WordPress admin bar, `#1d2327`.
+give it. With the default chrome color, the bar and the sidebar come
+out `#1d2428`, one step from the WordPress admin bar, `#1d2327`.
 
 With the default canvas color, the canvas comes out `#fcfcfc`, the
 seed itself, like a screen of the new WordPress admin, with the exact
@@ -365,10 +484,11 @@ white canvas `background` moves every grey a step lighter.
 
 Dialogs, drawers, menus, popovers and selects you open inside the
 frame do not take these colors. They use the `AdminRoot` color
-instead. The navigation drawer is an exception and keeps
-`chromeColor`. So does the tooltip of Menu, which paints in the
-chrome surface and text colors. A tooltip inside the canvas keeps the
-dark color WordPress gives every tooltip.
+instead, and so do the menus and the panel the bar opens. The
+navigation drawer is an exception and keeps `chromeColor`. So do the
+tooltips of Menu, New and Notifications, which paint in the chrome
+surface and text colors. A tooltip inside the canvas keeps the dark
+color WordPress gives every tooltip.
 
 ## Two canvas modes
 
@@ -395,7 +515,7 @@ available". They are drawn in a band above your screen:
 ```
 
 - On a `padded` canvas the notices sit 12px apart and line up with
-  the page title at every width.
+  the page's text at every width.
 - On a `bleed` canvas they run edge to edge as square strips, the way
   the WordPress editors draw theirs.
 - When `notices` renders nothing, there is no band at all.
@@ -425,6 +545,9 @@ Two more props of `Frame.Root` tell the reader where they are:
   browser tab title to the screen title and that name, as
   [the tab title](./design-system/frame.md#the-tab-title) says.
   Without it the frame leaves the tab title alone.
+
+The title the frame speaks is the same title the bar's title box
+shows on a wide screen.
 
 The frame compares the path of `location` with `shownPath`. While the
 two differ, the reader is still on the way to the next screen, so the
@@ -470,8 +593,10 @@ says what the reader sees while it loads.
 
 An address no route serves then shows the not found screen of
 WordPress's new admin, a `Page` titled "Route not found" with the
-line "The page you're looking for does not exist". Its title is an
-`h2`, the level a `Page` takes beside the sidebar menu. A route's own
+line "The page you're looking for does not exist". In a frame with a
+bar its title is the screen's `h1`, which the title box shows on a
+wide screen. In a frame with no bar its title is an `h2`, since the
+not found screen asks for level 2 itself. A route's own
 `notFoundComponent` still wins.
 
 `@tanstack/react-router` is an optional peer dependency, any 1.x
