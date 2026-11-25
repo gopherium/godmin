@@ -118,6 +118,8 @@ function useFrameDrawer(shape: FrameShape, location: string | undefined, navigat
 interface PartRegistry {
 	/** Whether a bar is drawn. */
 	bar: boolean
+	/** The middle of the bar while one is drawn, null while none is. */
+	slot: HTMLElement | null
 	/** The name of Menu while a sidebar is drawn, nothing while none is. */
 	menuLabel: string | undefined
 	/** The parts that register through the frame. */
@@ -125,23 +127,24 @@ interface PartRegistry {
 }
 
 /**
- * Holds what the parts drawn in a frame tell it as they mount and unmount: the bars drawn, and the sidebar's Menu name.
- * @returns Whether a bar is drawn, the name of Menu while a sidebar is drawn, and the parts that register.
+ * Holds what the parts drawn in a frame tell it as they mount and unmount: the middle of the bar drawn, and the
+ * sidebar's Menu name.
+ * @returns Whether a bar is drawn, its middle, the name of Menu while a sidebar is drawn, and the parts that register.
  */
 function usePartRegistry(): PartRegistry {
-	const [bars, setBars] = useState(0)
+	const [slot, setSlot] = useState<HTMLElement | null>(null)
 	const [menuLabel, setMenuLabel] = useState<string>()
 	const [parts] = useState<FrameParts>(() => ({
-		registerBar: () => {
-			setBars((count) => count + 1)
-			return () => setBars((count) => count - 1)
+		registerBar: (middle) => {
+			setSlot(middle)
+			return () => setSlot(null)
 		},
 		registerSidebar: (label) => {
 			setMenuLabel(label)
 			return () => setMenuLabel(undefined)
 		},
 	}))
-	return { bar: bars > 0, menuLabel, parts }
+	return { bar: slot !== null, slot, menuLabel, parts }
 }
 
 /**
@@ -180,12 +183,12 @@ function Root({
 	const [layout, setLayout] = useState<HTMLElement | null>(null)
 	const [navigation] = useState(createNavigationState)
 	const [titles] = useState(createScreenTitles)
-	const { bar, menuLabel, parts } = usePartRegistry()
+	const { bar, slot, menuLabel, parts } = usePartRegistry()
 	const shape = { small, bar, sidebar: menuLabel !== undefined }
 	const drawer = useFrameDrawer(shape, location, navigation)
 	return (
 		<ThemeProvider color={chromeColor}>
-			<FrameContext.Provider value={{ small, location, layout, navigation, appName, bar, menuLabel }}>
+			<FrameContext.Provider value={{ small, location, layout, navigation, appName, bar, slot, menuLabel }}>
 				<FramePartsContext.Provider value={parts}>
 					<DrawerContext.Provider value={drawer}>
 						<NavigationStateContext.Provider value={navigation}>

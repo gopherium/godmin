@@ -18,6 +18,8 @@ export interface FrameState {
 	appName: string | undefined
 	/** Whether the frame draws a bar across its top. */
 	bar: boolean
+	/** The middle of the bar, where the deepest title draws its box, null while no bar is drawn. */
+	slot: HTMLElement | null
 	/** The name of Menu, from the sidebar drawn in the frame, nothing while no sidebar is drawn. */
 	menuLabel: string | undefined
 }
@@ -30,13 +32,14 @@ export const FrameContext = createContext<FrameState>({
 	navigation: createNavigationState(),
 	appName: undefined,
 	bar: false,
+	slot: null,
 	menuLabel: undefined,
 })
 
 /** The parts that tell a frame they are drawn, which a Frame.Root lays out around them. */
 export interface FrameParts {
-	/** Tells the frame a bar is drawn, and returns what tells it the bar is gone. */
-	registerBar: () => () => void
+	/** Tells the frame a bar is drawn with its middle, and returns what tells it the bar is gone. */
+	registerBar: (slot: HTMLElement) => () => void
 	/** Tells the frame a sidebar is drawn with the name of its Menu, and returns what tells it the sidebar is gone. */
 	registerSidebar: (menuLabel: string) => () => void
 }
