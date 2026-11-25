@@ -28,16 +28,20 @@ five styles.
 
 | Style | Size | Line height | Weight |
 | --- | --- | --- | --- |
-| Sidebar screen title | `--wpds-typography-font-size-xl` (20px) | `--wpds-typography-line-height-xl` (32px) | Emphasis |
-| `heading-lg`, for a page, section or empty list title | `--wpds-typography-font-size-lg` (15px) | `--wpds-typography-line-height-sm` (20px) | Emphasis |
+| Sub menu title | `--wpds-typography-font-size-lg` (15px) | `--wpds-typography-line-height-xl` (32px) | Emphasis |
+| `heading-lg`, for a page title in the page header, a section title or an empty list title | `--wpds-typography-font-size-lg` (15px) | `--wpds-typography-line-height-sm` (20px) | Emphasis |
 | `heading-md`, for a section title inside a section | `--wpds-typography-font-size-md` (13px) | `--wpds-typography-line-height-sm` (20px) | Emphasis |
-| `body-md`, for body text | `--wpds-typography-font-size-md` (13px) | `--wpds-typography-line-height-sm` (20px) | Default |
-| `body-sm`, for small text such as the time of a log item | `--wpds-typography-font-size-sm` (12px) | `--wpds-typography-line-height-xs` (16px) | Default |
+| `body-md`, for body text, a menu row, and the trail and title in the title box. The app name over the menu takes it at emphasis | `--wpds-typography-font-size-md` (13px) | `--wpds-typography-line-height-sm` (20px) | Default |
+| `body-sm`, for small text such as the time of a log item or the address under the app name. A group label of the menu takes it at emphasis | `--wpds-typography-font-size-sm` (12px) | `--wpds-typography-line-height-xs` (16px) | Default |
 
 `heading-lg`, `heading-md`, `body-md` and `body-sm` are variants of
 `Text`, the design system's text component. A variant sets the size,
 the line height and the weight together. `Text` takes `body-md` when
-it is given none. `base.css` sets the sidebar screen title itself.
+it is given none. `base.css` sets the sub menu title itself. It also
+gives a menu row and the links of the title box the `body-md` values.
+
+A page title takes `heading-lg` in the page header and `body-md` in
+the title box, the size of the links beside it there.
 
 The design system has two weights.
 `--wpds-typography-font-weight-default` (400) is for body text.
@@ -49,6 +53,8 @@ The smallest size, `--wpds-typography-font-size-xs` (11px), is for
 small labels such as the count beside a sidebar row.
 
 Some parts give the size of their text on their own page:
+[the menu](./frame.md#the-menu),
+[the title box](./admin-bar.md#the-title-box),
 [the page subtitle](./record-pages.md#the-page-header),
 [the page tabs](../screens.md#pagetabs),
 [the title and description of a list row](./lists.md#rows),
@@ -60,27 +66,41 @@ Some parts give the size of their text on their own page:
 
 The heading outline is the list of headings a screen reader offers to
 jump between, from `h1` down. A `NavigationScreen`, the screen of a
-sub menu, draws its title as the `h1`, as WordPress's new admin does.
-The root screen of the menu draws no heading, and neither does the
-identity block over it. So the sidebar menu decides which title is the
-`h1`. Below, with a sidebar means the sidebar shows a sub menu.
+sub menu, draws its title as an `h1`, as WordPress's new admin does.
+The main menu draws no heading, and neither does the identity block
+over it.
 
-| Title | Without a sidebar | With a sidebar |
+The screen's title is the title of the deepest `Page`, or of a
+`PageTitle` with no `Page` around it. In a frame with a bar it is the
+`h1` at every width, in the title box or in the page header. There,
+`headingLevel` on `Page` and `level` on `PageTitle` change nothing.
+Anywhere else, in a frame with no bar or outside any frame, they
+decide the level. Both are 1 when absent, so the page title is the
+`h1`.
+
+| Title | In a frame with a bar | Anywhere else, at the default level |
 | --- | --- | --- |
-| Sub menu title | None | `h1` |
-| Page title | `h1` | `h2` |
-| Section title | `h2` | `h3` |
-| Section title inside a section | `h3` | `h4` |
-| Empty list title | `h2` | `h3` |
+| Sub menu title | `h1` | `h1` |
+| The main menu | No heading | No heading |
+| The screen's title | `h1` | `h1` |
+| Section title | `h2` | `h2` |
+| Section title inside a section | `h3` | `h3` |
+| Empty list title | `h2` | `h2` |
+| Title of a `Page` that holds a deeper `Page` | `h2`, with its sections and empty list from `h3` | `h1` |
+| A `PageTitle` inside a `Page` | `h2` | `h1` |
 
-With a sidebar, pass `headingLevel={2}` to each `Page`. Every title
-inside it then moves one level down. Only the element changes. Each
-title keeps its size, so a section looks the same on both kinds of
-screen. [Heading levels](../screens.md#heading-levels) shows the code.
-While the menu shows its root screen, the sidebar draws no heading, so
-such a `Page` starts at `h2`.
+Anywhere else, a `Page` at `headingLevel` 2 moves every title inside
+it one level down, and a `PageTitle` at `level` 2 is an `h2`. Only the
+element changes. Each title keeps its size, so a section looks the
+same at every level. [Heading levels](../screens.md#heading-levels)
+shows the code.
 
-On a small screen the sidebar sits in the drawer, and a sub menu's
-title is the `h1` while the drawer is open. The top bar holds Menu
-alone and draws no heading. So while the drawer is shut, the screen
-has no `h1`.
+A lone `PageTitle` stays the `h1` even beside a deeper `Page`. So give
+each screen one title, from a `Page` or from a `PageTitle`.
+
+On a small screen the title box gives way to the page header. In a
+frame with a bar the page header's title stays the screen's `h1`, so
+the screen has its `h1` while the drawer is shut. When one `Page` sits
+inside another, the outer `h2` comes before the inner `h1` in the
+page. The sidebar sits in the drawer, and while the drawer is open a
+sub menu's title is an `h1` too.
