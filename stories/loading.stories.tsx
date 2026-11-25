@@ -162,8 +162,7 @@ export const Screen: Story = {
 	play: async () => {
 		await announces()
 		const spinner = boxOf('.godmin-loading-screen svg')
-		const gap = parseFloat(getComputedStyle(find('.godmin-page')).rowGap)
-		await meets(spinner.top, boxOf('.godmin-page__header').bottom + gap, 'one page gap under the header')
+		await meets(spinner.top, boxOf('.godmin-page').top, 'at the top of the page, its header in the bar')
 		await meets(middleAcross(spinner), middleAcross(boxOf('.godmin-page')), 'across the page')
 	},
 }
