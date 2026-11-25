@@ -15,13 +15,13 @@ import { useWideList } from './wide-list.js'
 
 type TextVariant = ComponentProps<typeof Text>['variant']
 
-/** The level of a page title, 1 as in WordPress's admin-ui Page, 2 on a screen beside the sidebar. */
+/** The level of a page title, 1 or 2 as asked, and in a frame with a bar 1 for the screen's title and 2 for others. */
 type PageLevel = 1 | 2
 
 /** The heading element a level renders as. */
 type HeadingTag = 'h1' | 'h2' | 'h3' | 'h4'
 
-/** The level of the title of the Page around a section title, 1 outside any Page. */
+/** The level of the title of the Page around a part, which its sections sit under, 1 outside any Page. */
 const PageLevelContext = createContext<PageLevel>(1)
 
 /** How many Pages hold a part, 0 outside any Page. */
@@ -71,6 +71,21 @@ function useTitlePlace(deepest: boolean | undefined): TitlePlace {
 }
 
 /**
+ * Returns the heading level of a title that can name the screen: in a frame with a bar 1 at every width, or 2 while
+ * another title outranks it, whatever the screen asked, and elsewhere the level the screen asked for.
+ * @param asked - The level the screen asked for, its headingLevel or level.
+ * @param outranked - Whether a deeper title, or the Page around a PageTitle, outranks it.
+ * @returns The heading level.
+ */
+function useTitleLevel(asked: PageLevel, outranked: boolean): PageLevel {
+	const { bar } = useContext(FrameContext)
+	if (!bar) {
+		return asked
+	}
+	return outranked ? 2 : 1
+}
+
+/**
  * Renders the trail of a screen that gives none of its own: a navigation named Breadcrumbs, holding its title alone.
  * @returns The navigation element.
  */
@@ -80,9 +95,10 @@ function OwnBreadcrumbs() {
 
 /**
  * Renders a screen's title as the page heading, and reports its text to the frame when no Page holds it. From
- * 782px in a frame with a bar, while that text is the deepest title, it shows in the box of the bar instead.
- * @param props - The title text, the type scale to render it at, its heading level, 1 when absent, and whether it
- * only names the kind of record while the record loads, false when absent.
+ * 782px in a frame with a bar, while that text is the deepest title, it shows in the box of the bar instead. In a
+ * frame with a bar it is the h1 outside any Page and an h2 inside one, whatever its level says.
+ * @param props - The title text, the type scale to render it at, its heading level outside a frame with a bar, 1 when
+ * absent, and whether it only names the kind of record while the record loads, false when absent.
  * @returns The page title element, the box drawn into the bar, or nothing.
  */
 export function PageTitle({
@@ -99,18 +115,19 @@ export function PageTitle({
 	const alone = useContext(PageDepthContext) === 0
 	const text = alone && typeof children === 'string' ? children : undefined
 	const place = useTitlePlace(useReportTitle(text, 0, waiting))
+	const shown = useTitleLevel(level, !alone)
 	if (place.at === 'nowhere') {
 		return null
 	}
 	if (place.at === 'box') {
 		const trail = (
-			<TrailTitle title={text as string} level={level} inBox>
+			<TrailTitle title={text as string} level={shown} inBox>
 				<OwnBreadcrumbs />
 			</TrailTitle>
 		)
 		return createPortal(<TitleBox trail={trail} />, place.slot)
 	}
-	const Heading = headingTag(level)
+	const Heading = headingTag(shown)
 	return (
 		<Text variant={variant} render={<Heading />}>
 			{children}
@@ -119,9 +136,9 @@ export function PageTitle({
 }
 
 /**
- * Renders a section heading one size step above the field labels, one level deeper inside a level 2 Page.
- * @param props - The heading text, its rank under a level 1 page title, and the id and tab index a screen moves
- * focus with.
+ * Renders a section heading one size step above the field labels, one level deeper under a Page whose title is an h2.
+ * @param props - The heading text, its rank under a page title that is the h1, and the id and tab index a screen
+ * moves focus with.
  * @returns The section heading element.
  */
 export function SectionTitle({
@@ -161,7 +178,7 @@ export interface PageProps {
 	/** The ref to the list region. */
 	listRef?: Ref<HTMLDivElement>
 	className?: string
-	/** The level of the page title, 1 as in WordPress's admin-ui Page. A screen beside the sidebar passes 2. */
+	/** The page title's level in a frame with no bar or outside any frame, 1 when absent, 2 beside the sidebar. */
 	headingLevel?: PageLevel
 	children: ReactNode
 }
@@ -319,9 +336,10 @@ function waitsForRecord(aside: ReactNode, children: ReactNode): boolean {
  * Renders a screen: a header with the trail ending in the title, the actions and the subtitle, then optional tabs
  * and the content, and reports its title to the frame, as waiting while it holds nothing but one LoadingScreen.
  * From 782px in a frame with a bar, while its title is the deepest, the trail and the actions show in the box of
- * the bar and the subtitle is the page's first line.
+ * the bar and the subtitle is the page's first line. In a frame with a bar its title is the h1 at every width while
+ * it names the screen and an h2 while another Page does, whatever headingLevel says, its sections one level under it.
  * @param props - The title, subtitle, actions, tabs, aside and its name, breadcrumbs, list flag, list name and ref,
- * extra class, title level and content.
+ * extra class, title level outside a frame with a bar, and content.
  * @returns The page element.
  */
 export function Page({
@@ -341,15 +359,17 @@ export function Page({
 }: PageProps) {
 	const classes = className === undefined ? 'godmin-page' : `godmin-page ${className}`
 	const depth = useContext(PageDepthContext) + 1
-	const place = useTitlePlace(useReportTitle(title, depth, waitsForRecord(aside, children)))
+	const deepest = useReportTitle(title, depth, waitsForRecord(aside, children))
+	const place = useTitlePlace(deepest)
+	const level = useTitleLevel(headingLevel, deepest === false)
 	return (
 		<PageDepthContext.Provider value={depth}>
-			<PageLevelContext.Provider value={headingLevel}>
+			<PageLevelContext.Provider value={level}>
 				<Stack direction="column" gap="lg" className={classes}>
 					<PageTop
 						place={place}
 						title={title}
-						level={headingLevel}
+						level={level}
 						breadcrumbs={breadcrumbs}
 						actions={actions}
 						subtitle={subtitle}
