@@ -44,8 +44,12 @@ searches, sorts and pages it, and answers the page of rows with those
 totals. `defaultLayouts` names the layouts a reader may switch to.
 
 `list` takes the content out to the canvas edges, so the list's own
-padding lines up with the title and its row lines run from edge to
-edge, as they do in WordPress.
+padding lines up with the page's text and its row lines run from edge
+to edge, as they do in WordPress. The page's text is what the page
+draws before the list, such as the title, a subtitle or a notice.
+From `EDGE_BREAKPOINT` up, in a frame with a bar, the title sits in
+the bar's title box, as [Page](./screens.md#page) says. Then a
+subtitle is the page's first line, or the list starts the page.
 [A list page](./design-system/lists.md#a-list-page) gives the values.
 
 A page with an `aside` keeps its list inside the main column, because
@@ -243,9 +247,9 @@ one Actions menu, each by its label. A bulk action needs no `icon`.
 ## Tabs above a list
 
 Give the page `tabs` to show [page tabs](./screens.md#pagetabs)
-between the title and the list. On a list page the tab labels line up
-with the title, the light line under them runs from edge to edge, and
-the search box sits under that line as on a WordPress list. A notice
+above the list. On a list page the tab labels line up with the page's
+text, the light line under them runs from edge to edge, and the
+search box sits under that line as on a WordPress list. A notice
 or a `godmin-table` right under the tabs keeps the same space from
 that line. [A list page](./design-system/lists.md#a-list-page) gives
 the values.
@@ -253,10 +257,10 @@ the values.
 ## Notices above a list
 
 Anything you put in a list page before the list itself, such as an
-`ErrorNotice` for a list that failed to load, lines up with the title
-rather than the canvas edge, and keeps the page gap between itself
-and the list, as [a list page](./design-system/lists.md#a-list-page)
-gives:
+`ErrorNotice` for a list that failed to load, lines up with the
+page's text rather than the canvas edge, and keeps the page gap
+between itself and the list, as
+[a list page](./design-system/lists.md#a-list-page) gives:
 
 ```tsx
 <Page title="Users" list>
@@ -304,7 +308,11 @@ import { Button } from '@wordpress/ui'
 			icon={people}
 			title="No users yet"
 			description="Users you add show up here."
-			actions={<Button onClick={addUser}>Add User</Button>}
+			actions={
+				<Button variant="outline" tone="neutral" aria-label="Add user" onClick={addUser}>
+					Add
+				</Button>
+			}
 		/>
 	}
 />
@@ -312,8 +320,9 @@ import { Button } from '@wordpress/ui'
 
 It draws the design system empty state, centred: the icon, the title
 as a heading, the description under it and the buttons under that.
-`description` and `actions` are optional. Put the add button of the
-list header in `actions`, with the same words, at its default size
+`description` and `actions` are optional. Put the list's add action in
+`actions`, with the same short word, hidden name and press as the one
+in [the list header](#buttons-in-the-list-header), at its default size
 rather than compact. The title is one short phrase with no full stop,
 and the description a sentence that ends with one, as
 [an empty list](./design-system/lists.md#an-empty-list) gives.
@@ -336,7 +345,11 @@ const empty = viewNarrows(view) ? (
 		icon={people}
 		title="No users yet"
 		description="Users you add show up here."
-		actions={<Button onClick={addUser}>Add User</Button>}
+		actions={
+			<Button variant="outline" tone="neutral" aria-label="Add user" onClick={addUser}>
+				Add
+			</Button>
+		}
 	/>
 )
 ```
@@ -854,13 +867,15 @@ a screen reader announces, and give the focus its target. The region
 stays out of the Tab order. Pass both. A list with a ref and no label
 still takes the focus, but a screen reader has no name to announce.
 
-A button outside the list, such as one in the page header, can share
-the same run. Call `run.onStart()` as its write starts. It answers a
-function, typed `RunSettled`. Call that function once the write ends,
-with whether a row moved, and show how it went in a toast. Then call
-`run.onRefresh()` and reload the list. It answers a function that ends
-the reload. Call it once the reload ends, whether it worked or not,
-as [a list that loads](#a-list-that-loads) shows. The list region
+A button outside the list, such as the screen's main action, can
+share the same run. From `EDGE_BREAKPOINT` up, in a frame with a bar,
+that action sits in the bar's title box. Call `run.onStart()` as its
+write starts. It answers a function, typed `RunSettled`. Call that
+function once the write ends, with whether a row moved, and show how
+it went in a toast. Then call `run.onRefresh()` and reload the list.
+It answers a function that ends the reload. Call it once the reload
+ends, whether it worked or not, as
+[a list that loads](#a-list-that-loads) shows. The list region
 then takes a focus from a control in the parts DataViews makes inert,
 as in a run, and gives it back the same way once the list reloaded.
 A `ListRun` you build yourself needs an `onRefresh` too.
@@ -917,6 +932,10 @@ function DeleteButton({ post }: { post: Post }) {
 	)
 }
 ```
+
+When such a button is one of a `Page`'s actions, keep `asking` and
+`deleting` in the screen instead, as [a form dialog](#a-form-dialog)
+shows.
 
 `title` is the question, and it names the dialog. `description` says
 what will happen, as plain text. `intent="irreversible"` draws the
@@ -1075,13 +1094,13 @@ never overwrites a later one.
 
 ## A form dialog
 
-Some forms open from a button outside any list, such as Add Project
-in a page header. `FormDialog` asks those, as WordPress opens its Add
-Page dialog: a card with a title, a close icon, the cursor in the
-first field, and Cancel and the send button at the end:
+Some forms open from a button outside any list, such as the Add
+action of a Projects screen. `FormDialog` asks those, as WordPress
+opens its Add Page dialog: a card with a title, a close icon, the
+cursor in the first field, and Cancel and the send button at the end:
 
 ```tsx
-import { FormDialog, useToaster } from '@gopherium/godmin'
+import { FormDialog, Page, useToaster } from '@gopherium/godmin'
 import { Button, InputControl } from '@wordpress/ui'
 
 function AddProjectDialog({ onClose }: { onClose: () => void }) {
@@ -1107,15 +1126,21 @@ function AddProjectDialog({ onClose }: { onClose: () => void }) {
 	)
 }
 
-export function AddProjectButton() {
-	const [asking, setAsking] = useState(false)
+export function ProjectsScreen() {
+	const [adding, setAdding] = useState(false)
 	return (
-		<>
-			<Button size="compact" onClick={() => setAsking(true)}>
-				Add Project
-			</Button>
-			{asking ? <AddProjectDialog onClose={() => setAsking(false)} /> : null}
-		</>
+		<Page
+			title="Projects"
+			list
+			actions={
+				<Button variant="outline" tone="neutral" size="compact" aria-label="Add project" onClick={() => setAdding(true)}>
+					Add
+				</Button>
+			}
+		>
+			<ProjectList />
+			{adding ? <AddProjectDialog onClose={() => setAdding(false)} /> : null}
+		</Page>
 	)
 }
 ```
@@ -1123,6 +1148,14 @@ export function AddProjectButton() {
 Render the dialog only while you ask, as the example does. Keep the
 state of the fields in the dialog's own component, as
 `AddProjectDialog` does, so each new ask starts with empty fields.
+
+The screen holds `adding`, and the action only sets it. From
+`EDGE_BREAKPOINT` up, in a frame with a bar, the action sits in the
+bar's title box, and below that width in the page header. So the
+action mounts again when the window crosses that width, and a dialog
+kept inside it would close. A More options item closes its menu as
+it is pressed, so a dialog it opens lives in the screen too. Keep any
+work that still runs, such as an upload, in the screen the same way.
 
 `title` is the heading beside the close icon, and `description` an
 optional help sentence before the fields. `submitLabel` names the
@@ -1344,27 +1377,36 @@ where the browser console and your error reporting see it.
 
 ## An upload button
 
-`FileButton` is a compact button that opens the file dialog:
+`FileButton` is a button that opens the file dialog. Unless you say
+otherwise it is outline, neutral and compact, like a list's main
+action in [the list header](#buttons-in-the-list-header):
 
 ```tsx
 import { FileButton } from '@gopherium/godmin'
-import { upload } from '@wordpress/icons'
 
-<FileButton accept="image/*" multiple icon={upload} busy={uploading} onChoose={uploadAll}>
-	Upload media
+<FileButton accept="image/*" multiple label="Upload media" busy={uploading} onChoose={uploadAll}>
+	Upload
 </FileButton>
 ```
+
+The button shows its children, here the short word "Upload". `label`
+is its full name, the one a screen reader says, here "Upload media".
+An upload in the list header shows no icon. Pass `icon` only where
+you want one, and it is drawn before the word.
 
 It keeps a hidden file input beside it. `onChoose` gets the chosen
 files, and is not called when the reader closes the dialog with none.
 The input is emptied after each choice, so the same file can be
-chosen again. `icon` is drawn before the label. `inputLabel` names
-the hidden input, so a test can find it with `getByLabelText`. While
-`busy`, the button shows a spinner and ignores a press.
+chosen again. `inputLabel` names the hidden input, so a test can find
+it with `getByLabelText`. Name it after the file it takes, such as
+"Media files", never with the button's `label`. A name both hold
+makes a lookup by label find two elements. While `busy`, the button
+shows a spinner and ignores a press.
 
-It is compact and solid unless you say otherwise, as a page header
-button is. `variant`, `tone` and `size` take the design system
-button's values. In a dialog header, draw it as WordPress draws the
+`variant`, `tone` and `size` take the design system button's values.
+To keep a solid button, pass `variant="solid"` and `tone="brand"`.
+`variant="solid"` alone draws a solid neutral button, since the tone
+stays neutral. In a dialog header, draw it as WordPress draws the
 upload button of its media dialog, a default size button with no
 fill:
 
@@ -1376,28 +1418,53 @@ fill:
 
 ## Buttons in the list header
 
-A list page puts its actions beside the title, in `actions`. As in
-WordPress lists, the main action is one solid compact button, and
-every other one is an outline compact button:
+A list page puts its actions in `actions`. From `EDGE_BREAKPOINT` up,
+in a frame with a bar, they sit at the end of the bar's title box.
+Below that width, or in a frame with no bar, they sit beside the
+title in the page header. As in WordPress's new admin, a screen shows
+one main action, then a More options menu with every other action:
+
+- The main action is an outline, neutral, compact button. It shows a
+  short word and keeps a longer hidden name, such as "Add" named "Add
+  contact". Write the hidden name in sentence case.
+- A press on an add action goes to its create page. It is still a
+  button, not a link. The create page's title keeps WordPress's case,
+  such as "Add Contact".
+- More options is a minimal, neutral, compact WPDS `IconButton` with
+  the `moreHorizontal` icon, named "More options". The `IconButton`
+  shows that name in a tooltip. Its menu opens at the button's end.
 
 ```tsx
+import { FileButton, Page } from '@gopherium/godmin'
+import { moreHorizontal } from '@wordpress/icons'
+import { IconButton, Menu } from '@wordpress/ui'
+
 <Page
 	title="Media"
 	list
 	actions={
 		<>
-			<Button variant="outline" size="compact" onClick={exportAll}>
-				Export
-			</Button>
-			<FileButton accept="image/*" multiple onChoose={uploadAll}>
-				Upload media
+			<FileButton accept="image/*" multiple label="Upload media" onChoose={uploadAll}>
+				Upload
 			</FileButton>
+			<Menu.Root>
+				<Menu.Trigger
+					render={<IconButton variant="minimal" tone="neutral" size="compact" icon={moreHorizontal} label="More options" />}
+				/>
+				<Menu.Popup positioner={<Menu.Positioner align="end" />}>
+					<Menu.Item onClick={exportAll}>Export</Menu.Item>
+				</Menu.Popup>
+			</Menu.Root>
 		</>
 	}
 >
 	<DataViews {...props} />
 </Page>
 ```
+
+A More options item closes the menu as it is pressed. So an item that
+opens a dialog keeps the dialog's state in the screen, as
+[a form dialog](#a-form-dialog) shows.
 
 ## The canvas colour
 
@@ -1481,6 +1548,13 @@ Pass `src` to show a picture in the same round box, such as the
 address gouncer's [`avatar` package](https://docs.gopherium.org/authentication/avatars/) builds
 from the site's avatar setting. When the address is empty or the
 picture fails to load, the letter comes back.
+
+The bar's Account shows the reader with the WPDS `Avatar`. Give it
+the same address, as the `avatar` of the bar's `account`, so a list
+and the bar show the same picture. While there is no picture to
+show, such as while it loads or after it fails, the bar shows WPDS's
+grey initials, such as "MP" for Maria Perez. A list shows its
+coloured letter there instead.
 
 DataViews draws media in a square box with 4px corners and a thin
 dark ring. godmin rounds that box and drops the ring when it holds an
