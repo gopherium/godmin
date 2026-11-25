@@ -168,13 +168,24 @@ test('rings Menu 2px outside its square once the keyboard reaches it, as WPDS ri
 	expect([style.outlineStyle, style.outlineWidth, style.outlineOffset]).toEqual(['solid', '2px', '2px'])
 })
 
-test('keeps the keyboard focus on the one Menu as the window narrows past 782px and widens back', async () => {
+/**
+ * Tells whether the tooltip of Menu shows now.
+ * @returns Whether it shows or not, in words.
+ */
+function tipNow(): string {
+	return document.querySelector('.godmin-bar__tip') === null ? 'does not show' : 'shows'
+}
+
+test('keeps the keyboard focus on the one Menu as the window narrows past 782px and widens back', async ({
+	annotate,
+}) => {
 	await drawMenuFrame(1280)
 	await userEvent.tab()
 	const button = menu()
 
 	await page.viewport(781, 800)
 	await folded(true)
+	const narrowed = tipNow()
 
 	expect(menu()).toBe(button)
 	expect(document.activeElement).toBe(button)
@@ -186,6 +197,7 @@ test('keeps the keyboard focus on the one Menu as the window narrows past 782px 
 	expect(menu()).toBe(button)
 	expect(document.activeElement).toBe(button)
 	expect(button.matches(':focus-visible')).toBe(true)
+	await annotate(`the tooltip of Menu ${narrowed} once the window narrows past 782px, and ${tipNow()} once it widens`)
 })
 
 test('reshapes Menu at once as the window crosses 782px, the slot below and the square from 782px', async () => {
@@ -255,11 +267,16 @@ function pressCloseButton() {
 	within(screen.getByRole('dialog')).getByRole('button', { name: 'Close navigation panel', hidden: true }).click()
 }
 
-test.each([
+/** The three ways a reader closes the drawer, each with its name. */
+const CLOSES = [
 	['Escape', async () => userEvent.keyboard('{Escape}')],
 	['a tap on the dimmed page', tapBackdrop],
 	['a press of the close button', pressCloseButton],
-])('gives the focus back to the Menu of the bar once %s closes the drawer at 390px', async (_way, close) => {
+] as const
+
+test.for(CLOSES)('gives the focus back to the Menu of the bar once %s closes the drawer at 390px', async (row, t) => {
+	const [way, close] = row
+	const { annotate } = t
 	await drawBarAppAt('/posts', 390)
 	await openDrawerFromKeyboard()
 
@@ -267,6 +284,7 @@ test.each([
 
 	await expect.poll(() => screen.queryByRole('dialog')).toBeNull()
 	await expect.poll(() => document.activeElement).toBe(menu(APP_MENU))
+	await annotate(`the tooltip of Menu ${tipNow()} once ${way} gives the focus back`)
 })
 
 test('shuts the drawer and opens nothing on a tap where Account shows under the dimmed page at 390px', async () => {
