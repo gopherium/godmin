@@ -97,10 +97,12 @@ windows only. The other design system peers, `@wordpress/icons`,
 in the peer ranges of godmin's `package.json`.
 
 `@wordpress/i18n` is a required peer, because the main entry
-translates godmin's own words. `@wordpress/date` is an optional peer,
-needed only by `@gopherium/godmin/dates`. Install it next to godmin
-when you use that entry. Its window is in the same peer ranges.
-godmin never imports `@wordpress/components`.
+translates godmin's own words. `react-dom` is a required peer too, in
+the same window as `react`, because a `Page` uses it to draw its title
+box into the bar. `@wordpress/date` is an optional peer, needed only
+by `@gopherium/godmin/dates`. Install it next to godmin when you use
+that entry. Its window is in the same peer ranges. godmin never
+imports `@wordpress/components`.
 
 `@wordpress/theme-build-tools` is an optional peer too, needed only
 by `@gopherium/godmin/stylelint`. Its window is in the same peer
@@ -113,9 +115,9 @@ another release gets a peer warning when it installs godmin.
 
 ## Upgrading from godmin 0.34.0
 
-godmin 0.35.0 draws the menu as WordPress's new admin does: it folds
-into the drawer at 782px, opens with your app's name and gives its
-rows WordPress's look and sections. Change your code in these places:
+godmin 0.35.0 adds the admin bar of WordPress's new admin, folds the
+menu into the drawer at 782px and gives the menu WordPress's rows and
+sections, headed by your app's name. Change your code in these places:
 
 - `SIDEBAR_BREAKPOINT` is gone. A rule that changed at 1024px now
   changes at `EDGE_BREAKPOINT`, where the menu folds into the drawer,
@@ -123,10 +125,22 @@ rows WordPress's look and sections. Change your code in these places:
 - `--godmin-nav-sidebar-width` is 240px and sizes the sidebar only. A
   stylesheet that widened the drawer through it sets
   `--godmin-nav-drawer-width`, 300px by default.
-- Drop `brand` from `Frame.Sidebar` and `title` from `Navigation`.
-  Pass `appName` to `Frame.Root`, which heads the menu and the drawer
-  with your app's name over the host the admin is served at. Keep
-  `Frame.Sidebar` inside a `Frame.Root`, since it throws outside one.
+- Drop `footer`, `footerNote` and `brand` from `Frame.Sidebar` and
+  `title` from `Navigation`. Pass `appName` to `Frame.Root`, which
+  heads the menu and the drawer with your app's name over the host the
+  admin is served at. Keep `Frame.Sidebar` inside a `Frame.Root`,
+  since it throws outside one. Put the account in `Frame.Bar`'s
+  `account`. The menu shows no version, so show yours on a screen of
+  your own. A test that read `.godmin-sidebar__footer` or
+  `.godmin-sidebar__footer-note` finds neither now.
+- Render `Frame.Bar` first inside `Frame.Root` to draw the admin bar,
+  as [the admin bar](./framing-an-application.md#the-admin-bar) shows.
+  Without it, the frame keeps the top bar below 782px and shows no
+  account anywhere.
+- Fill the `create` of `Frame.Bar` with `Menu.Item` rows whose press
+  navigates, never `Menu.LinkItem`, so every pick closes its menu. The
+  bar stays in place as the screen changes, so a menu left open stays
+  open, on Back and Forward too.
 - Give a menu row `group: 'content'`, `'design'` or `'manage'` to set
   it under that section's label, as
   [sections](./framing-an-application.md#sections) says. A menu with
@@ -135,21 +149,90 @@ rows WordPress's look and sections. Change your code in these places:
   dialog "Admin" and the menu button as "Menu", the default of
   `menuLabel`, in place of the "Navigation" region and dialog and the
   "Open navigation panel" button. The menu button carries
-  `aria-expanded` and no `aria-haspopup`.
+  `aria-expanded` and no `aria-haspopup`. The menu no longer takes
+  `tabIndex={-1}`, so your code cannot move the focus to it.
+- In a frame with a bar, Menu shows at every width. A test that
+  checked a wide window has no menu button finds Menu there now, the
+  button that hides and shows the menu.
+- The menu button paints and rings as a design system button does. It
+  rings on any focus except while it is pressed, so a test that
+  expected its ring for the keyboard only meets it after a click too.
 - The root screen of the menu draws no heading. A test that found your
-  app's name as the `h1` reads the identity block over the menu, and a
-  `Page` passed `headingLevel={2}` starts at `h2` while the menu shows
-  its root screen.
+  app's name as the `h1` reads the identity block over the menu. Drop
+  `headingLevel={2}` from every `Page`, since the menu's root screen no
+  longer holds the `h1` in any frame.
+- In a frame with a bar, the screen's title is the `h1` at every width
+  and its sections start at `h2`. Neither `headingLevel` nor a
+  `PageTitle`'s `level` changes that, and a `PageTitle` inside a `Page`
+  is an `h2`. The not found screen that `routerDefaults()` gives is a
+  `Page` too, so a test finds "Route not found" at level 1 there.
 - Menu rows lose about 7.9px above and below and sit 4px apart. The
   `godmin-navigation-item--with-suffix` class is gone. The current row
   has no fill, so a test reads its weight and `aria-current`.
 - A page picked in the phone drawer gives the focus back to nothing,
   so a test that waited for the focus on the menu button after a page
   pick finds it on the page body. Escape, the close button and a tap
-  on the dimmed page still give it back to the menu button.
+  on the dimmed page still give it back to the menu button. A window
+  that widens past 781px closes an open drawer, and in a frame with a
+  bar it puts the focus on Menu.
+- Every `Page` title is the last item of a navigation named
+  "Breadcrumbs". A `Page` with no `breadcrumbs` draws one too, holding
+  its title alone. A test that counts navigation landmarks finds one
+  more, and finds the title inside that list. `PageBreadcrumbs` and
+  `PageBreadcrumb` keep their props. The `godmin-page__heading` box is
+  gone, so a test or a style that read the title beside the trail
+  reads `.godmin-page__title` inside the trail's last item,
+  `.godmin-page__current`.
+- In a frame with a bar, from 782px, a `Page` draws no header. Its
+  title, its trail and its `actions` show in the bar's title box, and
+  its `subtitle` becomes the first line of the page. Pass
+  `PageBreadcrumbs` straight to `breadcrumbs`, with no element of your
+  own around it, or the trail loses its look in the box.
+- The title box sits outside any form in the page, so a submit button
+  in `actions` names its form with `form`, the `id` of that form. A
+  record page with no `aside` keeps Save at the end of its form, as
+  [saving](./design-system/record-pages.md#saving) says.
+- In a frame with a bar, actions mount again when the window crosses
+  782px, so an action keeps no state it cannot lose. Hold a dialog's
+  open state and any running work, such as an upload, in the screen,
+  and let the action only set it, as
+  [a form dialog](./lists.md#a-form-dialog) shows.
+- Put the main action first and every other action in a More options
+  menu after it. On a record page Save comes first, then More options.
+  Move a control that is not an action, such as a day pager, into the
+  page.
+- In a frame with a bar, from 782px, a `PageTitle` outside any `Page`
+  names the title box and draws nothing where it stands. Pass
+  `waiting` while the record it names still loads. A header of your
+  own that held only the title is then empty, so hide it when empty,
+  for example with `:empty`.
+- `FileButton` is outline, neutral and compact by default. A
+  `FileButton` that should stay solid passes `variant="solid"` and
+  `tone="brand"`. Pass `label` for its full name, and name its hidden
+  input through `inputLabel` after the file it takes, so a lookup by
+  label finds one element, as
+  [an upload button](./lists.md#an-upload-button) shows.
+- The canvas paints `--wpds-color-background-surface-neutral` at every
+  width and draws no shadow, and a DataViews list inside it follows. A
+  part of your own painted with
+  `--wpds-color-background-surface-neutral-strong` to match the old
+  canvas moves to the plain role.
+- In a frame with a bar, from 782px, the canvas sits right under the
+  bar, 8px from the window's end and bottom. `--godmin-canvas-margin`
+  sets the space around the canvas only in a frame with no bar, so
+  check again anything you lined up with the canvas through it.
+- From 782px the menu sits beside the canvas, so a table in a
+  `godmin-table-scroll` box can draw its rows as a list on a wide
+  window. While the menu shows, it does so on a list page with no
+  `aside` from 782px to 887px wide, and in the main column of a record
+  page with an `aside` from 782px to 935px and from 1120px to 1359px.
+  Hiding the menu gives the canvas its width back, so the table takes
+  its columns as the menu hides. A test that reads a table's columns
+  opens a wider window.
 
-TypeScript points at `SIDEBAR_BREAKPOINT`, `brand` and `Navigation`'s
-`title`. The rest changes what the reader sees and what a test meets.
+TypeScript points at `SIDEBAR_BREAKPOINT`, `footer`, `footerNote`,
+`brand` and `Navigation`'s `title`. The rest changes what the reader
+sees and what a test meets.
 
 ## Upgrading from godmin 0.33.0
 
