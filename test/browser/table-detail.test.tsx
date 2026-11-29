@@ -831,18 +831,19 @@ test('draws a select popup and a confirm dialog of an open part above its card, 
 
 test('draws thirty rows with five open, the Tab key passing every closed one', async ({ annotate }) => {
 	const rows = THIRTY.map((field) => new FieldRow(field.label))
-	const opened = THIRTY.filter((_, at) => opensOfThirty(at))
-	const start = performance.now()
+	const openFields = THIRTY.filter((_, index) => opensOfThirty(index))
+	const startTime = performance.now()
 	await draw(
-		pageOf(<Fields keep="findable" fields={THIRTY} open={opened.map((field) => field.key)} />),
-		rows.filter((_, at) => opensOfThirty(at)),
+		pageOf(<Fields keep="findable" fields={THIRTY} open={openFields.map((field) => field.key)} />),
+		rows.filter((_, index) => opensOfThirty(index)),
 	)
-	await annotate(`thirty rows with five open drew in ${Math.round(performance.now() - start)}ms`, 'timing')
+	await annotate(`thirty rows with five open drew in ${Math.round(performance.now() - startTime)}ms`, 'timing')
 
-	for (const [at, row] of rows.slice(0, -1).entries()) {
+	for (const [index, row] of rows.slice(0, -1).entries()) {
+		expect(row.state, `${row.label} rests as the table opens it`).toBe(opensOfThirty(index) ? 'open' : 'closed')
 		row.trash.focus()
 		await userEvent.keyboard('{Tab}')
-		expect(document.activeElement, `the Tab key after the ${row.label} trash`).toBe(afterTrash(row, rows[at + 1]))
+		expect(document.activeElement, `the Tab key after the ${row.label} trash`).toBe(afterTrash(row, rows[index + 1]))
 	}
 })
 
