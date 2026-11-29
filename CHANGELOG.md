@@ -33,6 +33,7 @@ minor releases may break. Releases are tagged `vX.Y.Z` and publish from CI.
 ### Fixed
 
 - A page picked in the phone drawer moves no focus, as the focus table already says.
+- On a list page the open part of a `godmin-table` row lines up with the 24px outer edge of its rows in a `godmin-table-scroll` box 640px or wider, and a table nested in it keeps its own cell padding.
 
 ## [0.34.0] - 2026-11-26
 
