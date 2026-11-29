@@ -238,6 +238,14 @@ const DETAIL_CELL = '.godmin-table tbody tr.godmin-table__detail > td'
 /** The open part inside that cell, drawn as a card. */
 const DETAIL_BODY = '.godmin-table__detail-body'
 
+/** The open row of a list page's own table, never one of a table nested in an open part, and its card. */
+const LIST_OPEN_ROW = '.godmin-page > .godmin-page__list tr.godmin-table__detail:where(:not(.godmin-table__detail *))'
+const LIST_CARD = `${LIST_OPEN_ROW} > td > .godmin-table__detail-motion > * > ${DETAIL_BODY}`
+
+/** The rows of a list page's own table, past an open row and a table nested in one, and their first cell. */
+const OUTER_ROW_FILTER = ':where(:not(.godmin-table__detail, .godmin-table__detail *))'
+const LIST_FIRST_CELL = `.godmin-page > .godmin-page__list .godmin-table tr${OUTER_ROW_FILTER} > :first-child`
+
 /** The rule that pads the open part in a narrow region, from the container query that opens it. */
 const NARROW_DETAIL = `@container godmin-table (max-width: ${breakpoints.DENSE_BREAKPOINT - 1}px) {\n\t\t${DETAIL_BODY}`
 
@@ -307,12 +315,7 @@ const LISTS: ValueTable = { page: 'lists.md', values: valuesOf([
 	['.godmin-table__cell', 'align-content', 'Tables that stay custom', 'godmin-table__cell'],
 	['.godmin-table tbody tr', 'border-block-start', 'Tables that stay custom', 'runs above'],
 	['.godmin-table tbody tr:is(:hover, :has(:focus-visible)) > *', 'background', 'Tables that stay custom', 'under the'],
-	[
-		'.godmin-page > .godmin-page__list .godmin-table tr > :first-child',
-		'padding-inline-start',
-		'Tables that stay custom',
-		'first and last',
-	],
+	[LIST_FIRST_CELL, 'padding-inline-start', 'Tables that stay custom', 'first and last'],
 	[LIST_ITEM, 'padding', 'Tables that stay custom', 'item of the DataViews list'],
 	[`${LIST_ITEM} > :first-child`, 'line-height', 'Tables that stay custom', 'item of the DataViews list'],
 	[LIST_ITEM, 'column-gap', 'Tables that stay custom', VALUES],
@@ -331,6 +334,7 @@ const LISTS: ValueTable = { page: 'lists.md', values: valuesOf([
 	[`${TOGGLE}[data-panel-open] .godmin-table__toggle-icon`, 'rotate', 'Tables that stay custom', 'A chevron sits'],
 	[DETAIL_CELL, 'padding', 'Tables that stay custom', 'Its one cell spans'],
 	[`.godmin-table__detail-motion > * > ${DETAIL_BODY}`, 'margin', 'Tables that stay custom', 'Its one cell spans'],
+	[LIST_CARD, 'margin-inline', 'Tables that stay custom', 'On a list page the sides'],
 	[DETAIL_BODY, 'padding', 'Tables that stay custom', 'drawn as the WPDS `Card`'],
 	[DETAIL_BODY, 'border', 'Tables that stay custom', 'drawn as the WPDS `Card`'],
 	[DETAIL_BODY, 'border-radius', 'Tables that stay custom', 'drawn as the WPDS `Card`'],
@@ -343,6 +347,8 @@ const LISTS: ValueTable = { page: 'lists.md', values: valuesOf([
 	[DETAIL_BODY, 'position', 'Tables that stay custom', 'stays inside the width'],
 	[DETAIL_BODY, 'inset-inline-start', 'Tables that stay custom', 'stays inside the width'],
 	[DETAIL_BODY, 'max-inline-size', 'Tables that stay custom', 'stays inside the width'],
+	[LIST_CARD, 'inset-inline-start', 'Tables that stay custom', 'stays inside the width'],
+	[LIST_CARD, 'max-inline-size', 'Tables that stay custom', 'stays inside the width'],
 ]) }
 
 /** The selector of the rule both columns of a record page share. */

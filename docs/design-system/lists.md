@@ -239,7 +239,8 @@ godmin's own:
   `--wpds-color-stroke-surface-neutral-weak` runs above each row.
 - On a list page the first and last cells pad by
   `--wpds-dimension-padding-2xl` at their outer side, as DataViews
-  does.
+  does. That holds for the rows of the list's own table, not for a
+  row that opens under one or a table nested in it.
 - godmin's own: a row of the table takes
   `--wpds-color-background-surface-neutral-weak` under the pointer
   and while keyboard focus is inside it. DataViews tints no row of its
@@ -308,7 +309,12 @@ label as the title link and its open part as the WPDS `Card`:
 - Its one cell spans every column and frames the open part by
   `--wpds-dimension-padding-md` (12px) at each side and below. With
   the two motion wrappers inside the cell, that frame is the margin of
-  the open part, so it shrinks with the rest.
+  the open part, so it shrinks with the rest. On a list page the sides
+  of an open part of the list's own table take
+  `--wpds-dimension-padding-2xl` (24px), the outer padding of its
+  rows, so the card lines up with them as the DataViews group header
+  does. A region under `DENSE_BREAKPOINT` (640px) and an open part
+  nested in another keep 12px, as on every page.
 - The open part is drawn as the WPDS `Card`:
   `--wpds-dimension-padding-2xl` (24px) inside a
   `--wpds-border-width-xs` (1px) line in
@@ -329,9 +335,11 @@ label as the title link and its open part as the WPDS `Card`:
 - In a table that scrolls sideways, such as a wide one in a region
   640px or wider, the open part stays inside the width its
   region shows, at both ends of the scroll and in a right-to-left page
-  too. It is `sticky` at `--wpds-dimension-padding-md` (12px) from the
-  start edge, and never wider than the region less that frame at each
-  side. Every `godmin-table-scroll` region is a size container of
+  too. It is `sticky` at its side frame from the start edge,
+  `--wpds-dimension-padding-md` (12px), or
+  `--wpds-dimension-padding-2xl` (24px) for an open part of a list
+  page's own table, and never wider than the region less that frame at
+  each side. Every `godmin-table-scroll` region is a size container of
   `inline-size`, so its rows and open parts measure against its width.
   The row above keeps its columns.
 - A table nested in an open part draws its header row with no line
