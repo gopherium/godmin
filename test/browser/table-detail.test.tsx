@@ -288,7 +288,7 @@ function Fields({ keep = 'unmount', open = [], fields = FIELDS }: FieldsProps) {
 }
 
 /** Returns what a test draws on a plain page of the admin frame, in a text direction. */
-function onPage(content: ReactNode, dir: Direction = 'ltr') {
+function pageOf(content: ReactNode, dir: Direction = 'ltr') {
 	return (
 		<div dir={dir}>
 			<AdminRoot writeTimeout={PATIENT_LIMIT}>
@@ -301,10 +301,23 @@ function onPage(content: ReactNode, dir: Direction = 'ltr') {
 }
 
 /** Returns what a test draws in the main column of a record page. */
-function onRecord(content: ReactNode) {
+function recordPageOf(content: ReactNode) {
 	return (
 		<AdminRoot writeTimeout={PATIENT_LIMIT}>
 			<RecordPage aside={<div>Field group details</div>}>{content}</RecordPage>
+		</AdminRoot>
+	)
+}
+
+/** Returns what a test draws on a list page of the admin frame. */
+function listPageOf(content: ReactNode) {
+	return (
+		<AdminRoot writeTimeout={PATIENT_LIMIT}>
+			<Admin>
+				<Page title="Fields" list>
+					{content}
+				</Page>
+			</Admin>
 		</AdminRoot>
 	)
 }
@@ -599,7 +612,7 @@ async function watchPress(row: FieldRow) {
 
 test.each(CLOSED_ROWS)('draws a closed row at 0px with no Tab stop when it $how', async ({ keep, rule }) => {
 	addAppRule(rule)
-	await draw(onPage(<Fields keep={keep} />))
+	await draw(pageOf(<Fields keep={keep} />))
 
 	await closedAndSkipped(PHONE, TEAM)
 	await press('open', [PHONE])
@@ -610,7 +623,7 @@ test.each(CLOSED_ROWS)('draws a closed row at 0px with no Tab stop when it $how'
 
 test.each([1280, 390])('keeps the column widths at %i as rows open and close', async (width) => {
 	await page.viewport(width, 844)
-	await draw(onPage(<Fields />))
+	await draw(pageOf(<Fields />))
 	const closed = columnWidths()
 
 	await press('open', [PHONE])
@@ -626,7 +639,7 @@ test.each<Direction>(['ltr', 'rtl'])(
 	'keeps the open part inside the region on a phone with its gutter, the region scrolling nothing sideways, %s',
 	async (dir) => {
 		await page.viewport(390, 844)
-		await draw(onPage(<Fields open={['phone']} />, dir), [PHONE])
+		await draw(pageOf(<Fields open={['phone']} />, dir), [PHONE])
 		const region = regionOf('Fields')
 
 		near(region.getBoundingClientRect().left, GUTTER, 'the region starts at the gutter')
@@ -639,7 +652,7 @@ test.each<Direction>(['ltr', 'rtl'])(
 	'keeps a nested open part inside both regions on a phone, neither region scrolling sideways, %s',
 	async (dir) => {
 		await page.viewport(390, 844)
-		await draw(onPage(<Fields open={['team', 'team.members']} />, dir), [TEAM, MEMBERS])
+		await draw(pageOf(<Fields open={['team', 'team.members']} />, dir), [TEAM, MEMBERS])
 		const [outer, inner] = [regionOf('Fields'), regionOf('Sub fields of Team')]
 
 		expectUnscrolled(outer)
@@ -651,15 +664,15 @@ test.each<Direction>(['ltr', 'rtl'])(
 )
 
 test('keeps the open part inside the region in a record page column, nothing scrolling sideways', async () => {
-	await draw(onRecord(<Fields open={['phone']} />), [PHONE])
+	await draw(recordPageOf(<Fields open={['phone']} />), [PHONE])
 
 	insideUnscrolled(PHONE, regionOf('Fields'))
 })
 
 test.each([
-	{ where: 'on a page at 1280', width: 1280, frame: onPage, padding: '24px' },
-	{ where: 'on a page at 390', width: 390, frame: onPage, padding: '16px' },
-	{ where: 'in a record page column at 1280, a region under 640px', width: 1280, frame: onRecord, padding: '16px' },
+	{ where: 'on a page at 1280', width: 1280, frame: pageOf, padding: '24px' },
+	{ where: 'on a page at 390', width: 390, frame: pageOf, padding: '16px' },
+	{ where: 'in a record page column at 1280, a region under 640px', width: 1280, frame: recordPageOf, padding: '16px' },
 ])('pads the open part $padding $where', async ({ width, frame, padding }) => {
 	await page.viewport(width, 844)
 	await draw(frame(<Fields open={['phone']} />), [PHONE])
@@ -667,8 +680,58 @@ test.each([
 	expect(PHONE.padding).toEqual([padding, padding, padding, padding])
 })
 
+/** Returns how far a row's card stands in from the sides of a region, the start side first. */
+function cardInsetsOf(row: FieldRow, region: HTMLElement): [number, number] {
+	const cardBox = row.card.getBoundingClientRect()
+	const regionBox = region.getBoundingClientRect()
+	return [cardBox.left - regionBox.left, regionBox.right - cardBox.right]
+}
+
+test.each([
+	{ width: 1280, inset: '24px', how: 'in line with the 24px edge of its rows' },
+	{ width: 390, inset: '12px', how: 'as on every page in a region under 640px' },
+])(
+	'frames the open part $inset at its sides on a list page at $width, $how',
+	async ({ width, inset }) => {
+		await page.viewport(width, 844)
+		await draw(listPageOf(<Fields open={['phone']} />), [PHONE])
+
+		const [startInset, endInset] = cardInsetsOf(PHONE, regionOf('Fields'))
+
+		near(startInset, parseFloat(inset), 'the start side')
+		near(endInset, parseFloat(inset), 'the end side')
+		expect(Math.abs(PHONE.band - CARD_FOOT), 'the room under the card').toBeLessThanOrEqual(0.5)
+	},
+)
+
+test.each([
+	{ where: 'a plain page', frame: pageOf, width: 1280, cellPadding: '12px' },
+	{ where: 'a list page', frame: listPageOf, width: 1280, cellPadding: '12px' },
+	{ where: 'a plain page', frame: pageOf, width: 390, cellPadding: '0px' },
+	{ where: 'a list page', frame: listPageOf, width: 390, cellPadding: '0px' },
+])(
+	'draws a table nested in an open part on $where at $width with its own cell edges and a 12px card frame',
+	async ({ frame, width, cellPadding }) => {
+		await page.viewport(width, 844)
+		await draw(frame(<Fields open={['team', 'team.members']} />), [TEAM, MEMBERS])
+
+		const nestedRegion = regionOf('Sub fields of Team')
+		const firstRow = nestedRegion.querySelector(':scope > table > tbody > tr:not(.godmin-table__detail)')
+		const firstRowCells = [...(firstRow?.children ?? [])]
+		const [startInset, endInset] = cardInsetsOf(MEMBERS, nestedRegion)
+
+		expect(firstRowCells.length, 'the nested table has a row').toBeGreaterThan(0)
+		expect([
+			getComputedStyle(firstRowCells[0]).paddingInlineStart,
+			getComputedStyle(firstRowCells.at(-1) as Element).paddingInlineEnd,
+		]).toEqual([cellPadding, cellPadding])
+		near(startInset, 12, 'the start side of the nested card')
+		near(endInset, 12, 'the end side of the nested card')
+	},
+)
+
 test('draws no line between a row and its open part, and keeps the line above the next row', async () => {
-	await draw(onPage(<Fields open={['phone']} />), [PHONE])
+	await draw(pageOf(<Fields open={['phone']} />), [PHONE])
 
 	expect(getComputedStyle(PHONE.shownPart).borderTopWidth).toBe('0px')
 	expect(getComputedStyle(TEAM.toggle.closest('tr') as Element).borderTopWidth).toBe('1px')
@@ -683,7 +746,7 @@ test.each([
 	{ how: 'under the pointer', hold: (card: HTMLElement) => userEvent.hover(card) },
 	{ how: 'while its field holds the focus', hold: focusField },
 ])('leaves the open part untinted $how', async ({ hold }) => {
-	await draw(onPage(<Fields open={['phone']} />), [PHONE])
+	await draw(pageOf(<Fields open={['phone']} />), [PHONE])
 
 	await hold(PHONE.card)
 
@@ -700,7 +763,7 @@ const PRESSES: { how: string; press: (toggle: HTMLElement) => Promise<void> }[] 
 test.each(PRESSES)(
 	'keeps the focus on the toggle as its row opens and closes by $how, the chevron turned while open',
 	async ({ press: by }) => {
-		await draw(onPage(<Fields />))
+		await draw(pageOf(<Fields />))
 		PHONE.toggle.focus()
 
 		await by(PHONE.toggle)
@@ -716,7 +779,7 @@ test.each(PRESSES)(
 )
 
 test('centres the label that opens a row down the box its cell holds it in', async () => {
-	await draw(onPage(<Fields />))
+	await draw(pageOf(<Fields />))
 	const box = PHONE.toggle.closest('.godmin-table__cell') as HTMLElement
 
 	near(middleDown(PHONE.toggle.getBoundingClientRect()), middleDown(box.getBoundingClientRect()), 'the middle')
@@ -725,7 +788,7 @@ test('centres the label that opens a row down the box its cell holds it in', asy
 test.each(KEEPS)(
 	'puts the focus on the toggle when the open part closes from a button inside it, when it $how',
 	async ({ keep }) => {
-		await draw(onPage(<Fields keep={keep} open={['phone']} />), [PHONE])
+		await draw(pageOf(<Fields keep={keep} open={['phone']} />), [PHONE])
 		PHONE.close.focus()
 
 		await userEvent.keyboard('{Enter}')
@@ -737,7 +800,7 @@ test.each(KEEPS)(
 )
 
 test('keeps a closed row for find in page as a box with its contents skipped, and opens it from a link', async () => {
-	await draw(onPage(<Fields keep="findable" />))
+	await draw(pageOf(<Fields keep="findable" />))
 	onTestFinished(() => history.replaceState(null, '', location.pathname + location.search))
 
 	expect(PHONE.shownPart.checkVisibility(), 'the closed row drawn as a box').toBe(true)
@@ -750,7 +813,7 @@ test('keeps a closed row for find in page as a box with its contents skipped, an
 
 test('draws a select popup and a confirm dialog of an open part above its card, then puts the focus back', async () => {
 	await page.viewport(390, 844)
-	await draw(onPage(<Fields open={['phone']} />), [PHONE])
+	await draw(pageOf(<Fields open={['phone']} />), [PHONE])
 	const card = PHONE.card
 	const select = within(card).getByRole('combobox', { name: 'Shown as' })
 	const remove = within(card).getByRole('button', { name: 'Delete field' })
@@ -771,7 +834,7 @@ test('draws thirty rows with five open, the Tab key passing every closed one', a
 	const opened = THIRTY.filter((_, at) => opensOfThirty(at))
 	const start = performance.now()
 	await draw(
-		onPage(<Fields keep="findable" fields={THIRTY} open={opened.map((field) => field.key)} />),
+		pageOf(<Fields keep="findable" fields={THIRTY} open={opened.map((field) => field.key)} />),
 		rows.filter((_, at) => opensOfThirty(at)),
 	)
 	await annotate(`thirty rows with five open drew in ${Math.round(performance.now() - start)}ms`, 'timing')
@@ -785,7 +848,7 @@ test('draws thirty rows with five open, the Tab key passing every closed one', a
 
 test('draws the header rows of tables two deep with no line and no tint', async () => {
 	await page.viewport(1280, 844)
-	await draw(onPage(<Fields open={['team', 'team.members']} />), [TEAM, MEMBERS])
+	await draw(pageOf(<Fields open={['team', 'team.members']} />), [TEAM, MEMBERS])
 
 	for (const name of ['Sub fields of Team', 'Sub fields of Members']) {
 		expect(await nestedHeaderLook(regionOf(name)), name).toEqual({
@@ -800,10 +863,10 @@ test('draws the header rows of tables two deep with no line and no tint', async 
 test.each([
 	{
 		parent: 'a WPDS column Stack on a page',
-		frame: (fields: ReactNode) => onPage(<Stack direction="column">{fields}</Stack>),
+		frame: (fields: ReactNode) => pageOf(<Stack direction="column">{fields}</Stack>),
 		room: () => ROOM,
 	},
-	{ parent: 'a record page column', frame: onRecord, room: () => columnsOf().main.width },
+	{ parent: 'a record page column', frame: recordPageOf, room: () => columnsOf().main.width },
 ])('keeps the width of a region whose rows open in $parent', async ({ frame, room }) => {
 	await draw(frame(<Fields keep="findable" />))
 	const width = () => regionOf('Fields').getBoundingClientRect().width
@@ -815,7 +878,7 @@ test.each([
 
 test.each([1280, 390])('aligns the open part to the start edge in a right to left page at %i', async (width) => {
 	await page.viewport(width, 844)
-	await draw(onPage(<Fields open={['phone']} />, 'rtl'), [PHONE])
+	await draw(pageOf(<Fields open={['phone']} />, 'rtl'), [PHONE])
 	const help = within(PHONE.card).getByText(SHORT_HELP)
 	const words = document.createRange()
 	words.selectNodeContents(help)
@@ -827,7 +890,7 @@ test.each([1280, 390])('aligns the open part to the start edge in a right to lef
 })
 
 test.each(KEEPS)('grows and fades a row over 150ms and closes it after the fade, when it $how', async ({ keep }) => {
-	await draw(onPage(<Fields keep={keep} />))
+	await draw(pageOf(<Fields keep={keep} />))
 
 	const opening = await motionOf(PHONE)
 	expect(readings(opening.fade), 'the fade').toEqual([['opacity', MOTION_TIME, 'ease-out']])
@@ -849,7 +912,7 @@ test.each<Direction>(['ltr', 'rtl'])(
 	'keeps the visible card at the foot of its row and inside the region while the row moves on a phone, %s',
 	async (dir) => {
 		await page.viewport(390, 844)
-		await draw(onPage(<Fields />, dir))
+		await draw(pageOf(<Fields />, dir))
 		const region = regionOf('Fields')
 		expectUnscrolled(region)
 
@@ -866,7 +929,7 @@ test.each<Direction>(['ltr', 'rtl'])(
 )
 
 test('moves only the row that opens or closes, never the open rows of a table nested in it', async () => {
-	await draw(onPage(<Fields open={['team', 'team.members']} />), [TEAM, MEMBERS])
+	await draw(pageOf(<Fields open={['team', 'team.members']} />), [TEAM, MEMBERS])
 
 	for (const rest of ['closed', 'open'] as const) {
 		const motion = await motionOf(TEAM)
@@ -878,7 +941,7 @@ test('moves only the row that opens or closes, never the open rows of a table ne
 
 test.each(KEEPS)('opens and closes a row at once under reduced motion when it $how', async ({ keep }) => {
 	await commands.reduceMotion(true)
-	await draw(onPage(<Fields keep={keep} />))
+	await draw(pageOf(<Fields keep={keep} />))
 
 	const opening = await watchPress(PHONE)
 	const closing = await watchPress(PHONE)

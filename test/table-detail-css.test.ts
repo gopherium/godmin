@@ -3,7 +3,7 @@
 import { expect, test } from 'vitest'
 
 import { DENSE_BREAKPOINT } from '../src/breakpoints.js'
-import { atRuleBodies, blockOf, blocksOf, ruleOf, unlayered } from './css-rules.js'
+import { atRuleBodies, blocksOf, ruleOf, unlayered } from './css-rules.js'
 import { base } from './styles.js'
 
 /** The label that opens its row, and the chevron inside it. */
@@ -21,6 +21,14 @@ const MOVING = ':is([data-starting-style], [data-ending-style])'
 
 /** The header row of a table nested in an open part. */
 const NESTED_HEAD = '.godmin-table__detail .godmin-table thead tr'
+
+/** The open row of a list page's own table, never one of a table nested in an open part, and its card. */
+const LIST_OPEN_ROW = '.godmin-page > .godmin-page__list tr.godmin-table__detail:where(:not(.godmin-table__detail *))'
+const LIST_CARD = `${LIST_OPEN_ROW} > td > ${MOTION} > * > ${BODY}`
+
+/** The one cell of that row when it holds no motion wrappers, and a card set straight in it. */
+const LIST_CELL_WITHOUT_MOTION = `${LIST_OPEN_ROW} > td:not(:has(> ${MOTION}))`
+const LIST_CARD_IN_CELL = `${LIST_OPEN_ROW} > td > ${BODY}`
 
 /** The last rule of the table and the first block of the small viewport overrides. */
 const TABLE_END = '.godmin-table-scroll:focus-visible {'
@@ -48,7 +56,7 @@ const everyWidth = atRuleBodies(['media', 'container']).reduce((css, body) => cs
 function partOf(part: Part): string {
 	const parts: Record<Part, () => string> = {
 		'every width': () => everyWidth,
-		'narrow region': () => blockOf(`@container ${NARROW}`),
+		'narrow region': () => blocksOf(`@container ${NARROW}`).join('\n'),
 		'motion allowed': motionBlock,
 	}
 	return parts[part]()
@@ -71,8 +79,9 @@ function token(name: string): string {
 	return `var(--wpds-${name})`
 }
 
-/** The medium padding that frames an open part, the focus ring, the card stroke and the card surface. */
+/** The frame of an open part, the outer edge of a list page row, the focus ring, the card stroke and surface. */
 const FRAME = token('dimension-padding-md')
+const LIST_EDGE = token('dimension-padding-2xl')
 const RING = `${token('border-width-focus')} solid ${token('color-stroke-focus')}`
 const STROKE = `${token('border-width-xs')} solid ${token('color-stroke-surface-neutral')}`
 const SURFACE = token('color-background-surface-neutral-strong')
@@ -116,7 +125,19 @@ const DECLARATIONS: [Part, string, string, string][] = [
 	['every width', BODY, 'color', token('color-foreground-content-neutral')],
 	['every width', BODY, 'text-align', 'start'],
 	['every width', BODY, 'overflow-wrap', 'anywhere'],
+	['every width', LIST_CARD, 'inset-inline-start', LIST_EDGE],
+	['every width', LIST_CARD, 'max-inline-size', `calc(100cqi - 2 * ${LIST_EDGE})`],
+	['every width', LIST_CARD, 'margin-inline', LIST_EDGE],
+	['every width', LIST_CELL_WITHOUT_MOTION, 'padding-inline', LIST_EDGE],
+	['every width', LIST_CARD_IN_CELL, 'inset-inline-start', LIST_EDGE],
+	['every width', LIST_CARD_IN_CELL, 'max-inline-size', `calc(100cqi - 2 * ${LIST_EDGE})`],
 	['narrow region', BODY, 'padding', token('dimension-padding-lg')],
+	['narrow region', LIST_CARD, 'inset-inline-start', FRAME],
+	['narrow region', LIST_CARD, 'max-inline-size', `calc(100cqi - 2 * ${FRAME})`],
+	['narrow region', LIST_CARD, 'margin-inline', FRAME],
+	['narrow region', LIST_CELL_WITHOUT_MOTION, 'padding-inline', FRAME],
+	['narrow region', LIST_CARD_IN_CELL, 'inset-inline-start', FRAME],
+	['narrow region', LIST_CARD_IN_CELL, 'max-inline-size', `calc(100cqi - 2 * ${FRAME})`],
 	['every width', NESTED_HEAD, 'border-block-start', '0'],
 	['every width', `${NESTED_HEAD}:is(:hover, :has(:focus-visible)) > *`, 'background', 'none'],
 	['every width', `${CELL}:has(> ${MOTION})`, 'padding', '0'],

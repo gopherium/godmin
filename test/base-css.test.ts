@@ -931,11 +931,12 @@ test('rings a focused title link with the design system focus ring', () => {
 	expect(ring).toMatch(/outline-offset:\s*2px/)
 })
 
-test('pads the outer cells of a table on a list page by the 24px DataViews pads its own with', () => {
-	const list = '.godmin-page > .godmin-page__list .godmin-table'
+test("pads the outer cells of a list page's own rows by DataViews' 24px, not an open row or a table in it", () => {
+	const outerRowFilter = ':where(:not(.godmin-table__detail, .godmin-table__detail *))'
+	const listRows = `.godmin-page > .godmin-page__list .godmin-table tr${outerRowFilter}`
 
-	expect(ruleOf(`${list} tr > :first-child`)).toMatch(/padding-inline-start:\s*var\(--wpds-dimension-padding-2xl\);/)
-	expect(ruleOf(`${list} tr > :last-child`)).toMatch(/padding-inline-end:\s*var\(--wpds-dimension-padding-2xl\);/)
+	expect(ruleOf(`${listRows} > :first-child`)).toMatch(/padding-inline-start:\s*var\(--wpds-dimension-padding-2xl\);/)
+	expect(ruleOf(`${listRows} > :last-child`)).toMatch(/padding-inline-end:\s*var\(--wpds-dimension-padding-2xl\);/)
 })
 
 test('keeps the row controls of a table at the end edge of their cell', () => {

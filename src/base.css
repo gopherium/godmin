@@ -1143,11 +1143,11 @@ body {
 		align-content: center;
 	}
 
-	.godmin-page > .godmin-page__list .godmin-table tr > :first-child {
+	.godmin-page > .godmin-page__list .godmin-table tr:where(:not(.godmin-table__detail, .godmin-table__detail *)) > :first-child {
 		padding-inline-start: var(--wpds-dimension-padding-2xl);
 	}
 
-	.godmin-page > .godmin-page__list .godmin-table tr > :last-child {
+	.godmin-page > .godmin-page__list .godmin-table tr:where(:not(.godmin-table__detail, .godmin-table__detail *)) > :last-child {
 		padding-inline-end: var(--wpds-dimension-padding-2xl);
 	}
 
@@ -1330,6 +1330,41 @@ body {
 
 	.godmin-table__detail-motion > * > .godmin-table__detail-body {
 		margin: 0 var(--wpds-dimension-padding-md) var(--wpds-dimension-padding-md);
+	}
+
+	/* Frames the open part of a list page's own table by the 24px outer edge of its rows. */
+	.godmin-page > .godmin-page__list tr.godmin-table__detail:where(:not(.godmin-table__detail *)) > td > .godmin-table__detail-motion > * > .godmin-table__detail-body {
+		inset-inline-start: var(--wpds-dimension-padding-2xl);
+		max-inline-size: calc(100cqi - 2 * var(--wpds-dimension-padding-2xl));
+		margin-inline: var(--wpds-dimension-padding-2xl);
+	}
+
+	/* Frames an open part set straight in the cell of a list page's own table by the same 24px. */
+	.godmin-page > .godmin-page__list tr.godmin-table__detail:where(:not(.godmin-table__detail *)) > td:not(:has(> .godmin-table__detail-motion)) {
+		padding-inline: var(--wpds-dimension-padding-2xl);
+	}
+
+	.godmin-page > .godmin-page__list tr.godmin-table__detail:where(:not(.godmin-table__detail *)) > td > .godmin-table__detail-body {
+		inset-inline-start: var(--wpds-dimension-padding-2xl);
+		max-inline-size: calc(100cqi - 2 * var(--wpds-dimension-padding-2xl));
+	}
+
+	/* Frames those open parts by 12px, as on every page, in a region under 640px wide. */
+	@container godmin-table (max-width: 639px) {
+		.godmin-page > .godmin-page__list tr.godmin-table__detail:where(:not(.godmin-table__detail *)) > td > .godmin-table__detail-motion > * > .godmin-table__detail-body {
+			inset-inline-start: var(--wpds-dimension-padding-md);
+			max-inline-size: calc(100cqi - 2 * var(--wpds-dimension-padding-md));
+			margin-inline: var(--wpds-dimension-padding-md);
+		}
+
+		.godmin-page > .godmin-page__list tr.godmin-table__detail:where(:not(.godmin-table__detail *)) > td:not(:has(> .godmin-table__detail-motion)) {
+			padding-inline: var(--wpds-dimension-padding-md);
+		}
+
+		.godmin-page > .godmin-page__list tr.godmin-table__detail:where(:not(.godmin-table__detail *)) > td > .godmin-table__detail-body {
+			inset-inline-start: var(--wpds-dimension-padding-md);
+			max-inline-size: calc(100cqi - 2 * var(--wpds-dimension-padding-md));
+		}
 	}
 
 	.godmin-table tbody tr.godmin-table__detail:is([data-starting-style], [data-ending-style]) {
