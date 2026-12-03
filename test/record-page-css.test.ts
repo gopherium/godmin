@@ -115,17 +115,17 @@ test('keeps what a column holds at its own height', () => {
 const LINKED_TRAIL = '.godmin-page__breadcrumbs:has(.godmin-page__current:not(:only-child))'
 
 /** The title item of a page header trail that holds links before it. */
-const LINKED_TITLE = '.godmin-page__current:not(:only-child)'
+const TITLE_AFTER_LINKS = '.godmin-page__current:not(:only-child)'
 
 test('sets the breadcrumbs and the title on one line, only the title shrinking', () => {
 	const floor = /flex:\s*1 1 calc\(var\(--wpds-dimension-surface-width-xs\) \/ 2\)/
-	const title = ruleOf(`${LINKED_TITLE} > .godmin-page__title`)
+	const title = ruleOf(`${TITLE_AFTER_LINKS} > .godmin-page__title`)
 
 	expect(ruleOf(LINKED_TRAIL)).toMatch(floor)
 	expect(ruleOf(LINKED_TRAIL)).toMatch(/min-inline-size:\s*0/)
 	expect(ruleOf('.godmin-page__breadcrumbs li:not(.godmin-page__current)')).toMatch(/flex:\s*none/)
-	expect(ruleOf(LINKED_TITLE)).toMatch(floor)
-	expect(ruleOf(LINKED_TITLE)).toMatch(/min-inline-size:\s*0/)
+	expect(ruleOf(TITLE_AFTER_LINKS)).toMatch(floor)
+	expect(ruleOf(TITLE_AFTER_LINKS)).toMatch(/min-inline-size:\s*0/)
 	expect(title).toMatch(/overflow:\s*hidden/)
 	expect(title).toMatch(/text-overflow:\s*ellipsis/)
 	expect(title).toMatch(/white-space:\s*nowrap/)
@@ -142,14 +142,14 @@ test('lets a title with no links before it wrap as any heading does, with no flo
 })
 
 /** The rules of the stylesheet below 782px. */
-const SMALL = () => blockOf('@media (max-width: 781px)')
+const smallViewportRules = () => blockOf('@media (max-width: 781px)')
 
 /** The trail inside the box of the bar. */
 const BOX_TRAIL = '.godmin-bar__box > .godmin-page__breadcrumbs'
 
 test('names the width of the box on the root, 480px or two fifths of the window, as the new admin sizes it', () => {
 	expect(ruleOf(':root')).toMatch(/--godmin-bar-box-width:\s*min\(480px, 40vw\);/)
-	expect(ruleOf(':root', SMALL())).not.toMatch(/--godmin-bar-box-width/)
+	expect(ruleOf(':root', smallViewportRules())).not.toMatch(/--godmin-bar-box-width/)
 })
 
 test('centres the box on the whole bar, 40px tall at the width named on the root', () => {
@@ -213,11 +213,11 @@ test('keeps every link of the trail in the box whole, so only the title shrinks'
 })
 
 test('sets the links and the slashes in the box at 13px and weight 400 on a 20px line, as the title is drawn', () => {
-	const text = ruleOf(`${BOX_TRAIL} :is(a, .godmin-page__separator)`)
+	const linksAndSlashesRule = ruleOf(`${BOX_TRAIL} :is(a, .godmin-page__separator)`)
 
-	expect(text).toMatch(/font-size:\s*var\(--wpds-typography-font-size-md\);/)
-	expect(text).toMatch(/font-weight:\s*var\(--wpds-typography-font-weight-default\);/)
-	expect(text).toMatch(/line-height:\s*var\(--wpds-typography-line-height-sm\);/)
+	expect(linksAndSlashesRule).toMatch(/font-size:\s*var\(--wpds-typography-font-size-md\);/)
+	expect(linksAndSlashesRule).toMatch(/font-weight:\s*var\(--wpds-typography-font-weight-default\);/)
+	expect(linksAndSlashesRule).toMatch(/line-height:\s*var\(--wpds-typography-line-height-sm\);/)
 })
 
 test('cuts the title in the box with an ellipsis on one line, with no margin or padding of its own', () => {

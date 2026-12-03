@@ -88,7 +88,7 @@ test('names itself with the full name it is given while it shows its short word'
 
 test('keeps its full name while an upload runs', () => {
 	renderAdmin(
-		<FileButton onChoose={vi.fn()} label="Upload file and import" busy>
+		<FileButton onChoose={vi.fn()} label="Upload file and import" loading>
 			Upload
 		</FileButton>,
 	)
@@ -198,7 +198,7 @@ test('draws no icon when none is given', () => {
 })
 
 test('keeps the button from a second press while an upload runs', () => {
-	const { button, input } = renderButton({ busy: true })
+	const { button, input } = renderButton({ loading: true })
 	const open = vi.spyOn(input, 'click')
 
 	fireEvent.click(button)
