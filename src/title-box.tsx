@@ -10,10 +10,10 @@ import type { ReactNode } from 'react'
 export function TitleBox({ trail, actions }: { trail: ReactNode; actions?: ReactNode }) {
 	const box = useRef<HTMLDivElement>(null)
 	useLayoutEffect(() => {
-		const shown = box.current as HTMLDivElement
-		shown.hidden = false
+		const boxElement = box.current as HTMLDivElement
+		boxElement.hidden = false
 		return () => {
-			shown.hidden = true
+			boxElement.hidden = true
 		}
 	}, [])
 	return (

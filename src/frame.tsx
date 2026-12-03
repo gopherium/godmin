@@ -8,8 +8,8 @@ import type { ComponentProps, ReactNode } from 'react'
 
 import { SMALL_VIEWPORT } from './breakpoints.js'
 import { Bar, Menu } from './frame-bar.js'
-import { DrawerContext, FrameContext, FramePartsContext, useDrawer, useFrameParts } from './frame-state.js'
-import type { DrawerState, FrameParts } from './frame-state.js'
+import { DrawerContext, FrameContext, FrameRegistryContext, useDrawer, useFrameRegistry } from './frame-state.js'
+import type { DrawerState, FrameRegistry } from './frame-state.js'
 import { NavigationStateContext, createNavigationState, takeDrawerStays } from './navigation-state.js'
 import type { NavigationState } from './navigation-state.js'
 import { ScreenTitleContext, TitleWatch, createScreenTitles } from './screen-title.js'
@@ -44,11 +44,11 @@ export interface FrameRootProps {
 /** What a frame draws, which its drawer and its sidebar follow. */
 interface FrameShape {
 	/** Whether the window is narrower than 782px. */
-	small: boolean
+	isSmallViewport: boolean
 	/** Whether the frame draws a bar, whose Menu stays drawn at every width. */
-	bar: boolean
+	hasBar: boolean
 	/** Whether the frame draws a sidebar. */
-	sidebar: boolean
+	hasSidebar: boolean
 }
 
 /**
@@ -57,14 +57,14 @@ interface FrameShape {
  * @param shape - What the frame draws.
  * @returns Whether the sidebar is moving, and what starts a move.
  */
-function useSidebarMove({ small, sidebar }: FrameShape): [boolean, () => void] {
-	const [moving, setMoving] = useState(false)
-	const [drawnAs, setDrawnAs] = useState({ small, sidebar })
-	if (drawnAs.small !== small || drawnAs.sidebar !== sidebar) {
-		setDrawnAs({ small, sidebar })
-		setMoving(false)
+function useSidebarMove({ isSmallViewport, hasSidebar }: FrameShape): [boolean, () => void] {
+	const [isMoving, setIsMoving] = useState(false)
+	const [previousShape, setPreviousShape] = useState({ isSmallViewport, hasSidebar })
+	if (previousShape.isSmallViewport !== isSmallViewport || previousShape.hasSidebar !== hasSidebar) {
+		setPreviousShape({ isSmallViewport, hasSidebar })
+		setIsMoving(false)
 	}
-	return [moving, () => setMoving(true)]
+	return [isMoving, () => setIsMoving(true)]
 }
 
 /**
@@ -76,54 +76,54 @@ function useSidebarMove({ small, sidebar }: FrameShape): [boolean, () => void] {
  * @returns The drawer state.
  */
 function useFrameDrawer(shape: FrameShape, location: string | undefined, navigation: NavigationState): DrawerState {
-	const { small, bar, sidebar } = shape
+	const { isSmallViewport, hasBar, hasSidebar } = shape
 	const [open, setDrawerOpen] = useState(false)
-	const [hidden, setSidebarHidden] = useState(false)
-	const [moving, startMove] = useSidebarMove(shape)
+	const [isSidebarHidden, setIsSidebarHidden] = useState(false)
+	const [isSidebarMoving, startMove] = useSidebarMove(shape)
 	const id = useId()
 	const sidebarId = useId()
 	const menu = useRef<HTMLButtonElement>(null)
-	const closedByFrame = useRef(false)
-	const keepsDrawer = small && sidebar
+	const isClosedByFrame = useRef(false)
+	const hasDrawer = isSmallViewport && hasSidebar
 	useEffect(() => {
 		if (!takeDrawerStays(navigation, location)) {
-			closedByFrame.current = true
+			isClosedByFrame.current = true
 			setDrawerOpen(false)
 		}
 	}, [location, navigation])
 	useEffect(() => {
-		if (!open || keepsDrawer) {
+		if (!open || hasDrawer) {
 			return
 		}
-		if (bar && sidebar) {
+		if (hasBar && hasSidebar) {
 			const button = menu.current as HTMLButtonElement
 			button.focus()
 		}
-		closedByFrame.current = true
+		isClosedByFrame.current = true
 		setDrawerOpen(false)
-	}, [open, keepsDrawer, bar, sidebar])
-	const setOpen = (next: boolean) => {
-		closedByFrame.current = false
-		setDrawerOpen(next)
+	}, [open, hasDrawer, hasBar, hasSidebar])
+	const setOpen = (isOpen: boolean) => {
+		isClosedByFrame.current = false
+		setDrawerOpen(isOpen)
 	}
-	const setHidden = (next: boolean) => {
+	const setSidebarHidden = (isHidden: boolean) => {
 		startMove()
-		setSidebarHidden(next)
+		setIsSidebarHidden(isHidden)
 	}
-	const finalFocus = () => (closedByFrame.current ? false : menu.current)
-	return { open, id, menu, setOpen, finalFocus, sidebarId, hidden, setHidden, moving }
+	const finalFocus = () => (isClosedByFrame.current ? false : menu.current)
+	return { open, id, menu, setOpen, finalFocus, sidebarId, isSidebarHidden, setSidebarHidden, isSidebarMoving }
 }
 
 /** What the parts drawn in a frame tell it, and the parts that tell it. */
-interface PartRegistry {
+interface RegisteredParts {
 	/** Whether a bar is drawn. */
-	bar: boolean
+	hasBar: boolean
 	/** The middle of the bar while one is drawn, null while none is. */
 	slot: HTMLElement | null
 	/** The name of Menu while a sidebar is drawn, nothing while none is. */
 	menuLabel: string | undefined
 	/** The parts that register through the frame. */
-	parts: FrameParts
+	registry: FrameRegistry
 }
 
 /**
@@ -131,10 +131,10 @@ interface PartRegistry {
  * sidebar's Menu name.
  * @returns Whether a bar is drawn, its middle, the name of Menu while a sidebar is drawn, and the parts that register.
  */
-function usePartRegistry(): PartRegistry {
+function useRegisteredParts(): RegisteredParts {
 	const [slot, setSlot] = useState<HTMLElement | null>(null)
 	const [menuLabel, setMenuLabel] = useState<string>()
-	const [parts] = useState<FrameParts>(() => ({
+	const [registry] = useState<FrameRegistry>(() => ({
 		registerBar: (middle) => {
 			setSlot(middle)
 			return () => setSlot(null)
@@ -144,7 +144,7 @@ function usePartRegistry(): PartRegistry {
 			return () => setMenuLabel(undefined)
 		},
 	}))
-	return { bar: slot !== null, slot, menuLabel, parts }
+	return { hasBar: slot !== null, slot, menuLabel, registry }
 }
 
 /**
@@ -153,15 +153,18 @@ function usePartRegistry(): PartRegistry {
  * @param drawer - Whether a reader hid the sidebar, and whether a Menu press is moving it.
  * @returns The class names, space separated.
  */
-function frameClasses({ small, bar, sidebar }: FrameShape, drawer: Pick<DrawerState, 'hidden' | 'moving'>): string {
-	const wide = bar && sidebar && !small
-	const marks = [
-		small ? ' godmin-layout--small' : '',
-		bar ? ' godmin-layout--bar' : '',
-		wide && drawer.hidden ? ' godmin-layout--menu-hidden' : '',
-		wide && drawer.moving ? ' godmin-layout--menu-moving' : '',
+function frameClasses(
+	{ isSmallViewport, hasBar, hasSidebar }: FrameShape,
+	drawer: Pick<DrawerState, 'isSidebarHidden' | 'isSidebarMoving'>,
+): string {
+	const canMenuHideSidebar = hasBar && hasSidebar && !isSmallViewport
+	const modifierClasses = [
+		isSmallViewport ? ' godmin-layout--small' : '',
+		hasBar ? ' godmin-layout--bar' : '',
+		canMenuHideSidebar && drawer.isSidebarHidden ? ' godmin-layout--menu-hidden' : '',
+		canMenuHideSidebar && drawer.isSidebarMoving ? ' godmin-layout--menu-moving' : '',
 	]
-	return `godmin-layout${marks.join('')}`
+	return `godmin-layout${modifierClasses.join('')}`
 }
 
 /**
@@ -179,17 +182,17 @@ function Root({
 	chromeColor = CHROME_COLOR,
 	canvasColor = CANVAS_COLOR,
 }: FrameRootProps) {
-	const small = useMediaQuery(SMALL_VIEWPORT)
+	const isSmallViewport = useMediaQuery(SMALL_VIEWPORT)
 	const [layout, setLayout] = useState<HTMLElement | null>(null)
 	const [navigation] = useState(createNavigationState)
 	const [titles] = useState(createScreenTitles)
-	const { bar, slot, menuLabel, parts } = usePartRegistry()
-	const shape = { small, bar, sidebar: menuLabel !== undefined }
+	const { hasBar, slot, menuLabel, registry } = useRegisteredParts()
+	const shape = { isSmallViewport, hasBar, hasSidebar: menuLabel !== undefined }
 	const drawer = useFrameDrawer(shape, location, navigation)
 	return (
 		<ThemeProvider color={chromeColor}>
-			<FrameContext.Provider value={{ small, location, layout, navigation, appName, bar, slot, menuLabel }}>
-				<FramePartsContext.Provider value={parts}>
+			<FrameContext.Provider value={{ isSmallViewport, location, layout, navigation, appName, hasBar, slot, menuLabel }}>
+				<FrameRegistryContext.Provider value={registry}>
 					<DrawerContext.Provider value={drawer}>
 						<NavigationStateContext.Provider value={navigation}>
 							<ScreenTitleContext.Provider value={titles}>
@@ -202,7 +205,7 @@ function Root({
 							</ScreenTitleContext.Provider>
 						</NavigationStateContext.Provider>
 					</DrawerContext.Provider>
-				</FramePartsContext.Provider>
+				</FrameRegistryContext.Provider>
 			</FrameContext.Provider>
 		</ThemeProvider>
 	)
@@ -244,15 +247,15 @@ function SidebarIdentity() {
  * @returns The nav element.
  */
 function SidebarColumn({ label, children }: { label: string; children: ReactNode }) {
-	const { bar } = useContext(FrameContext)
+	const { hasBar } = useContext(FrameContext)
 	const drawer = useDrawer()
-	const hidden = bar && drawer.hidden
+	const isHidden = hasBar && drawer.isSidebarHidden
 	return (
 		<nav
 			id={drawer.sidebarId}
-			className={hidden ? 'godmin-layout__sidebar godmin-layout__sidebar--hidden' : 'godmin-layout__sidebar'}
+			className={isHidden ? 'godmin-layout__sidebar godmin-layout__sidebar--hidden' : 'godmin-layout__sidebar'}
 			aria-label={label}
-			inert={hidden}
+			inert={isHidden}
 		>
 			{children}
 		</nav>
@@ -266,9 +269,9 @@ function SidebarColumn({ label, children }: { label: string; children: ReactNode
  * @returns The sidebar element.
  */
 function Sidebar({ children, menuLabel = __('Menu'), label = __('Admin') }: FrameSidebarProps) {
-	const { small, bar } = useContext(FrameContext)
+	const { isSmallViewport, hasBar } = useContext(FrameContext)
 	const drawer = useDrawer()
-	const { registerSidebar } = useFrameParts()
+	const { registerSidebar } = useFrameRegistry()
 	useLayoutEffect(() => registerSidebar(menuLabel), [registerSidebar, menuLabel])
 	const content = (
 		<>
@@ -276,12 +279,12 @@ function Sidebar({ children, menuLabel = __('Menu'), label = __('Admin') }: Fram
 			<div className="godmin-sidebar__content">{children}</div>
 		</>
 	)
-	if (!small) {
+	if (!isSmallViewport) {
 		return <SidebarColumn label={label}>{content}</SidebarColumn>
 	}
 	return (
 		<>
-			{bar ? null : <TopBar menuLabel={menuLabel} />}
+			{hasBar ? null : <TopBar menuLabel={menuLabel} />}
 			<SidebarDrawer drawer={drawer} label={label}>
 				{content}
 			</SidebarDrawer>

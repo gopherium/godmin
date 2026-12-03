@@ -9,7 +9,7 @@ interface TrailEnd {
 	/** The heading level of the title. */
 	level: 1 | 2
 	/** Whether the trail sits in the box of the bar, where the title takes the body size of the links. */
-	inBox: boolean
+	isInTitleBox: boolean
 }
 
 /** The title the trail of a Page ends with, undefined outside the trail of any Page. */
@@ -20,8 +20,8 @@ const TrailEndContext = createContext<TrailEnd | undefined>(undefined)
  * @param props - The title, its heading level, whether the trail sits in the box of the bar, and the trail.
  * @returns The trail, ending with the title.
  */
-export function TrailTitle({ title, level, inBox, children }: TrailEnd & { children: ReactNode }) {
-	return <TrailEndContext.Provider value={{ title, level, inBox }}>{children}</TrailEndContext.Provider>
+export function TrailEndProvider({ title, level, isInTitleBox, children }: TrailEnd & { children: ReactNode }) {
+	return <TrailEndContext.Provider value={{ title, level, isInTitleBox }}>{children}</TrailEndContext.Provider>
 }
 
 export interface PageBreadcrumbsProps {
@@ -55,11 +55,11 @@ export function PageBreadcrumbs({ label, children }: PageBreadcrumbsProps) {
  * @param props - The title, its heading level and whether the trail sits in the box of the bar.
  * @returns The list item element.
  */
-function TrailTitleItem({ title, level, inBox }: TrailEnd) {
+function TrailTitleItem({ title, level, isInTitleBox }: TrailEnd) {
 	const Heading = level === 1 ? 'h1' : 'h2'
 	return (
 		<li className="godmin-page__current">
-			<Text variant={inBox ? 'body-md' : 'heading-lg'} render={<Heading />} className="godmin-page__title">
+			<Text variant={isInTitleBox ? 'body-md' : 'heading-lg'} render={<Heading />} className="godmin-page__title">
 				{title}
 			</Text>
 		</li>

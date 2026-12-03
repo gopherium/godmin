@@ -10,7 +10,7 @@ export interface FileButtonProps {
 	/** Whether the reader may choose more than one file. */
 	multiple?: boolean
 	/** Whether an upload is running, the button then busy. */
-	busy?: boolean
+	loading?: boolean
 	/** The icon drawn before the label. */
 	icon?: ComponentProps<typeof Button.Icon>['icon']
 	/** The name of the hidden file input. */
@@ -45,14 +45,14 @@ function handOver(event: ChangeEvent<HTMLInputElement>, onChoose: (files: File[]
 /**
  * Renders a button, outline, neutral and compact unless told otherwise, that opens the file dialog of a hidden file
  * input.
- * @param props - The file types, the many and busy flags, the icon, the input name, the full name, the look, the
+ * @param props - The file types, the many and loading flags, the icon, the input name, the full name, the look, the
  * handler, the label.
  * @returns The button beside its hidden input.
  */
 export function FileButton({
 	accept,
 	multiple = false,
-	busy = false,
+	loading = false,
 	icon,
 	inputLabel,
 	label,
@@ -70,7 +70,7 @@ export function FileButton({
 				tone={tone}
 				size={size}
 				aria-label={label}
-				loading={busy}
+				loading={loading}
 				onClick={() => (input.current as HTMLInputElement).click()}
 			>
 				{icon === undefined ? null : <Button.Icon icon={icon} />}

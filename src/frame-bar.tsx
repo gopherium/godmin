@@ -4,27 +4,27 @@ import { Avatar, Button, Icon, Popover, Tooltip, Menu as WpdsMenu } from '@wordp
 import { useContext, useEffect, useLayoutEffect, useRef } from 'react'
 import type { ComponentProps, ComponentPropsWithRef, MouseEvent, ReactElement, ReactNode } from 'react'
 
-import { FrameContext, useDrawer, useFrameParts } from './frame-state.js'
+import { FrameContext, useDrawer, useFrameRegistry } from './frame-state.js'
 import type { DrawerState } from './frame-state.js'
 
 /** A 24px glyph, such as a WordPress icon. */
-type Glyph = ReactElement<ComponentProps<'svg'>>
+type IconElement = ReactElement<ComponentProps<'svg'>>
 
 /** The reader the Account button shows. */
 export interface FrameBarAccount {
 	/** The reader's name, which the initials read while there is no picture to show. */
 	name: string
 	/** The address of the reader's picture, the initials alone when absent. */
-	avatar?: string
+	avatarUrl?: string
 	/** The rows of the Account menu, each a WPDS Menu.Item. */
 	menu: ReactNode
 }
 
 export interface FrameBarProps {
 	/** A 24px glyph Menu shows, godmin's menu glyph when absent. */
-	logo?: Glyph
+	logo?: IconElement
 	/** The rows of New, each a WPDS Menu.Item whose press navigates. No New when absent. */
-	create?: ReactNode
+	newMenu?: ReactNode
 	/** The reader the Account button shows. No Account when absent. */
 	account?: FrameBarAccount
 }
@@ -35,8 +35,8 @@ export interface FrameBarProps {
  * @param props - The glyph Menu shows, the rows of New and the reader Account shows.
  * @returns The bar element.
  */
-export function Bar({ logo, create, account }: FrameBarProps) {
-	const { registerBar } = useFrameParts()
+export function Bar({ logo, newMenu, account }: FrameBarProps) {
+	const { registerBar } = useFrameRegistry()
 	const { menuLabel } = useContext(FrameContext)
 	const middle = useRef<HTMLDivElement>(null)
 	useLayoutEffect(() => registerBar(middle.current as HTMLDivElement), [registerBar])
@@ -48,9 +48,9 @@ export function Bar({ logo, create, account }: FrameBarProps) {
 			<div className="godmin-bar__middle" ref={middle} />
 			<div className="godmin-bar__end">
 				<div className="godmin-bar__global">
-					{create === undefined ? null : <NewPlace rows={create} />}
-					<NotificationsPlace />
-					{account === undefined ? null : <AccountPlace account={account} />}
+					{newMenu === undefined ? null : <NewMenu rows={newMenu} />}
+					<Notifications />
+					{account === undefined ? null : <AccountMenu account={account} />}
 				</div>
 			</div>
 		</header>
@@ -58,11 +58,11 @@ export function Bar({ logo, create, account }: FrameBarProps) {
 }
 
 /** What a button of the bar with a tooltip takes: its name, its glyph and the props of the WPDS button. */
-type TipButtonProps = Omit<ComponentPropsWithRef<typeof Button>, 'children'> & {
+type FrameIconButtonProps = Omit<ComponentPropsWithRef<typeof Button>, 'children'> & {
 	/** The name of the button and the words of its tooltip. */
 	label: string
 	/** The 24px glyph the button shows. */
-	glyph: Glyph
+	icon: IconElement
 }
 
 /**
@@ -71,15 +71,15 @@ type TipButtonProps = Omit<ComponentPropsWithRef<typeof Button>, 'children'> & {
  * @param props - The name, the glyph, the class and the props of the WPDS button.
  * @returns The button element inside its tooltip.
  */
-function TipButton({ label, glyph, ref, className = 'godmin-bar__button', ...button }: TipButtonProps) {
+function FrameIconButton({ label, icon, ref, className = 'godmin-bar__button', ...buttonProps }: FrameIconButtonProps) {
 	const { layout } = useContext(FrameContext)
 	return (
 		<Tooltip.Root>
 			<Tooltip.Trigger
 				ref={ref}
 				render={
-					<Button variant="minimal" tone="neutral" className={className} aria-label={label} {...button}>
-						<Icon icon={glyph} />
+					<Button variant="minimal" tone="neutral" className={className} aria-label={label} {...buttonProps}>
+						<Icon icon={icon} />
 					</Button>
 				}
 			/>
@@ -95,10 +95,10 @@ function TipButton({ label, glyph, ref, className = 'godmin-bar__button', ...but
  * @param props - The rows of the menu.
  * @returns The place element.
  */
-function NewPlace({ rows }: { rows: ReactNode }) {
+function NewMenu({ rows }: { rows: ReactNode }) {
 	return (
 		<WpdsMenu.Root>
-			<WpdsMenu.Trigger render={<TipButton label={__('New')} glyph={plus} />} />
+			<WpdsMenu.Trigger render={<FrameIconButton label={__('New')} icon={plus} />} />
 			<WpdsMenu.Popup>{rows}</WpdsMenu.Popup>
 		</WpdsMenu.Root>
 	)
@@ -108,10 +108,10 @@ function NewPlace({ rows }: { rows: ReactNode }) {
  * Renders Notifications, the bell that opens a panel saying the reader is all caught up.
  * @returns The place element.
  */
-function NotificationsPlace() {
+function Notifications() {
 	return (
 		<Popover.Root>
-			<Popover.Trigger render={<TipButton label={__('Notifications')} glyph={bell} />} />
+			<Popover.Trigger render={<FrameIconButton label={__('Notifications')} icon={bell} />} />
 			<Popover.Popup className="godmin-bar__notifications" positioner={<Popover.Positioner align="end" />}>
 				<Popover.Title className="godmin-bar__notifications-title">{__('Notifications')}</Popover.Title>
 				<Popover.Description>{__('You’re all caught up.')}</Popover.Description>
@@ -125,7 +125,7 @@ function NotificationsPlace() {
  * @param props - The reader.
  * @returns The place element.
  */
-function AccountPlace({ account }: { account: FrameBarAccount }) {
+function AccountMenu({ account }: { account: FrameBarAccount }) {
 	return (
 		<WpdsMenu.Root>
 			<WpdsMenu.Trigger
@@ -134,7 +134,7 @@ function AccountPlace({ account }: { account: FrameBarAccount }) {
 				}
 			>
 				<Avatar.Root size="sm">
-					{account.avatar === undefined ? null : <Avatar.Image src={account.avatar} alt="" />}
+					{account.avatarUrl === undefined ? null : <Avatar.Image src={account.avatarUrl} alt="" />}
 					<Avatar.Initials name={account.name} />
 				</Avatar.Root>
 			</WpdsMenu.Trigger>
@@ -145,41 +145,41 @@ function AccountPlace({ account }: { account: FrameBarAccount }) {
 
 /**
  * Returns what Menu tells a screen reader: the drawer below 782px, the sidebar from 782px.
- * @param small - Whether the window is narrower than 782px.
+ * @param isSmallViewport - Whether the window is narrower than 782px.
  * @param drawer - What Menu works.
  * @returns Whether what Menu works shows, and the id of the part it names.
  */
-function menuStateOf(small: boolean, drawer: DrawerState) {
-	if (small) {
+function menuAriaProps(isSmallViewport: boolean, drawer: DrawerState) {
+	if (isSmallViewport) {
 		return { 'aria-expanded': drawer.open, 'aria-controls': drawer.open ? drawer.id : undefined }
 	}
-	return { 'aria-expanded': !drawer.hidden, 'aria-controls': drawer.sidebarId }
+	return { 'aria-expanded': !drawer.isSidebarHidden, 'aria-controls': drawer.sidebarId }
 }
 
 /**
  * Returns the press of Menu, which opens the drawer below 782px and hides or shows the sidebar from 782px,
  * moving the focus to the sidebar's first link or button once a keyboard press shows it.
- * @param small - Whether the window is narrower than 782px.
+ * @param isSmallViewport - Whether the window is narrower than 782px.
  * @param drawer - What Menu works.
  * @returns The press handler.
  */
-function useMenuPress(small: boolean, drawer: DrawerState): (event: MouseEvent) => void {
-	const focusSidebar = useRef(false)
-	const { hidden, sidebarId } = drawer
+function useSidebarToggle(isSmallViewport: boolean, drawer: DrawerState): (event: MouseEvent) => void {
+	const shouldFocusSidebar = useRef(false)
+	const { isSidebarHidden, sidebarId } = drawer
 	useEffect(() => {
-		if (!hidden && focusSidebar.current) {
-			focusSidebar.current = false
+		if (!isSidebarHidden && shouldFocusSidebar.current) {
+			shouldFocusSidebar.current = false
 			const sidebar = document.getElementById(sidebarId) as HTMLElement
 			sidebar.querySelector<HTMLElement>('a[href], button')?.focus()
 		}
-	}, [hidden, sidebarId])
+	}, [isSidebarHidden, sidebarId])
 	return (event) => {
-		if (small) {
+		if (isSmallViewport) {
 			drawer.setOpen(true)
 			return
 		}
-		focusSidebar.current = hidden && event.detail === 0
-		drawer.setHidden(!hidden)
+		shouldFocusSidebar.current = isSidebarHidden && event.detail === 0
+		drawer.setSidebarHidden(!isSidebarHidden)
 	}
 }
 
@@ -189,18 +189,18 @@ function useMenuPress(small: boolean, drawer: DrawerState): (event: MouseEvent) 
  * @param props - The name of the button and the glyph it shows.
  * @returns The button element inside its tooltip.
  */
-export function Menu({ label, logo = menu }: { label: string; logo?: Glyph }) {
-	const { small } = useContext(FrameContext)
+export function Menu({ label, logo = menu }: { label: string; logo?: IconElement }) {
+	const { isSmallViewport } = useContext(FrameContext)
 	const drawer = useDrawer()
-	const press = useMenuPress(small, drawer)
+	const toggleSidebar = useSidebarToggle(isSmallViewport, drawer)
 	return (
-		<TipButton
+		<FrameIconButton
 			ref={drawer.menu}
 			className="godmin-layout__menu"
 			label={label}
-			glyph={logo}
-			{...menuStateOf(small, drawer)}
-			onClick={press}
+			icon={logo}
+			{...menuAriaProps(isSmallViewport, drawer)}
+			onClick={toggleSidebar}
 		/>
 	)
 }
