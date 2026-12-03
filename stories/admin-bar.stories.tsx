@@ -149,7 +149,7 @@ type Story = StoryObj<typeof meta>
  * Waits until nothing on the page moves any more.
  * @returns Nothing once the page rests.
  */
-async function settles() {
+async function waitForNoAnimations() {
 	await waitFor(() => expect(document.getAnimations()).toEqual([]), { timeout: WAIT })
 }
 
@@ -168,24 +168,24 @@ function barButton(name: string): HTMLElement {
  * @param role - The role of the popup.
  * @returns The popup element.
  */
-async function opens(name: string, role: 'menu' | 'dialog'): Promise<HTMLElement> {
+async function openBarPopup(name: string, role: 'menu' | 'dialog'): Promise<HTMLElement> {
 	barButton(name).click()
 	const popup = await within(document.body).findByRole(role, {}, { timeout: WAIT })
-	await settles()
+	await waitForNoAnimations()
 	await expect(document.querySelector('.godmin-bar__tip'), 'no tooltip over the popup').toBeNull()
 	return popup
 }
 
 /**
  * Returns the outline a WordPress glyph draws.
- * @param glyph - The glyph.
+ * @param icon - The glyph.
  * @returns The path data of every path it draws.
  */
-function outlineOf(glyph: typeof moreHorizontal): string[] {
-	const holder = document.createElement('div')
-	const root = createRoot(holder)
-	flushSync(() => root.render(<Icon icon={glyph} />))
-	const paths = [...holder.querySelectorAll('path')].map((path) => path.getAttribute('d') ?? '')
+function iconPathsOf(icon: typeof moreHorizontal): string[] {
+	const container = document.createElement('div')
+	const root = createRoot(container)
+	flushSync(() => root.render(<Icon icon={icon} />))
+	const paths = [...container.querySelectorAll('path')].map((path) => path.getAttribute('d') ?? '')
 	root.unmount()
 	return paths
 }
@@ -194,9 +194,9 @@ export const TheBar: Story = {
 	name: 'The bar',
 	globals: DESKTOP,
 	play: async () => {
-		const box = within(find('.godmin-bar__box'))
-		await expect(box.getByRole('heading', { level: 1, name: 'Contacts' })).toBeInTheDocument()
-		await expect(box.getByRole('button', { name: 'Add contact' })).toHaveTextContent(/^Add$/)
+		const titleBox = within(find('.godmin-bar__box'))
+		await expect(titleBox.getByRole('heading', { level: 1, name: 'Contacts' })).toBeInTheDocument()
+		await expect(titleBox.getByRole('button', { name: 'Add contact' })).toHaveTextContent(/^Add$/)
 		for (const name of ['Menu', 'New', 'Notifications', 'Account']) {
 			await expect(barButton(name)).toBeInTheDocument()
 		}
@@ -209,10 +209,10 @@ export const ARecordInTheBar: Story = {
 	globals: DESKTOP,
 	args: { screen: 'record' },
 	play: async () => {
-		const box = within(find('.godmin-bar__box'))
-		await expect(box.getByRole('link', { name: 'Contacts' })).toBeInTheDocument()
-		await expect(box.getByRole('heading', { level: 1, name: 'Maria Perez' })).toBeInTheDocument()
-		await expect(box.getByRole('button', { name: 'Save' })).toHaveAttribute('aria-disabled', 'true')
+		const titleBox = within(find('.godmin-bar__box'))
+		await expect(titleBox.getByRole('link', { name: 'Contacts' })).toBeInTheDocument()
+		await expect(titleBox.getByRole('heading', { level: 1, name: 'Maria Perez' })).toBeInTheDocument()
+		await expect(titleBox.getByRole('button', { name: 'Save' })).toHaveAttribute('aria-disabled', 'true')
 	},
 }
 
@@ -224,7 +224,7 @@ export const MenuHidden: Story = {
 		await userEvent.keyboard('{Enter}')
 		await waitFor(() => expect(boxOf('.godmin-layout__canvas').left).toBe(8), { timeout: WAIT })
 		barButton('Menu').blur()
-		await settles()
+		await waitForNoAnimations()
 		await expect(barButton('Menu')).toHaveAttribute('aria-expanded', 'false')
 		await expect(document.querySelector('.godmin-bar__tip'), 'no tooltip in the shot').toBeNull()
 	},
@@ -234,9 +234,9 @@ export const NewOpen: Story = {
 	name: 'New open',
 	globals: DESKTOP,
 	play: async () => {
-		const rows = within(await opens('New', 'menu')).getAllByRole('menuitem')
-		await expect(rows.map((row) => row.textContent)).toEqual(['Post', 'Media', 'User'])
-		await expect(rows[1]).toHaveAttribute('aria-disabled', 'true')
+		const items = within(await openBarPopup('New', 'menu')).getAllByRole('menuitem')
+		await expect(items.map((item) => item.textContent)).toEqual(['Post', 'Media', 'User'])
+		await expect(items[1]).toHaveAttribute('aria-disabled', 'true')
 	},
 }
 
@@ -244,7 +244,7 @@ export const NotificationsOpen: Story = {
 	name: 'Notifications open',
 	globals: DESKTOP,
 	play: async () => {
-		const panel = await opens('Notifications', 'dialog')
+		const panel = await openBarPopup('Notifications', 'dialog')
 		await expect(panel).toHaveAccessibleName('Notifications')
 		await expect(panel).toHaveTextContent('You’re all caught up.')
 	},
@@ -254,22 +254,22 @@ export const AccountOpen: Story = {
 	name: 'Account open',
 	globals: DESKTOP,
 	play: async () => {
-		const rows = within(await opens('Account', 'menu')).getAllByRole('menuitem')
-		await expect(rows.map((row) => row.textContent)).toEqual(['Edit profile', 'Log out'])
-		await expect(rows[0]).toHaveAttribute('aria-disabled', 'true')
+		const items = within(await openBarPopup('Account', 'menu')).getAllByRole('menuitem')
+		await expect(items.map((item) => item.textContent)).toEqual(['Edit profile', 'Log out'])
+		await expect(items[0]).toHaveAttribute('aria-disabled', 'true')
 	},
 }
 
-export const ALongTrail: Story = {
-	name: 'A long trail',
+export const ALongTitle: Story = {
+	name: 'A long title',
 	globals: DESKTOP,
 	args: { screen: 'long' },
 	play: async () => {
 		const title = find('.godmin-bar__box .godmin-page__title')
-		const link = find('.godmin-bar__box li:not(.godmin-page__current)')
+		const trailItem = find('.godmin-bar__box li:not(.godmin-page__current)')
 		await expect(title.scrollWidth, 'the title is cut').toBeGreaterThan(title.clientWidth)
 		await expect(title.clientWidth, 'the title keeps some room').toBeGreaterThan(0)
-		await expect(link.scrollWidth, 'the link stays whole').toBeLessThanOrEqual(link.clientWidth)
+		await expect(trailItem.scrollWidth, 'the link stays whole').toBeLessThanOrEqual(trailItem.clientWidth)
 	},
 }
 
@@ -282,7 +282,7 @@ export const TheBarRightToLeft: Story = {
 	},
 }
 
-export const Medium: Story = {
+export const TheBarMedium: Story = {
 	...onlyAt('medium'),
 	play: async () => {
 		await expect(boxOf('.godmin-layout__sidebar').width, 'the menu beside the canvas').toBe(240)
@@ -296,8 +296,8 @@ export const PhoneBar: Story = {
 	...PHONE,
 	play: async () => {
 		await expect(boxOf('header.godmin-bar').height, 'the phone bar').toBe(46)
-		const header = within(find('.godmin-page__header'))
-		const trail = header.getByRole('navigation', { name: 'Breadcrumbs' })
+		const pageHeader = within(find('.godmin-page__header'))
+		const trail = pageHeader.getByRole('navigation', { name: 'Breadcrumbs' })
 		await expect(within(trail).getByRole('heading', { level: 1, name: 'Contacts' })).toBeInTheDocument()
 		await expect(document.querySelector('.godmin-bar__box')).toBeNull()
 	},
@@ -313,22 +313,24 @@ export const PhoneRightToLeft: Story = {
 	},
 }
 
-export const MoreOptions: Story = {
+export const MoreOptionsOpen: Story = {
 	name: 'More options',
 	globals: DESKTOP,
 	args: { screen: 'more' },
 	play: async () => {
-		const more = within(find('.godmin-bar__box')).getByRole('button', { name: 'More options' })
-		await expect([...more.querySelectorAll('path')].map((path) => path.getAttribute('d'))).toEqual(
-			outlineOf(moreHorizontal),
+		const moreOptionsButton = within(find('.godmin-bar__box')).getByRole('button', { name: 'More options' })
+		await expect([...moreOptionsButton.querySelectorAll('path')].map((path) => path.getAttribute('d'))).toEqual(
+			iconPathsOf(moreHorizontal),
 		)
-		more.click()
+		moreOptionsButton.click()
 		const popup = await within(document.body).findByRole('menu', {}, { timeout: WAIT })
-		await settles()
-		await expect(within(popup).getAllByRole('menuitem').map((row) => row.textContent)).toEqual([
+		await waitForNoAnimations()
+		await expect(within(popup).getAllByRole('menuitem').map((item) => item.textContent)).toEqual([
 			'Export contacts',
 			'Import contacts',
 		])
-		await expect(Math.abs(popup.getBoundingClientRect().right - more.getBoundingClientRect().right)).toBeLessThan(1)
+		await expect(
+			Math.abs(popup.getBoundingClientRect().right - moreOptionsButton.getBoundingClientRect().right),
+		).toBeLessThan(1)
 	},
 }

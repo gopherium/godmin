@@ -116,17 +116,17 @@ async function under() {
 }
 
 /** Scrolls the main work and checks the title and the details stay where they were. */
-async function scrollsAlone() {
-	const work = find('.godmin-page__main')
+async function expectOnlyMainColumnScrolls() {
+	const mainColumn = find('.godmin-page__main')
 	const split = find('.godmin-page__split')
 	const canvas = find('.godmin-layout__canvas')
-	await expect(work.scrollHeight - work.clientHeight, 'the work overflows').toBeGreaterThan(SHIFT)
-	const before = { ...columnsOf(), title: boxOf('.godmin-bar__box').top }
-	work.scrollTop = SHIFT
-	const after = columnsOf()
-	await meets(after.main.top, before.main.top - SHIFT, 'the work moved')
-	await meets(after.details.top, before.details.top, 'the details stayed beside it')
-	await meets(boxOf('.godmin-bar__box').top, before.title, 'the title stayed')
+	await expect(mainColumn.scrollHeight - mainColumn.clientHeight, 'the work overflows').toBeGreaterThan(SHIFT)
+	const positionsBeforeScroll = { ...columnsOf(), titleTop: boxOf('.godmin-bar__box').top }
+	mainColumn.scrollTop = SHIFT
+	const columnsAfterScroll = columnsOf()
+	await meets(columnsAfterScroll.main.top, positionsBeforeScroll.main.top - SHIFT, 'the work moved')
+	await meets(columnsAfterScroll.details.top, positionsBeforeScroll.details.top, 'the details stayed beside it')
+	await meets(boxOf('.godmin-bar__box').top, positionsBeforeScroll.titleTop, 'the title stayed')
 	await meets(split.scrollHeight, split.clientHeight, 'the split has nothing to scroll')
 	await meets(canvas.scrollHeight, canvas.clientHeight, 'the canvas has nothing to scroll')
 }
@@ -172,7 +172,7 @@ export const LongRecord: Story = {
 	name: 'Long record',
 	args: { lines: 40 },
 	globals: DESKTOP,
-	play: scrollsAlone,
+	play: expectOnlyMainColumnScrolls,
 }
 
 export const LoadingTheWork: Story = {
