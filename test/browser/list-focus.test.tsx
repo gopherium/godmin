@@ -147,7 +147,7 @@ function Reports({
 		[bulk, bench, bulkActions, primary],
 	)
 	return (
-		<Page title="Reports" list listLabel="Reports" listRef={region}>
+		<Page title="Reports" isList listLabel="Reports" listRef={region}>
 			<DataViews
 				data={rows}
 				fields={fields}

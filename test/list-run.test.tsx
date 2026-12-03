@@ -63,7 +63,7 @@ function ListScreen({
 			</button>
 			<Page
 				title="Posts"
-				list={region}
+				isList={region}
 				listLabel="Posts"
 				listRef={listRef}
 				actions={<button type="button">Add Post</button>}
@@ -318,7 +318,7 @@ function TrashScreen({ opener, settles }: { opener: boolean; settles: RunSettled
 		<>
 			<Page
 				title="Posts"
-				list
+				isList
 				listLabel="Posts"
 				listRef={region}
 				actions={
@@ -922,7 +922,7 @@ function RowsScreen({
 		<>
 			<Page
 				title="Posts"
-				list={list}
+				isList={list}
 				listLabel="Posts"
 				listRef={region}
 				actions={
