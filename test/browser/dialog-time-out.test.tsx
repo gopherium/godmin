@@ -134,7 +134,7 @@ function RunBench({ call }: { call: (post: Post, signal: AbortSignal) => Promise
 	return (
 		<Page
 			title="Posts"
-			list
+			isList
 			listLabel="Posts"
 			listRef={region}
 			actions={

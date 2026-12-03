@@ -132,7 +132,7 @@ function ListBench({ writes }: { writes: Writes }) {
 	return (
 		<Page
 			title="Reports"
-			list
+			isList
 			listLabel="Reports"
 			listRef={region}
 			actions={
