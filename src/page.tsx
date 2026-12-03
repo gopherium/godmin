@@ -8,7 +8,7 @@ import { createPortal } from 'react-dom'
 
 import { FrameContext } from './frame-state.js'
 import { LoadingScreen } from './loading.js'
-import { PageBreadcrumbs, TrailTitle } from './page-breadcrumbs.js'
+import { PageBreadcrumbs, TrailEndProvider } from './page-breadcrumbs.js'
 import { useReportTitle } from './screen-title.js'
 import { TitleBox } from './title-box.js'
 import { useWideList } from './wide-list.js'
@@ -45,51 +45,51 @@ export function useHeadingUnderPage(): HeadingTag {
 }
 
 /** Where a screen draws its title: in the box of the bar, in the page, or nowhere until the frame answers. */
-type TitlePlace = { at: 'box'; slot: HTMLElement } | { at: 'page' } | { at: 'nowhere' }
+type TitlePlace = { kind: 'box'; slot: HTMLElement } | { kind: 'page' } | { kind: 'pending' }
 
 /** A title drawn in the page. */
-const IN_PAGE: TitlePlace = { at: 'page' }
+const IN_PAGE: TitlePlace = { kind: 'page' }
 
 /** A title drawn nowhere yet. */
-const NOWHERE: TitlePlace = { at: 'nowhere' }
+const PENDING_PLACE: TitlePlace = { kind: 'pending' }
 
 /**
  * Returns where a screen draws its title: in the page below 782px or once another title is deeper, nowhere until
  * the frame answers, then in the box of the bar, or in the page with no bar.
- * @param deepest - Whether the screen's title is the deepest, undefined until the frame answers.
+ * @param isDeepest - Whether the screen's title is the deepest, undefined until the frame answers.
  * @returns The place of the title.
  */
-function useTitlePlace(deepest: boolean | undefined): TitlePlace {
-	const { small, slot } = useContext(FrameContext)
-	if (small || deepest === false) {
+function useTitlePlace(isDeepest: boolean | undefined): TitlePlace {
+	const { isSmallViewport, slot } = useContext(FrameContext)
+	if (isSmallViewport || isDeepest === false) {
 		return IN_PAGE
 	}
-	if (deepest === undefined) {
-		return NOWHERE
+	if (isDeepest === undefined) {
+		return PENDING_PLACE
 	}
-	return slot === null ? IN_PAGE : { at: 'box', slot }
+	return slot === null ? IN_PAGE : { kind: 'box', slot }
 }
 
 /**
  * Returns the heading level of a title that can name the screen: in a frame with a bar 1 at every width, or 2 while
  * another title outranks it, whatever the screen asked, and elsewhere the level the screen asked for.
- * @param asked - The level the screen asked for, its headingLevel or level.
- * @param outranked - Whether a deeper title, or the Page around a PageTitle, outranks it.
+ * @param requestedLevel - The level the screen asked for, its headingLevel or level.
+ * @param isOutranked - Whether a deeper title, or the Page around a PageTitle, outranks it.
  * @returns The heading level.
  */
-function useTitleLevel(asked: PageLevel, outranked: boolean): PageLevel {
-	const { bar } = useContext(FrameContext)
-	if (!bar) {
-		return asked
+function useTitleLevel(requestedLevel: PageLevel, isOutranked: boolean): PageLevel {
+	const { hasBar } = useContext(FrameContext)
+	if (!hasBar) {
+		return requestedLevel
 	}
-	return outranked ? 2 : 1
+	return isOutranked ? 2 : 1
 }
 
 /**
  * Renders the trail of a screen that gives none of its own: a navigation named Breadcrumbs, holding its title alone.
  * @returns The navigation element.
  */
-function OwnBreadcrumbs() {
+function TitleOnlyBreadcrumbs() {
 	return <PageBreadcrumbs label={_x('Breadcrumbs', 'aria label')}>{null}</PageBreadcrumbs>
 }
 
@@ -105,29 +105,29 @@ export function PageTitle({
 	children,
 	variant = 'heading-lg',
 	level = 1,
-	waiting = false,
+	isRecordLoading = false,
 }: {
 	children: ReactNode
 	variant?: TextVariant
 	level?: PageLevel
-	waiting?: boolean
+	isRecordLoading?: boolean
 }) {
-	const alone = useContext(PageDepthContext) === 0
-	const text = alone && typeof children === 'string' ? children : undefined
-	const place = useTitlePlace(useReportTitle(text, 0, waiting))
-	const shown = useTitleLevel(level, !alone)
-	if (place.at === 'nowhere') {
+	const isOutsidePage = useContext(PageDepthContext) === 0
+	const reportedTitle = isOutsidePage && typeof children === 'string' ? children : undefined
+	const place = useTitlePlace(useReportTitle(reportedTitle, 0, isRecordLoading))
+	const titleLevel = useTitleLevel(level, !isOutsidePage)
+	if (place.kind === 'pending') {
 		return null
 	}
-	if (place.at === 'box') {
+	if (place.kind === 'box') {
 		const trail = (
-			<TrailTitle title={text as string} level={shown} inBox>
-				<OwnBreadcrumbs />
-			</TrailTitle>
+			<TrailEndProvider title={reportedTitle as string} level={titleLevel} isInTitleBox>
+				<TitleOnlyBreadcrumbs />
+			</TrailEndProvider>
 		)
 		return createPortal(<TitleBox trail={trail} />, place.slot)
 	}
-	const Heading = headingTag(shown)
+	const Heading = headingTag(titleLevel)
 	return (
 		<Text variant={variant} render={<Heading />}>
 			{children}
@@ -172,7 +172,7 @@ export interface PageProps {
 	asideLabel?: string
 	/** The links back to what a record belongs to, one PageBreadcrumbs whose list the title ends. */
 	breadcrumbs?: ReactNode
-	list?: boolean
+	isList?: boolean
 	/** The name of the list region. */
 	listLabel?: string
 	/** The ref to the list region. */
@@ -249,7 +249,7 @@ interface PageTrailProps {
 	/** The breadcrumbs the page was given. */
 	breadcrumbs?: ReactNode
 	/** Whether the trail sits in the box of the bar. */
-	inBox: boolean
+	isInTitleBox: boolean
 }
 
 /**
@@ -257,16 +257,16 @@ interface PageTrailProps {
  * @param props - The title, its heading level, the breadcrumbs and whether the trail sits in the box of the bar.
  * @returns The trail.
  */
-function PageTrail({ title, level, breadcrumbs, inBox }: PageTrailProps) {
+function PageTrail({ title, level, breadcrumbs, isInTitleBox }: PageTrailProps) {
 	return (
-		<TrailTitle title={title} level={level} inBox={inBox}>
-			{hasBreadcrumbs(breadcrumbs) ? breadcrumbs : <OwnBreadcrumbs />}
-		</TrailTitle>
+		<TrailEndProvider title={title} level={level} isInTitleBox={isInTitleBox}>
+			{hasBreadcrumbs(breadcrumbs) ? breadcrumbs : <TitleOnlyBreadcrumbs />}
+		</TrailEndProvider>
 	)
 }
 
 /** What the top of a page shows: its title and trail, its actions and its subtitle. */
-interface PageTopProps {
+interface PageHeaderProps {
 	/** Where the title is drawn. */
 	place: TitlePlace
 	/** The title. */
@@ -287,22 +287,22 @@ interface PageTopProps {
  * @param props - Where the title is drawn, the title, its level, the breadcrumbs, the actions and the subtitle.
  * @returns The box drawn into the bar beside the subtitle, the header, or nothing.
  */
-function PageTop({ place, title, level, breadcrumbs, actions, subtitle }: PageTopProps) {
-	if (place.at === 'nowhere') {
+function PageHeader({ place, title, level, breadcrumbs, actions, subtitle }: PageHeaderProps) {
+	if (place.kind === 'pending') {
 		return null
 	}
-	const trail = <PageTrail title={title} level={level} breadcrumbs={breadcrumbs} inBox={place.at === 'box'} />
-	const line =
+	const trail = <PageTrail title={title} level={level} breadcrumbs={breadcrumbs} isInTitleBox={place.kind === 'box'} />
+	const subtitleParagraph =
 		subtitle === undefined ? null : (
 			<Text variant="body-md" render={<p />} className="godmin-page__subtitle">
 				{subtitle}
 			</Text>
 		)
-	if (place.at === 'box') {
+	if (place.kind === 'box') {
 		return (
 			<>
 				{createPortal(<TitleBox trail={trail} actions={actions} />, place.slot)}
-				{line}
+				{subtitleParagraph}
 			</>
 		)
 	}
@@ -316,7 +316,7 @@ function PageTop({ place, title, level, breadcrumbs, actions, subtitle }: PageTo
 					</Stack>
 				)}
 			</Stack>
-			{line}
+			{subtitleParagraph}
 		</Stack>
 	)
 }
@@ -350,7 +350,7 @@ export function Page({
 	aside,
 	asideLabel,
 	breadcrumbs,
-	list = false,
+	isList = false,
 	listLabel,
 	listRef,
 	className,
@@ -359,14 +359,14 @@ export function Page({
 }: PageProps) {
 	const classes = className === undefined ? 'godmin-page' : `godmin-page ${className}`
 	const depth = useContext(PageDepthContext) + 1
-	const deepest = useReportTitle(title, depth, waitsForRecord(aside, children))
-	const place = useTitlePlace(deepest)
-	const level = useTitleLevel(headingLevel, deepest === false)
+	const isDeepest = useReportTitle(title, depth, waitsForRecord(aside, children))
+	const place = useTitlePlace(isDeepest)
+	const level = useTitleLevel(headingLevel, isDeepest === false)
 	return (
 		<PageDepthContext.Provider value={depth}>
 			<PageLevelContext.Provider value={level}>
 				<Stack direction="column" gap="lg" className={classes}>
-					<PageTop
+					<PageHeader
 						place={place}
 						title={title}
 						level={level}
@@ -376,7 +376,7 @@ export function Page({
 					/>
 					{tabs !== undefined && <div className="godmin-page__tabs">{tabs}</div>}
 					<PageBody aside={aside} asideLabel={asideLabel}>
-						{list ? (
+						{isList ? (
 							<ListRegion label={listLabel} listRef={listRef}>
 								{children}
 							</ListRegion>
