@@ -147,9 +147,9 @@ Below 782px both stay in the page header, as
 - A `PageTitle` outside any `Page` names the box when no `Page` does.
   It then draws nothing where it stands.
 - While a record loads, the box shows the title its `Page` has by
-  then, such as the kind of record. A `PageTitle` takes `waiting` for
-  the same case. The box shows its text at once, while the spoken
-  title and the tab title wait, as
+  then, such as the kind of record. A `PageTitle` takes
+  `isRecordLoading` for the same case. The box shows its text at once,
+  while the spoken title and the tab title wait, as
   [what a screen reader hears when the screen changes](./frame.md#what-a-screen-reader-hears-when-the-screen-changes)
   says.
 - With no `breadcrumbs`, a `Page` draws a trail of its own, a
@@ -224,9 +224,9 @@ in WordPress's order.
 
 ## New
 
-- New shows when your app passes `create` to `Frame.Bar`. It shows
+- New shows when your app passes `newMenu` to `Frame.Bar`. It shows
   the `plus` glyph and is named "New".
-- Each row of `create` is a WPDS `Menu.Item` whose press navigates to
+- Each row of `newMenu` is a WPDS `Menu.Item` whose press navigates to
   a create page. The press closes the menu.
 - Never pass a `Menu.LinkItem`. It keeps its menu open after a click,
   and the bar keeps its popups open as the address changes, so the
@@ -251,7 +251,7 @@ in WordPress's order.
 ## Account
 
 - Account shows when your app passes `account` to `Frame.Bar`, with
-  the reader's `name`, `avatar` and `menu`.
+  the reader's `name`, `avatarUrl` and `menu`.
 - It is a button named "Account", with no tooltip.
 - It holds a WPDS `Avatar`, `--wpds-dimension-size-sm` (24px) wide.
   That is the reader's picture, or WPDS's initials while the picture

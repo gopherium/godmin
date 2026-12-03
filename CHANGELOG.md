@@ -9,13 +9,13 @@ minor releases may break. Releases are tagged `vX.Y.Z` and publish from CI.
 ### Added
 
 - `Frame.Bar` draws the admin bar of WordPress's new admin across the frame: Menu at its start, the screen's title box in its middle, and New, Notifications and Account at its end.
-- `Frame.Bar` takes `logo`, `create` and `account`, typed by `FrameBarProps` and `FrameBarAccount`.
+- `Frame.Bar` takes `logo`, `newMenu` and `account`, typed by `FrameBarProps` and `FrameBarAccount`.
 - Menu hides and shows the menu from 782px, and the menu stays hidden until the page reloads.
 - Notifications opens a popover that says "You’re all caught up.", as WordPress's new admin does for now.
 - Account shows the account's picture or its initials, and opens the menu the app passes.
 - From 782px, a `Page` in a frame with a bar shows its title, breadcrumbs and actions in the bar's title box.
 - From 782px, a `PageTitle` outside any `Page` names the title box in a frame with a bar.
-- `PageTitle` takes `waiting`, which holds the spoken and tab title while its screen loads.
+- `PageTitle` takes `isRecordLoading`, which holds the spoken and tab title while its screen loads.
 - `FileButton` takes `label`, its full name.
 - `docs/design-system/admin-bar.md` gives every value of the admin bar.
 - The Spanish and French catalogues translate "New", "Account", "You’re all caught up." and "Breadcrumbs".
@@ -48,6 +48,8 @@ minor releases may break. Releases are tagged `vX.Y.Z` and publish from CI.
 - **Breaking.** In a frame with a bar, the screen's title is the `h1` at every width, whatever `headingLevel` or a `PageTitle`'s `level` says.
 - **Breaking.** From 782px in a frame with a bar, a submit button in `actions` names its form with `form`.
 - **Breaking.** `FileButton` is outline, neutral and compact by default.
+- **Breaking.** `Page` takes `isList` in place of `list`.
+- **Breaking.** `FileButton` takes `loading` in place of `busy`, the name the `@wordpress/ui` Button gives it.
 - **Breaking.** The actions column of a `godmin-table` keeps 36px at its start and sets what it holds at its end, as the DataViews 22.2 actions column does. A `Stack` of buttons fills its cell, so give it `justify="flex-end"`.
 - The title link of a `godmin-table` and the label that opens one of its rows are underlined under the pointer, no longer blue, as DataViews 22.2 draws its titles.
 - The focus ring of both sits as far out as it is wide, with `--wpds-border-radius-sm` corners, as DataViews 22.2 draws it.
