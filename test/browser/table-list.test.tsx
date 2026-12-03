@@ -14,7 +14,7 @@ import { ListPage, RecordPage } from '../../stories/frames.js'
 import { find, middleDown } from '../../stories/measure.js'
 
 /** A write time limit in milliseconds no test here runs into. */
-const PATIENT_LIMIT = 60_000
+const LONG_WRITE_TIMEOUT = 60_000
 
 /** The width of a region that draws a list, of one that draws a table, and of one that holds a nested list. */
 const NARROW = 358
@@ -177,7 +177,7 @@ async function scrollTo(region: HTMLElement, end: boolean) {
 
 /** Draws a table at a set width and waits for its fonts. */
 async function draw(table: ReactNode) {
-	render(<AdminRoot writeTimeout={PATIENT_LIMIT}>{table}</AdminRoot>)
+	render(<AdminRoot writeTimeout={LONG_WRITE_TIMEOUT}>{table}</AdminRoot>)
 	await document.fonts.ready
 }
 
@@ -343,7 +343,7 @@ test.each(['ltr', 'rtl'])(
 test('pads a list item on a list page at its own sides alone, not again at its first and last cells', async () => {
 	await page.viewport(390, 844)
 	await draw(
-		<Page title="Fields" list>
+		<Page title="Fields" isList>
 			<FieldTable name="Fields" fields={[{ label: 'Phone', name: 'billing_phone' }]} />
 		</Page>,
 	)

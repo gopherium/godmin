@@ -11,7 +11,7 @@ import { RowControls } from '../../src/rows.js'
 import { find, middleDown } from '../../stories/measure.js'
 
 /** A write time limit in milliseconds no test here runs into. */
-const PATIENT_LIMIT = 60_000
+const LONG_WRITE_TIMEOUT = 60_000
 
 /** The height of the band a body cell centres its first line down, a medium control, in pixels. */
 const BAND = 32
@@ -137,7 +137,7 @@ function OpenRow() {
 /** Renders a fields table with a header cell of two lines, the three rows and an open row holding a table. */
 async function draw() {
 	render(
-		<AdminRoot writeTimeout={PATIENT_LIMIT}>
+		<AdminRoot writeTimeout={LONG_WRITE_TIMEOUT}>
 			<div style={{ inlineSize: 1100 }}>
 				<table className="godmin-table">
 					<thead>
