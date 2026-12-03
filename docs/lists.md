@@ -11,7 +11,7 @@ makes the list sit well inside a page.
 
 ## A list page
 
-Give `Page` the `list` flag when its content is a list:
+Give `Page` the `isList` flag when its content is a list:
 
 ```tsx
 import { Page } from '@gopherium/godmin'
@@ -23,7 +23,7 @@ export function UsersScreen({ users }: { users: User[] }) {
 	const [view, setView] = useState<View>({ type: 'table', titleField: 'name', fields: ['email'] })
 	const { data, paginationInfo } = filterSortAndPaginate(users, view, fields)
 	return (
-		<Page title="Users" list>
+		<Page title="Users" isList>
 			<DataViews
 				data={data}
 				fields={fields}
@@ -43,7 +43,7 @@ its paging reads. For a list you hold whole, `filterSortAndPaginate`
 searches, sorts and pages it, and answers the page of rows with those
 totals. `defaultLayouts` names the layouts a reader may switch to.
 
-`list` takes the content out to the canvas edges, so the list's own
+`isList` takes the content out to the canvas edges, so the list's own
 padding lines up with the page's text and its row lines run from edge
 to edge, as they do in WordPress. The page's text is what the page
 draws before the list, such as the title, a subtitle or a notice.
@@ -87,7 +87,7 @@ function UsersScreen() {
 	})
 	const { data, paginationInfo } = filterSortAndPaginate(users, list.view, fields)
 	return (
-		<Page title="Users" list>
+		<Page title="Users" isList>
 			<DataViews
 				data={data}
 				fields={fields}
@@ -263,7 +263,7 @@ between itself and the list, as
 [a list page](./design-system/lists.md#a-list-page) gives:
 
 ```tsx
-<Page title="Users" list>
+<Page title="Users" isList>
 	{loadFailure === undefined ? null : <ErrorNotice>{loadFailure}</ErrorNotice>}
 	<DataViews {...props} />
 </Page>
@@ -281,7 +281,7 @@ included, without the margin a notice takes. A WordPress `DropZone`
 is the usual one:
 
 ```tsx
-<Page title="Media" list>
+<Page title="Media" isList>
 	<DataViews {...props} />
 	<DropZone className="godmin-list-overlay" label="Drop files to upload" onFilesDrop={upload} />
 </Page>
@@ -469,7 +469,7 @@ export function OrdersScreen() {
 	const { page, asked, loading } = useOrderPage(paging.window)
 	paging.record(page, asked)
 	return (
-		<Page title="Orders" list>
+		<Page title="Orders" isList>
 			<DataViews
 				data={page?.items ?? []}
 				paginationInfo={paginationOf(page)}
@@ -636,7 +636,7 @@ function OrdersScreen() {
 		[],
 	)
 	return (
-		<Page title="Orders" list listLabel="Orders" listRef={region}>
+		<Page title="Orders" isList listLabel="Orders" listRef={region}>
 			<DataViews {...props} actions={actions} />
 			{deleting ? (
 				<ConfirmDialog
@@ -1047,7 +1047,7 @@ function PostsScreen() {
 		[],
 	)
 	return (
-		<Page title="Posts" list listLabel="Posts" listRef={region}>
+		<Page title="Posts" isList listLabel="Posts" listRef={region}>
 			<DataViews {...props} actions={actions} />
 			{renaming ? (
 				<RenameDialog
@@ -1131,7 +1131,7 @@ export function ProjectsScreen() {
 	return (
 		<Page
 			title="Projects"
-			list
+			isList
 			actions={
 				<Button variant="outline" tone="neutral" size="compact" aria-label="Add project" onClick={() => setAdding(true)}>
 					Add
@@ -1384,7 +1384,7 @@ action in [the list header](#buttons-in-the-list-header):
 ```tsx
 import { FileButton } from '@gopherium/godmin'
 
-<FileButton accept="image/*" multiple label="Upload media" busy={uploading} onChoose={uploadAll}>
+<FileButton accept="image/*" multiple label="Upload media" loading={uploading} onChoose={uploadAll}>
 	Upload
 </FileButton>
 ```
@@ -1400,7 +1400,7 @@ The input is emptied after each choice, so the same file can be
 chosen again. `inputLabel` names the hidden input, so a test can find
 it with `getByLabelText`. Name it after the file it takes, such as
 "Media files", never with the button's `label`. A name both hold
-makes a lookup by label find two elements. While `busy`, the button
+makes a lookup by label find two elements. While `loading`, the button
 shows a spinner and ignores a press.
 
 `variant`, `tone` and `size` take the design system button's values.
@@ -1441,7 +1441,7 @@ import { IconButton, Menu } from '@wordpress/ui'
 
 <Page
 	title="Media"
-	list
+	isList
 	actions={
 		<>
 			<FileButton accept="image/*" multiple label="Upload media" onChoose={uploadAll}>
@@ -1550,7 +1550,7 @@ from the site's avatar setting. When the address is empty or the
 picture fails to load, the letter comes back.
 
 The bar's Account shows the reader with the WPDS `Avatar`. Give it
-the same address, as the `avatar` of the bar's `account`, so a list
+the same address, as the `avatarUrl` of the bar's `account`, so a list
 and the bar show the same picture. While there is no picture to
 show, such as while it loads or after it fails, the bar shows WPDS's
 grey initials, such as "MP" for Maria Perez. A list shows its
@@ -1627,9 +1627,10 @@ DataViews title field:
 </td>
 ```
 
-Inside a `list` page the table reaches the canvas edges too, and its
-first and last cells pad as DataViews pads its own. A custom list
-and a DataViews list then line up with each other and with the title.
+Inside a `Page` with `isList` the table reaches the canvas edges
+too, and its first and last cells pad as DataViews pads its own. A
+custom list and a DataViews list then line up with each other and
+with the title.
 
 A row of such a table can open its details in a second row under it,
 such as the settings of one field, and any number of rows can stay

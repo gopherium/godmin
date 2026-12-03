@@ -137,7 +137,7 @@ sections, headed by your app's name. Change your code in these places:
   as [the admin bar](./framing-an-application.md#the-admin-bar) shows.
   Without it, the frame keeps the top bar below 782px and shows no
   account anywhere.
-- Fill the `create` of `Frame.Bar` with `Menu.Item` rows whose press
+- Fill the `newMenu` of `Frame.Bar` with `Menu.Item` rows whose press
   navigates, never `Menu.LinkItem`, so every pick closes its menu. The
   bar stays in place as the screen changes, so a menu left open stays
   open, on Back and Forward too.
@@ -201,17 +201,21 @@ sections, headed by your app's name. Change your code in these places:
   menu after it. On a record page Save comes first, then More options.
   Move a control that is not an action, such as a day pager, into the
   page.
+- Pass `isList` in place of `list` to a `Page` whose content is a
+  list.
 - In a frame with a bar, from 782px, a `PageTitle` outside any `Page`
   names the title box and draws nothing where it stands. Pass
-  `waiting` while the record it names still loads. A header of your
-  own that held only the title is then empty, so hide it when empty,
-  for example with `:empty`.
+  `isRecordLoading` while the record it names still loads. A header
+  of your own that held only the title is then empty, so hide it when
+  empty, for example with `:empty`.
 - `FileButton` is outline, neutral and compact by default. A
   `FileButton` that should stay solid passes `variant="solid"` and
   `tone="brand"`. Pass `label` for its full name, and name its hidden
   input through `inputLabel` after the file it takes, so a lookup by
   label finds one element, as
-  [an upload button](./lists.md#an-upload-button) shows.
+  [an upload button](./lists.md#an-upload-button) shows. Pass
+  `loading` in place of `busy` while an upload runs, the name the
+  `@wordpress/ui` Button gives it.
 - The canvas paints `--wpds-color-background-surface-neutral` at every
   width and draws no shadow, and a DataViews list inside it follows. A
   part of your own painted with
@@ -231,8 +235,8 @@ sections, headed by your app's name. Change your code in these places:
   opens a wider window.
 
 TypeScript points at `SIDEBAR_BREAKPOINT`, `footer`, `footerNote`,
-`brand` and `Navigation`'s `title`. The rest changes what the reader
-sees and what a test meets.
+`brand`, `Navigation`'s `title`, `Page`'s `list` and `FileButton`'s
+`busy`. The rest changes what the reader sees and what a test meets.
 
 ## Upgrading from godmin 0.33.0
 
