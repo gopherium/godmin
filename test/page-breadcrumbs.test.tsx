@@ -64,7 +64,7 @@ test('names the navigation region', () => {
 })
 
 test('ends its list with the title of the Page it heads, a heading with no link and no slash', () => {
-	const heading = sampledClasses(<Text id="sample" variant="heading-lg" />)
+	const headingClasses = sampledClasses(<Text id="sample" variant="heading-lg" />)
 
 	renderAdmin(
 		<Page
@@ -84,7 +84,7 @@ test('ends its list with the title of the Page it heads, a heading with no link 
 	expect(items).toHaveLength(2)
 	expect([...items[1].childNodes]).toEqual([title])
 	expect(items[1].querySelector('a, .godmin-page__separator')).toBeNull()
-	expect([...title.classList]).toEqual(expect.arrayContaining(heading))
+	expect([...title.classList]).toEqual(expect.arrayContaining(headingClasses))
 })
 
 test('ends the trail of an inner Page with the inner title, and a trail in a page body with no title', () => {
@@ -105,10 +105,10 @@ test('ends the trail of an inner Page with the inner title, and a trail in a pag
 		</Page>,
 	)
 
-	const inner = within(screen.getByRole('navigation', { name: 'Settings trail' })).getAllByRole('listitem')
-	const related = within(screen.getByRole('navigation', { name: 'Related' })).getAllByRole('listitem')
-	expect(inner.map((item) => item.textContent)).toEqual(['Settings/', 'General'])
-	expect(related.map((item) => item.textContent)).toEqual(['Users/'])
+	const innerItems = within(screen.getByRole('navigation', { name: 'Settings trail' })).getAllByRole('listitem')
+	const relatedItems = within(screen.getByRole('navigation', { name: 'Related' })).getAllByRole('listitem')
+	expect(innerItems.map((item) => item.textContent)).toEqual(['Settings/', 'General'])
+	expect(relatedItems.map((item) => item.textContent)).toEqual(['Users/'])
 })
 
 test('sets no direction on any item of a trail inside a Page', () => {

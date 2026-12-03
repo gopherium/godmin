@@ -12,7 +12,7 @@ import { buttonClasses, installTestEnvironment, renderAdmin } from '../src/testi
 installTestEnvironment()
 
 /** The reader the tests' bar shows, with the two rows of the new admin's Account menu. */
-const READER: FrameBarAccount = {
+const ACCOUNT: FrameBarAccount = {
 	name: 'Maria Perez',
 	menu: (
 		<>
@@ -27,21 +27,21 @@ const READER: FrameBarAccount = {
 }
 
 /** The places a test hands the bar, and the location the frame shows. */
-interface Places {
-	create?: ReactNode
+interface BarTreeOptions {
+	newMenu?: ReactNode
 	account?: FrameBarAccount
 	location?: string
 }
 
 /**
  * Returns a frame with a bar holding the places the test gives it, a sidebar and a canvas.
- * @param places - The rows of New, the reader of Account and the location the frame shows.
+ * @param options - The rows of New, the reader of Account and the location the frame shows.
  * @returns The frame tree.
  */
-function barTree(places: Places) {
+function barTree(options: BarTreeOptions) {
 	return (
-		<Frame.Root location={places.location}>
-			<Frame.Bar create={places.create} account={places.account} />
+		<Frame.Root location={options.location}>
+			<Frame.Bar newMenu={options.newMenu} account={options.account} />
 			<Frame.Sidebar>
 				<a href="/first">First row</a>
 			</Frame.Sidebar>
@@ -54,11 +54,11 @@ function barTree(places: Places) {
 
 /**
  * Renders a frame with a bar holding the places the test gives it, a sidebar and a canvas.
- * @param places - The rows of New, the reader of Account and the location the frame shows.
+ * @param options - The rows of New, the reader of Account and the location the frame shows.
  * @returns The testing library render result.
  */
-function renderBar(places: Places = {}) {
-	return renderAdmin(barTree(places))
+function renderBar(options: BarTreeOptions = {}) {
+	return renderAdmin(barTree(options))
 }
 
 /**
@@ -66,7 +66,7 @@ function renderBar(places: Places = {}) {
  * @param onTask - What a press on the Task row does.
  * @returns The rows.
  */
-function createRows(onTask = () => {}) {
+function newMenuItems(onTask = () => {}) {
 	return (
 		<>
 			<Menu.Item onClick={onTask}>
@@ -83,7 +83,7 @@ function createRows(onTask = () => {}) {
  * Returns the names of the places at the end of the bar, in their order.
  * @returns The names of the buttons in the end group.
  */
-function placeNames(): string[] {
+function endButtonNames(): string[] {
 	const group = document.querySelector('.godmin-bar__end > .godmin-bar__global') as Element
 	return [...group.querySelectorAll('button')].map((button) => button.getAttribute('aria-label') ?? '')
 }
@@ -93,59 +93,59 @@ function placeNames(): string[] {
  * @param name - The name the place carries.
  * @returns The button element.
  */
-function place(name: string): HTMLElement {
+function barButton(name: string): HTMLElement {
 	return screen.getByRole('button', { name })
 }
 
 test('draws New, Notifications and Account at the end of the bar in that order, and no Search', () => {
-	renderBar({ create: createRows(), account: READER })
+	renderBar({ newMenu: newMenuItems(), account: ACCOUNT })
 
-	expect(placeNames()).toEqual(['New', 'Notifications', 'Account'])
+	expect(endButtonNames()).toEqual(['New', 'Notifications', 'Account'])
 	expect(screen.queryByRole('button', { name: 'Search' })).toBeNull()
 })
 
 test('draws the bell in every bar, New only with rows to create and Account only with a reader', () => {
 	renderBar()
 
-	expect(placeNames()).toEqual(['Notifications'])
+	expect(endButtonNames()).toEqual(['Notifications'])
 })
 
 test('draws every place as a minimal neutral WPDS button squared by the place class', () => {
-	const wpds = buttonClasses('minimal', undefined, 'neutral')
-	renderBar({ create: createRows(), account: READER })
+	const wpdsClasses = buttonClasses('minimal', undefined, 'neutral')
+	renderBar({ newMenu: newMenuItems(), account: ACCOUNT })
 
-	for (const name of placeNames()) {
-		expect([...place(name).classList], name).toEqual([...wpds, 'godmin-bar__button'])
+	for (const name of endButtonNames()) {
+		expect([...barButton(name).classList], name).toEqual([...wpdsClasses, 'godmin-bar__button'])
 	}
 })
 
 test('draws the WordPress plus glyph in New and the bell in Notifications, at 24px', () => {
-	const glyphs = [plus, bell].map((icon) => {
-		const drawn = render(<Icon icon={icon} />)
-		const markup = drawn.container.innerHTML
-		drawn.unmount()
+	const plusAndBellMarkup = [plus, bell].map((icon) => {
+		const renderResult = render(<Icon icon={icon} />)
+		const markup = renderResult.container.innerHTML
+		renderResult.unmount()
 		return markup
 	})
-	renderBar({ create: createRows() })
+	renderBar({ newMenu: newMenuItems() })
 
-	expect([place('New').innerHTML, place('Notifications').innerHTML]).toEqual(glyphs)
+	expect([barButton('New').innerHTML, barButton('Notifications').innerHTML]).toEqual(plusAndBellMarkup)
 })
 
 test('opens the rows of New in a menu, the trigger saying it opens one', async () => {
-	renderBar({ create: createRows() })
+	renderBar({ newMenu: newMenuItems() })
 
-	expect(place('New').getAttribute('aria-haspopup')).toBe('menu')
-	fireEvent.click(place('New'))
+	expect(barButton('New').getAttribute('aria-haspopup')).toBe('menu')
+	fireEvent.click(barButton('New'))
 
 	const menu = await screen.findByRole('menu')
 	expect(within(menu).getAllByRole('menuitem').map((row) => row.textContent)).toEqual(['Task', 'Contact'])
-	expect(place('New').getAttribute('aria-expanded')).toBe('true')
+	expect(barButton('New').getAttribute('aria-expanded')).toBe('true')
 })
 
 test('closes the menu of New once a row is pressed, after the row runs its press', async () => {
 	const onTask = vi.fn()
-	renderBar({ create: createRows(onTask) })
-	fireEvent.click(place('New'))
+	renderBar({ newMenu: newMenuItems(onTask) })
+	fireEvent.click(barButton('New'))
 
 	await userEvent.setup().click(await screen.findByRole('menuitem', { name: 'Task' }))
 
@@ -156,8 +156,8 @@ test('closes the menu of New once a row is pressed, after the row runs its press
 test('opens a dialog from the bell titled Notifications that says the reader is all caught up', async () => {
 	renderBar()
 
-	expect(place('Notifications').getAttribute('aria-haspopup')).toBe('dialog')
-	fireEvent.click(place('Notifications'))
+	expect(barButton('Notifications').getAttribute('aria-haspopup')).toBe('dialog')
+	fireEvent.click(barButton('Notifications'))
 
 	const panel = await screen.findByRole('dialog', { name: 'Notifications' })
 	expect(within(panel).getByText('You’re all caught up.')).not.toBeNull()
@@ -167,35 +167,35 @@ test('opens a dialog from the bell titled Notifications that says the reader is 
 
 test('puts the focus back on the bell once Escape closes its dialog', async () => {
 	renderBar()
-	act(() => place('Notifications').focus())
+	act(() => barButton('Notifications').focus())
 	await userEvent.setup().keyboard('{Enter}')
 	await screen.findByRole('dialog', { name: 'Notifications' })
 
 	await userEvent.setup().keyboard('{Escape}')
 
 	await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
-	expect(document.activeElement).toBe(place('Notifications'))
+	expect(document.activeElement).toBe(barButton('Notifications'))
 })
 
 test('names Account and gives it no tooltip, as the new admin draws it', async () => {
-	renderBar({ account: READER })
+	renderBar({ account: ACCOUNT })
 
-	act(() => place('Account').focus())
+	act(() => barButton('Account').focus())
 
-	expect(place('Account').getAttribute('aria-haspopup')).toBe('menu')
-	await act(async () => new Promise((done) => setTimeout(done, 50)))
+	expect(barButton('Account').getAttribute('aria-haspopup')).toBe('menu')
+	await act(async () => new Promise((resolve) => setTimeout(resolve, 50)))
 	expect(document.querySelector('.godmin-bar__tip')).toBeNull()
 })
 
 test('shows the initials of the reader in Account while no picture shows, from the first and last name', () => {
-	renderBar({ account: { ...READER, avatar: 'https://example.com/avatar.png' } })
+	renderBar({ account: { ...ACCOUNT, avatarUrl: 'https://example.com/avatar.png' } })
 
-	expect(within(place('Account')).getByText('MP')).not.toBeNull()
+	expect(within(barButton('Account')).getByText('MP')).not.toBeNull()
 })
 
 test('keeps Edit profile in the Account menu out of use, and lands a keyboard open on Log out', async () => {
-	renderBar({ account: READER })
-	act(() => place('Account').focus())
+	renderBar({ account: ACCOUNT })
+	act(() => barButton('Account').focus())
 
 	await userEvent.setup().keyboard('{Enter}')
 
@@ -220,61 +220,61 @@ test('reaches Edit profile with the up arrow and does nothing on Enter there, th
 		),
 	}
 	renderBar({ account })
-	act(() => place('Account').focus())
+	act(() => barButton('Account').focus())
 	const user = userEvent.setup()
 	await user.keyboard('{Enter}')
 	const menu = await screen.findByRole('menu')
 	await waitFor(() => expect(document.activeElement).toBe(within(menu).getByRole('menuitem', { name: 'Log out' })))
 
 	await user.keyboard('{ArrowUp}')
-	const editProfile = within(menu).getByRole('menuitem', { name: 'Edit profile' })
-	await waitFor(() => expect(document.activeElement).toBe(editProfile))
+	const editProfileItem = within(menu).getByRole('menuitem', { name: 'Edit profile' })
+	await waitFor(() => expect(document.activeElement).toBe(editProfileItem))
 	await user.keyboard('{Enter}')
 
 	expect(onEdit).not.toHaveBeenCalled()
 	expect(screen.getByRole('menu')).toBe(menu)
-	expect(document.activeElement).toBe(editProfile)
+	expect(document.activeElement).toBe(editProfileItem)
 })
 
 test('puts the focus back on New once Escape closes its menu', async () => {
-	renderBar({ create: createRows() })
-	act(() => place('New').focus())
+	renderBar({ newMenu: newMenuItems() })
+	act(() => barButton('New').focus())
 	await userEvent.setup().keyboard('{Enter}')
 	await screen.findByRole('menu')
 
 	await userEvent.setup().keyboard('{Escape}')
 
 	await waitFor(() => expect(screen.queryByRole('menu')).toBeNull())
-	expect(document.activeElement).toBe(place('New'))
+	expect(document.activeElement).toBe(barButton('New'))
 })
 
 test('puts the focus back on Account once Escape closes its menu', async () => {
-	renderBar({ account: READER })
-	act(() => place('Account').focus())
+	renderBar({ account: ACCOUNT })
+	act(() => barButton('Account').focus())
 	await userEvent.setup().keyboard('{Enter}')
 	await screen.findByRole('menu')
 
 	await userEvent.setup().keyboard('{Escape}')
 
 	await waitFor(() => expect(screen.queryByRole('menu')).toBeNull())
-	expect(document.activeElement).toBe(place('Account'))
+	expect(document.activeElement).toBe(barButton('Account'))
 })
 
 test.each(['New', 'Notifications'])('shows the name of %s in a tooltip drawn inside the frame', async (name) => {
-	renderBar({ create: createRows() })
+	renderBar({ newMenu: newMenuItems() })
 
-	act(() => place(name).focus())
+	act(() => barButton(name).focus())
 
 	const tip = await screen.findByText(name, { selector: '.godmin-bar__tip' })
 	expect(tip.closest('.godmin-layout')).not.toBeNull()
 })
 
 test('keeps an open popup of the bar open as the frame moves to another location', async () => {
-	const drawn = renderBar({ create: createRows(), location: '/posts' })
-	fireEvent.click(place('New'))
+	const renderResult = renderBar({ newMenu: newMenuItems(), location: '/posts' })
+	fireEvent.click(barButton('New'))
 	await screen.findByRole('menu')
 
-	drawn.rerender(barTree({ create: createRows(), location: '/pages' }))
+	renderResult.rerender(barTree({ newMenu: newMenuItems(), location: '/pages' }))
 
 	expect(screen.getByRole('menu')).not.toBeNull()
 })
@@ -282,9 +282,9 @@ test('keeps an open popup of the bar open as the frame moves to another location
 test('keeps the order of the places on a right to left page', () => {
 	document.documentElement.dir = 'rtl'
 	try {
-		renderBar({ create: createRows(), account: READER })
+		renderBar({ newMenu: newMenuItems(), account: ACCOUNT })
 
-		expect(placeNames()).toEqual(['New', 'Notifications', 'Account'])
+		expect(endButtonNames()).toEqual(['New', 'Notifications', 'Account'])
 	} finally {
 		document.documentElement.removeAttribute('dir')
 	}

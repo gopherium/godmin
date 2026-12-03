@@ -10,7 +10,7 @@ import type { MenuItem } from '../../src/menu-item.js'
 import { sidebarAppRouter } from '../sidebar-app.js'
 
 /** A write time limit in milliseconds no test here runs into. */
-const PATIENT_LIMIT = 60_000
+const LONG_WRITE_TIMEOUT = 60_000
 
 /** A menu that opens with a section, such as Content. */
 const SECTIONS_FIRST: readonly MenuItem[] = [
@@ -29,7 +29,7 @@ const ROW_FIRST: readonly MenuItem[] = [
 async function renderMenu(rows: readonly MenuItem[]) {
 	await page.viewport(1280, 800)
 	render(
-		<AdminRoot writeTimeout={PATIENT_LIMIT}>
+		<AdminRoot writeTimeout={LONG_WRITE_TIMEOUT}>
 			<RouterProvider router={sidebarAppRouter('/posts', { rows })} />
 		</AdminRoot>,
 	)

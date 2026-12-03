@@ -483,7 +483,7 @@ const SPANISH = shippedCatalogueOf('es-ES', spanish)
 const CATALOGUES = [SPANISH, shippedCatalogueOf('fr-FR', french)]
 const LIST_DATE_MESSAGES = SOURCE_MESSAGES.get('list-dates.ts') ?? []
 const NO_RESULTS_MESSAGES = SOURCE_MESSAGES.get('list-empty.tsx') ?? []
-const SIDEBAR_MESSAGES = [
+const SIDEBAR_AND_BAR_MESSAGES = [
 	'frame.tsx',
 	'frame-bar.tsx',
 	'navigation.tsx',
@@ -850,7 +850,7 @@ test('words a dialog, its buttons and its close icon as the WordPress Spanish an
 })
 
 test('reads Admin, Back, Menu, the close panel words, the section names and the bar places from the frame', () => {
-	expect(new Set(SIDEBAR_MESSAGES.map(keyOf))).toEqual(
+	expect(new Set(SIDEBAR_AND_BAR_MESSAGES.map(keyOf))).toEqual(
 		new Set([
 			'Account',
 			'Admin',

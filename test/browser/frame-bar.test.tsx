@@ -10,16 +10,16 @@ import { Frame } from '../../src/frame.js'
 import { sidebarAppRouter } from '../sidebar-app.js'
 
 /** A write time limit in milliseconds no test here runs into. */
-const PATIENT_LIMIT = 60_000
+const LONG_WRITE_TIMEOUT = 60_000
 
 /** Draws a frame with a bar at a width, a sidebar beside the canvas unless the test leaves it out. */
-async function drawFrameAt(width: number, sidebar = true) {
+async function renderFrameAt(width: number, hasSidebar = true) {
 	await page.viewport(width, 800)
 	render(
-		<AdminRoot writeTimeout={PATIENT_LIMIT}>
+		<AdminRoot writeTimeout={LONG_WRITE_TIMEOUT}>
 			<Frame.Root>
 				<Frame.Bar />
-				{sidebar ? (
+				{hasSidebar ? (
 					<Frame.Sidebar>
 						<p>Rows</p>
 					</Frame.Sidebar>
@@ -40,7 +40,7 @@ function boxOf(selector: string): number[] {
 }
 
 test('draws a 64px bar across the top of a wide window, the sidebar and the canvas flush under it', async () => {
-	await drawFrameAt(1280)
+	await renderFrameAt(1280)
 
 	expect(boxOf('.godmin-bar')).toEqual([0, 0, 1280, 64])
 	expect(boxOf('.godmin-layout__sidebar')).toEqual([0, 64, 240, 736])
@@ -48,48 +48,48 @@ test('draws a 64px bar across the top of a wide window, the sidebar and the canv
 })
 
 test('keeps the canvas 8px from the window start under a bar in a frame with no sidebar', async () => {
-	await drawFrameAt(1280, false)
+	await renderFrameAt(1280, false)
 
 	expect(boxOf('.godmin-layout__canvas')).toEqual([8, 64, 1264, 728])
 })
 
 test('holds the start of the bar in a 64px square and the end at the window end', async () => {
-	await drawFrameAt(1280)
+	await renderFrameAt(1280)
 
 	expect(boxOf('.godmin-bar__start')).toEqual([0, 0, 64, 64])
-	const end = boxOf('.godmin-bar__end')
-	expect(end[0] + end[2]).toBe(1280)
+	const endBox = boxOf('.godmin-bar__end')
+	expect(endBox[0] + endBox[2]).toBe(1280)
 })
 
 test('paints the bar with no fill, no shadow and no stacking, so the frame surface shows through it', async () => {
-	await drawFrameAt(1280)
+	await renderFrameAt(1280)
 
-	const bar = getComputedStyle(document.querySelector('.godmin-bar') as Element)
-	expect(bar.backgroundColor).toBe('rgba(0, 0, 0, 0)')
-	expect(bar.boxShadow).toBe('none')
-	expect(bar.zIndex).toBe('auto')
-	expect(bar.borderBottomWidth).toBe('0px')
+	const barStyle = getComputedStyle(document.querySelector('.godmin-bar') as Element)
+	expect(barStyle.backgroundColor).toBe('rgba(0, 0, 0, 0)')
+	expect(barStyle.boxShadow).toBe('none')
+	expect(barStyle.zIndex).toBe('auto')
+	expect(barStyle.borderBottomWidth).toBe('0px')
 })
 
 test('stacks the canvas over the sidebar under a bar and keeps its 12px corners', async () => {
-	await drawFrameAt(1280)
+	await renderFrameAt(1280)
 
-	const canvas = getComputedStyle(document.querySelector('.godmin-layout__canvas') as Element)
+	const canvasStyle = getComputedStyle(document.querySelector('.godmin-layout__canvas') as Element)
 	expect(getComputedStyle(document.querySelector('.godmin-layout__sidebar') as Element).zIndex).toBe('0')
-	expect(canvas.zIndex).toBe('1')
-	expect(canvas.borderTopLeftRadius).toBe('12px')
+	expect(canvasStyle.zIndex).toBe('1')
+	expect(canvasStyle.borderTopLeftRadius).toBe('12px')
 })
 
 test.each([1280, 781])('paints the canvas at %ipx in its seed, its plain surface, with no shadow', async (width) => {
-	await drawFrameAt(width)
+	await renderFrameAt(width)
 
-	const canvas = getComputedStyle(document.querySelector('.godmin-layout__canvas') as Element)
-	expect(canvas.backgroundColor).toBe('rgb(252, 252, 252)')
-	expect(canvas.boxShadow).toBe('none')
+	const canvasStyle = getComputedStyle(document.querySelector('.godmin-layout__canvas') as Element)
+	expect(canvasStyle.backgroundColor).toBe('rgb(252, 252, 252)')
+	expect(canvasStyle.boxShadow).toBe('none')
 })
 
 test('lets the canvas meet the window start, end and corners below 782px, flush under the 46px bar', async () => {
-	await drawFrameAt(781)
+	await renderFrameAt(781)
 
 	await expect.poll(() => boxOf('.godmin-layout__canvas')).toEqual([0, 46, 781, 754])
 	expect(getComputedStyle(document.querySelector('.godmin-layout__canvas') as Element).borderTopLeftRadius).toBe(
@@ -105,7 +105,7 @@ function barHeight(): string {
 test.each([781, 600, 390, 320])(
 	'draws a clear 46px bar at %ipx with Menu filling the 52 by 46 slot at its start, its glyph at 14 and 11',
 	async (width) => {
-		await drawFrameAt(width)
+		await renderFrameAt(width)
 
 		await expect.poll(() => boxOf('.godmin-bar')).toEqual([0, 0, width, 46])
 		expect(barHeight()).toBe('46px')
@@ -122,14 +122,14 @@ test.each([781, 600, 390, 320])(
 )
 
 test('keeps the 64px bar at 782px, where the window is wide', async () => {
-	await drawFrameAt(782)
+	await renderFrameAt(782)
 
 	await expect.poll(() => boxOf('.godmin-bar')).toEqual([0, 0, 782, 64])
 	expect(barHeight()).toBe('64px')
 })
 
 test('leaves the start of the 46px bar empty in a frame with no sidebar, the bell at the end edge', async () => {
-	await drawFrameAt(390, false)
+	await renderFrameAt(390, false)
 
 	await expect.poll(() => boxOf('.godmin-layout__canvas')).toEqual([0, 46, 390, 754])
 	expect(boxOf('.godmin-bar__start')[2]).toBe(0)
@@ -139,8 +139,8 @@ test('leaves the start of the 46px bar empty in a frame with no sidebar, the bel
 test('names no app in the 46px bar, for the eye or for a screen reader', async () => {
 	await page.viewport(390, 800)
 	render(
-		<AdminRoot writeTimeout={PATIENT_LIMIT}>
-			<RouterProvider router={sidebarAppRouter('/posts', { bar: true })} />
+		<AdminRoot writeTimeout={LONG_WRITE_TIMEOUT}>
+			<RouterProvider router={sidebarAppRouter('/posts', { hasBar: true })} />
 		</AdminRoot>,
 	)
 	await screen.findByText('Posts page')
