@@ -39,7 +39,7 @@ function TrashScreen({ dialog, settles }: { dialog: (asked: Asked) => ReactNode;
 		<>
 			<Page
 				title="Posts"
-				list
+				isList
 				listLabel="Posts"
 				listRef={list.region}
 				actions={

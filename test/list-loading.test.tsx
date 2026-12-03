@@ -32,7 +32,7 @@ type Show = (isLoading: boolean) => void
 /** Renders a list page holding a DataViews list with no rows and the given loading flag. */
 function ListPage({ isLoading }: { isLoading: boolean }) {
 	return (
-		<Page title="Reports" list>
+		<Page title="Reports" isList>
 			<DataViews
 				data={[]}
 				fields={FIELDS}
