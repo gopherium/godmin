@@ -144,7 +144,7 @@ interface Ring {
 }
 
 /** Waits until nothing on the page moves any more. */
-async function settles() {
+async function waitForNoAnimations() {
 	await waitFor(() => expect(document.getAnimations()).toEqual([]), { timeout: WAIT })
 }
 
@@ -154,18 +154,18 @@ function link(canvasElement: HTMLElement, name: string): HTMLElement {
 }
 
 /** Waits for the page with a title to show, its title the h1 in the box of the bar or, on a phone, in its header. */
-async function shows(canvasElement: HTMLElement, title: string) {
+async function waitForPageTitle(canvasElement: HTMLElement, title: string) {
 	const heading = await within(canvasElement).findByRole('heading', { level: 1, name: title }, { timeout: WAIT })
-	const place = matchMedia('(min-width: 782px)').matches ? '.godmin-bar__box' : '.godmin-page__header'
-	await expect(heading.closest(place), 'the title in its place').not.toBeNull()
+	const titleContainerSelector = matchMedia('(min-width: 782px)').matches ? '.godmin-bar__box' : '.godmin-page__header'
+	await expect(heading.closest(titleContainerSelector), 'the title in its place').not.toBeNull()
 	await expect(find('header.godmin-bar')).toBeInTheDocument()
 }
 
 /** Waits until Back holds the focus and nothing moves, then returns Back. */
-async function settledBack(canvasElement: HTMLElement): Promise<HTMLElement> {
+async function waitForFocusedBack(canvasElement: HTMLElement): Promise<HTMLElement> {
 	const back = await within(canvasElement).findByRole('link', { name: 'Back' }, { timeout: WAIT })
 	await waitFor(() => expect(back).toHaveFocus(), { timeout: WAIT })
-	await settles()
+	await waitForNoAnimations()
 	await expect(document.activeElement, 'the settled focus').toBe(back)
 	return back
 }
@@ -205,11 +205,11 @@ const PHONE = onlyAt('phone')
 
 /** Opens the drawer of the phone frame on the settings sub menu and waits until it rests, then returns it. */
 async function openDrawer({ canvasElement, userEvent }: PlayContext): Promise<HTMLElement> {
-	await shows(canvasElement, 'General settings')
+	await waitForPageTitle(canvasElement, 'General settings')
 	await userEvent.click(within(canvasElement).getByRole('button', { name: 'Menu' }))
 	const drawer = await within(canvasElement).findByRole('dialog', {}, { timeout: WAIT })
 	await waitFor(() => expect(drawer).not.toHaveAttribute('data-starting-style'), { timeout: WAIT })
-	await settles()
+	await waitForNoAnimations()
 	await expect(within(drawer).getByRole('heading', { level: 1, name: 'Settings' })).toBeInTheDocument()
 	return drawer
 }
@@ -218,12 +218,12 @@ export const BackKeyboardFocus: Story = {
 	name: 'Back, keyboard focus',
 	globals: DESKTOP,
 	play: async ({ canvasElement, userEvent }) => {
-		await shows(canvasElement, 'Posts')
+		await waitForPageTitle(canvasElement, 'Posts')
 		link(canvasElement, 'Pages').focus()
 		await userEvent.tab()
 		await expect(link(canvasElement, 'Settings')).toHaveFocus()
 		await userEvent.keyboard('{Enter}')
-		const back = await settledBack(canvasElement)
+		const back = await waitForFocusedBack(canvasElement)
 		await expect(back.matches(':focus-visible'), 'a keyboard focus').toBe(true)
 		await expect(ringOf(back)).toEqual({ style: 'solid', width: '2px', corner: '2px' })
 	},
@@ -233,9 +233,9 @@ export const BackMouseFocus: Story = {
 	name: 'Back, mouse focus',
 	globals: DESKTOP,
 	play: async ({ canvasElement, userEvent }) => {
-		await shows(canvasElement, 'Posts')
+		await waitForPageTitle(canvasElement, 'Posts')
 		await userEvent.click(link(canvasElement, 'Settings'))
-		const back = await settledBack(canvasElement)
+		const back = await waitForFocusedBack(canvasElement)
 		focusAsAMouseLeavesIt(back)
 		await expect(document.activeElement, 'the focus after the click').toBe(back)
 		await expect(back.matches(':focus-visible'), 'a mouse focus').toBe(false)
@@ -247,12 +247,12 @@ export const SubMenuLoading: Story = {
 	name: 'Sub menu loading',
 	globals: DESKTOP,
 	play: async ({ canvasElement, userEvent }) => {
-		await shows(canvasElement, 'Posts')
+		await waitForPageTitle(canvasElement, 'Posts')
 		await userEvent.click(link(canvasElement, 'Tools'))
 		await waitFor(() => expect(link(canvasElement, 'Posts')).not.toHaveAttribute('aria-current'), { timeout: WAIT })
-		await settles()
-		const menu = within(within(canvasElement).getByRole('navigation', { name: 'Admin' }))
-		await expect(menu.queryByRole('heading', { level: 1 }), 'no root heading').toBeNull()
+		await waitForNoAnimations()
+		const navigation = within(within(canvasElement).getByRole('navigation', { name: 'Admin' }))
+		await expect(navigation.queryByRole('heading', { level: 1 }), 'no root heading').toBeNull()
 		await expect(within(find('.godmin-bar__box')).getByRole('heading', { level: 1, name: 'Posts' })).toBeInTheDocument()
 		await expect(canvasElement.querySelector('[aria-current]'), 'no row current').toBeNull()
 	},
@@ -290,10 +290,10 @@ export const RouteNotFound: Story = {
 	globals: DESKTOP,
 	args: { path: '/missing' },
 	play: async ({ canvasElement }) => {
-		await shows(canvasElement, 'Route not found')
-		await settles()
-		const box = within(find('.godmin-bar__box'))
-		await expect(box.getByRole('heading', { level: 1, name: 'Route not found' })).toBeInTheDocument()
+		await waitForPageTitle(canvasElement, 'Route not found')
+		await waitForNoAnimations()
+		const titleBox = within(find('.godmin-bar__box'))
+		await expect(titleBox.getByRole('heading', { level: 1, name: 'Route not found' })).toBeInTheDocument()
 		await expect(within(find('.godmin-page')).getByText("The page you're looking for does not exist")).toBeInTheDocument()
 	},
 }
