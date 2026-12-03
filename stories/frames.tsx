@@ -23,7 +23,7 @@ export function onlyAt(viewport: 'medium' | 'phone') {
 export function AdminBar() {
 	return (
 		<Frame.Bar
-			create={
+			newMenu={
 				<>
 					<Menu.Item>
 						<Menu.ItemLabel>Post</Menu.ItemLabel>
@@ -70,7 +70,7 @@ export function Admin({ canvas, children }: { canvas?: CanvasMode; children: Rea
 export function ListPage({ aside, children }: { aside?: ReactNode; children: ReactNode }) {
 	return (
 		<Admin>
-			<Page title="Reports" list aside={aside}>
+			<Page title="Reports" isList aside={aside}>
 				{children}
 			</Page>
 		</Admin>

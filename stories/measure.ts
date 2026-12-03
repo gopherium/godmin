@@ -67,9 +67,9 @@ function columnOf(selector: string) {
 
 /** Returns the content of each column of a record page and the room the page leaves. */
 export function columnsOf() {
-	const room = boxOf('.godmin-page')
+	const pageBox = boxOf('.godmin-page')
 	return {
-		page: { left: room.left, right: room.right, width: room.width },
+		page: { left: pageBox.left, right: pageBox.right, width: pageBox.width },
 		main: columnOf('.godmin-page__main'),
 		details: columnOf('.godmin-page__aside'),
 	}
