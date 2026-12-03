@@ -106,8 +106,8 @@ const NO_REPORTS = (
  * @returns The class names.
  */
 function outlineButtonClasses(): string[] {
-	const holder = document.createElement('div')
-	const root = createRoot(holder)
+	const container = document.createElement('div')
+	const root = createRoot(container)
 	flushSync(() =>
 		root.render(
 			<Button variant="outline" tone="neutral">
@@ -115,7 +115,7 @@ function outlineButtonClasses(): string[] {
 			</Button>,
 		),
 	)
-	const classes = [...(holder.firstElementChild as Element).classList]
+	const classes = [...(container.firstElementChild as Element).classList]
 	root.unmount()
 	return classes
 }
@@ -203,7 +203,7 @@ function RestoredReports() {
 	const restore = useBulkRun<Report>(run, neverSettles)
 	return (
 		<Admin>
-			<Page title="Reports" list listLabel="Reports" listRef={region}>
+			<Page title="Reports" isList listLabel="Reports" listRef={region}>
 				<DataViews
 					data={ROWS}
 					fields={FIELDS}
@@ -347,9 +347,9 @@ export const EmptyList: Story = {
 		await expect(canvas.getByRole('heading', { level: 1, name: 'Reports' })).toBeInTheDocument()
 		await expect(canvas.getByRole('heading', { level: 2, name: 'No reports yet' })).toBeInTheDocument()
 		await expect(canvas.getByText('Reports you add show up here.')).toBeInTheDocument()
-		const add = canvas.getByRole('button', { name: 'Add report' })
-		await expect(add).toHaveTextContent(/^Add$/)
-		await expect([...add.classList], 'an outline neutral button').toEqual(outlineButtonClasses())
+		const addButton = canvas.getByRole('button', { name: 'Add report' })
+		await expect(addButton).toHaveTextContent(/^Add$/)
+		await expect([...addButton.classList], 'an outline neutral button').toEqual(outlineButtonClasses())
 		await expect(document.body).not.toHaveTextContent('No results')
 		await expect(document.querySelector('.dataviews-loading')).toBeNull()
 		await centredUnderTheToolbar()
