@@ -116,14 +116,14 @@ the page header, or in the bar from 782px.
 [Record pages](./design-system/record-pages.md) gives every value, and
 what goes where.
 
-`list` marks a page whose content is a list, such as a DataViews
+`isList` marks a page whose content is a list, such as a DataViews
 table. The content then reaches out to the canvas edges, so the
 list's row lines run from edge to edge and its own padding lines up
 with the page's text. A page with an `aside` keeps its list inside
 the main column. [Lists with DataViews](./lists.md) shows it in full.
 
 ```tsx
-<Page title="Users" list>
+<Page title="Users" isList>
 	<UserList />
 </Page>
 ```
@@ -165,9 +165,9 @@ text size. In a frame with a bar:
 In a frame with no bar, or outside any frame, `level` sets the
 heading level, 1 by default.
 
-Pass `waiting` while the screen loads and only knows the kind of
-record. The spoken title and the tab title then wait for the record's
-name, as
+Pass `isRecordLoading` while the screen loads and only knows the
+kind of record. The spoken title and the tab title then wait for the
+record's name, as
 [what a screen reader hears when the screen changes](./design-system/frame.md#what-a-screen-reader-hears-when-the-screen-changes)
 and [the tab title](./design-system/frame.md#the-tab-title) say.
 
@@ -184,7 +184,7 @@ WordPress page:
 ```tsx
 <Page
 	title="Users"
-	list
+	isList
 	tabs={
 		<PageTabs label="User sections">
 			<PageTab render={<Link to="/users" activeOptions={{ exact: true }} />} current>
