@@ -9,7 +9,7 @@ import { AdminRoot } from '../../src/admin-root.js'
 import { sidebarAppRouter } from '../sidebar-app.js'
 
 /** A write time limit in milliseconds no test here runs into. */
-const PATIENT_LIMIT = 60_000
+const LONG_WRITE_TIMEOUT = 60_000
 
 /** What Back paints around itself. */
 interface Ring {
@@ -22,7 +22,7 @@ interface Ring {
 /** Draws the sidebar app on the posts page and waits for its canvas. */
 async function renderApp() {
 	render(
-		<AdminRoot writeTimeout={PATIENT_LIMIT}>
+		<AdminRoot writeTimeout={LONG_WRITE_TIMEOUT}>
 			<RouterProvider router={sidebarAppRouter('/posts')} />
 		</AdminRoot>,
 	)
@@ -30,7 +30,7 @@ async function renderApp() {
 }
 
 /** Waits until Back holds the focus and the sub menu has ended its slide, then returns Back. */
-async function settledBack(): Promise<HTMLElement> {
+async function waitForFocusedBack(): Promise<HTMLElement> {
 	await expect.poll(() => document.activeElement?.getAttribute('aria-label')).toBe('Back')
 	await expect.poll(() => document.getAnimations().length).toBe(0)
 	const back = screen.getByRole('link', { name: 'Back' })
@@ -54,7 +54,7 @@ test('draws no ring on Back after a mouse click on a drilldown row opens its sub
 
 	await userEvent.click(screen.getByRole('link', { name: 'Chats' }))
 
-	const ring = ringOf(await settledBack())
+	const ring = ringOf(await waitForFocusedBack())
 	expect(ring.visible).toBe(false)
 	expect(ring.style).toBe('none')
 })
@@ -67,5 +67,5 @@ test('draws the 2px ring with its 2px corner on Back after Tab and Enter open a 
 	expect(document.activeElement).toBe(screen.getByRole('link', { name: 'Chats' }))
 	await userEvent.keyboard('{Enter}')
 
-	expect(ringOf(await settledBack())).toEqual({ style: 'solid', width: '2px', corner: '2px', visible: true })
+	expect(ringOf(await waitForFocusedBack())).toEqual({ style: 'solid', width: '2px', corner: '2px', visible: true })
 })
