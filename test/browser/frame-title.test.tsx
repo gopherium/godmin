@@ -20,7 +20,7 @@ import { routerDefaults, useFrameLocation, useShownPath } from '../../src/router
 import { Toaster, useToaster } from '../../src/toaster.js'
 
 /** A write time limit in milliseconds no test here runs into. */
-const PATIENT_LIMIT = 60_000
+const LONG_WRITE_TIMEOUT = 60_000
 
 /** What the two live regions hold at one layout. */
 interface Regions {
@@ -138,7 +138,7 @@ function adminRouter() {
 
 test('lets a layout show the toast of a delete before the title of the list it opens empties it', async () => {
 	render(
-		<AdminRoot writeTimeout={PATIENT_LIMIT}>
+		<AdminRoot writeTimeout={LONG_WRITE_TIMEOUT}>
 			<RouterProvider router={adminRouter()} />
 		</AdminRoot>,
 	)
