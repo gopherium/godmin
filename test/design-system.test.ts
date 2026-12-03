@@ -426,7 +426,8 @@ const MENU_HIDING = '.godmin-layout--menu-moving > .godmin-layout__sidebar--hidd
 const CANVAS_MOVING = ':where(.godmin-layout--menu-moving) .godmin-layout__canvas'
 
 /** The rule that keeps the canvas off the start edge in a frame with a bar and no sidebar. */
-const CANVAS_ALONE = ':where(.godmin-layout--bar:not(:has(> .godmin-layout__sidebar))) .godmin-layout__canvas'
+const BAR_CANVAS_WITHOUT_SIDEBAR =
+	':where(.godmin-layout--bar:not(:has(> .godmin-layout__sidebar))) .godmin-layout__canvas'
 
 /** The trail of the screen inside the title box. */
 const BOX_TRAIL = '.godmin-bar__box > .godmin-page__breadcrumbs'
@@ -466,7 +467,7 @@ const ADMIN_BAR: ValueTable = { page: 'admin-bar.md', values: valuesOf([
 	['.godmin-bar__notifications-title', 'margin-block-end', 'Notifications', 'Its title sits'],
 	['.godmin-layout', '--godmin-bar-tip-foreground', 'Tooltips', 'read in the chrome'],
 	['.godmin-layout', '--godmin-bar-tip-background', 'Tooltips', 'read in the chrome'],
-	[CANVAS_ALONE, 'margin-inline-start', 'The canvas under the bar', 'start edge too'],
+	[BAR_CANVAS_WITHOUT_SIDEBAR, 'margin-inline-start', 'The canvas under the bar', 'start edge too'],
 	[PHONE_BAR, '--godmin-bar-height', 'On a phone', 'The bar is'],
 	[PHONE_SLOT, 'inline-size', 'On a phone', 'Each slot is'],
 	[PHONE_SLOT, 'block-size', 'On a phone', 'Each slot is'],
@@ -500,7 +501,7 @@ const FRAME_LOOKS = [
 ]
 
 /** The sections of other pages that speak of the bar, by page and heading, that point to the admin bar page instead. */
-const BAR_LOOKS = [
+const SECTIONS_ABOUT_BAR = [
 	['layout.md', 'The frame'],
 	['layout.md', 'Breakpoints'],
 	['layout.md', 'Right-to-left languages'],
@@ -1365,16 +1366,19 @@ test('the other pages leave every frame value, as the stylesheet sets it by sele
 })
 
 test('the other pages leave every bar value, as the stylesheet sets it by selector, to the admin bar page', () => {
-	const values = [...new Set(valuesGiven(ADMIN_BAR).flatMap((given) => given.parts.filter((part) => part !== '')))]
-	const found = BAR_LOOKS.map(([page, heading]) => {
+	const values = [
+		...new Set(valuesGiven(ADMIN_BAR).flatMap((pageValue) => pageValue.parts.filter((part) => part !== ''))),
+	]
+	const problemsBySection = SECTIONS_ABOUT_BAR.map(([page, heading]) => {
 		const section = sections.get(page)?.get(heading)
-		const given = section === undefined ? ['no such section'] : values.filter((value) => standsIn(value, section))
-		const unlinked = section !== undefined && !section.includes('admin-bar.md#') ? ['no link to the bar page'] : []
-		return `${page} ${heading}: ${[...given, ...unlinked].join(' ')}`
+		const repeatedValues =
+			section === undefined ? ['no such section'] : values.filter((value) => standsIn(value, section))
+		const missingLink = section !== undefined && !section.includes('admin-bar.md#') ? ['no link to the bar page'] : []
+		return `${page} ${heading}: ${[...repeatedValues, ...missingLink].join(' ')}`
 	})
 
 	expect(values, 'the admin bar values the guard looks for').toContain('46px')
-	expect(found.filter((line) => !line.endsWith(': '))).toEqual([])
+	expect(problemsBySection.filter((line) => !line.endsWith(': '))).toEqual([])
 })
 
 test('the frame page gives how long a record may hold its title, as the screen title store sets it', () => {
@@ -1402,7 +1406,7 @@ test('the frame page names the width the sidebar slide stops below, as the style
 
 /** Returns the motion tokens the values of a value table hold, each once. */
 function motionTokensOf(table: ValueTable): string[] {
-	const parts = valuesGiven(table).flatMap((given) => given.parts)
+	const parts = valuesGiven(table).flatMap((pageValue) => pageValue.parts)
 	return [...new Set(parts.filter((part) => part.startsWith('--wpds-motion-')))]
 }
 
@@ -1414,17 +1418,18 @@ function motionRowsOf(tokens: string[]): string[] {
 }
 
 /** The link a motion token row gives to the section of the admin bar page on hiding the menu. */
-const HIDING_LINK = '[Hiding the menu](./admin-bar.md#hiding-the-menu)'
+const HIDING_MENU_LINK = '[Hiding the menu](./admin-bar.md#hiding-the-menu)'
 
 test('the motion page points the tokens the drawer shares with hiding the menu to the frame and bar pages', () => {
-	const hiding = motionTokensOf(ADMIN_BAR)
+	const menuHidingTokens = motionTokensOf(ADMIN_BAR)
 	const tokens = motionTokensOf(FRAME)
 	const rows = motionRowsOf(tokens)
-	const pointed = `| The phone drawer and hiding the menu, see [The drawer](./frame.md#the-drawer) and ${HIDING_LINK} |`
+	const expectedRowEnd =
+		`| The phone drawer and hiding the menu, see [The drawer](./frame.md#the-drawer) and ${HIDING_MENU_LINK} |`
 
-	expect(tokens.filter((token) => !hiding.includes(token)), 'a drawer token that hides no menu').toEqual([])
+	expect(tokens.filter((token) => !menuHidingTokens.includes(token)), 'a drawer token that hides no menu').toEqual([])
 	expect(rows.length, 'the motion page names the tokens of the drawer motion').toBeGreaterThan(0)
-	expect(rows.filter((row) => !row.endsWith(pointed))).toEqual([])
+	expect(rows.filter((row) => !row.endsWith(expectedRowEnd))).toEqual([])
 })
 
 test('the motion page gives the turn, the fade and the growth of a row that opens as the stylesheet times them', () => {
@@ -1458,14 +1463,14 @@ test('the pages say the disclosure pattern moves no focus, never that it asks fo
 })
 
 test('the motion page points the tokens only hiding the menu takes to the bar page, with their values', () => {
-	const drawer = motionTokensOf(FRAME)
-	const tokens = motionTokensOf(ADMIN_BAR).filter((token) => !drawer.includes(token))
+	const drawerTokens = motionTokensOf(FRAME)
+	const tokens = motionTokensOf(ADMIN_BAR).filter((token) => !drawerTokens.includes(token))
 	const rows = motionRowsOf(tokens)
-	const setTo = (token: string) => groupOf(new RegExp(`${token}:\\s*([^;]+);`).exec(tokenSheet))
-	const valued = tokens.map((token) => `| \`${token}\` | \`${setTo(token)}\` |`)
+	const tokenValueOf = (token: string) => groupOf(new RegExp(`${token}:\\s*([^;]+);`).exec(tokenSheet))
+	const expectedRowStarts = tokens.map((token) => `| \`${token}\` | \`${tokenValueOf(token)}\` |`)
 
 	expect(tokens, 'the tokens only hiding the menu takes').toContain('--wpds-motion-easing-balanced')
 	expect(rows, 'the motion page names each token once').toHaveLength(tokens.length)
-	expect(rows.filter((row) => !row.endsWith(`| Hiding the menu, see ${HIDING_LINK} |`))).toEqual([])
-	expect(valued.filter((start) => !rows.some((row) => row.startsWith(start)))).toEqual([])
+	expect(rows.filter((row) => !row.endsWith(`| Hiding the menu, see ${HIDING_MENU_LINK} |`))).toEqual([])
+	expect(expectedRowStarts.filter((start) => !rows.some((row) => row.startsWith(start)))).toEqual([])
 })

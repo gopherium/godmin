@@ -104,11 +104,11 @@ export interface SidebarAppOptions {
 	/** The sidebar screen of a thing, a drilldown row to a chat and a row to another thing when absent. */
 	thing?: ComponentType
 	/** Whether the frame draws its bar, no bar when absent. */
-	bar?: boolean
+	hasBar?: boolean
 }
 
 /** The reader the bar of the app shows, with the two rows of the new admin's Account menu. */
-const APP_READER: FrameBarAccount = {
+const ACCOUNT: FrameBarAccount = {
 	name: 'Maria Perez',
 	menu: (
 		<>
@@ -134,15 +134,15 @@ export function sidebarAppRouter(path: string, options: SidebarAppOptions = {}) 
 		can = holdsEvery,
 		label,
 		rows = ROOT_ROWS,
-		later = laterScreen,
+		later: laterSidebar = laterScreen,
 		thing: thingSidebar = thingScreen,
-		bar = false,
+		hasBar = false,
 	} = options
 	const rootRoute = createRootRoute({
 		component: function Layout() {
 			return (
 				<Frame.Root location={useFrameLocation()} appName="Acme">
-					{bar ? <Frame.Bar account={APP_READER} /> : null}
+					{hasBar ? <Frame.Bar account={ACCOUNT} /> : null}
 					<Frame.Sidebar menuLabel="Open navigation" label={label}>
 						<Navigation items={rows} home={<Link to="/posts" />} can={can} />
 					</Frame.Sidebar>
@@ -174,7 +174,11 @@ export function sidebarAppRouter(path: string, options: SidebarAppOptions = {}) 
 		staticData: { Sidebar: thingSidebar },
 		component: textPage('Thing page'),
 	})
-	const laterRoute = createRoute({ getParentRoute: () => rootRoute, path: '/later', staticData: { Sidebar: later } })
+	const laterRoute = createRoute({
+		getParentRoute: () => rootRoute,
+		path: '/later',
+		staticData: { Sidebar: laterSidebar },
+	})
 	return createRouter({
 		routeTree: rootRoute.addChildren([posts, pages, users, chats.addChildren([chat]), thing, laterRoute]),
 		history: createMemoryHistory({ initialEntries: [path] }),

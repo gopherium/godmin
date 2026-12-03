@@ -279,9 +279,9 @@ test('the main entry hands out the props of the bar, a glyph for Menu to show', 
 })
 
 test('the main entry hands out the reader the bar shows, rows to create and an account menu', () => {
-	expectTypeOf<MainEntry.FrameBarProps['create']>().toEqualTypeOf<ReactNode>()
+	expectTypeOf<MainEntry.FrameBarProps['newMenu']>().toEqualTypeOf<ReactNode>()
 	expectTypeOf<MainEntry.FrameBarProps['account']>().toEqualTypeOf<MainEntry.FrameBarAccount | undefined>()
-	expectTypeOf<MainEntry.FrameBarAccount>().toEqualTypeOf<{ name: string; avatar?: string; menu: ReactNode }>()
+	expectTypeOf<MainEntry.FrameBarAccount>().toEqualTypeOf<{ name: string; avatarUrl?: string; menu: ReactNode }>()
 })
 
 test('the router entry hands out the three sections a menu row may name, those of the new admin', () => {

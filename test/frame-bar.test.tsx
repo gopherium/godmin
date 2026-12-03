@@ -80,16 +80,16 @@ test('builds Menu from a minimal neutral WPDS button, as the new admin builds it
 })
 
 test('draws the WordPress menu glyph in Menu at 24px, hidden from assistive technology', () => {
-	const drawn = render(<Icon icon={menu} />)
-	const menuGlyph = drawn.container.innerHTML
-	drawn.unmount()
+	const renderResult = render(<Icon icon={menu} />)
+	const menuIconMarkup = renderResult.container.innerHTML
+	renderResult.unmount()
 	renderPhoneFrame()
 
-	const glyph = menuButton().querySelector('svg') as SVGElement
-	expect(menuButton().innerHTML).toBe(menuGlyph)
-	expect(glyph.getAttribute('width')).toBe('24')
-	expect(glyph.getAttribute('aria-hidden')).toBe('true')
-	expect(glyph.getAttribute('focusable')).toBe('false')
+	const svg = menuButton().querySelector('svg') as SVGElement
+	expect(menuButton().innerHTML).toBe(menuIconMarkup)
+	expect(svg.getAttribute('width')).toBe('24')
+	expect(svg.getAttribute('aria-hidden')).toBe('true')
+	expect(svg.getAttribute('focusable')).toBe('false')
 })
 
 test('tells a screen reader the drawer is shut and names nothing it controls, with no popup word', () => {
@@ -132,15 +132,15 @@ test('shows the name the app gives Menu in its tooltip', async () => {
 
 /**
  * Renders a frame with a bar over a canvas, a sidebar between them unless the test leaves it out.
- * @param bar - Whether the frame draws its bar.
- * @param sidebar - Whether the frame draws its sidebar.
+ * @param hasBar - Whether the frame draws its bar.
+ * @param hasSidebar - Whether the frame draws its sidebar.
  * @returns The frame tree.
  */
-function barFrame(bar = true, sidebar = true) {
+function barFrame(hasBar = true, hasSidebar = true) {
 	return (
 		<Frame.Root>
-			{bar ? <Frame.Bar /> : null}
-			{sidebar ? (
+			{hasBar ? <Frame.Bar /> : null}
+			{hasSidebar ? (
 				<Frame.Sidebar>
 					<nav aria-label="Sections" />
 				</Frame.Sidebar>
@@ -189,11 +189,11 @@ test('lays the bar out as its start, its middle and its end, in that order', () 
 })
 
 test('marks the frame as laid out around a bar while one is drawn, and drops the mark once it goes', () => {
-	const drawn = renderAdmin(barFrame())
+	const renderResult = renderAdmin(barFrame())
 
 	expect(classesOf(frameElement())).toContain('godmin-layout--bar')
 
-	drawn.rerender(barFrame(false))
+	renderResult.rerender(barFrame(false))
 
 	expect(classesOf(frameElement())).not.toContain('godmin-layout--bar')
 })
@@ -221,13 +221,13 @@ test('keeps the same bar on both sides of 782px, so the window crossing the fold
 
 /**
  * Renders a frame whose canvas holds a Page titled Contacts, with a bar over it unless the test leaves it out.
- * @param bar - Whether the frame draws its bar.
+ * @param hasBar - Whether the frame draws its bar.
  * @returns The frame tree.
  */
-function pageFrame(bar = true) {
+function pageFrame(hasBar = true) {
 	return (
 		<Frame.Root>
-			{bar ? <Frame.Bar /> : null}
+			{hasBar ? <Frame.Bar /> : null}
 			<Frame.Canvas>
 				<Page title="Contacts">
 					<p>Rows</p>
@@ -247,32 +247,32 @@ test('hands the middle of the bar to the frame, where the Page that names the sc
 })
 
 test('gives the box back to the page header once the bar goes, and takes it again once the bar comes back', () => {
-	const drawn = renderAdmin(pageFrame())
+	const renderResult = renderAdmin(pageFrame())
 
-	drawn.rerender(pageFrame(false))
+	renderResult.rerender(pageFrame(false))
 
 	expect(document.querySelector('.godmin-bar__box')).toBeNull()
 	expect(document.querySelector('.godmin-layout__canvas .godmin-page__header')).not.toBeNull()
 
-	drawn.rerender(pageFrame())
+	renderResult.rerender(pageFrame())
 
 	expect(document.querySelector('.godmin-bar__middle > .godmin-bar__box')).not.toBeNull()
 	expect(document.querySelector('.godmin-layout__canvas .godmin-page__header')).toBeNull()
 })
 
 /** A 24px glyph the bar hands Menu. */
-type Glyph = ReactElement<ComponentProps<'svg'>>
+type IconElement = ReactElement<ComponentProps<'svg'>>
 
 /**
  * Renders a frame with a bar and a sidebar whose content starts with a link, named and logoed as given.
  * @param options - The name of Menu, the bar's logo, the location the frame shows and whether it draws the sidebar.
  * @returns The frame tree.
  */
-function menuFrame(options: { menuLabel?: string; logo?: Glyph; location?: string; sidebar?: boolean } = {}) {
+function menuFrame(options: { menuLabel?: string; logo?: IconElement; location?: string; hasSidebar?: boolean } = {}) {
 	return (
 		<Frame.Root location={options.location}>
 			<Frame.Bar logo={options.logo} />
-			{options.sidebar === false ? null : (
+			{options.hasSidebar === false ? null : (
 				<Frame.Sidebar menuLabel={options.menuLabel}>
 					<a href="/first">First row</a>
 				</Frame.Sidebar>
@@ -342,24 +342,24 @@ test('draws Menu in the top bar of a frame with no bar below 782px, and no Menu 
 })
 
 test('draws the logo the app gives the bar in Menu, at 24px and hidden from assistive technology', () => {
-	const drawn = render(<Icon icon={wordpress} />)
-	const logo = drawn.container.innerHTML
-	drawn.unmount()
+	const renderResult = render(<Icon icon={wordpress} />)
+	const logoMarkup = renderResult.container.innerHTML
+	renderResult.unmount()
 	renderAdmin(menuFrame({ logo: wordpress }))
 
-	const glyph = menuButton().querySelector('svg') as SVGElement
-	expect(menuButton().innerHTML).toBe(logo)
-	expect(glyph.getAttribute('width')).toBe('24')
-	expect(glyph.getAttribute('aria-hidden')).toBe('true')
+	const svg = menuButton().querySelector('svg') as SVGElement
+	expect(menuButton().innerHTML).toBe(logoMarkup)
+	expect(svg.getAttribute('width')).toBe('24')
+	expect(svg.getAttribute('aria-hidden')).toBe('true')
 })
 
 test('draws the WordPress menu glyph in the Menu of a bar with no logo', () => {
-	const drawn = render(<Icon icon={menu} />)
-	const glyph = drawn.container.innerHTML
-	drawn.unmount()
+	const renderResult = render(<Icon icon={menu} />)
+	const menuIconMarkup = renderResult.container.innerHTML
+	renderResult.unmount()
 	renderAdmin(menuFrame())
 
-	expect(menuButton().innerHTML).toBe(glyph)
+	expect(menuButton().innerHTML).toBe(menuIconMarkup)
 })
 
 test('tells a screen reader from 782px that the sidebar shows, naming the nav it controls, with no popup word', () => {
@@ -417,10 +417,10 @@ test('hides the sidebar on a Menu press from 782px, out of reach, and shows it o
 })
 
 test('keeps the sidebar hidden as the frame moves to another location', () => {
-	const drawn = renderAdmin(menuFrame({ location: '/posts' }))
+	const renderResult = renderAdmin(menuFrame({ location: '/posts' }))
 
 	fireEvent.click(menuButton(), { detail: 1 })
-	drawn.rerender(menuFrame({ location: '/pages' }))
+	renderResult.rerender(menuFrame({ location: '/pages' }))
 
 	expect(screen.getByRole('navigation', { name: 'Admin', hidden: true }).hasAttribute('inert')).toBe(true)
 	expect(menuButton().getAttribute('aria-expanded')).toBe('false')
@@ -501,11 +501,11 @@ test('marks the frame as moving its sidebar from a Menu press until the window c
 })
 
 test('drops the moving mark once the sidebar is drawn anew, so the canvas takes its place at once', () => {
-	const drawn = renderAdmin(menuFrame())
+	const renderResult = renderAdmin(menuFrame())
 	fireEvent.click(menuButton(), { detail: 1 })
 
-	drawn.rerender(menuFrame({ sidebar: false }))
-	drawn.rerender(menuFrame())
+	renderResult.rerender(menuFrame({ hasSidebar: false }))
+	renderResult.rerender(menuFrame())
 
 	expect(classesOf(frameElement())).not.toContain('godmin-layout--menu-moving')
 	expect(classesOf(frameElement())).toContain('godmin-layout--menu-hidden')
@@ -513,23 +513,23 @@ test('drops the moving mark once the sidebar is drawn anew, so the canvas takes 
 
 test('shuts the drawer once its sidebar goes, so a widen finds nothing to focus and nothing opens again', async () => {
 	setViewport({ width: 781 })
-	const drawn = renderAdmin(menuFrame())
+	const renderResult = renderAdmin(menuFrame())
 	fireEvent.click(menuButton())
 	await screen.findByRole('dialog')
 
-	drawn.rerender(menuFrame({ sidebar: false }))
+	renderResult.rerender(menuFrame({ hasSidebar: false }))
 	act(() => setViewport({ width: 1280 }))
 	act(() => setViewport({ width: 781 }))
-	drawn.rerender(menuFrame())
+	renderResult.rerender(menuFrame())
 
 	expect(screen.queryByRole('dialog')).toBeNull()
 	expect(menuButton().getAttribute('aria-expanded')).toBe('false')
 })
 
 test('renames the Menu of the bar and its tooltip once the sidebar names it anew', async () => {
-	const drawn = renderAdmin(menuFrame({ menuLabel: 'Open the menu' }))
+	const renderResult = renderAdmin(menuFrame({ menuLabel: 'Open the menu' }))
 
-	drawn.rerender(menuFrame({ menuLabel: 'Show the menu' }))
+	renderResult.rerender(menuFrame({ menuLabel: 'Show the menu' }))
 	act(() => menuButton('Show the menu').focus())
 
 	expect(classesOf(await screen.findByText('Show the menu'))).toContain('godmin-bar__tip')
@@ -560,18 +560,18 @@ test('draws the logo nowhere in a frame with a bar and no sidebar', () => {
 })
 
 test('keeps the logo in the Menu of the bar below 782px, since the one button shows one glyph', () => {
-	const drawn = render(<Icon icon={wordpress} />)
-	const logo = drawn.container.innerHTML
-	drawn.unmount()
+	const renderResult = render(<Icon icon={wordpress} />)
+	const logoMarkup = renderResult.container.innerHTML
+	renderResult.unmount()
 	setViewport({ width: 781 })
 
 	renderAdmin(menuFrame({ logo: wordpress }))
 
-	expect(menuButton().innerHTML).toBe(logo)
+	expect(menuButton().innerHTML).toBe(logoMarkup)
 })
 
 test('moves the focus to Back on a keyboard press that shows the sidebar of a sub menu', async () => {
-	await renderSidebarApp('/chats', { bar: true })
+	await renderSidebarApp('/chats', { hasBar: true })
 	const button = menuButton('Open navigation')
 	act(() => button.focus())
 
@@ -583,7 +583,7 @@ test('moves the focus to Back on a keyboard press that shows the sidebar of a su
 
 test('gives the focus back to the Menu of the bar once Escape closes the drawer below 782px', async () => {
 	setViewport({ matches: true })
-	await renderSidebarApp('/posts', { bar: true })
+	await renderSidebarApp('/posts', { hasBar: true })
 	fireEvent.click(menuButton('Open navigation'))
 	await screen.findByRole('dialog')
 
@@ -594,9 +594,9 @@ test('gives the focus back to the Menu of the bar once Escape closes the drawer 
 })
 
 test('tells an app it drew the bar outside a Frame.Root rather than failing silently', () => {
-	const quiet = vi.spyOn(console, 'error').mockImplementation(() => {})
+	const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
 	onTestFinished(() => {
-		quiet.mockRestore()
+		consoleErrorSpy.mockRestore()
 	})
 
 	expect(() => renderAdmin(<Frame.Bar />)).toThrow('Frame.Bar must sit inside a Frame.Root, which lays it out.')

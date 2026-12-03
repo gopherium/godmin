@@ -21,7 +21,7 @@ const FOLD = 824
 const REACH = 24
 
 /** The window that gives the fold, with the sidebar on screen. */
-const FOLDS = [{ window: 1120 }]
+const FOLD_WINDOW_WIDTHS = [{ windowWidth: 1120 }]
 
 /** Returns how far a box holds content past its height. */
 function overflowOf(selector: string): number {
@@ -30,7 +30,7 @@ function overflowOf(selector: string): number {
 }
 
 /** Tells whether the details start past the end of the main work. */
-function sideBySide(): boolean {
+function areColumnsSideBySide(): boolean {
 	const { main, details } = columnsOf()
 	return details.left > main.right
 }
@@ -48,22 +48,28 @@ test('draws a real scrollbar on a long column', async () => {
 	expect(find(MAIN).offsetWidth).toBeGreaterThan(find(MAIN).clientWidth)
 })
 
-test.each(FOLDS)('leaves the columns side by side when a record opens at the fold, at $window', async ({ window }) => {
-	await page.viewport(window, 800)
-	render(<LongRecord />)
-	await expect.poll(() => columnsOf().page.width).toBe(FOLD)
+test.each(FOLD_WINDOW_WIDTHS)(
+	'leaves the columns side by side when a record opens at the fold, at $windowWidth',
+	async ({ windowWidth }) => {
+		await page.viewport(windowWidth, 800)
+		render(<LongRecord />)
+		await expect.poll(() => columnsOf().page.width).toBe(FOLD)
 
-	expect(sideBySide()).toBe(true)
-})
+		expect(areColumnsSideBySide()).toBe(true)
+	},
+)
 
-test.each(FOLDS)('folds at one width up and down, with one box scrolling, at $window', async ({ window }) => {
-	await page.viewport(window - REACH, 800)
-	render(<LongRecord />)
+test.each(FOLD_WINDOW_WIDTHS)(
+	'folds at one width up and down, with one box scrolling, at $windowWidth',
+	async ({ windowWidth }) => {
+		await page.viewport(windowWidth - REACH, 800)
+		render(<LongRecord />)
 
-	for (const width of walkAcross(window)) {
-		await page.viewport(width, 800)
-		await expect.poll(() => columnsOf().page.width).toBe(FOLD + width - window)
-		expect(sideBySide(), `the columns at ${width}`).toBe(width >= window)
-		expect(overflowOf(SPLIT) > 0 && overflowOf(MAIN) > 0, `two boxes scroll at ${width}`).toBe(false)
-	}
-})
+		for (const width of walkAcross(windowWidth)) {
+			await page.viewport(width, 800)
+			await expect.poll(() => columnsOf().page.width).toBe(FOLD + width - windowWidth)
+			expect(areColumnsSideBySide(), `the columns at ${width}`).toBe(width >= windowWidth)
+			expect(overflowOf(SPLIT) > 0 && overflowOf(MAIN) > 0, `two boxes scroll at ${width}`).toBe(false)
+		}
+	},
+)
