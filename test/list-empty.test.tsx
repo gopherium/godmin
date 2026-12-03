@@ -60,7 +60,7 @@ test('names an empty list one level under the title of a level 2 page, at the si
 	renderAdmin(
 		<>
 			<ListEmpty icon={people} title="No users yet" />
-			<Page title="Users" headingLevel={2} list>
+			<Page title="Users" headingLevel={2} isList>
 				<ListEmpty icon={people} title="No users found" />
 			</Page>
 		</>,
@@ -83,7 +83,7 @@ test.each([1280, 781])(
 			<Frame.Root>
 				<Frame.Bar />
 				<Frame.Canvas>
-					<Page title="Users" headingLevel={2} list>
+					<Page title="Users" headingLevel={2} isList>
 						<ListEmpty icon={people} title="No users found" />
 					</Page>
 				</Frame.Canvas>
@@ -98,7 +98,7 @@ test.each([1280, 781])(
 
 test('names an empty list in an h2 inside a level 1 page, one level under its title', () => {
 	renderAdmin(
-		<Page title="Users" list>
+		<Page title="Users" isList>
 			<ListEmpty icon={people} title="No users found" />
 		</Page>,
 	)

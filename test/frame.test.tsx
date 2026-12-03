@@ -762,12 +762,12 @@ test.each([
 test('ends the drawer with a close button out of sight and out of the tab order, as the backdrop is', async () => {
 	await openDrawerAt('/posts')
 
-	const close = closeButton()
-	expect(close.previousElementSibling?.className).toBe('godmin-sidebar__content')
-	expect(close.nextElementSibling).toBeNull()
-	expect(close.getAttribute('tabindex')).toBe('-1')
-	expect(close.hasAttribute('data-visually-hidden')).toBe(true)
-	expect(document.activeElement).not.toBe(close)
+	const button = closeButton()
+	expect(button.previousElementSibling?.className).toBe('godmin-sidebar__content')
+	expect(button.nextElementSibling).toBeNull()
+	expect(button.getAttribute('tabindex')).toBe('-1')
+	expect(button.hasAttribute('data-visually-hidden')).toBe(true)
+	expect(document.activeElement).not.toBe(button)
 })
 
 test('names the close button in the reader language from the words godmin ships', async () => {

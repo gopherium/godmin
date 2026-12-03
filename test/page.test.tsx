@@ -46,7 +46,7 @@ function measureScrollBox(layout: { shown: number; full: number }): void {
  */
 function ReportsPage({ children }: { children: ReactNode }) {
 	return (
-		<Page title="Reports" list>
+		<Page title="Reports" isList>
 			<div className="dataviews-wrapper">
 				<div className="dataviews-layout__container">{children}</div>
 			</div>
@@ -427,7 +427,7 @@ test('renders one column when a screen gives no aside', () => {
 
 test('sets a list body in the list region, a direct child of the page the stylesheet takes to the canvas edges', () => {
 	const { container } = renderAdmin(
-		<Page title="Users" list>
+		<Page title="Users" isList>
 			<p>rows</p>
 		</Page>,
 	)
@@ -444,7 +444,7 @@ test('sets no list region around a body that is not a list', () => {
 test('names the list region with the label given, keeps it out of the tab order and lets code focus it', () => {
 	const listRef = createRef<HTMLDivElement>()
 	renderAdmin(
-		<Page title="Posts" list listLabel="Posts" listRef={listRef}>
+		<Page title="Posts" isList listLabel="Posts" listRef={listRef}>
 			<p>rows</p>
 		</Page>,
 	)
@@ -459,7 +459,7 @@ test('names the list region with the label given, keeps it out of the tab order 
 
 test('draws a list given no label and no ref as a plain wrapper, with no region role and no tab index', () => {
 	const { container } = renderAdmin(
-		<Page title="Users" list>
+		<Page title="Users" isList>
 			<p>rows</p>
 		</Page>,
 	)
@@ -473,7 +473,7 @@ test('draws a list given no label and no ref as a plain wrapper, with no region 
 test('lets code focus a list given a ref and no label, still with no region role', () => {
 	const listRef = createRef<HTMLDivElement>()
 	const { container } = renderAdmin(
-		<Page title="Users" list listRef={listRef}>
+		<Page title="Users" isList listRef={listRef}>
 			<p>rows</p>
 		</Page>,
 	)
@@ -527,10 +527,10 @@ test('hands the list region to a ref object and to a ref function alike', () => 
 	const handed = vi.fn()
 	const { container } = renderAdmin(
 		<>
-			<Page title="Reports" list listRef={object}>
+			<Page title="Reports" isList listRef={object}>
 				<p>rows</p>
 			</Page>
-			<Page title="Users" list listRef={handed}>
+			<Page title="Users" isList listRef={handed}>
 				<p>rows</p>
 			</Page>
 		</>,
@@ -545,7 +545,7 @@ test('runs the cleanup a ref function returns as the list region leaves, in plac
 	const cleanup = vi.fn()
 	const handed = vi.fn(() => cleanup)
 	const { unmount } = renderAdmin(
-		<Page title="Users" list listRef={handed}>
+		<Page title="Users" isList listRef={handed}>
 			<p>rows</p>
 		</Page>,
 	)
@@ -563,10 +563,10 @@ test('hands null to a ref function with no cleanup and to a ref object as the li
 	const handed = vi.fn()
 	const { unmount } = renderAdmin(
 		<>
-			<Page title="Reports" list listRef={object}>
+			<Page title="Reports" isList listRef={object}>
 				<p>rows</p>
 			</Page>
-			<Page title="Users" list listRef={handed}>
+			<Page title="Users" isList listRef={handed}>
 				<p>rows</p>
 			</Page>
 		</>,
@@ -583,13 +583,13 @@ test('moves the list region to a new ref, running the cleanup of the old one', (
 	const first = vi.fn(() => cleanup)
 	const second = vi.fn()
 	const { container, rerender } = renderAdmin(
-		<Page title="Users" list listRef={first}>
+		<Page title="Users" isList listRef={first}>
 			<p>rows</p>
 		</Page>,
 	)
 
 	rerender(
-		<Page title="Users" list listRef={second}>
+		<Page title="Users" isList listRef={second}>
 			<p>rows</p>
 		</Page>,
 	)
@@ -600,7 +600,7 @@ test('moves the list region to a new ref, running the cleanup of the old one', (
 
 test('keeps a list inside the main column beside an aside', () => {
 	const { container } = renderAdmin(
-		<Page title="Users" list aside={<p>Details</p>}>
+		<Page title="Users" isList aside={<p>Details</p>}>
 			<p>rows</p>
 		</Page>,
 	)
@@ -678,7 +678,7 @@ test('reports its title to the frame around it while mounted, and withdraws it o
 		</Page>,
 	)
 
-	expect(titles.deepest()).toEqual({ title: 'Contacts', depth: 1, waiting: false })
+	expect(titles.deepest()).toEqual({ title: 'Contacts', depth: 1, isRecordLoading: false })
 	unmount()
 	expect(titles.deepest()).toBeUndefined()
 })
@@ -712,7 +712,7 @@ test('reports a new title in place of the old one when its title changes', () =>
 		</Page>,
 	)
 
-	expect(titles.deepest()).toEqual({ title: 'Maria Perez', depth: 1, waiting: false })
+	expect(titles.deepest()).toEqual({ title: 'Maria Perez', depth: 1, isRecordLoading: false })
 })
 
 test('lets the deepest of two nested Pages give the title', () => {
@@ -724,13 +724,13 @@ test('lets the deepest of two nested Pages give the title', () => {
 		</Page>,
 	)
 
-	expect(titles.deepest()).toEqual({ title: 'General', depth: 2, waiting: false })
+	expect(titles.deepest()).toEqual({ title: 'General', depth: 2, isRecordLoading: false })
 })
 
 test('reports the text of a PageTitle drawn outside any Page, under every Page', () => {
 	const { titles } = renderInFrame(<PageTitle>Contacts</PageTitle>)
 
-	expect(titles.deepest()).toEqual({ title: 'Contacts', depth: 0, waiting: false })
+	expect(titles.deepest()).toEqual({ title: 'Contacts', depth: 0, isRecordLoading: false })
 })
 
 test('reports nothing for a PageTitle whose child is not text', () => {
@@ -754,7 +754,7 @@ test('reports once for a Page, never for a PageTitle inside it', () => {
 		</ScreenTitleContext.Provider>,
 	)
 
-	expect(report.mock.calls).toEqual([[{ title: 'Contacts', depth: 1, waiting: false }]])
+	expect(report.mock.calls).toEqual([[{ title: 'Contacts', depth: 1, isRecordLoading: false }]])
 })
 
 test('reports its title as waiting while its whole content is one LoadingScreen and it has no aside', () => {
@@ -764,7 +764,7 @@ test('reports its title as waiting while its whole content is one LoadingScreen 
 		</Page>,
 	)
 
-	expect(titles.deepest()).toEqual({ title: 'Contact', depth: 1, waiting: true })
+	expect(titles.deepest()).toEqual({ title: 'Contact', depth: 1, isRecordLoading: true })
 })
 
 test.each([
@@ -798,7 +798,7 @@ test.each([
 ])('reports its title as not waiting for a LoadingScreen $layout', ({ page }) => {
 	const { titles } = renderInFrame(page)
 
-	expect(titles.deepest()).toEqual({ title: 'Contact', depth: 1, waiting: false })
+	expect(titles.deepest()).toEqual({ title: 'Contact', depth: 1, isRecordLoading: false })
 })
 
 test('reports the title no longer waiting once its LoadingScreen leaves', () => {
@@ -814,19 +814,19 @@ test('reports the title no longer waiting once its LoadingScreen leaves', () => 
 		</Page>,
 	)
 
-	expect(titles.deepest()).toEqual({ title: 'Maria Perez', depth: 1, waiting: false })
+	expect(titles.deepest()).toEqual({ title: 'Maria Perez', depth: 1, isRecordLoading: false })
 })
 
 /**
  * Returns a frame whose canvas holds a tree, with a bar over it unless the test leaves it out.
  * @param tree - What the canvas holds.
- * @param bar - Whether the frame draws its bar.
+ * @param hasBar - Whether the frame draws its bar.
  * @returns The frame tree.
  */
-function inBarFrame(tree: ReactNode, bar = true) {
+function frameTree(tree: ReactNode, hasBar = true) {
 	return (
 		<Frame.Root>
-			{bar ? <Frame.Bar /> : null}
+			{hasBar ? <Frame.Bar /> : null}
 			<Frame.Canvas>{tree}</Frame.Canvas>
 		</Frame.Root>
 	)
@@ -849,10 +849,10 @@ function pageHeader(): HTMLElement | null {
 }
 
 /** How many times each counted action mounted and unmounted, by its name. */
-const counted = new Map<string, { on: number; off: number }>()
+const mountCounts = new Map<string, { mounts: number; unmounts: number }>()
 
 afterEach(() => {
-	counted.clear()
+	mountCounts.clear()
 })
 
 /**
@@ -860,8 +860,8 @@ afterEach(() => {
  * @param name - The name of the action.
  * @returns The two counts, both 0 for an action never drawn.
  */
-function countsOf(name: string) {
-	return counted.get(name) ?? { on: 0, off: 0 }
+function mountCountsOf(name: string) {
+	return mountCounts.get(name) ?? { mounts: 0, unmounts: 0 }
 }
 
 /**
@@ -869,11 +869,11 @@ function countsOf(name: string) {
  * @param props - The name of the button.
  * @returns The button element.
  */
-function CountedAction({ name }: { name: string }) {
+function MountCountingButton({ name }: { name: string }) {
 	useLayoutEffect(() => {
-		counted.set(name, { ...countsOf(name), on: countsOf(name).on + 1 })
+		mountCounts.set(name, { ...mountCountsOf(name), mounts: mountCountsOf(name).mounts + 1 })
 		return () => {
-			counted.set(name, { ...countsOf(name), off: countsOf(name).off + 1 })
+			mountCounts.set(name, { ...mountCountsOf(name), unmounts: mountCountsOf(name).unmounts + 1 })
 		}
 	}, [name])
 	return <button type="button">{name}</button>
@@ -886,23 +886,23 @@ function CountedAction({ name }: { name: string }) {
 function RecordScreen() {
 	const [name, setName] = useState('Maria')
 	return (
-		<Page title={name} actions={<CountedAction name="Save" />}>
+		<Page title={name} actions={<MountCountingButton name="Save" />}>
 			<input aria-label="Name" value={name} onChange={(event) => setName(event.target.value)} />
 		</Page>
 	)
 }
 
 test('draws the title in the box at the body size of the links, 13px at weight 400, as the new admin does', () => {
-	const body = sampledClasses(<Text id="sample" variant="body-md" />)
+	const bodyClasses = sampledClasses(<Text id="sample" variant="body-md" />)
 
-	renderAdmin(inBarFrame(<Page title="Contacts">body</Page>))
+	renderAdmin(frameTree(<Page title="Contacts">body</Page>))
 
 	const title = within(titleBox() as HTMLElement).getByRole('heading', { level: 1, name: 'Contacts' })
-	expect([...title.classList]).toEqual(expect.arrayContaining([...body, 'godmin-page__title']))
+	expect([...title.classList]).toEqual(expect.arrayContaining([...bodyClasses, 'godmin-page__title']))
 })
 
 test('draws the trail, the title and the actions of the Page in a box in the middle of the bar, with no header', () => {
-	renderAdmin(inBarFrame(<Page title="Contacts" actions={<CountedAction name="Add" />}>body</Page>))
+	renderAdmin(frameTree(<Page title="Contacts" actions={<MountCountingButton name="Add" />}>body</Page>))
 
 	const box = titleBox() as HTMLElement
 	const trail = within(screen.getByRole('banner')).getByRole('navigation', { name: 'Breadcrumbs' })
@@ -921,66 +921,66 @@ test('draws the trail, the title and the actions of the Page in a box in the mid
 })
 
 test('draws neither the page header nor the box on the first render of a Page, from 782px', () => {
-	const seen: Array<Element | null> = []
+	const headerOrTitleBoxAtMount: Array<Element | null> = []
 	/**
 	 * Notes what the page drew around it once it first mounts.
 	 * @returns Nothing.
 	 */
-	function Probe() {
+	function HeaderOrTitleBoxProbe() {
 		useLayoutEffect(() => {
-			seen.push(document.querySelector('.godmin-page__header, .godmin-bar__box'))
+			headerOrTitleBoxAtMount.push(document.querySelector('.godmin-page__header, .godmin-bar__box'))
 		}, [])
 		return null
 	}
 	renderAdmin(
-		inBarFrame(
+		frameTree(
 			<Page title="Contacts">
-				<Probe />
+				<HeaderOrTitleBoxProbe />
 			</Page>,
 		),
 	)
 
-	expect(seen).toEqual([null])
+	expect(headerOrTitleBoxAtMount).toEqual([null])
 	expect(titleBox()).not.toBeNull()
 })
 
 test('mounts the actions once as a screen opens, and keeps them while its title follows each keystroke', async () => {
-	renderAdmin(inBarFrame(<RecordScreen />))
-	const save = screen.getByRole('button', { name: 'Save' })
+	renderAdmin(frameTree(<RecordScreen />))
+	const saveButton = screen.getByRole('button', { name: 'Save' })
 
 	await userEvent.type(screen.getByRole('textbox', { name: 'Name' }), ' Perez')
 
-	expect(countsOf('Save')).toEqual({ on: 1, off: 0 })
-	expect(screen.getByRole('button', { name: 'Save' })).toBe(save)
-	expect(titleBox()?.contains(save)).toBe(true)
+	expect(mountCountsOf('Save')).toEqual({ mounts: 1, unmounts: 0 })
+	expect(screen.getByRole('button', { name: 'Save' })).toBe(saveButton)
+	expect(titleBox()?.contains(saveButton)).toBe(true)
 	expect(within(screen.getByRole('banner')).getByRole('heading', { level: 1 }).textContent).toBe('Maria Perez')
 })
 
 test('mounts the actions of the next screen once as the frame moves to it, never in a page header', () => {
-	const drawn = renderAdmin(
-		inBarFrame(
-			<Page key="contacts" title="Contacts" actions={<CountedAction name="Add contact" />}>
+	const { rerender } = renderAdmin(
+		frameTree(
+			<Page key="contacts" title="Contacts" actions={<MountCountingButton name="Add contact" />}>
 				body
 			</Page>,
 		),
 	)
 
-	drawn.rerender(
-		inBarFrame(
-			<Page key="tasks" title="Tasks" actions={<CountedAction name="Add task" />}>
+	rerender(
+		frameTree(
+			<Page key="tasks" title="Tasks" actions={<MountCountingButton name="Add task" />}>
 				body
 			</Page>,
 		),
 	)
 
-	expect(countsOf('Add contact')).toEqual({ on: 1, off: 1 })
-	expect(countsOf('Add task')).toEqual({ on: 1, off: 0 })
+	expect(mountCountsOf('Add contact')).toEqual({ mounts: 1, unmounts: 1 })
+	expect(mountCountsOf('Add task')).toEqual({ mounts: 1, unmounts: 0 })
 	expect(titleBox()?.contains(screen.getByRole('button', { name: 'Add task' }))).toBe(true)
 	expect(pageHeader()).toBeNull()
 })
 
 test('draws the sections of the next screen at h2 from its first commit as a frame with a bar moves to it', () => {
-	const seen: string[] = []
+	const sectionTagsAtMount: string[] = []
 	/**
 	 * Notes the element the section of its screen is drawn as once it first mounts, and moves the focus to it.
 	 * @returns Nothing.
@@ -988,21 +988,21 @@ test('draws the sections of the next screen at h2 from its first commit as a fra
 	function SectionProbe() {
 		useLayoutEffect(() => {
 			const section = document.getElementById('next-section') as HTMLElement
-			seen.push(section.tagName)
+			sectionTagsAtMount.push(section.tagName)
 			section.focus()
 		}, [])
 		return null
 	}
-	const drawn = renderAdmin(
-		inBarFrame(
+	const { rerender } = renderAdmin(
+		frameTree(
 			<Page key="contacts" title="Contacts">
 				body
 			</Page>,
 		),
 	)
 
-	drawn.rerender(
-		inBarFrame(
+	rerender(
+		frameTree(
 			<Page key="tasks" title="Tasks" headingLevel={2}>
 				<SectionTitle id="next-section" tabIndex={-1}>
 					Today
@@ -1012,7 +1012,7 @@ test('draws the sections of the next screen at h2 from its first commit as a fra
 		),
 	)
 
-	expect(seen).toEqual(['H2'])
+	expect(sectionTagsAtMount).toEqual(['H2'])
 	expect(document.activeElement).toBe(screen.getByRole('heading', { level: 2, name: 'Today' }))
 })
 
@@ -1020,7 +1020,7 @@ test('draws the sections of the next screen at h2 from its first commit as a fra
  * Returns every heading of the page in document order, as its element name and its text.
  * @returns The element name and the text of each heading.
  */
-function outline(): string[][] {
+function headingOutline(): string[][] {
 	return [...document.querySelectorAll('h1, h2, h3, h4, h5, h6')].map((heading) => [
 		heading.tagName,
 		heading.textContent ?? '',
@@ -1038,12 +1038,12 @@ const NESTED_PAGES = (
 )
 
 test('keeps the header of an outer Page in the page while the inner Page names the screen in the box', () => {
-	renderAdmin(inBarFrame(NESTED_PAGES))
+	renderAdmin(frameTree(NESTED_PAGES))
 
 	expect(within(titleBox() as HTMLElement).getByRole('heading', { level: 1 }).textContent).toBe('General')
 	expect(within(pageHeader() as HTMLElement).getByRole('heading', { level: 2 }).textContent).toBe('Settings')
 	expect(document.querySelectorAll('.godmin-page__header')).toHaveLength(1)
-	expect(outline()).toEqual([
+	expect(headingOutline()).toEqual([
 		['H1', 'General'],
 		['H2', 'Settings'],
 		['H3', 'Account'],
@@ -1053,12 +1053,12 @@ test('keeps the header of an outer Page in the page while the inner Page names t
 
 test('titles an outer Page with an h2 below 782px in a frame with a bar, the inner Page keeping the one h1', () => {
 	setViewport({ width: 781 })
-	renderAdmin(inBarFrame(NESTED_PAGES))
+	renderAdmin(frameTree(NESTED_PAGES))
 
-	const [outer, inner] = document.querySelectorAll('.godmin-page__header')
-	expect(within(outer as HTMLElement).getAllByRole('heading')[0].tagName).toBe('H2')
-	expect(within(inner as HTMLElement).getByRole('heading', { level: 1 }).textContent).toBe('General')
-	expect(outline()).toEqual([
+	const [outerHeader, innerHeader] = document.querySelectorAll('.godmin-page__header')
+	expect(within(outerHeader as HTMLElement).getAllByRole('heading')[0].tagName).toBe('H2')
+	expect(within(innerHeader as HTMLElement).getByRole('heading', { level: 1 }).textContent).toBe('General')
+	expect(headingOutline()).toEqual([
 		['H2', 'Settings'],
 		['H3', 'Account'],
 		['H1', 'General'],
@@ -1068,7 +1068,7 @@ test('titles an outer Page with an h2 below 782px in a frame with a bar, the inn
 
 test('sets the subtitle as the first line of a Page that names the screen in the box, before its tabs', () => {
 	renderAdmin(
-		inBarFrame(
+		frameTree(
 			<Page title="Contacts" subtitle="Everyone you work with." tabs={<p>Tabs</p>}>
 				body
 			</Page>,
@@ -1084,29 +1084,29 @@ test('sets the subtitle as the first line of a Page that names the screen in the
 
 test('moves the actions into the page header below 782px and back into the box from 782px, one copy at a time', () => {
 	setViewport({ width: 1280 })
-	renderAdmin(inBarFrame(<Page title="Contacts" actions={<CountedAction name="Add" />}>body</Page>))
+	renderAdmin(frameTree(<Page title="Contacts" actions={<MountCountingButton name="Add" />}>body</Page>))
 
 	act(() => setViewport({ width: 781 }))
-	const narrow = screen.getAllByRole('button', { name: 'Add' })
-	const narrowBox = titleBox()
+	const addButtonsAt781 = screen.getAllByRole('button', { name: 'Add' })
+	const titleBoxAt781 = titleBox()
 
 	act(() => setViewport({ width: 782 }))
-	const wide = screen.getAllByRole('button', { name: 'Add' })
+	const addButtonsAt782 = screen.getAllByRole('button', { name: 'Add' })
 
-	expect(narrow).toHaveLength(1)
-	expect(narrowBox).toBeNull()
-	expect(narrow[0].closest('.godmin-page__header')).not.toBeNull()
-	expect(wide).toHaveLength(1)
-	expect(titleBox()?.contains(wide[0])).toBe(true)
+	expect(addButtonsAt781).toHaveLength(1)
+	expect(titleBoxAt781).toBeNull()
+	expect(addButtonsAt781[0].closest('.godmin-page__header')).not.toBeNull()
+	expect(addButtonsAt782).toHaveLength(1)
+	expect(titleBox()?.contains(addButtonsAt782[0])).toBe(true)
 	expect(pageHeader()).toBeNull()
-	expect(countsOf('Add')).toEqual({ on: 3, off: 2 })
+	expect(mountCountsOf('Add')).toEqual({ mounts: 3, unmounts: 2 })
 })
 
 test.each([
-	{ where: 'in a frame with a bar below 782px', width: 781, tree: inBarFrame(<Page title="Contacts">body</Page>) },
-	{ where: 'in a frame with no bar', width: 1280, tree: inBarFrame(<Page title="Contacts">body</Page>, false) },
-	{ where: 'outside any frame', width: 1280, tree: <Page title="Contacts">body</Page> },
-])('keeps the page header and draws no box $where', ({ width, tree }) => {
+	{ place: 'in a frame with a bar below 782px', width: 781, tree: frameTree(<Page title="Contacts">body</Page>) },
+	{ place: 'in a frame with no bar', width: 1280, tree: frameTree(<Page title="Contacts">body</Page>, false) },
+	{ place: 'outside any frame', width: 1280, tree: <Page title="Contacts">body</Page> },
+])('keeps the page header and draws no box $place', ({ width, tree }) => {
 	setViewport({ width })
 	renderAdmin(tree)
 
@@ -1124,14 +1124,14 @@ const LEVEL_TWO_REPORTS = (
 )
 
 test.each([
-	{ width: 1280, where: 'in the box', holder: titleBox },
-	{ width: 781, where: 'in the page header', holder: pageHeader },
-])('makes the title of the screen the h1 $where in a frame with a bar, whatever headingLevel says', (row) => {
+	{ width: 1280, place: 'in the box', titleContainer: titleBox },
+	{ width: 781, place: 'in the page header', titleContainer: pageHeader },
+])('makes the title of the screen the h1 $place in a frame with a bar, whatever headingLevel says', (row) => {
 	setViewport({ width: row.width })
-	renderAdmin(inBarFrame(LEVEL_TWO_REPORTS))
+	renderAdmin(frameTree(LEVEL_TWO_REPORTS))
 
-	expect(within(row.holder() as HTMLElement).getByRole('heading', { level: 1, name: 'Reports' })).not.toBeNull()
-	expect(outline()).toEqual([
+	expect(within(row.titleContainer() as HTMLElement).getByRole('heading', { level: 1, name: 'Reports' })).not.toBeNull()
+	expect(headingOutline()).toEqual([
 		['H1', 'Reports'],
 		['H2', 'Overview'],
 		['H3', 'Sub fields'],
@@ -1142,14 +1142,14 @@ test.each([
 })
 
 test.each([
-	{ where: 'in a frame with no bar at 1280px', width: 1280, tree: inBarFrame(LEVEL_TWO_REPORTS, false) },
-	{ where: 'in a frame with no bar at 781px', width: 781, tree: inBarFrame(LEVEL_TWO_REPORTS, false) },
-	{ where: 'outside any frame', width: 1280, tree: LEVEL_TWO_REPORTS },
-])('keeps the levels headingLevel asks for $where', ({ width, tree }) => {
+	{ place: 'in a frame with no bar at 1280px', width: 1280, tree: frameTree(LEVEL_TWO_REPORTS, false) },
+	{ place: 'in a frame with no bar at 781px', width: 781, tree: frameTree(LEVEL_TWO_REPORTS, false) },
+	{ place: 'outside any frame', width: 1280, tree: LEVEL_TWO_REPORTS },
+])('keeps the levels headingLevel asks for $place', ({ width, tree }) => {
 	setViewport({ width })
 	renderAdmin(tree)
 
-	expect(outline()).toEqual([
+	expect(headingOutline()).toEqual([
 		['H2', 'Reports'],
 		['H3', 'Overview'],
 		['H4', 'Sub fields'],
@@ -1160,7 +1160,7 @@ test.each([
 test.each([1280, 781])('keeps the level a PageTitle asks for in a frame with no bar at %ipx, in place', (width) => {
 	setViewport({ width })
 	renderAdmin(
-		inBarFrame(
+		frameTree(
 			<>
 				<PageTitle level={2}>Maria Perez</PageTitle>
 				<Page title="Contacts">
@@ -1171,7 +1171,7 @@ test.each([1280, 781])('keeps the level a PageTitle asks for in a frame with no 
 		),
 	)
 
-	expect(outline()).toEqual([
+	expect(headingOutline()).toEqual([
 		['H2', 'Maria Perez'],
 		['H1', 'Contacts'],
 		['H1', 'Inner'],
@@ -1180,14 +1180,14 @@ test.each([1280, 781])('keeps the level a PageTitle asks for in a frame with no 
 
 test('makes a PageTitle outside any Page the h1 in the box from 782px, whatever its level says', () => {
 	renderAdmin(
-		inBarFrame(
+		frameTree(
 			<div className="acme-thread__header">
 				<PageTitle level={2}>Maria Perez</PageTitle>
 			</div>,
 		),
 	)
 
-	expect(outline()).toEqual([['H1', 'Maria Perez']])
+	expect(headingOutline()).toEqual([['H1', 'Maria Perez']])
 	expect(within(titleBox() as HTMLElement).getByRole('heading', { level: 1, name: 'Maria Perez' })).not.toBeNull()
 	expect(document.querySelector('.acme-thread__header')?.childNodes).toHaveLength(0)
 })
@@ -1195,7 +1195,7 @@ test('makes a PageTitle outside any Page the h1 in the box from 782px, whatever 
 test('makes a PageTitle outside any Page the h1 in place below 782px, at its own size, whatever its level says', () => {
 	setViewport({ width: 781 })
 	renderAdmin(
-		inBarFrame(
+		frameTree(
 			<div className="acme-thread__header">
 				<PageTitle level={2} variant="heading-md">
 					Maria Perez
@@ -1215,20 +1215,20 @@ test('makes a PageTitle outside any Page the h1 in place below 782px, at its own
 
 test('makes a PageTitle whose child is not text the h1 in place in a frame with a bar, naming no box', () => {
 	renderAdmin(
-		inBarFrame(
+		frameTree(
 			<PageTitle level={2}>
 				<span>Contacts</span>
 			</PageTitle>,
 		),
 	)
 
-	expect(outline()).toEqual([['H1', 'Contacts']])
+	expect(headingOutline()).toEqual([['H1', 'Contacts']])
 	expect(titleBox()).toBeNull()
 })
 
 test('draws a PageTitle inside a Page as an h2 in a frame with a bar, the Page title the one h1', () => {
 	renderAdmin(
-		inBarFrame(
+		frameTree(
 			<Page title="Contacts">
 				<PageTitle>Inner</PageTitle>
 			</Page>,
@@ -1243,17 +1243,17 @@ test('draws a PageTitle inside a Page as an h2 in a frame with a bar, the Page t
 test.each([
 	{
 		width: 1280,
-		where: 'in the box at 1280px, beside the h1 of the sub menu',
-		holder: titleBox,
+		place: 'in the box at 1280px, beside the h1 of the sub menu',
+		titleContainer: titleBox,
 		titles: ['General', 'Settings'],
 	},
 	{
 		width: 781,
-		where: 'alone in the page header at 781px, the drawer shut',
-		holder: pageHeader,
+		place: 'alone in the page header at 781px, the drawer shut',
+		titleContainer: pageHeader,
 		titles: ['General'],
 	},
-])('makes the title of a screen beside a sub menu the h1 $where', ({ width, holder, titles }) => {
+])('makes the title of a screen beside a sub menu the h1 $place', ({ width, titleContainer, titles }) => {
 	setViewport({ width })
 	renderAdmin(
 		<Frame.Root>
@@ -1271,19 +1271,19 @@ test.each([
 		</Frame.Root>,
 	)
 
-	expect(within(holder() as HTMLElement).getByRole('heading', { level: 1, name: 'General' })).not.toBeNull()
+	expect(within(titleContainer() as HTMLElement).getByRole('heading', { level: 1, name: 'General' })).not.toBeNull()
 	expect(screen.getAllByRole('heading', { level: 1 }).map((heading) => heading.textContent)).toEqual(titles)
 })
 
 test('leaves the middle of the bar empty on a screen that draws no Page and no PageTitle', () => {
-	renderAdmin(inBarFrame(<p>Plain</p>))
+	renderAdmin(frameTree(<p>Plain</p>))
 
 	expect(document.querySelector('.godmin-bar__middle')?.childNodes).toHaveLength(0)
 })
 
 test('draws a PageTitle outside any Page in the box from 782px, the one item of its trail, nothing in place', () => {
 	renderAdmin(
-		inBarFrame(
+		frameTree(
 			<div className="acme-thread__header">
 				<PageTitle>Maria Perez</PageTitle>
 			</div>,
@@ -1302,7 +1302,7 @@ test('draws a PageTitle outside any Page in the box from 782px, the one item of 
 test('draws a PageTitle outside any Page in place below 782px in a frame with a bar', () => {
 	setViewport({ width: 781 })
 	renderAdmin(
-		inBarFrame(
+		frameTree(
 			<div className="acme-thread__header">
 				<PageTitle>Maria Perez</PageTitle>
 			</div>,
@@ -1316,7 +1316,7 @@ test('draws a PageTitle outside any Page in place below 782px in a frame with a 
 
 test('leaves a PageTitle whose child is not text in place, naming no box', () => {
 	renderAdmin(
-		inBarFrame(
+		frameTree(
 			<PageTitle>
 				<span>Contacts</span>
 			</PageTitle>,
@@ -1329,7 +1329,7 @@ test('leaves a PageTitle whose child is not text in place, naming no box', () =>
 
 test('leaves the box to a Page beside a PageTitle drawn outside it, drawing that PageTitle in place', () => {
 	renderAdmin(
-		inBarFrame(
+		frameTree(
 			<>
 				<PageTitle>Conversation</PageTitle>
 				<Page title="Contacts">body</Page>
@@ -1346,9 +1346,9 @@ test('leaves the box to a Page beside a PageTitle drawn outside it, drawing that
  * @param props - The promise to wait on, nothing to wait on when absent.
  * @returns The body element.
  */
-function WaitingBody({ wait }: { wait?: Promise<void> }) {
-	if (wait !== undefined) {
-		use(wait)
+function SuspendingBody({ promise }: { promise?: Promise<void> }) {
+	if (promise !== undefined) {
+		use(promise)
 	}
 	return <p>Ready</p>
 }
@@ -1358,18 +1358,18 @@ function WaitingBody({ wait }: { wait?: Promise<void> }) {
  * @param props - The title of the page.
  * @returns The page element.
  */
-function LoadingAgainPage({ title }: { title: string }) {
-	const [wait, setWait] = useState<Promise<void>>()
+function SuspendingPage({ title }: { title: string }) {
+	const [promise, setPromise] = useState<Promise<void>>()
 	return (
 		<Page
 			title={title}
 			actions={
-				<button type="button" onClick={() => setWait(new Promise<void>(() => {}))}>
+				<button type="button" onClick={() => setPromise(new Promise<void>(() => {}))}>
 					Load
 				</button>
 			}
 		>
-			<WaitingBody wait={wait} />
+			<SuspendingBody promise={promise} />
 		</Page>
 	)
 }
@@ -1378,15 +1378,15 @@ function LoadingAgainPage({ title }: { title: string }) {
  * Returns the boxes of the bar a reader can see.
  * @returns The box elements that are not hidden.
  */
-function shownBoxes(): HTMLElement[] {
+function visibleTitleBoxes(): HTMLElement[] {
 	return [...document.querySelectorAll<HTMLElement>('.godmin-bar__box')].filter((box) => !box.hidden)
 }
 
 test('hides the box of a Page that a Suspense boundary hides, so no stale box or action stays in the bar', () => {
 	renderAdmin(
-		inBarFrame(
+		frameTree(
 			<Suspense fallback={<p>Loading</p>}>
-				<LoadingAgainPage title="General" />
+				<SuspendingPage title="General" />
 			</Suspense>,
 		),
 	)
@@ -1394,16 +1394,16 @@ test('hides the box of a Page that a Suspense boundary hides, so no stale box or
 	fireEvent.click(screen.getByRole('button', { name: 'Load' }))
 
 	expect(screen.getByText('Loading')).not.toBeNull()
-	expect(shownBoxes()).toEqual([])
+	expect(visibleTitleBoxes()).toEqual([])
 	expect(screen.queryByRole('button', { name: 'Load' })).toBeNull()
 })
 
 test('leaves one box, the outer Page, once a Suspense boundary hides the inner Page that named the screen', () => {
 	renderAdmin(
-		inBarFrame(
+		frameTree(
 			<Page title="Settings">
 				<Suspense fallback={<p>Loading</p>}>
-					<LoadingAgainPage title="General" />
+					<SuspendingPage title="General" />
 				</Suspense>
 			</Page>,
 		),
@@ -1411,14 +1411,14 @@ test('leaves one box, the outer Page, once a Suspense boundary hides the inner P
 
 	fireEvent.click(screen.getByRole('button', { name: 'Load' }))
 
-	expect(shownBoxes()).toHaveLength(1)
-	expect(within(shownBoxes()[0]).getByRole('heading').textContent).toBe('Settings')
+	expect(visibleTitleBoxes()).toHaveLength(1)
+	expect(within(visibleTitleBoxes()[0]).getByRole('heading').textContent).toBe('Settings')
 })
 
 test('reports a PageTitle given waiting as waiting, while its box shows its text at once', () => {
-	const { titles } = renderInFrame(<PageTitle waiting>Conversation</PageTitle>)
-	renderAdmin(inBarFrame(<PageTitle waiting>Conversation</PageTitle>))
+	const { titles } = renderInFrame(<PageTitle isRecordLoading>Conversation</PageTitle>)
+	renderAdmin(frameTree(<PageTitle isRecordLoading>Conversation</PageTitle>))
 
-	expect(titles.deepest()).toEqual({ title: 'Conversation', depth: 0, waiting: true })
+	expect(titles.deepest()).toEqual({ title: 'Conversation', depth: 0, isRecordLoading: true })
 	expect(within(titleBox() as HTMLElement).getByRole('heading').textContent).toBe('Conversation')
 })
