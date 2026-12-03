@@ -69,7 +69,7 @@ The bar holds, from start to end:
   title and its actions. A `Page` fills it, or a `PageTitle` outside
   any `Page`, as [Page](./screens.md#page) says. You put nothing there
   yourself.
-- New, when you pass `create`.
+- New, when you pass `newMenu`.
 - Notifications, in every frame with a bar.
 - Account, when you pass `account`.
 
@@ -79,7 +79,7 @@ The bar holds, from start to end:
   Its type is `ReactElement<ComponentProps<'svg'>>`, the type the
   design system's `Icon` takes for its `icon`. Without it Menu shows
   the menu glyph.
-- `create` holds the rows of New. Without it there is no New.
+- `newMenu` holds the rows of New. Without it there is no New.
 - `account` is the reader Account shows. Without it there is no
   Account.
 
@@ -121,7 +121,7 @@ function AccountItems() {
 
 function AdminBar() {
 	const user = useSession().data
-	return <Frame.Bar create={<NewItems />} account={user ? { name: user.name, menu: <AccountItems /> } : undefined} />
+	return <Frame.Bar newMenu={<NewItems />} account={user ? { name: user.name, menu: <AccountItems /> } : undefined} />
 }
 ```
 
@@ -140,7 +140,7 @@ The rows of New follow WordPress's new admin:
 
 - `name` is the reader's name. Account shows its initials while there
   is no picture to show, so Maria Perez shows MP.
-- `avatar` is the address of the reader's picture. Without it the
+- `avatarUrl` is the address of the reader's picture. Without it the
   initials show alone.
 - `menu` holds the rows of the Account menu. godmin draws no rows of
   its own there, so write them as `Menu.Item` rows, as `AccountItems`

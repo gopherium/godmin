@@ -214,8 +214,8 @@ shows how.
   [While a record loads](./record-pages.md#while-a-record-loads) shows
   that layout.
 - A `PageTitle` drawn outside any `Page` holds its title the same way
-  when you pass it `waiting`. Pass it while its text names only the
-  kind of record.
+  when you pass it `isRecordLoading`. Pass it while its text names
+  only the kind of record.
 - A `LoadingScreen` inside a wrapper of your own, or beside other
   content, holds nothing, so that page's title is spoken at once.
 - A screen with no `Page` of its own says the title of the `Page`
