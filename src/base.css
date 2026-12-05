@@ -921,6 +921,11 @@ body {
 		justify-content: center;
 	}
 
+	.godmin-bar__box > .godmin-page__breadcrumbs li {
+		font-size: var(--wpds-typography-font-size-md);
+		line-height: var(--wpds-typography-line-height-sm);
+	}
+
 	.godmin-bar__box > .godmin-page__breadcrumbs li:not(.godmin-page__current) {
 		max-inline-size: none;
 	}

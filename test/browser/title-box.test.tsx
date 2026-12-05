@@ -178,6 +178,17 @@ function roundedRect(rect: DOMRect): number[] {
 }
 
 /**
+ * Returns the bottom edge of the text an element draws, the same distance below the baseline in one font.
+ * @param selector - The selector of the element.
+ * @returns The bottom edge in pixels from the top of the window.
+ */
+function textBottomOf(selector: string): number {
+	const range = document.createRange()
+	range.selectNodeContents(find(selector))
+	return range.getBoundingClientRect().bottom
+}
+
+/**
  * Returns an element the test found, failing when there is none.
  * @param selector - The selector.
  * @returns The element.
@@ -245,6 +256,25 @@ test('sets the trail in the box at 13px and weight 400 on a 20px line, the slash
 	expect(getComputedStyle(find('.godmin-bar__box a')).display).toBe('inline')
 	expect(boxOf('.godmin-bar__box a')[3]).toBeLessThan(20)
 	await annotate(`the link is ${boxOf('.godmin-bar__box a')[3]}px tall, the new admin's 15px in its font`)
+})
+
+test('sets the link, the slash and the title of the trail in the box on one baseline', async () => {
+	await drawAt(1280, <Contact />)
+
+	const titleBottom = textBottomOf('.godmin-bar__box h1')
+	for (const selector of ['.godmin-bar__box a', '.godmin-bar__box .godmin-page__separator']) {
+		expect(Math.abs(textBottomOf(selector) - titleBottom), selector).toBeLessThan(0.5)
+	}
+})
+
+test('keeps the title in the box at the same height whether or not links come before it', async () => {
+	const { unmount } = await drawAt(1280, <Contact links={[]} />)
+	const titleBottomAlone = textBottomOf('.godmin-bar__box h1')
+	unmount()
+
+	await drawAt(1280, <Contact />)
+
+	expect(Math.abs(textBottomOf('.godmin-bar__box h1') - titleBottomAlone)).toBeLessThan(0.5)
 })
 
 test('paints the box and its slash from the roles of the bar', async () => {
