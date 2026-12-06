@@ -95,13 +95,16 @@ import { SUPPORTED_WPDS } from '@gopherium/godmin'
 
 `SUPPORTED_WPDS` names the `@wordpress/ui` and `@wordpress/theme`
 windows only. The other design system peers, `@wordpress/icons`,
-`@wordpress/a11y` and `@wordpress/style-runtime`, have their windows
-in the peer ranges of godmin's `package.json`.
+`@wordpress/a11y`, `@wordpress/compose` and `@wordpress/style-runtime`,
+have their windows in the peer ranges of godmin's `package.json`.
 
 `@wordpress/i18n` is a required peer, because the main entry
-translates godmin's own words. `@wordpress/date` is an optional peer,
-needed only by `@gopherium/godmin/dates`. Install it next to godmin
-when you use that entry. Its window is in the same peer ranges.
+translates godmin's own words. `@wordpress/compose` is a required peer
+too, because `CopyButton` copies through its `useCopyToClipboard`.
+Every app already installs it through `@wordpress/ui`.
+`@wordpress/date` is an optional peer, needed only by
+`@gopherium/godmin/dates`. Install it next to godmin when you use
+that entry. Its window is in the same peer ranges.
 `moment` is an optional peer too, in the window `>=2.31.0 <3.0.0`,
 the one `@wordpress/date` asks for. The dates entry sets the language
 it speaks, so install it next to `@wordpress/date`. godmin never
@@ -124,6 +127,10 @@ need. Change your code in these places:
 - If you import `@gopherium/godmin/dates`, install `moment` next to
   `@wordpress/date`, 2.31.0 or newer, the version `@wordpress/date`
   already brings.
+- List `@wordpress/compose` next to godmin, 9.1.0 or a later 9.x
+  release. `CopyButton` copies through its `useCopyToClipboard`. Your
+  app already installs it through `@wordpress/ui`, so nothing new
+  lands in your bundle.
 
 ## Upgrading from godmin 0.33.0
 
