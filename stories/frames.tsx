@@ -1,12 +1,24 @@
 // SPDX-License-Identifier: Apache-2.0
 
+import {
+	Link,
+	RouterProvider,
+	createMemoryHistory,
+	createRootRoute,
+	createRoute,
+	createRouter,
+} from '@tanstack/react-router'
+import { page, people, post, settings } from '@wordpress/icons'
 import { Button, Menu } from '@wordpress/ui'
+import { useState } from 'react'
 import type { ReactNode } from 'react'
 
 import { Frame } from '../src/frame.js'
 import type { CanvasMode } from '../src/frame.js'
+import type { MenuItem } from '../src/menu-item.js'
 import { Page } from '../src/page.js'
 import { PageBreadcrumb, PageBreadcrumbs } from '../src/page-breadcrumbs.js'
+import { Navigation, routerDefaults } from '../src/router.js'
 
 /** The modes of a story that takes no shot. */
 export const NO_SHOT = { desktop: { disabled: true } }
@@ -53,13 +65,39 @@ export function AdminBar() {
 	)
 }
 
-/** Renders an admin frame with the bar, a sidebar and a canvas holding what it is given. */
+/** The rows of the sidebar of the sample admin, in the sections of WordPress's new admin. */
+const ADMIN_ROWS: readonly MenuItem[] = [
+	{ label: 'Posts', to: '/posts', icon: post, group: 'content' },
+	{ label: 'Pages', to: '/pages', icon: page, group: 'content' },
+	{ label: 'Users', to: '/users', icon: people, group: 'manage' },
+	{ label: 'Settings', to: '/settings', icon: settings, group: 'manage' },
+]
+
+/** Renders the root screen of the sidebar of the sample admin. */
+function AdminMenu() {
+	return <Navigation items={ADMIN_ROWS} home={<Link to="/posts" />} />
+}
+
+/** Returns a router on the router defaults drawing the sidebar of the sample admin at its home, no row current. */
+function adminMenuRouter() {
+	const rootRoute = createRootRoute({ component: AdminMenu })
+	return createRouter({
+		routeTree: rootRoute.addChildren(
+			ADMIN_ROWS.map((row) => createRoute({ getParentRoute: () => rootRoute, path: row.to })),
+		),
+		history: createMemoryHistory({ initialEntries: ['/'] }),
+		...routerDefaults(),
+	})
+}
+
+/** Renders an admin frame with the bar, a sidebar of menu rows and a canvas holding what it is given. */
 export function Admin({ canvas, children }: { canvas?: CanvasMode; children: ReactNode }) {
+	const [menuRouter] = useState(adminMenuRouter)
 	return (
 		<Frame.Root location="/" appName="Acme">
 			<AdminBar />
 			<Frame.Sidebar>
-				<p>Menu</p>
+				<RouterProvider router={menuRouter} />
 			</Frame.Sidebar>
 			<Frame.Canvas canvas={canvas}>{children}</Frame.Canvas>
 		</Frame.Root>
