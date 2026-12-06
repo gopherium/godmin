@@ -36,6 +36,10 @@ test('watches the date package, whose settings a second copy would not share', (
 	expect(godminDedupe).toContain('@wordpress/date')
 })
 
+test('watches moment, whose language a second copy would not share', () => {
+	expect(godminDedupe).toContain('moment')
+})
+
 test('watches the auth client, whose transport is module state a second copy would not share', () => {
 	expect(godminDedupe).toContain('@gopherium/react-auth')
 })
