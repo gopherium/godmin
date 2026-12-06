@@ -216,6 +216,7 @@ aloud when it changes.
 | A count beside a row | The `label` sentence, in place of the bare number | [A count beside a row](../framing-an-application.md#a-count-beside-a-row) |
 | An `ErrorNotice` | Its message, at once, as an alert | [ErrorNotice](../screens.md#errornotice) |
 | A server message under a field | The server's words, at once, as the focus moves to the first field that fails | [A server message under a field](../screens.md#a-server-message-under-a-field) |
+| A `CopyButton` after a press | "Copied to clipboard", or "Couldn't copy to clipboard.", politely. The focus stays on the button | [CopyButton](../screens.md#copybutton) |
 
 Polite means the screen reader first finishes what it is saying. An
 alert breaks in at once, and so does an assertive title. Keep

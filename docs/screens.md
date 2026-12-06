@@ -358,6 +358,41 @@ which item it acts on, as the example does.
 The list holds no state. Which item is being edited or waiting for a
 confirmation is yours to track, and so is focus.
 
+## CopyButton
+
+`CopyButton` puts a text on the clipboard, such as an email address
+a reader wants to paste elsewhere. Set it right beside the text:
+
+```tsx
+<Stack direction="row" gap="sm" align="center">
+	<Link href="mailto:sender@example.com">sender@example.com</Link>
+	<CopyButton text="sender@example.com" />
+</Stack>
+```
+
+It is WordPress's copy to clipboard pattern: a compact, minimal,
+neutral `IconButton` named "Copy", with the `copy` icon. It copies
+through `useCopyToClipboard` from `@wordpress/compose`. After a copy
+the icon turns to a check for two seconds, or to the `error` icon
+when the copy fails. A second press starts the two seconds again,
+and a new `text` brings the `copy` icon back at once. A screen reader
+hears "Copied to clipboard", or "Couldn't copy to clipboard.",
+through `speak` from `@wordpress/a11y`. The words follow the language
+your app loaded, from the Spanish and French catalogues.
+
+The name stays "Copy" whatever the button copies, so keep the button
+beside its text. Raise no toast for the copy. The button already
+shows how it went.
+
+The Clipboard API works only on a secure page, `https:` or
+`localhost`. On plain `http:` from another host, the copy goes
+through a hidden text area instead.
+
+In a jsdom test, press the button through `userEvent.setup()`, which
+gives the page a clipboard, as WordPress's own tests do. jsdom has
+neither the Clipboard API nor `execCommand`, so a press without it
+shows the error icon.
+
 ## RepeatRows
 
 `RepeatRows` edits a list of rows, such as visits with a date and a

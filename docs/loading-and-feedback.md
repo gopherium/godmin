@@ -219,10 +219,12 @@ that has to stay on the screen until the user acts, such as a screen
 or a list that failed to load. Show the notice where the content
 would be.
 
-Skip the toast in three more cases:
+Skip the toast in four more cases:
 
 - The next screen already says what happened.
 - The user still has to act on the result, like copying a link.
   Keep that on the screen.
 - The change happens right under the pointer and repeats fast, like
   moving a row up. A toast for every press piles up.
+- The result already shows on the control, like the check of a
+  `CopyButton`.
