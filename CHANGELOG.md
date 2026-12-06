@@ -8,7 +8,15 @@ minor releases may break. Releases are tagged `vX.Y.Z` and publish from CI.
 
 ### Added
 
+- `bylineDate` writes a moment as a WordPress byline does, such as "2 days ago" or "hace 2 días" under 30 days and "October 31, 2026" from then on.
+- The Spanish and French catalogues translate the WordPress relative time words and the `F j, Y` date format.
 - `docs/build-and-versioning.md` lists every change an app upgrading from 0.34.0 makes.
+
+### Changed
+
+- `startListDates` also hands `@wordpress/date` the relative time words and the date format of the loaded catalogue, and sets the language moment speaks, as WordPress does.
+- `godminDedupe` lists `moment`.
+- **Breaking.** The dates entry imports `moment`, so an app that imports `@gopherium/godmin/dates` installs `moment` next to `@wordpress/date`.
 
 ### Fixed
 
