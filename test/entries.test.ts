@@ -101,6 +101,11 @@ test('the main entry reaches no date package, so importing it never loads moment
 	expect(packagesReachedFrom(join(source, 'index.ts')).has(datePackage)).toBe(false)
 })
 
+test('the main entry reaches no moment, and the dates entry reaches it to set its language', () => {
+	expect(packagesReachedFrom(join(source, 'index.ts')).has(momentPackage)).toBe(false)
+	expect(packagesReachedFrom(join(source, 'dates.ts')).has(momentPackage)).toBe(true)
+})
+
 test('the main entry translates its own words through the i18n package', () => {
 	expect(packagesReachedFrom(join(source, 'index.ts')).has(i18nPackage)).toBe(true)
 })

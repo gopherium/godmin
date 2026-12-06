@@ -13,6 +13,38 @@ msgid "%1$s ‹ %2$s"
 msgstr "%1$s ‹ %2$s"
 
 #, fuzzy
+msgid "%d days"
+msgstr "%d jours"
+
+#, fuzzy
+msgid "%d hours"
+msgstr "%d heures"
+
+#, fuzzy
+msgid "%d minutes"
+msgstr "%d minutes"
+
+#, fuzzy
+msgid "%d months"
+msgstr "%d mois"
+
+#, fuzzy
+msgid "%d seconds"
+msgstr "%d secondes"
+
+#, fuzzy
+msgid "%d years"
+msgstr "%d ans"
+
+#, fuzzy
+msgid "%s ago"
+msgstr "il y a %s"
+
+#, fuzzy
+msgid "%s from now"
+msgstr "%s à partir de maintenant"
+
+#, fuzzy
 msgid "(opens in a new tab)"
 msgstr "(ouvre un nouvel onglet)"
 
@@ -67,6 +99,10 @@ msgstr "Déc"
 #, fuzzy
 msgid "December"
 msgstr "décembre"
+
+#, fuzzy
+msgid "F j, Y"
+msgstr "j F Y"
 
 #, fuzzy
 msgid "F j, Y g:i a"
@@ -258,8 +294,32 @@ msgid "Wednesday"
 msgstr "mercredi"
 
 #, fuzzy
+msgid "a day"
+msgstr "un jour"
+
+#, fuzzy
+msgid "a minute"
+msgstr "une minute"
+
+#, fuzzy
+msgid "a month"
+msgstr "un mois"
+
+#, fuzzy
+msgid "a second"
+msgstr "une seconde"
+
+#, fuzzy
+msgid "a year"
+msgstr "une année"
+
+#, fuzzy
 msgid "am"
 msgstr "am"
+
+#, fuzzy
+msgid "an hour"
+msgstr "une heure"
 
 #, fuzzy
 msgid "pm"

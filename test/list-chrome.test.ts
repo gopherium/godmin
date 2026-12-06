@@ -252,6 +252,44 @@ const WORDPRESS_LINK_WORDS: Record<string, Record<string, string>> = {
 	'fr-FR': { '(opens in a new tab)': '(ouvre un nouvel onglet)' },
 }
 
+/** The relative time phrases and the date format as the WordPress Spanish and French catalogues give them. */
+const WORDPRESS_RELATIVE_TIME_TRANSLATIONS: Record<string, Record<string, string>> = {
+	'es-ES': {
+		'%d days': '%d días',
+		'%d hours': '%d horas',
+		'%d minutes': '%d minutos',
+		'%d months': '%d meses',
+		'%d seconds': '%d segundos',
+		'%d years': '%d años',
+		'%s ago': 'hace %s',
+		'%s from now': '%s desde ahora',
+		'F j, Y': String.raw`j \d\e F \d\e Y`,
+		'a day': 'un día',
+		'a minute': 'un minuto',
+		'a month': 'un mes',
+		'a second': 'un segundo',
+		'a year': 'un año',
+		'an hour': 'una hora',
+	},
+	'fr-FR': {
+		'%d days': '%d jours',
+		'%d hours': '%d heures',
+		'%d minutes': '%d minutes',
+		'%d months': '%d mois',
+		'%d seconds': '%d secondes',
+		'%d years': '%d ans',
+		'%s ago': 'il y a %s',
+		'%s from now': '%s à partir de maintenant',
+		'F j, Y': 'j F Y',
+		'a day': 'un jour',
+		'a minute': 'une minute',
+		'a month': 'un mois',
+		'a second': 'une seconde',
+		'a year': 'une année',
+		'an hour': 'une heure',
+	},
+}
+
 /** The messages each godmin source file asks gettext for, by its path inside the source folder. */
 const SOURCE_MESSAGES = new Map(
 	readdirSync(resolve('src'), { recursive: true, encoding: 'utf8' })
@@ -670,6 +708,19 @@ test('words the time-out of a busy dialog as the WordPress Spanish and French ca
 	}
 })
 
+test.each(CATALOGUES)(
+	'words the relative time and the date format as the WordPress catalogue does for $locale',
+	({ locale, module }) => {
+		const translations = WORDPRESS_RELATIVE_TIME_TRANSLATIONS[locale]
+		const sourceKeys = LIST_DATE_MESSAGES.map(keyOf).filter((key) => !Object.hasOwn(WORDPRESS_DATE_WORDS, key))
+
+		expect(new Set(Object.keys(translations))).toEqual(new Set(sourceKeys))
+		for (const [key, translation] of Object.entries(translations)) {
+			expect(module[key], `${locale} ${key}`).toEqual([translation])
+		}
+	},
+)
+
 test('ships every message the list dates ask for, in each language', () => {
 	expect(LIST_DATE_MESSAGES.length, 'the reader found no message in the list dates').toBeGreaterThan(40)
 	for (const catalogue of CATALOGUES) {
@@ -695,9 +746,13 @@ test('ships the words ListNoResults asks for, in each language, marked fuzzy', (
 })
 
 test('words the list dates as the WordPress Spanish catalogue does', () => {
-	expect(new Set(Object.keys(WORDPRESS_DATE_WORDS))).toEqual(new Set(LIST_DATE_MESSAGES.map(keyOf)))
-	for (const [key, words] of Object.entries(WORDPRESS_DATE_WORDS)) {
-		expect(spanish[key], key).toEqual([words])
+	const relativeTimeKeys = Object.keys(WORDPRESS_RELATIVE_TIME_TRANSLATIONS['es-ES'])
+
+	expect(new Set([...Object.keys(WORDPRESS_DATE_WORDS), ...relativeTimeKeys])).toEqual(
+		new Set(LIST_DATE_MESSAGES.map(keyOf)),
+	)
+	for (const [key, translation] of Object.entries(WORDPRESS_DATE_WORDS)) {
+		expect(spanish[key], key).toEqual([translation])
 	}
 })
 

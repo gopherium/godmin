@@ -27,6 +27,38 @@ msgid "%1$s: %2$s"
 msgstr "%1$s: %2$s"
 
 #, fuzzy
+msgid "%d days"
+msgstr "%d días"
+
+#, fuzzy
+msgid "%d hours"
+msgstr "%d horas"
+
+#, fuzzy
+msgid "%d minutes"
+msgstr "%d minutos"
+
+#, fuzzy
+msgid "%d months"
+msgstr "%d meses"
+
+#, fuzzy
+msgid "%d seconds"
+msgstr "%d segundos"
+
+#, fuzzy
+msgid "%d years"
+msgstr "%d años"
+
+#, fuzzy
+msgid "%s ago"
+msgstr "hace %s"
+
+#, fuzzy
+msgid "%s from now"
+msgstr "%s desde ahora"
+
+#, fuzzy
 msgid "%s item"
 msgid_plural "%s items"
 msgstr[0] "%s elemento"
@@ -286,6 +318,10 @@ msgstr "Anular selección de todo"
 #, fuzzy
 msgid "Doesn't contain"
 msgstr "No contiene"
+
+#, fuzzy
+msgid "F j, Y"
+msgstr "j \\d\\e F \\d\\e Y"
 
 #, fuzzy
 msgid "F j, Y g:i a"
@@ -719,8 +755,32 @@ msgid "Wednesday"
 msgstr "miércoles"
 
 #, fuzzy
+msgid "a day"
+msgstr "un día"
+
+#, fuzzy
+msgid "a minute"
+msgstr "un minuto"
+
+#, fuzzy
+msgid "a month"
+msgstr "un mes"
+
+#, fuzzy
+msgid "a second"
+msgstr "un segundo"
+
+#, fuzzy
+msgid "a year"
+msgstr "un año"
+
+#, fuzzy
 msgid "am"
 msgstr "am"
+
+#, fuzzy
+msgid "an hour"
+msgstr "una hora"
 
 #, fuzzy
 msgid "pm"

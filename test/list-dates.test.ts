@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import { dateI18n, getSettings, setSettings } from '@wordpress/date'
+import { dateI18n, getSettings, humanTimeDiff, setSettings } from '@wordpress/date'
 import { resetLocaleData, setLocaleData } from '@wordpress/i18n'
+import moment from 'moment'
 import { afterEach, expect, test, vi } from 'vitest'
 
 import { listDate, startListDates } from '../src/dates'
@@ -25,11 +26,42 @@ const DECEMBER = '2026-12-01T16:30:00Z'
 /** A moment before 1946, when the Chatham Islands kept UTC+12:15. */
 const BEFORE_1946 = '1940-06-01T00:00:00Z'
 
+/** The moment the clock stands at in the relative time tests. */
+const NOW = '2026-11-30T12:00:00Z'
+
+/** A moment two days before the clock of the relative time tests. */
+const TWO_DAYS_AGO = '2026-11-28T12:00:00Z'
+
+/** The relative time phrases WordPress core hands the date package in English, by the key the date package reads. */
+const WORDPRESS_RELATIVE_TIME = {
+	future: '%s from now',
+	past: '%s ago',
+	s: 'a second',
+	ss: '%d seconds',
+	m: 'a minute',
+	mm: '%d minutes',
+	h: 'an hour',
+	hh: '%d hours',
+	d: 'a day',
+	dd: '%d days',
+	M: 'a month',
+	MM: '%d months',
+	y: 'a year',
+	yy: '%d years',
+}
+
 /** A few Spanish date words and the Spanish abbreviated format, as a catalogue holds them. */
 const SPANISH_WORDS = {
 	'January abbreviation\u0004Jan': ['Ene'],
 	Monday: ['lunes'],
 	'M j, Y g:i a': ['j M Y H:i'],
+}
+
+/** Two Spanish relative time phrases and the Spanish date format, as a catalogue holds them. */
+const SPANISH_RELATIVE_TIME = {
+	'%s ago': ['hace %s'],
+	'%d days': ['%d días'],
+	'F j, Y': [String.raw`j \d\e F \d\e Y`],
 }
 
 /** The words WordPress es_ES writes for the calendar, in the order the date package reads them. */
@@ -87,6 +119,7 @@ function loadCatalogue(entries: Record<string, string[]>): void {
 
 afterEach(() => {
 	setSettings(DATE_DEFAULTS)
+	moment.locale('en')
 	resetLocaleData()
 	vi.useRealTimers()
 	vi.unstubAllEnvs()
@@ -174,12 +207,50 @@ test('reads text with no offset on the clock of the zone it booted', () => {
 	expect(listDate('2026-10-13T17:04')).toBe('Oct 13, 2026 5:04 pm')
 })
 
-test('keeps the date settings it does not own', () => {
+test('keeps the time format, which nothing reads', () => {
 	startListDates('en-US', 'Europe/Madrid')
 
-	expect(getSettings().formats.date).toBe('F j, Y')
 	expect(getSettings().formats.time).toBe('g:i a')
-	expect(getSettings().l10n.relative).toEqual(DATE_DEFAULTS.l10n.relative)
+})
+
+test('hands the date package the WordPress relative time and date format in English when no catalogue answers', () => {
+	startListDates('en-US', 'Europe/Madrid')
+
+	expect(getSettings().l10n.relative).toEqual(WORDPRESS_RELATIVE_TIME)
+	expect(getSettings().formats.date).toBe('F j, Y')
+})
+
+test('reads the relative time and the date format from the loaded catalogue', () => {
+	loadCatalogue(SPANISH_RELATIVE_TIME)
+
+	startListDates('es-ES', 'Europe/Madrid')
+
+	expect(getSettings().l10n.relative).toMatchObject({ past: 'hace %s', dd: '%d días' })
+	expect(getSettings().formats.date).toBe(String.raw`j \d\e F \d\e Y`)
+})
+
+test('makes the booted language the one moment speaks, so relative time from the date package speaks it', () => {
+	vi.useFakeTimers({ toFake: ['Date'], now: new Date(NOW) })
+	loadCatalogue(SPANISH_RELATIVE_TIME)
+
+	startListDates('es-ES', 'Europe/Madrid')
+
+	expect(humanTimeDiff(TWO_DAYS_AGO)).toBe('hace 2 días')
+})
+
+test('writes the relative time of a second boot whose month words did not change', () => {
+	vi.useFakeTimers({ toFake: ['Date'], now: new Date(NOW) })
+
+	startListDates('es-ES', 'Europe/Madrid')
+	expect(humanTimeDiff(TWO_DAYS_AGO)).toBe('2 days ago')
+
+	loadCatalogue({ '%s ago': ['hace %s'], '%d days': ['%d días'] })
+	startListDates('es-ES', 'Europe/Madrid')
+	expect(humanTimeDiff(TWO_DAYS_AGO)).toBe('hace 2 días')
+
+	resetLocaleData()
+	startListDates('es-ES', 'Europe/Madrid')
+	expect(humanTimeDiff(TWO_DAYS_AGO)).toBe('2 days ago')
 })
 
 test('hands the calendars the reader language', () => {
