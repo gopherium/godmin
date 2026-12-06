@@ -6,6 +6,10 @@ minor releases may break. Releases are tagged `vX.Y.Z` and publish from CI.
 
 ## [Unreleased]
 
+### Added
+
+- `docs/build-and-versioning.md` lists every change an app upgrading from 0.34.0 makes.
+
 ### Fixed
 
 - On a list page the open part of a `godmin-table` row lines up with the 24px outer edge of its rows in a `godmin-table-scroll` box 640px or wider, and a table nested in it keeps its own cell padding.

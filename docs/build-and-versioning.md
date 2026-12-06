@@ -29,6 +29,8 @@ hook. Two copies of these fail with no error:
 - `@wordpress/date` leaves the DataViews date filters in English, on
   the wrong clock. The [list dates](./lists.md#dates-in-a-list)
   set up one copy, and the filters read the other.
+- `moment` writes byline dates in English. The dates entry sets the
+  language of one copy, and `@wordpress/date` reads the other.
 - `@gopherium/react-auth` keeps a
   [configured transport](https://docs.gopherium.org/authentication/react-integration/#one-setting-for-the-whole-module)
   that half the app cannot see.
@@ -100,7 +102,10 @@ in the peer ranges of godmin's `package.json`.
 translates godmin's own words. `@wordpress/date` is an optional peer,
 needed only by `@gopherium/godmin/dates`. Install it next to godmin
 when you use that entry. Its window is in the same peer ranges.
-godmin never imports `@wordpress/components`.
+`moment` is an optional peer too, in the window `>=2.31.0 <3.0.0`,
+the one `@wordpress/date` asks for. The dates entry sets the language
+it speaks, so install it next to `@wordpress/date`. godmin never
+imports `@wordpress/components`.
 
 `@wordpress/theme-build-tools` is an optional peer too, needed only
 by `@gopherium/godmin/stylelint`. Its window is in the same peer
@@ -110,6 +115,15 @@ ranges.
 `>=22.0.0 <23.0.0`. No godmin entry imports it, but `offeredView`
 follows the filter rules of that DataViews release. A list built on
 another release gets a peer warning when it installs godmin.
+
+## Upgrading from godmin 0.34.0
+
+godmin 0.35.0 asks for packages next to godmin that 0.34.0 did not
+need. Change your code in these places:
+
+- If you import `@gopherium/godmin/dates`, install `moment` next to
+  `@wordpress/date`, 2.31.0 or newer, the version `@wordpress/date`
+  already brings.
 
 ## Upgrading from godmin 0.33.0
 
