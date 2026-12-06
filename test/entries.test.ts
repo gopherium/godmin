@@ -119,11 +119,12 @@ test('the i18n package brings no moment, so translating the main entry loads non
 	expect(Object.keys(i18nManifest.dependencies ?? {})).not.toContain(datePackage)
 })
 
-test('the dates entry hands out the list date functions', async () => {
+test('the dates entry hands out the list and byline date functions', async () => {
 	const dates = (await import(join(source, 'dates.ts'))) as Record<string, unknown>
 
 	expect(typeof dates.startListDates).toBe('function')
 	expect(typeof dates.listDate).toBe('function')
+	expect(typeof dates.bylineDate).toBe('function')
 })
 
 test('the package publishes the dates entry beside the main one', () => {

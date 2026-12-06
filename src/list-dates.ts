@@ -175,10 +175,19 @@ export function startListDates(locale: string, timeZone?: string): void {
 }
 
 /**
+ * Returns a moment as a Date, reading text on the clock of the booted zone.
+ * @param dateTime - The moment, as a Date or as the text a server stored.
+ * @returns The moment as a Date.
+ */
+export function dateOf(dateTime: Date | string): Date {
+	return typeof dateTime === 'string' ? getDate(dateTime) : dateTime
+}
+
+/**
  * Returns a moment in the abbreviated date and time WordPress lists show.
  * @param dateTime - The moment, as a Date or as the text a server stored.
  * @returns The date and time, such as Oct 13, 2026 5:04 pm.
  */
 export function listDate(dateTime: Date | string): string {
-	return dateI18n(getSettings().formats.datetimeAbbreviated, typeof dateTime === 'string' ? getDate(dateTime) : dateTime)
+	return dateI18n(getSettings().formats.datetimeAbbreviated, dateOf(dateTime))
 }
