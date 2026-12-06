@@ -20,6 +20,9 @@ const datePackage = '@wordpress/date'
 /** The date library the date package builds its moments with. */
 const momentPackage = 'moment'
 
+/** The package of WordPress React hooks, the copy to clipboard one among them. */
+const composePackage = '@wordpress/compose'
+
 /** The package godmin translates its own words with, as the design system translates its own. */
 const i18nPackage = '@wordpress/i18n'
 
@@ -143,6 +146,14 @@ test('moment is an optional peer, needed only by the dates entry', () => {
 
 	expect(peers[momentPackage]).toBe('>=2.31.0 <3.0.0')
 	expect(meta[momentPackage]?.optional).toBe(true)
+})
+
+test('the compose package is a required peer, which every app already has through the design system', () => {
+	const meta = manifest.peerDependenciesMeta as Record<string, { optional?: boolean } | undefined>
+	const peers: Record<string, string> = manifest.peerDependencies
+
+	expect(peers[composePackage]).toBe('>=9.1.0 <10.0.0')
+	expect(meta[composePackage]).toBeUndefined()
 })
 
 test('the i18n package is a required peer, which every app already has through the design system', () => {

@@ -81,6 +81,7 @@ test('the declared windows match the versions this package develops against', as
 
 test.each([
 	'@wordpress/a11y',
+	'@wordpress/compose',
 	'@wordpress/dataviews',
 	'@wordpress/date',
 	'@wordpress/i18n',
@@ -106,19 +107,26 @@ test.each([
 	},
 )
 
-test('the floor check reads each @wordpress package godmin pins and checks the a11y, date and i18n peers', () => {
-	expect(installed.map(({ name, version }) => `${name}@${version}`)).toEqual(
-		wordpressPins.map((name) => `${name}@${ownPins[name]}`),
-	)
-	expect(wordpressPins).toEqual(
-		expect.arrayContaining(['@wordpress/components', '@wordpress/dataviews', '@wordpress/ui']),
-	)
-	expect(wordpressPeers).toEqual(expect.arrayContaining(['@wordpress/a11y', '@wordpress/date', '@wordpress/i18n']))
-	expect(
-		['@wordpress/a11y', '@wordpress/date', '@wordpress/i18n'].filter((name) => asksFor(name).length === 0),
-		'the installed @wordpress packages ask for each of these peers',
-	).toEqual([])
-})
+test(
+	'the floor check reads each @wordpress package godmin pins and checks the a11y, compose, date and i18n peers',
+	() => {
+		expect(installed.map(({ name, version }) => `${name}@${version}`)).toEqual(
+			wordpressPins.map((name) => `${name}@${ownPins[name]}`),
+		)
+		expect(wordpressPins).toEqual(
+			expect.arrayContaining(['@wordpress/components', '@wordpress/dataviews', '@wordpress/ui']),
+		)
+		expect(wordpressPeers).toEqual(
+			expect.arrayContaining(['@wordpress/a11y', '@wordpress/compose', '@wordpress/date', '@wordpress/i18n']),
+		)
+		expect(
+			['@wordpress/a11y', '@wordpress/compose', '@wordpress/date', '@wordpress/i18n'].filter(
+				(name) => asksFor(name).length === 0,
+			),
+			'the installed @wordpress packages ask for each of these peers',
+		).toEqual([])
+	},
+)
 
 test.each(floorCheckPeers)('starts the %s window no lower than the installed @wordpress packages ask for', (name) => {
 	const floor = longhand.exec(ownPeers[name])?.[1]
