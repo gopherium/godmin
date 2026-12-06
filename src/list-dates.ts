@@ -126,8 +126,8 @@ function localeName(locale: string, words: string): string {
  * @param timeZone - The IANA time zone list dates show, the browser's own when left out.
  */
 export function startListDates(locale: string, timeZone?: string): void {
-	const held = getSettings()
-	const words = {
+	const currentSettings = getSettings()
+	const catalogL10n = {
 		months: monthNames(),
 		monthsShort: monthAbbreviations(),
 		weekdays: weekdayNames(),
@@ -135,12 +135,12 @@ export function startListDates(locale: string, timeZone?: string): void {
 		meridiem: meridiem(),
 	}
 	setSettings({
-		...held,
-		formats: { ...held.formats, datetime: __('F j, Y g:i a'), datetimeAbbreviated: __('M j, Y g:i a') },
+		...currentSettings,
+		formats: { ...currentSettings.formats, datetime: __('F j, Y g:i a'), datetimeAbbreviated: __('M j, Y g:i a') },
 		l10n: {
-			...held.l10n,
-			...words,
-			locale: localeName(locale, JSON.stringify(words)),
+			...currentSettings.l10n,
+			...catalogL10n,
+			locale: localeName(locale, JSON.stringify(catalogL10n)),
 			startOfWeek: startOfWeek(),
 		},
 		timezone: zoneSettings(timeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone),
@@ -149,9 +149,9 @@ export function startListDates(locale: string, timeZone?: string): void {
 
 /**
  * Returns a moment in the abbreviated date and time WordPress lists show.
- * @param at - The moment, as a Date or as the text a server stored.
+ * @param dateTime - The moment, as a Date or as the text a server stored.
  * @returns The date and time, such as Oct 13, 2026 5:04 pm.
  */
-export function listDate(at: Date | string): string {
-	return dateI18n(getSettings().formats.datetimeAbbreviated, typeof at === 'string' ? getDate(at) : at)
+export function listDate(dateTime: Date | string): string {
+	return dateI18n(getSettings().formats.datetimeAbbreviated, typeof dateTime === 'string' ? getDate(dateTime) : dateTime)
 }
