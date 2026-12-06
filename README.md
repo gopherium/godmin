@@ -72,7 +72,9 @@ the words of the tab title, the screen title then the app name as
 not found" with the line "The page you're looking for does not exist". A
 dialog whose write ran past its time limit says WordPress's words, "Could not
 get a valid response from the server.", or "Unable to connect. Please check
-your Internet connection." while the browser is offline. It translates them
+your Internet connection." while the browser is offline. `CopyButton` is
+named "Copy". After a copy, a screen reader hears "Copied to clipboard", or
+"Couldn't copy to clipboard." when the copy fails. GodMin translates them
 in the WordPress `default` text domain, as `@wordpress/ui` translates its
 own, so `@wordpress/i18n` is a required peer. Every app already has it,
 since `@wordpress/ui` depends on it.

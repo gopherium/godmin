@@ -302,7 +302,9 @@ line "The page you're looking for does not exist". A dialog whose
 write ran past its time limit says WordPress's words, "Could not get
 a valid response from the server.", or "Unable to connect. Please
 check your Internet connection." while the browser is offline.
-godmin translates them in the WordPress `default` text domain, as the design system
+`CopyButton` is named "Copy". After a copy, a screen reader hears
+"Copied to clipboard", or "Couldn't copy to clipboard." when the copy
+fails. godmin translates them in the WordPress `default` text domain, as the design system
 does. The Spanish and French catalogues that `listChromeCatalogFor`
 returns hold them, so load it as
 [the list chrome](./lists.md#the-list-chrome-in-spanish) shows.
