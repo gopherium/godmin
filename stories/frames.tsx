@@ -78,21 +78,28 @@ function AdminMenu() {
 	return <Navigation items={ADMIN_ROWS} home={<Link to="/posts" />} />
 }
 
-/** Returns a router on the router defaults drawing the sidebar of the sample admin at its home, no row current. */
-function adminMenuRouter() {
+/** Returns a router on the router defaults drawing the sidebar of the sample admin at an address. */
+function adminMenuRouter(path: string) {
 	const rootRoute = createRootRoute({ component: AdminMenu })
 	return createRouter({
 		routeTree: rootRoute.addChildren(
 			ADMIN_ROWS.map((row) => createRoute({ getParentRoute: () => rootRoute, path: row.to })),
 		),
-		history: createMemoryHistory({ initialEntries: ['/'] }),
+		history: createMemoryHistory({ initialEntries: [path] }),
 		...routerDefaults(),
 	})
 }
 
-/** Renders an admin frame with the bar, a sidebar of menu rows and a canvas holding what it is given. */
-export function Admin({ canvas, children }: { canvas?: CanvasMode; children: ReactNode }) {
-	const [menuRouter] = useState(adminMenuRouter)
+/** The canvas mode, the address of the menu, whose row is current, and the content of the sample admin. */
+interface AdminProps {
+	canvas?: CanvasMode
+	menuPath?: string
+	children: ReactNode
+}
+
+/** Renders an admin frame with the bar, a sidebar of menu rows, none current at the home address, and a canvas. */
+export function Admin({ canvas, menuPath = '/', children }: AdminProps) {
+	const [menuRouter] = useState(() => adminMenuRouter(menuPath))
 	return (
 		<Frame.Root location="/" appName="Acme">
 			<AdminBar />
