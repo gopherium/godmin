@@ -290,6 +290,20 @@ const WORDPRESS_RELATIVE_TIME_TRANSLATIONS: Record<string, Record<string, string
 	},
 }
 
+/** The name and the two spoken lines of the copy button as the WordPress Spanish and French catalogues give them. */
+const WORDPRESS_COPY_TRANSLATIONS: Record<string, Record<string, string>> = {
+	'es-ES': {
+		'Copied to clipboard': 'Copiado al portapapeles',
+		Copy: 'Copiar',
+		"Couldn't copy to clipboard.": 'No se ha podido copiar al portapapeles.',
+	},
+	'fr-FR': {
+		'Copied to clipboard': 'Copié dans le presse-papier',
+		Copy: 'Copier',
+		"Couldn't copy to clipboard.": 'Impossible de copier dans le presse-papier.',
+	},
+}
+
 /** The messages each godmin source file asks gettext for, by its path inside the source folder. */
 const SOURCE_MESSAGES = new Map(
 	readdirSync(resolve('src'), { recursive: true, encoding: 'utf8' })
@@ -306,6 +320,7 @@ const SIDEBAR_MESSAGES = ['frame.tsx', 'navigation.tsx', 'navigation-screen.tsx'
 )
 const FRAME_MESSAGES = ['screen-title.ts', 'route-not-found.tsx'].flatMap((path) => SOURCE_MESSAGES.get(path) ?? [])
 const TIME_OUT_MESSAGES = SOURCE_MESSAGES.get('dialog-open.tsx') ?? []
+const COPY_MESSAGES = SOURCE_MESSAGES.get('copy-button.tsx') ?? []
 const OWN_MESSAGES = [...SOURCE_MESSAGES.values()].flat()
 
 /**
@@ -720,6 +735,20 @@ test.each(CATALOGUES)(
 		}
 	},
 )
+
+test('reads Copy, the copied line and the failed copy line from the copy button', () => {
+	expect(new Set(COPY_MESSAGES.map(keyOf))).toEqual(
+		new Set(['Copied to clipboard', 'Copy', "Couldn't copy to clipboard."]),
+	)
+})
+
+test('words the copy button as the WordPress Spanish and French catalogues do', () => {
+	for (const catalogue of CATALOGUES) {
+		for (const [key, translation] of Object.entries(WORDPRESS_COPY_TRANSLATIONS[catalogue.locale])) {
+			expect(catalogue.module[key], `${catalogue.locale} ${key}`).toEqual([translation])
+		}
+	}
+})
 
 test('ships every message the list dates ask for, in each language', () => {
 	expect(LIST_DATE_MESSAGES.length, 'the reader found no message in the list dates').toBeGreaterThan(40)

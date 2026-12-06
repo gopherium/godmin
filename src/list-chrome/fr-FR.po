@@ -88,8 +88,20 @@ msgid "Close navigation panel"
 msgstr "Fermer le panneau de navigation"
 
 #, fuzzy
+msgid "Copied to clipboard"
+msgstr "Copié dans le presse-papier"
+
+#, fuzzy
+msgid "Copy"
+msgstr "Copier"
+
+#, fuzzy
 msgid "Could not get a valid response from the server."
 msgstr "Impossible d’obtenir du serveur une réponse valide."
+
+#, fuzzy
+msgid "Couldn't copy to clipboard."
+msgstr "Impossible de copier dans le presse-papier."
 
 #, fuzzy
 msgctxt "December abbreviation"

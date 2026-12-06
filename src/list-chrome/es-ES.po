@@ -279,8 +279,20 @@ msgid "Coordinated Universal Time"
 msgstr "Hora universal coordinada"
 
 #, fuzzy
+msgid "Copied to clipboard"
+msgstr "Copiado al portapapeles"
+
+#, fuzzy
+msgid "Copy"
+msgstr "Copiar"
+
+#, fuzzy
 msgid "Could not get a valid response from the server."
 msgstr "No se pudo obtener una respuesta válida del servidor."
+
+#, fuzzy
+msgid "Couldn't copy to clipboard."
+msgstr "No se ha podido copiar al portapapeles."
 
 #, fuzzy
 msgid "Current page"

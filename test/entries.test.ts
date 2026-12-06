@@ -197,6 +197,23 @@ test('the main entry hands out the rejected field hook, which reaches React and 
 	expect([...packagesReachedFrom(join(source, 'rejected-field.ts'))].sort()).toEqual(['@wordpress/a11y', 'react'])
 })
 
+test(
+	'the main entry hands out the copy button, reaching only React, the design system, its icons, compose, a11y and i18n',
+	async () => {
+		const copyButtonModule = (await import(join(source, 'copy-button.tsx'))) as Record<string, unknown>
+
+		expect(MainEntry.CopyButton).toBe(copyButtonModule.CopyButton)
+		expect([...packagesReachedFrom(join(source, 'copy-button.tsx'))].sort()).toEqual([
+			'@wordpress/a11y',
+			composePackage,
+			i18nPackage,
+			'@wordpress/icons',
+			'@wordpress/ui',
+			'react',
+		])
+	},
+)
+
 test('the package publishes no dialogs entry, since the main one hands the dialogs out', () => {
 	expect(Object.keys(manifest.exports)).not.toContain('./dialogs')
 })
