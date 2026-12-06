@@ -8,10 +8,10 @@ import { PageTab, PageTabs } from '../src/page-tabs.js'
 import { Admin } from './frames.js'
 import { boxOf } from './measure.js'
 
-/** Renders a page with its tabs, the first one current. */
+/** Renders the users page with its tabs, the first one current, beside the menu with its Users row current. */
 function TabbedPage() {
 	return (
-		<Admin>
+		<Admin menuPath="/users">
 			<Page
 				title="Users"
 				tabs={
