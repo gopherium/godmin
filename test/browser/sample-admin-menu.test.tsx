@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
+import { composeStories } from '@storybook/react-vite'
 import { render, screen, within } from '@testing-library/react'
 import { expect, test } from 'vitest'
 import { page } from 'vitest/browser'
@@ -7,6 +8,9 @@ import { page } from 'vitest/browser'
 import { AdminRoot } from '../../src/admin-root.js'
 import { RecordPage } from '../../stories/frames.js'
 import { boxOf, find } from '../../stories/measure.js'
+import * as pageTabs from '../../stories/page-tabs.stories.js'
+
+const { Tabs } = composeStories(pageTabs)
 
 /** A write time limit in milliseconds no test here runs into. */
 const LONG_WRITE_TIMEOUT = 60_000
@@ -37,6 +41,17 @@ test('draws the menu rows of the sample admin in its sidebar, none of them curre
 
 	expect(sidebarRows().map((row) => row.textContent)).toEqual(ROW_LABELS)
 	expect(sidebarRows().filter((row) => row.hasAttribute('aria-current'))).toEqual([])
+})
+
+test('marks the Users row current beside the Users page of the page tabs story, and no other row', async () => {
+	await page.viewport(1280, 800)
+	render(<Tabs />)
+	await screen.findByRole('link', { name: ROW_LABELS[0] })
+
+	await expect
+		.poll(() => sidebarRows().map((row) => row.getAttribute('aria-current')))
+		.toEqual([null, null, 'page', null])
+	expect(screen.getAllByRole('heading', { level: 1 }).map((heading) => heading.textContent)).toEqual(['Users'])
 })
 
 test('lines the row icons of the sample admin up with its app name, 16px in from the edge', async () => {
