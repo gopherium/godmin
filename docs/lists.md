@@ -1639,10 +1639,11 @@ current moment, so a cell with no date should not call it.
 
 The dates live in their own entry, `@gopherium/godmin/dates`, because
 they bring `@wordpress/date`, moment and its time zone data, close to
-800 KB. Install `@wordpress/date` and `@wordpress/i18n` to use it. The
-main entry never loads them. If your first paint has a size limit,
-import the dates entry only from code that loads on demand with your
-lists, never from the code that runs before first paint.
+800 KB. Install `@wordpress/date`, `moment` and `@wordpress/i18n` to
+use it. The main entry never loads them. If your first paint has a
+size limit, import the dates entry only from code that loads on
+demand with your lists, never from the code that runs before first
+paint.
 
 Set the list dates up once the catalogues load, before the first list
 renders. `startLocale` answers the language it settled on:
@@ -1657,11 +1658,13 @@ const locale = await startLocale(resolveLocale, [
 startListDates(locale)
 ```
 
-Until then `listDate` writes English on the UTC clock.
+Until then `listDate` and `bylineDate` write English on the UTC
+clock.
 
 `startListDates` takes the month and weekday names, am and pm, the
-two date-and-time formats and the first weekday from the loaded
-catalogue, as WordPress does. The same moment then reads:
+relative time words, the date format, the two date-and-time formats
+and the first weekday from the loaded catalogue, as WordPress does.
+The same moment then reads:
 
 | Reader | Writes |
 | --- | --- |
@@ -1709,8 +1712,9 @@ function listFields() {
 Call `listFields()` in the component that draws the list, never at
 the top of a module, which can run before the call.
 
-A `date` field reads `formats.date` instead, which the call leaves at
-the English `F j, Y`. Give it a `date` format of your own.
+A `date` field reads `formats.date` instead, the catalogue's form of
+`F j, Y` after the call. Give it `date: getSettings().formats.date`
+the same way.
 
 Call `startListDates` again when the reader changes language, once
 the new catalogues load. Then build the fields again, so their
@@ -1720,3 +1724,41 @@ godmin keeps each set of words under a private language name, such
 as `es-ES-x-g0`. So `getSettings().l10n.locale` from `@wordpress/date`
 no longer holds the bare language. Read it from what `startLocale`
 answered instead.
+
+## Dates in a byline
+
+WordPress notes say when a note was left in words, such as 2 days
+ago, and from 30 days on as the date, such as October 31, 2026.
+`bylineDate` writes that form, for the header of a card or a note.
+Draw it with `LogTime`, small muted text in a `time` element, as
+WordPress draws it:
+
+```tsx
+import { LogTime } from '@gopherium/godmin'
+import { bylineDate } from '@gopherium/godmin/dates'
+
+<LogTime dateTime={mail.receivedAt}>{bylineDate(mail.receivedAt)}</LogTime>
+```
+
+It takes a `Date` or the text a server stored, as `listDate` does,
+and `startListDates` sets it up too. The same moments then read:
+
+| Reader | 2 days ago | 2 days ahead | 30 days ago |
+| --- | --- | --- | --- |
+| English | 2 days ago | 2 days from now | October 31, 2026 |
+| Spanish, `es-ES` | hace 2 días | 2 días desde ahora | 31 de octubre de 2026 |
+| French, `fr-FR` | il y a 2 jours | 2 jours à partir de maintenant | 31 octobre 2026 |
+
+From about 26 days the words read a month ago, as WordPress writes
+them. A moment ahead of the clock always reads as words, such as a
+year from now. Empty text writes the current moment, so a byline
+with no date should not call it.
+
+The words are WordPress core's, such as `%s ago` and `%d days`, and
+the date format is `F j, Y`, so your own catalogue for the `default`
+domain can answer them too.
+
+`startListDates` also sets the language moment speaks, as WordPress
+does, so `humanTimeDiff` from `@wordpress/date` writes the same
+words. That is why the dates entry needs `moment` installed next to
+`@wordpress/date`.
