@@ -25,6 +25,9 @@ const wordpressPins = Object.keys(ownPins).filter((name) => name.startsWith('@wo
 /** The `@wordpress` packages godmin declares as peers. */
 const wordpressPeers = Object.keys(ownPeers).filter((name) => name.startsWith('@wordpress/'))
 
+/** The peers whose window must start no lower than the installed `@wordpress` packages ask for, moment among them. */
+const floorCheckPeers = [...wordpressPeers, 'moment']
+
 /** The installed manifest of each `@wordpress` package godmin develops against. */
 const installed = wordpressPins
 	.map((name) => readFileSync(createRequire(import.meta.url).resolve(`${name}/package.json`), 'utf8'))
@@ -86,6 +89,7 @@ test.each([
 	'@wordpress/theme',
 	'@wordpress/theme-build-tools',
 	'@wordpress/ui',
+	'moment',
 ])(
 	'pins %s inside its peer window',
 	async (name) => {
@@ -116,7 +120,7 @@ test('the floor check reads each @wordpress package godmin pins and checks the a
 	).toEqual([])
 })
 
-test.each(wordpressPeers)('starts the %s window no lower than the installed @wordpress packages ask for', (name) => {
+test.each(floorCheckPeers)('starts the %s window no lower than the installed @wordpress packages ask for', (name) => {
 	const floor = longhand.exec(ownPeers[name])?.[1]
 	const asks = asksFor(name)
 

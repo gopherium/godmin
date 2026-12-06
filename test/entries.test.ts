@@ -17,6 +17,9 @@ const source = resolve(import.meta.dirname, '../src')
 /** The package that brings the date engine, moment and its time zone data. */
 const datePackage = '@wordpress/date'
 
+/** The date library the date package builds its moments with. */
+const momentPackage = 'moment'
+
 /** The package godmin translates its own words with, as the design system translates its own. */
 const i18nPackage = '@wordpress/i18n'
 
@@ -126,6 +129,14 @@ test('the date package is an optional peer, needed only by the dates entry', () 
 	const meta = manifest.peerDependenciesMeta as Record<string, { optional?: boolean } | undefined>
 
 	expect(meta[datePackage]?.optional).toBe(true)
+})
+
+test('moment is an optional peer, needed only by the dates entry', () => {
+	const meta = manifest.peerDependenciesMeta as Record<string, { optional?: boolean } | undefined>
+	const peers: Record<string, string> = manifest.peerDependencies
+
+	expect(peers[momentPackage]).toBe('>=2.31.0 <3.0.0')
+	expect(meta[momentPackage]?.optional).toBe(true)
 })
 
 test('the i18n package is a required peer, which every app already has through the design system', () => {
