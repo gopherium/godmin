@@ -339,7 +339,7 @@ function InPageHeader({
 	subtitle: ReactNode
 }) {
 	return (
-		<Stack direction="column" render={<header />} className="godmin-page__header">
+		<Stack direction="column" className="godmin-page__header">
 			<Stack direction="row" wrap="wrap" gap="md" align="center" justify="space-between" className="godmin-page__head">
 				{trail}
 				{actions !== undefined && (

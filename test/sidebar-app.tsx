@@ -9,10 +9,11 @@ import {
 	createRoute,
 	createRouter,
 } from '@tanstack/react-router'
-import { act, fireEvent, screen } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor } from '@testing-library/react'
 import { comment, page, people, post } from '@wordpress/icons'
 import { Menu } from '@wordpress/ui'
 import type { ComponentType } from 'react'
+import { expect } from 'vitest'
 
 import { DrilldownItem } from '../src/drilldown-item.js'
 import { Frame } from '../src/frame.js'
@@ -194,7 +195,7 @@ export function sidebarAppRouter(path: string, options: SidebarAppOptions = {}) 
 export async function renderSidebarApp(path: string, options: SidebarAppOptions = {}) {
 	const router = sidebarAppRouter(path, options)
 	renderAdmin(<RouterProvider router={router} />)
-	await screen.findByRole('main')
+	await waitFor(() => expect(document.querySelector('.godmin-layout__canvas')).not.toBeNull())
 	return router
 }
 
