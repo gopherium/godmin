@@ -332,6 +332,14 @@ msgid "Doesn't contain"
 msgstr "No contiene"
 
 #, fuzzy
+msgid "Download"
+msgstr "Descargar"
+
+#, fuzzy
+msgid "Download “%s”"
+msgstr "Descargar «%s»"
+
+#, fuzzy
 msgid "F j, Y"
 msgstr "j \\d\\e F \\d\\e Y"
 

@@ -6,6 +6,7 @@ import type { ListChromeCatalog } from '../list-chrome.js'
 const catalog: ListChromeCatalog = {
 	'': { lang: 'fr-FR', 'plural-forms': 'nplurals=2; plural=(n > 1);' },
 	'%1$s ‹ %2$s': ['%1$s ‹ %2$s'],
+	'%1$s, %2$s': ['%1$s, %2$s'],
 	'%d days': ['%d jours'],
 	'%d hours': ['%d heures'],
 	'%d minutes': ['%d minutes'],
@@ -29,6 +30,8 @@ const catalog: ListChromeCatalog = {
 	"Couldn't copy to clipboard.": ['Impossible de copier dans le presse-papier.'],
 	December: ['décembre'],
 	'December abbreviation\u0004Dec': ['Déc'],
+	Download: ['Télécharger'],
+	'Download “%s”': ['Télécharger « %s »'],
 	'F j, Y': ['j F Y'],
 	'F j, Y g:i a': ['d F Y G\\hi'],
 	February: ['février'],

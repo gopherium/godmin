@@ -304,6 +304,20 @@ const WORDPRESS_COPY_TRANSLATIONS: Record<string, Record<string, string>> = {
 	},
 }
 
+/** The tooltip, the link name and the size and type pattern of a file row as the WordPress catalogues give them. */
+const WORDPRESS_DOWNLOAD_TRANSLATIONS: Record<string, Record<string, string>> = {
+	'es-ES': {
+		'%1$s, %2$s': '%1$s, %2$s',
+		Download: 'Descargar',
+		'Download “%s”': 'Descargar «%s»',
+	},
+	'fr-FR': {
+		'%1$s, %2$s': '%1$s, %2$s',
+		Download: 'Télécharger',
+		'Download “%s”': 'Télécharger « %s »',
+	},
+}
+
 /** The messages each godmin source file asks gettext for, by its path inside the source folder. */
 const SOURCE_MESSAGES = new Map(
 	readdirSync(resolve('src'), { recursive: true, encoding: 'utf8' })
@@ -745,6 +759,14 @@ test('reads Copy, the copied line and the failed copy line from the copy button'
 test('words the copy button as the WordPress Spanish and French catalogues do', () => {
 	for (const catalogue of CATALOGUES) {
 		for (const [key, translation] of Object.entries(WORDPRESS_COPY_TRANSLATIONS[catalogue.locale])) {
+			expect(catalogue.module[key], `${catalogue.locale} ${key}`).toEqual([translation])
+		}
+	}
+})
+
+test('words the download words as the WordPress Spanish and French catalogues do', () => {
+	for (const catalogue of CATALOGUES) {
+		for (const [key, translation] of Object.entries(WORDPRESS_DOWNLOAD_TRANSLATIONS[catalogue.locale])) {
 			expect(catalogue.module[key], `${catalogue.locale} ${key}`).toEqual([translation])
 		}
 	}

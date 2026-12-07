@@ -117,6 +117,8 @@ const catalog: ListChromeCatalog = {
 	'Density option for DataView layout\u0004Compact': ['Compacto'],
 	'Deselect all': ['Anular selección de todo'],
 	"Doesn't contain": ['No contiene'],
+	Download: ['Descargar'],
+	'Download “%s”': ['Descargar «%s»'],
 	'F j, Y': ['j \\d\\e F \\d\\e Y'],
 	'F j, Y g:i a': ['j \\d\\e F \\d\\e Y H:i'],
 	False: ['Falso'],

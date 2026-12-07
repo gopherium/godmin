@@ -13,6 +13,10 @@ msgid "%1$s ‹ %2$s"
 msgstr "%1$s ‹ %2$s"
 
 #, fuzzy
+msgid "%1$s, %2$s"
+msgstr "%1$s, %2$s"
+
+#, fuzzy
 msgid "%d days"
 msgstr "%d jours"
 
@@ -111,6 +115,14 @@ msgstr "Déc"
 #, fuzzy
 msgid "December"
 msgstr "décembre"
+
+#, fuzzy
+msgid "Download"
+msgstr "Télécharger"
+
+#, fuzzy
+msgid "Download “%s”"
+msgstr "Télécharger « %s »"
 
 #, fuzzy
 msgid "F j, Y"
