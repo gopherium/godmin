@@ -1590,6 +1590,15 @@ body {
 		justify-content: flex-end;
 	}
 
+	/* Draws a 1px rule on each side of a more items separator's button, the two sharing the room beside it. */
+	.godmin-more-items-separator::before,
+	.godmin-more-items-separator::after {
+		content: '';
+		flex: 1;
+		block-size: var(--wpds-border-width-xs);
+		background-color: var(--wpds-color-stroke-surface-neutral);
+	}
+
 	.godmin-log-list {
 		margin: 0;
 		padding: 0;
