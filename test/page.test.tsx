@@ -1,21 +1,22 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
+import { resetLocaleData, setLocaleData } from '@wordpress/i18n'
 import { Text } from '@wordpress/ui'
 import { createRef } from 'react'
 import type { ReactNode } from 'react'
 import { afterEach, expect, test, vi } from 'vitest'
 
-import { LoadingScreen } from '../src/loading.js'
+import spanish from '../src/list-chrome/es-ES.js'
+import { PageBreadcrumb, PageBreadcrumbs } from '../src/page-breadcrumbs.js'
 import { ErrorNotice, LoadMore, Page, PageTitle, SectionTitle } from '../src/page.js'
-import { ScreenTitleContext, createScreenTitles } from '../src/screen-title.js'
-import type { ScreenTitles } from '../src/screen-title.js'
 import { installTestEnvironment, renderAdmin } from '../src/testing.js'
 
 installTestEnvironment()
 
 afterEach(() => {
 	vi.restoreAllMocks()
+	resetLocaleData()
 })
 
 /**
@@ -39,7 +40,7 @@ function measureScrollBox(layout: { shown: number; full: number }): void {
  */
 function ReportsPage({ children }: { children: ReactNode }) {
 	return (
-		<Page title="Reports" list>
+		<Page title="Reports" isList>
 			<div className="dataviews-wrapper">
 				<div className="dataviews-layout__container">{children}</div>
 			</div>
@@ -200,37 +201,60 @@ test('wraps the actions of the page head under the title once they no longer fit
 	expect((container.querySelector('.godmin-page__head') as HTMLElement).style.flexWrap).toBe('wrap')
 })
 
-test('draws no heading wrapper with no breadcrumbs', () => {
+/** The trail an app gives a record page: one link back to the contacts. */
+const CONTACTS_TRAIL = (
+	<PageBreadcrumbs label="Breadcrumbs">
+		<PageBreadcrumb href="/contacts">Contacts</PageBreadcrumb>
+	</PageBreadcrumbs>
+)
+
+test('draws a page with no breadcrumbs as a navigation named Breadcrumbs that holds only its title', () => {
 	const { container } = renderAdmin(<Page title="Reports">body</Page>)
 
-	expect(container.querySelector('.godmin-page__heading')).toBeNull()
+	const trail = screen.getByRole('navigation', { name: 'Breadcrumbs' })
+	const items = within(trail).getAllByRole('listitem')
+	expect(container.querySelector('.godmin-page__head > .godmin-page__breadcrumbs:first-child')).toBe(trail)
+	expect(items).toHaveLength(1)
+	expect(items[0].firstElementChild).toBe(screen.getByRole('heading', { level: 1, name: 'Reports' }))
+	expect(within(trail).queryByRole('link')).toBeNull()
 })
 
-test.each([[false], [null]])('treats breadcrumbs given as %s as no breadcrumbs', (breadcrumbs) => {
-	const { container } = renderAdmin(
+test.each([[false], [null]])('treats breadcrumbs given as %s as none, naming its own trail', (breadcrumbs) => {
+	renderAdmin(
 		<Page title="Reports" breadcrumbs={breadcrumbs}>
 			body
 		</Page>,
 	)
 
-	expect(container.querySelector('.godmin-page__heading')).toBeNull()
+	expect(screen.getAllByRole('navigation').map((nav) => nav.getAttribute('aria-label'))).toEqual(['Breadcrumbs'])
 })
 
-test('draws the breadcrumbs before the title, inside the title row', () => {
+test('names its own trail in the reader language from the words godmin ships', () => {
+	setLocaleData(spanish)
+	renderAdmin(<Page title="Reports">body</Page>)
+
+	expect(screen.getByRole('navigation', { name: 'Migas de pan' })).not.toBeNull()
+})
+
+test('ends the trail an app gives with the page title, after the links and their slashes', () => {
 	const { container } = renderAdmin(
-		<Page title="Maria Perez" breadcrumbs={<a href="/contacts">Contacts</a>}>
+		<Page title="Maria Perez" breadcrumbs={CONTACTS_TRAIL}>
 			body
 		</Page>,
 	)
 
-	const heading = container.querySelector('.godmin-page__head > .godmin-page__heading:first-child')
-	expect(heading?.firstElementChild?.textContent).toBe('Contacts')
-	expect(heading?.lastElementChild).toBe(screen.getByRole('heading', { level: 1, name: 'Maria Perez' }))
+	const trail = screen.getByRole('navigation', { name: 'Breadcrumbs' })
+	const items = within(trail).getAllByRole('listitem')
+	expect(container.querySelector('.godmin-page__head > :first-child')).toBe(trail)
+	expect(items.map((item) => item.textContent)).toEqual(['Contacts/', 'Maria Perez'])
+	expect(items[1].firstElementChild).toBe(screen.getByRole('heading', { level: 1, name: 'Maria Perez' }))
+	expect(within(items[1]).queryByRole('link')).toBeNull()
+	expect(screen.getAllByRole('navigation')).toHaveLength(1)
 })
 
 test('lets the title row wrap beside breadcrumbs, as on any page', () => {
 	const { container } = renderAdmin(
-		<Page title="Maria Perez" breadcrumbs={<a href="/contacts">Contacts</a>}>
+		<Page title="Maria Perez" breadcrumbs={CONTACTS_TRAIL}>
 			body
 		</Page>,
 	)
@@ -240,13 +264,24 @@ test('lets the title row wrap beside breadcrumbs, as on any page', () => {
 
 test('keeps the heading level beside breadcrumbs', () => {
 	renderAdmin(
-		<Page title="Maria Perez" headingLevel={2} breadcrumbs={<a href="/contacts">Contacts</a>}>
+		<Page title="Maria Perez" headingLevel={2} breadcrumbs={CONTACTS_TRAIL}>
 			body
 		</Page>,
 	)
 
-	expect(screen.getByRole('heading', { level: 2, name: 'Maria Perez' })).not.toBeNull()
+	const title = screen.getByRole('heading', { level: 2, name: 'Maria Perez' })
+	expect(title.parentElement?.parentElement?.parentElement).toBe(screen.getByRole('navigation'))
 	expect(screen.queryByRole('heading', { level: 1 })).toBeNull()
+})
+
+test('sets no direction on the trail or its title, as admin-ui sets none', () => {
+	const { container } = renderAdmin(
+		<Page title="Maria Perez" breadcrumbs={CONTACTS_TRAIL}>
+			body
+		</Page>,
+	)
+
+	expect(container.querySelector('[dir]')).toBeNull()
 })
 
 test('sets the subtitle under the row of the title and the actions, as the WordPress page header does', () => {
@@ -386,7 +421,7 @@ test('renders one column when a screen gives no aside', () => {
 
 test('sets a list body in the list region, a direct child of the page the stylesheet takes to the canvas edges', () => {
 	const { container } = renderAdmin(
-		<Page title="Users" list>
+		<Page title="Users" isList>
 			<p>rows</p>
 		</Page>,
 	)
@@ -403,7 +438,7 @@ test('sets no list region around a body that is not a list', () => {
 test('names the list region with the label given, keeps it out of the tab order and lets code focus it', () => {
 	const listRef = createRef<HTMLDivElement>()
 	renderAdmin(
-		<Page title="Posts" list listLabel="Posts" listRef={listRef}>
+		<Page title="Posts" isList listLabel="Posts" listRef={listRef}>
 			<p>rows</p>
 		</Page>,
 	)
@@ -418,7 +453,7 @@ test('names the list region with the label given, keeps it out of the tab order 
 
 test('draws a list given no label and no ref as a plain wrapper, with no region role and no tab index', () => {
 	const { container } = renderAdmin(
-		<Page title="Users" list>
+		<Page title="Users" isList>
 			<p>rows</p>
 		</Page>,
 	)
@@ -432,7 +467,7 @@ test('draws a list given no label and no ref as a plain wrapper, with no region 
 test('lets code focus a list given a ref and no label, still with no region role', () => {
 	const listRef = createRef<HTMLDivElement>()
 	const { container } = renderAdmin(
-		<Page title="Users" list listRef={listRef}>
+		<Page title="Users" isList listRef={listRef}>
 			<p>rows</p>
 		</Page>,
 	)
@@ -486,10 +521,10 @@ test('hands the list region to a ref object and to a ref function alike', () => 
 	const handed = vi.fn()
 	const { container } = renderAdmin(
 		<>
-			<Page title="Reports" list listRef={object}>
+			<Page title="Reports" isList listRef={object}>
 				<p>rows</p>
 			</Page>
-			<Page title="Users" list listRef={handed}>
+			<Page title="Users" isList listRef={handed}>
 				<p>rows</p>
 			</Page>
 		</>,
@@ -504,7 +539,7 @@ test('runs the cleanup a ref function returns as the list region leaves, in plac
 	const cleanup = vi.fn()
 	const handed = vi.fn(() => cleanup)
 	const { unmount } = renderAdmin(
-		<Page title="Users" list listRef={handed}>
+		<Page title="Users" isList listRef={handed}>
 			<p>rows</p>
 		</Page>,
 	)
@@ -522,10 +557,10 @@ test('hands null to a ref function with no cleanup and to a ref object as the li
 	const handed = vi.fn()
 	const { unmount } = renderAdmin(
 		<>
-			<Page title="Reports" list listRef={object}>
+			<Page title="Reports" isList listRef={object}>
 				<p>rows</p>
 			</Page>
-			<Page title="Users" list listRef={handed}>
+			<Page title="Users" isList listRef={handed}>
 				<p>rows</p>
 			</Page>
 		</>,
@@ -542,13 +577,13 @@ test('moves the list region to a new ref, running the cleanup of the old one', (
 	const first = vi.fn(() => cleanup)
 	const second = vi.fn()
 	const { container, rerender } = renderAdmin(
-		<Page title="Users" list listRef={first}>
+		<Page title="Users" isList listRef={first}>
 			<p>rows</p>
 		</Page>,
 	)
 
 	rerender(
-		<Page title="Users" list listRef={second}>
+		<Page title="Users" isList listRef={second}>
 			<p>rows</p>
 		</Page>,
 	)
@@ -559,7 +594,7 @@ test('moves the list region to a new ref, running the cleanup of the old one', (
 
 test('keeps a list inside the main column beside an aside', () => {
 	const { container } = renderAdmin(
-		<Page title="Users" list aside={<p>Details</p>}>
+		<Page title="Users" isList aside={<p>Details</p>}>
 			<p>rows</p>
 		</Page>,
 	)
@@ -613,165 +648,4 @@ test('error notices announce themselves to a screen reader', () => {
 	renderAdmin(<ErrorNotice>Reports could not be loaded.</ErrorNotice>)
 
 	expect(screen.getByRole('alert').textContent).toContain('Reports could not be loaded.')
-})
-
-/** A tree drawn inside the store of titles a frame holds: the store, and how to draw it again or remove it. */
-interface InFrame {
-	titles: ScreenTitles
-	rerender: (tree: ReactNode) => void
-	unmount: () => void
-}
-
-/** Renders a tree inside the store of titles a frame holds. */
-function renderInFrame(tree: ReactNode): InFrame {
-	const titles = createScreenTitles()
-	const frame = (inner: ReactNode) => <ScreenTitleContext.Provider value={titles}>{inner}</ScreenTitleContext.Provider>
-	const drawn = renderAdmin(frame(tree))
-	return { titles, rerender: (next) => drawn.rerender(frame(next)), unmount: drawn.unmount }
-}
-
-test('reports its title to the frame around it while mounted, and withdraws it once it leaves', () => {
-	const { titles, unmount } = renderInFrame(
-		<Page title="Contacts">
-			<p>rows</p>
-		</Page>,
-	)
-
-	expect(titles.deepest()).toEqual({ title: 'Contacts', depth: 1, waiting: false })
-	unmount()
-	expect(titles.deepest()).toBeUndefined()
-})
-
-test('reports to no frame when drawn outside one', () => {
-	const titles = createScreenTitles()
-	renderAdmin(
-		<>
-			<ScreenTitleContext.Provider value={titles}>
-				<p>Frame</p>
-			</ScreenTitleContext.Provider>
-			<Page title="Contacts">
-				<p>rows</p>
-			</Page>
-		</>,
-	)
-
-	expect(titles.deepest()).toBeUndefined()
-})
-
-test('reports a new title in place of the old one when its title changes', () => {
-	const { titles, rerender } = renderInFrame(
-		<Page title="Contact">
-			<p>details</p>
-		</Page>,
-	)
-
-	rerender(
-		<Page title="Maria Perez">
-			<p>details</p>
-		</Page>,
-	)
-
-	expect(titles.deepest()).toEqual({ title: 'Maria Perez', depth: 1, waiting: false })
-})
-
-test('lets the deepest of two nested Pages give the title', () => {
-	const { titles } = renderInFrame(
-		<Page title="Settings">
-			<Page title="General">
-				<p>fields</p>
-			</Page>
-		</Page>,
-	)
-
-	expect(titles.deepest()).toEqual({ title: 'General', depth: 2, waiting: false })
-})
-
-test('reports the text of a PageTitle drawn outside any Page, under every Page', () => {
-	const { titles } = renderInFrame(<PageTitle>Contacts</PageTitle>)
-
-	expect(titles.deepest()).toEqual({ title: 'Contacts', depth: 0, waiting: false })
-})
-
-test('reports nothing for a PageTitle whose child is not text', () => {
-	const { titles } = renderInFrame(
-		<PageTitle>
-			<span>Contacts</span>
-		</PageTitle>,
-	)
-
-	expect(titles.deepest()).toBeUndefined()
-})
-
-test('reports once for a Page, never for the PageTitle it draws or one inside it', () => {
-	const titles = createScreenTitles()
-	const report = vi.spyOn(titles, 'report')
-	renderAdmin(
-		<ScreenTitleContext.Provider value={titles}>
-			<Page title="Contacts">
-				<PageTitle level={2}>Inner</PageTitle>
-			</Page>
-		</ScreenTitleContext.Provider>,
-	)
-
-	expect(report.mock.calls).toEqual([[{ title: 'Contacts', depth: 1, waiting: false }]])
-})
-
-test('reports its title as waiting while its whole content is one LoadingScreen and it has no aside', () => {
-	const { titles } = renderInFrame(
-		<Page title="Contact">
-			<LoadingScreen label="Loading contact" />
-		</Page>,
-	)
-
-	expect(titles.deepest()).toEqual({ title: 'Contact', depth: 1, waiting: true })
-})
-
-test.each([
-	{
-		layout: 'beside other content',
-		page: (
-			<Page title="Contact">
-				<p>Notes</p>
-				<LoadingScreen label="Loading contact" />
-			</Page>
-		),
-	},
-	{
-		layout: 'beside an aside',
-		page: (
-			<Page title="Contact" aside={<p>Details</p>}>
-				<LoadingScreen label="Loading contact" />
-			</Page>
-		),
-	},
-	{
-		layout: 'inside a wrapper',
-		page: (
-			<Page title="Contact">
-				<div>
-					<LoadingScreen label="Loading contact" />
-				</div>
-			</Page>
-		),
-	},
-])('reports its title as not waiting for a LoadingScreen $layout', ({ page }) => {
-	const { titles } = renderInFrame(page)
-
-	expect(titles.deepest()).toEqual({ title: 'Contact', depth: 1, waiting: false })
-})
-
-test('reports the title no longer waiting once its LoadingScreen leaves', () => {
-	const { titles, rerender } = renderInFrame(
-		<Page title="Contact">
-			<LoadingScreen label="Loading contact" />
-		</Page>,
-	)
-
-	rerender(
-		<Page title="Maria Perez">
-			<p>184467235</p>
-		</Page>,
-	)
-
-	expect(titles.deepest()).toEqual({ title: 'Maria Perez', depth: 1, waiting: false })
 })

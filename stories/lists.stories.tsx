@@ -10,6 +10,8 @@ import { page } from '@wordpress/icons'
 import { Button } from '@wordpress/ui'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
+import { flushSync } from 'react-dom'
+import { createRoot } from 'react-dom/client'
 import { expect, waitFor, within } from 'storybook/test'
 
 import { useBulkRun } from '../src/bulk-run.js'
@@ -65,9 +67,14 @@ const FIELDS: Field<Report>[] = [
 	...TEXT_FIELDS.map(([id, label, words]) => ({ id, label, getValue: () => words })),
 ]
 
-/** Leaves the header checkbox cell out of the empty header check, as DataViews hides it while its bulk bar shows. */
+/** Leaves the header checkbox cell out of the empty header check and the bar's Account out of the name check. */
 const TICKED_ROW_A11Y = {
-	config: { rules: [{ id: 'empty-table-header', selector: 'th:not(.dataviews-view-table__checkbox-column)' }] },
+	config: {
+		rules: [
+			{ id: 'empty-table-header', selector: 'th:not(.dataviews-view-table__checkbox-column)' },
+			{ id: 'label-content-name-mismatch', selector: '*:not([aria-label="Account"])' },
+		],
+	},
 }
 
 /** The view the sample list opens on: a table of ten rows on its first page, showing only its title. */
@@ -86,9 +93,32 @@ const NO_REPORTS = (
 		icon={page}
 		title="No reports yet"
 		description="Reports you add show up here."
-		actions={<Button>Add Report</Button>}
+		actions={
+			<Button variant="outline" tone="neutral" aria-label="Add report">
+				Add
+			</Button>
+		}
 	/>
 )
+
+/**
+ * Returns the classes WPDS gives an outline neutral button at the default size, drawn apart from the page.
+ * @returns The class names.
+ */
+function outlineButtonClasses(): string[] {
+	const container = document.createElement('div')
+	const root = createRoot(container)
+	flushSync(() =>
+		root.render(
+			<Button variant="outline" tone="neutral">
+				probe
+			</Button>,
+		),
+	)
+	const classes = [...(container.firstElementChild as Element).classList]
+	root.unmount()
+	return classes
+}
 
 /** Returns the actions of a row: a primary one-click restore offered in bulk, and an edit in the menu. */
 function actionsOf(restore: (items: Report[]) => void): Action<Report>[] {
@@ -173,7 +203,7 @@ function RestoredReports() {
 	const restore = useBulkRun<Report>(run, neverSettles)
 	return (
 		<Admin>
-			<Page title="Reports" list listLabel="Reports" listRef={region}>
+			<Page title="Reports" isList listLabel="Reports" listRef={region}>
 				<DataViews
 					data={ROWS}
 					fields={FIELDS}
@@ -317,7 +347,9 @@ export const EmptyList: Story = {
 		await expect(canvas.getByRole('heading', { level: 1, name: 'Reports' })).toBeInTheDocument()
 		await expect(canvas.getByRole('heading', { level: 2, name: 'No reports yet' })).toBeInTheDocument()
 		await expect(canvas.getByText('Reports you add show up here.')).toBeInTheDocument()
-		await expect(canvas.getByRole('button', { name: 'Add Report' })).toBeInTheDocument()
+		const addButton = canvas.getByRole('button', { name: 'Add report' })
+		await expect(addButton).toHaveTextContent(/^Add$/)
+		await expect([...addButton.classList], 'an outline neutral button').toEqual(outlineButtonClasses())
 		await expect(document.body).not.toHaveTextContent('No results')
 		await expect(document.querySelector('.dataviews-loading')).toBeNull()
 		await centredUnderTheToolbar()

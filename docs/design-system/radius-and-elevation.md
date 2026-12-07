@@ -22,7 +22,7 @@ presets.
 | Token | Meant for | What godmin rounds with it |
 | --- | --- | --- |
 | `--wpds-border-radius-xl` (12px) | Page and app shell surfaces | The canvas, the panel that shows the active screen |
-| `--wpds-border-radius-lg` (8px) | Cards, dialogs, notices and other larger containers | A `LogList`, the box of items shown one under the other, and the open part of a row that opens under a table row, `godmin-table__detail-body` |
+| `--wpds-border-radius-lg` (8px) | Cards, dialogs, notices and other larger containers | [The title box](./admin-bar.md#the-title-box) in the middle of the bar, a `LogList`, the box of items shown one under the other, and the open part of a row that opens under a table row, `godmin-table__detail-body` |
 | `--wpds-border-radius-md` (4px) | Menus, popovers and other small overlays | A toast, which keeps its corners at every preset, as [toasts](./toasts.md#colors-corners-and-shadow) shows |
 | `--wpds-border-radius-sm` (2px) | Buttons, inputs and compact controls | A sidebar row, the Back button of a sidebar screen, the focus ring of a page tab, and the focus ring of a toast action, which keeps its corners at every preset |
 | `--wpds-border-radius-xs` (1px) | Elements nested inside controls | Nothing of godmin's own |
@@ -48,9 +48,15 @@ preset.
 | The DataViews media box around an avatar | A circle, `50%` |
 | A `MenuCount` | Half its height. That makes the count a pill, a box with fully round ends |
 | The navigation drawer | Square, `0` |
+| Menu and the places, below `EDGE_BREAKPOINT` | Square, `0` |
 
 The drawer is the panel that holds the sidebar on a small screen.
-DataViews is the WordPress list component.
+DataViews is the WordPress list component. Menu is the button at the
+start of the bar, and the places are the buttons at its end. On a
+phone each one fills a slot of the bar with no room around it.
+[On a phone](./admin-bar.md#on-a-phone) gives the slots. From
+`EDGE_BREAKPOINT` up they keep the corners `@wordpress/ui` gives a
+button.
 
 ## The corner radius setting
 
@@ -77,8 +83,8 @@ Without the prop the preset is `subtle`.
 the whole document. So the preset also reaches the dialogs, menus and
 popovers that the design system draws outside the `AdminRoot`
 element. The theme providers of `Frame.Root` and `Frame.Canvas` set
-only colors, so the sidebar and the canvas take the preset from
-`AdminRoot`.
+only colors, so the bar, the sidebar and the canvas take the preset
+from `AdminRoot`.
 
 The band of notices at the top of a bleed canvas always takes `none`.
 Its notices run edge to edge as square strips. On a padded canvas the
@@ -99,17 +105,16 @@ gives them.
 
 WordPress names four levels of elevation: extra small, small, medium
 and large. The higher the level, the more a surface asks for
-attention. A dialog sits at the top. godmin draws three shadows that
+attention. A dialog sits at the top. godmin draws two shadows that
 show depth:
 
 | Surface | Shadow |
 | --- | --- |
-| The canvas | `0 1px 2px rgb(0 0 0 / 0.08)`. None below `EDGE_BREAKPOINT` |
 | A toast | The WordPress small elevation, the one the snackbar uses. [Colors, corners and shadow](./toasts.md#colors-corners-and-shadow) writes out its four layers |
 | The navigation drawer | `2px 0 8px rgba(0, 0, 0, 0.2)`, the shadow of the phone sidebar in WordPress's new admin. In a right-to-left language it turns to `-2px 0 8px rgba(0, 0, 0, 0.2)`, so it falls on the inner edge of the drawer, which opens at the right as [the drawer](./frame.md#the-drawer) says |
 
-A bleed canvas keeps the canvas shadow. The sidebar has no shadow.
-Dialogs, menus and popovers keep the shadow their design system
+The canvas, the bar and the sidebar draw no shadow, as in the new
+WordPress admin. Dialogs, menus and popovers keep the shadow their design system
 package draws, because godmin sets none for them.
 
 One more shadow draws a line, not depth. A focused toast with no

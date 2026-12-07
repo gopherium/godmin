@@ -16,11 +16,18 @@ every value of how it looks.
   reader writes, such as a description, goes here too.
 - The details are the record's own short fields and facts, such as
   its customer, its dates and its status.
-- One header runs across both columns, on one surface. No line, box
-  or shadow marks the details. The space between the columns sets
-  them apart.
+- From 782px in a frame with a bar, the title, the trail and Save sit
+  in the bar's title box, and the page starts with its subtitle.
+  Below that, or in a frame with no bar, one header runs across both
+  columns, on one surface. No line, box or shadow marks the details.
+  The space between the columns sets them apart.
 
 ## The page header
+
+The page draws this header below 782px, and at every width in a
+frame with no bar. From 782px in a frame with a bar the title, the
+trail and the actions sit in
+[the title box](./admin-bar.md#the-title-box) instead.
 
 - The title row is at least `--wpds-dimension-size-md` (32px) tall,
   even with no actions, so the title sits in the same place on every
@@ -32,9 +39,11 @@ every value of how it looks.
 - The subtitle is `body-md` in
   `--wpds-color-foreground-content-neutral-weak`, with
   `--wpds-dimension-padding-xs` (4px) under it.
-- Breadcrumbs sit before the title, on its line. Each link is
-  `body-lg`. A slash in `--wpds-color-stroke-surface-neutral` follows
-  it, `--wpds-dimension-gap-sm` (8px) from the text on each side.
+- Breadcrumbs sit before the title, on its line. The title is the
+  trail's last item and the `h1`. Each link is `body-lg`. A slash in
+  `--wpds-color-stroke-surface-neutral` follows it,
+  `--wpds-dimension-gap-sm` (8px) from the text on each side. In the
+  box the slash takes the weak text color instead.
 - Beside breadcrumbs the title stays on one line and ends in an
   ellipsis when it does not fit. The links and the actions keep their
   width.
@@ -45,8 +54,9 @@ every value of how it looks.
 - A breadcrumb link breaks a long word, with `overflow-wrap: anywhere`,
   so a record number with no spaces stays inside the row.
 - Every page opened from a list takes breadcrumbs, a create page too.
-- Save comes last in the row. A menu with Delete, named "More
-  options", comes before it.
+- Save comes first among the actions, in the header and in the box.
+  A menu with Delete, named "More options", follows it. Its trigger is
+  a minimal, neutral, compact `IconButton` holding `moreHorizontal`.
 
 ## The two columns
 
@@ -64,7 +74,7 @@ every value of how it looks.
 - Each column keeps `--wpds-dimension-padding-xs` (4px) of room at
   each side, inside its box, since a box that scrolls clips what
   draws past its edge and a focus ring would lose its sides. On a
-  padded canvas its content still meets the edges of the page title.
+  padded canvas its content still meets the edges of the page's text.
 - Inside each column the parts sit `--wpds-dimension-gap-lg` (16px)
   apart.
 - Both columns break a long word, with `overflow-wrap: anywhere`, so
@@ -96,8 +106,10 @@ every value of how it looks.
   832px there, and their content sits 4px in from the title.
 - The page does not narrow steadily as the window does. At
   `EDGE_BREAKPOINT` the sidebar folds and the canvas drops its margin
-  together, so a 781px window leaves a 733px page where a 782px window
-  leaves 478px. Both show one column.
+  together, so a 781px window leaves a 733px page. A 782px window
+  leaves 486px in a frame with a bar, and 478px in one with no bar.
+  Both show one column. In a frame with a bar and the menu shown, the
+  columns sit side by side from a window about 1120px wide.
 - An `aside` that renders nothing takes no room, and the main work
   fills the page.
 - On a narrow page the details come after everything in the main
@@ -106,10 +118,11 @@ every value of how it looks.
 
 ## What scrolls
 
-- The page header stays. While the columns sit side by side each one
-  scrolls on its own under it, with `overflow: hidden auto`, so the
-  details stay beside the row a reader is on.
-- A column stops at the room under the header. A short column stops
+- The page header stays. From 782px in a frame with a bar the title
+  stays in the bar instead. While the columns sit side by side each
+  one scrolls on its own under it, with `overflow: hidden auto`, so
+  the details stay beside the row a reader is on.
+- A column stops at the room left in the page. A short column stops
   at its own end and shows no scrollbar.
 - Once the details move under the main work, both scroll together as
   one box, and neither scrolls alone, so a phone reader meets one
@@ -117,6 +130,8 @@ every value of how it looks.
 - A line `--wpds-border-width-xs` (1px) wide in
   `--wpds-color-stroke-surface-neutral-weak` runs under the header to
   the canvas edges. Under page tabs their own line takes its place.
+  From 782px in a frame with a bar, a page that opens with its columns
+  draws no line above them, since no header sits there.
 - While the columns sit side by side each one keeps
   `--wpds-dimension-padding-lg` (16px) above its content, inside the
   part that scrolls, so a row scrolls away at the line. Once the
@@ -158,10 +173,14 @@ every value of how it looks.
 
 ## Saving
 
-- On a page with an `aside`, one Save button in the page header
-  serves the record's fields in both columns. It is compact and reads
-  "Save". A page with no `aside` keeps its Save at the end of the
-  form, since its title scrolls away.
+- On a page with an `aside`, one Save button in the actions serves
+  the record's fields in both columns. It is solid and compact and
+  reads "Save". It sits in the page header, or in the title box from
+  782px in a frame with a bar.
+- From 782px that Save sits outside the page, so it names its form
+  by the form's `id` with `form`, as in `form="invoice-form"`.
+- A page with no `aside` keeps its Save at the end of the form,
+  beside the fields it serves.
 - It stays off until something changes and while the record saves,
   and a keyboard can still reach it. Say both, as in
   `disabled={!changed || saving}`, since `loading` alone turns it off
@@ -186,10 +205,11 @@ every value of how it looks.
 
 ## While a record loads
 
-- While nothing of the record is known, the page shows its header and
+- While nothing of the record is known, the page shows its title and
   one `LoadingScreen`, with no `aside`.
   [A screen](./loading.md#a-screen) gives how it looks. Breadcrumbs
-  stay, and the title names the kind of record.
+  stay, and the title names the kind of record. From 782px in a frame
+  with a bar the box reads that kind, such as "Contacts / Contact".
 - Make that `LoadingScreen` the `Page`'s own child, not one inside a
   wrapper. Only then does the page hold its title while the record
   loads, so a screen reader hears the record's name once it loads, or
@@ -209,5 +229,5 @@ every value of how it looks.
   [landmarks and names](./accessibility.md#landmarks-and-names)
   lists.
 - `PageBreadcrumbs` is a navigation region named by its `label`. The
-  slash is hidden.
+  title is its last item and the `h1`. The slash is hidden.
 - The main work comes first in the reading order at every width.

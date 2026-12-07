@@ -150,6 +150,10 @@ msgid "AM"
 msgstr "AM"
 
 #, fuzzy
+msgid "Account"
+msgstr "Cuenta"
+
+#, fuzzy
 msgid "Actions"
 msgstr "Acciones"
 
@@ -215,6 +219,11 @@ msgstr "Antes (incl.)"
 #, fuzzy
 msgid "Between (inc)"
 msgstr "Entre (incl.)"
+
+#, fuzzy
+msgctxt "aria label"
+msgid "Breadcrumbs"
+msgstr "Migas de pan"
 
 #, fuzzy
 msgid "Cancel"
@@ -491,6 +500,10 @@ msgid "Navigation bar"
 msgstr "Barra de navegación"
 
 #, fuzzy
+msgid "New"
+msgstr "Nuevo"
+
+#, fuzzy
 msgid "Next month"
 msgstr "Mes siguiente"
 
@@ -729,6 +742,10 @@ msgstr "Mié"
 #, fuzzy
 msgid "Wednesday"
 msgstr "miércoles"
+
+#, fuzzy
+msgid "You’re all caught up."
+msgstr "Estás al día."
 
 #, fuzzy
 msgid "am"

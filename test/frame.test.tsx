@@ -215,6 +215,11 @@ test('takes no brand, since the identity block names the app', () => {
 	expectTypeOf<FrameSidebarProps>().not.toHaveProperty('brand')
 })
 
+test('takes no footer and no footer note, since the account sits at the end of the bar', () => {
+	expectTypeOf<FrameSidebarProps>().not.toHaveProperty('footer')
+	expectTypeOf<FrameSidebarProps>().not.toHaveProperty('footerNote')
+})
+
 /**
  * Renders a frame named as given, its sidebar holding a menu, on a narrow viewport when asked.
  * @param appName - The name of the app, none when absent.
@@ -309,7 +314,7 @@ test('paints the canvas from the default WordPress palette when no colour is giv
 	renderFrame()
 	const canvas = screen.getByRole('main')
 
-	expect(tokenAround(canvas, '--wpds-color-background-surface-neutral-strong')).toBe('#fff')
+	expect(tokenAround(canvas, '--wpds-color-background-surface-neutral')).toBe('#fcfcfc')
 	expect(tokenAround(canvas, '--wpds-color-stroke-surface-neutral-weak')).toBe('#f0f0f0')
 	expect(tokenAround(canvas, '--wpds-color-stroke-interactive-neutral-strong')).toBe('#6e6e6e')
 	expect(tokenAround(canvas, '--wpds-color-stroke-interactive-neutral')).toBe('#8d8d8d')
@@ -482,58 +487,31 @@ test('keeps the notices of a padded canvas on the corners of the frame', () => {
 })
 
 /**
- * Renders a frame whose sidebar holds a menu, and a footer and a note when given.
- * @param props - The footer and the note of the sidebar.
+ * Renders a frame whose sidebar holds a menu.
  * @returns The testing library render result.
  */
-function renderFooter(props: { footer?: ReactNode; footerNote?: ReactNode }) {
+function renderSidebarFrame() {
 	return renderAdmin(
 		<Frame.Root>
-			<Frame.Sidebar menuLabel="Open navigation" footer={props.footer} footerNote={props.footerNote}>
+			<Frame.Sidebar menuLabel="Open navigation">
 				<nav aria-label="Sections" />
 			</Frame.Sidebar>
 		</Frame.Root>,
 	)
 }
 
-test('draws the identity block, the content and then the footer, the panel the app gives then the note', () => {
-	renderFooter({ footer: <button type="button">Maria Perez</button>, footerNote: 'v1.2.3' })
+test('draws the identity block and then the content, with no footer under them', () => {
+	renderSidebarFrame()
 
 	const sidebar = document.querySelector('.godmin-layout__sidebar') as Element
-	const [identity, content, footer] = [...sidebar.children]
-	expect(sidebar.children.length).toBe(3)
-	expect(identity.className).toBe('godmin-sidebar__identity')
-	expect(content.className).toBe('godmin-sidebar__content')
-	expect(content.firstElementChild).toBe(screen.getByRole('navigation', { name: 'Sections' }))
-	expect(footer.className).toBe('godmin-sidebar__footer')
-	expect(footer.firstElementChild).toBe(screen.getByRole('button', { name: 'Maria Perez' }))
-	expect(footer.lastElementChild?.className).toBe('godmin-sidebar__footer-note')
-	expect(footer.lastElementChild?.textContent).toBe('v1.2.3')
+	expect([...sidebar.children].map((part) => part.className)).toEqual([
+		'godmin-sidebar__identity',
+		'godmin-sidebar__content',
+	])
+	expect(sidebar.lastElementChild?.firstElementChild).toBe(screen.getByRole('navigation', { name: 'Sections' }))
 })
 
-test('draws the note alone when the app gives no footer panel', () => {
-	renderFooter({ footerNote: 'v1.2.3' })
-
-	const footer = document.querySelector('.godmin-sidebar__footer') as Element
-	expect([...footer.children].map((part) => part.className)).toEqual(['godmin-sidebar__footer-note'])
-})
-
-test('draws the footer panel alone when the app gives no note', () => {
-	renderFooter({ footer: <button type="button">Maria Perez</button> })
-
-	const footer = document.querySelector('.godmin-sidebar__footer') as Element
-	expect(footer.children.length).toBe(1)
-	expect(document.querySelector('.godmin-sidebar__footer-note')).toBeNull()
-})
-
-test('draws no footer when the app gives neither a panel nor a note', () => {
-	renderFooter({})
-
-	expect(document.querySelector('.godmin-sidebar__content')).not.toBeNull()
-	expect(document.querySelector('.godmin-sidebar__footer')).toBeNull()
-})
-
-test('wraps the whole column, menu and footer, in one nav named Admin, as the new admin does', async () => {
+test('wraps the whole column, identity block and menu, in one nav named Admin, as the new admin does', async () => {
 	await renderSidebarApp('/posts')
 
 	const column = screen.getByRole('navigation', { name: 'Admin' })
@@ -542,8 +520,6 @@ test('wraps the whole column, menu and footer, in one nav named Admin, as the ne
 	expect(column.hasAttribute('tabindex')).toBe(false)
 	expect(column.hasAttribute('role')).toBe(false)
 	expect(column.contains(screenWrapper())).toBe(true)
-	expect(within(column).getByRole('button', { name: 'Maria Perez' })).not.toBeNull()
-	expect(within(column).getByText('v1.2.3').className).toBe('godmin-sidebar__footer-note')
 	expect(screen.queryByRole('region', { name: 'Navigation' })).toBeNull()
 })
 
@@ -573,31 +549,20 @@ test('keeps the identity block over the menu, outside the screen that slides, an
 	expect(block.closest('.godmin-navigation__screen-wrapper')).toBeNull()
 })
 
-test('keeps the footer in the column nav, outside the screen that slides, and never redraws it', async () => {
-	await renderSidebarApp('/posts')
-	const panel = screen.getByRole('button', { name: 'Maria Perez' })
-
-	await clickLink('Chats')
-
-	expect(screen.getByRole('button', { name: 'Maria Perez' })).toBe(panel)
-	expect(panel.closest('nav')).toBe(screen.getByRole('navigation', { name: 'Admin' }))
-	expect(panel.closest('.godmin-navigation__screen-wrapper')).toBeNull()
-	expect(panel.closest('.godmin-layout__sidebar > .godmin-sidebar__footer')).not.toBeNull()
-})
-
-test('draws the same content and footer in the drawer on a narrow viewport', async () => {
+test('draws the same identity block and content in the drawer on a narrow viewport, with no footer', async () => {
 	setViewport({ matches: true })
-	renderFooter({ footer: <button type="button">Maria Perez</button>, footerNote: 'v1.2.3' })
+	renderSidebarFrame()
 
 	fireEvent.click(screen.getByRole('button', { name: 'Open navigation' }))
 
 	const drawer = await screen.findByRole('dialog')
 	const content = drawer.querySelector(':scope > .godmin-sidebar__content') as HTMLElement
-	const footer = drawer.querySelector(':scope > .godmin-sidebar__footer') as HTMLElement
+	expect([...drawer.children].slice(-3)).toEqual([
+		drawer.querySelector(':scope > .godmin-sidebar__identity'),
+		content,
+		closeButton(),
+	])
 	expect(content.firstElementChild).toBe(within(drawer).getByRole('navigation', { name: 'Sections' }))
-	expect(content.nextElementSibling).toBe(footer)
-	expect(within(footer).getByRole('button', { name: 'Maria Perez' })).not.toBeNull()
-	expect(within(footer).getByText('v1.2.3').className).toBe('godmin-sidebar__footer-note')
 })
 
 /**
@@ -617,7 +582,7 @@ test('draws no landmark in the drawer, so on a narrow viewport the dialog alone 
 	await openDrawerAt('/posts')
 
 	const drawer = screen.getByRole('dialog', { name: 'Admin' })
-	expect(within(drawer).getByRole('button', { name: 'Maria Perez' })).not.toBeNull()
+	expect(within(drawer).getByRole('link', { name: 'Posts' })).not.toBeNull()
 	expect(within(drawer).queryByRole('region')).toBeNull()
 	expect(within(drawer).queryByRole('navigation')).toBeNull()
 	expect(document.querySelector('.godmin-layout__sidebar')).toBeNull()
@@ -797,12 +762,12 @@ test.each([
 test('ends the drawer with a close button out of sight and out of the tab order, as the backdrop is', async () => {
 	await openDrawerAt('/posts')
 
-	const close = closeButton()
-	expect(close.previousElementSibling?.className).toBe('godmin-sidebar__footer')
-	expect(close.nextElementSibling).toBeNull()
-	expect(close.getAttribute('tabindex')).toBe('-1')
-	expect(close.hasAttribute('data-visually-hidden')).toBe(true)
-	expect(document.activeElement).not.toBe(close)
+	const button = closeButton()
+	expect(button.previousElementSibling?.className).toBe('godmin-sidebar__content')
+	expect(button.nextElementSibling).toBeNull()
+	expect(button.getAttribute('tabindex')).toBe('-1')
+	expect(button.hasAttribute('data-visually-hidden')).toBe(true)
+	expect(document.activeElement).not.toBe(button)
 })
 
 test('names the close button in the reader language from the words godmin ships', async () => {

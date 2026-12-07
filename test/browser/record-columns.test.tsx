@@ -22,13 +22,13 @@ const { LongRecord, Record } = composeStories(records)
 const { WideTable } = composeStories(lists)
 
 /** A write time limit in milliseconds no test here runs into. */
-const PATIENT_LIMIT = 60_000
+const LONG_WRITE_TIMEOUT = 60_000
 
 /** One window width, the page width the frame leaves there, and whether the columns sit side by side. */
 interface Fit {
 	width: number
-	room: number
-	beside: boolean
+	pageWidth: number
+	isSideBySide: boolean
 }
 
 /** The room between the two columns. */
@@ -38,25 +38,25 @@ const GAP = 24
 const DETAILS = 400
 
 /** The page width the frame leaves at the window the tests open on. */
-const ROOM = 976
+const PAGE_WIDTH = 984
 
 /** The page width the frame leaves on a phone. */
-const PHONE_ROOM = 358
+const PHONE_PAGE_WIDTH = 358
 
 /** The page width the columns fold at, and the window that gives it. */
 const FOLD = 824
-const FOLD_WINDOW = 1128
+const FOLD_WINDOW = 1120
 
 /** The page width the columns fold at on a bleed canvas, and the window that gives it. */
 const BLEED_FOLD = 832
-const BLEED_WINDOW = 1088
+const BLEED_WINDOW = 1080
 
 /** The room a classic scrollbar takes from a line. */
 const BAR = 15
 
 /** The room under the last line of a record and at each side of a column. */
 const FOOT = 16
-const RING_ROOM = 4
+const FOCUS_RING_INSET = 4
 
 /** How far a test scrolls a record. */
 const SHIFT = 160
@@ -76,12 +76,18 @@ const LONG_TITLE = 'Invoice for the sample customer '.repeat(12)
 /** The height of the title row. */
 const TITLE_ROW = 32
 
+/** The height of a line of the trail in the box of the bar. */
+const BOX_LINE_HEIGHT = 20
+
 /** The least room a title keeps beside its breadcrumbs. */
 const TITLE_FLOOR = 120
 
 /** The colours WordPress paints a breadcrumb link and its slash with. */
 const LINK_COLOUR = '--wpds-color-foreground-interactive-neutral'
 const SLASH_COLOUR = '--wpds-color-stroke-surface-neutral'
+
+/** The colour the new admin paints the slash in the box of the bar with. */
+const BOX_SLASH_COLOUR = '--wpds-color-foreground-content-neutral-weak'
 
 /** The headings of a table wider than a column. */
 const WIDE_COLUMNS = ['Reference', 'Description', 'Customer', 'Quantity', 'Delivered', 'Warehouse', 'Carrier']
@@ -115,16 +121,16 @@ const HEAD = '.godmin-page__head'
 
 /** Where the columns sit at each window width, from the widest. */
 const FITS: Fit[] = [
-	{ width: 1920, room: 1616, beside: true },
-	{ width: 1280, room: 976, beside: true },
-	{ width: 1128, room: 824, beside: true },
-	{ width: 1127, room: 823, beside: false },
-	{ width: 1024, room: 720, beside: false },
-	{ width: 1023, room: 719, beside: false },
-	{ width: 783, room: 479, beside: false },
-	{ width: 782, room: 478, beside: false },
-	{ width: 781, room: 733, beside: false },
-	{ width: 390, room: 358, beside: false },
+	{ width: 1920, pageWidth: 1624, isSideBySide: true },
+	{ width: 1280, pageWidth: 984, isSideBySide: true },
+	{ width: 1120, pageWidth: 824, isSideBySide: true },
+	{ width: 1119, pageWidth: 823, isSideBySide: false },
+	{ width: 1024, pageWidth: 728, isSideBySide: false },
+	{ width: 1023, pageWidth: 727, isSideBySide: false },
+	{ width: 783, pageWidth: 487, isSideBySide: false },
+	{ width: 782, pageWidth: 486, isSideBySide: false },
+	{ width: 781, pageWidth: 733, isSideBySide: false },
+	{ width: 390, pageWidth: 358, isSideBySide: false },
 ]
 
 /** Checks two positions meet within half a pixel. */
@@ -149,7 +155,7 @@ function stackedInOneBox() {
 /** Returns a record with the given details and main work inside a real admin root. */
 function recordOf(aside: ReactNode, children: ReactNode) {
 	return (
-		<AdminRoot writeTimeout={PATIENT_LIMIT}>
+		<AdminRoot writeTimeout={LONG_WRITE_TIMEOUT}>
 			<RecordPage aside={aside}>{children}</RecordPage>
 		</AdminRoot>
 	)
@@ -225,7 +231,7 @@ function SectionList() {
 /** Renders a record with the given breadcrumb links and actions. */
 function HeaderRecord({ links, actions }: { links: string[]; actions: string[] }) {
 	return (
-		<AdminRoot writeTimeout={PATIENT_LIMIT}>
+		<AdminRoot writeTimeout={LONG_WRITE_TIMEOUT}>
 			<Admin>
 				<Page
 					title="Invoice 1042"
@@ -273,23 +279,37 @@ function tokenStyle(property: 'color' | 'fontWeight', token: string): string {
 	return value
 }
 
+/**
+ * Returns the colour a token gives a text inside the frame, where the bar is drawn.
+ * @param token - The token.
+ * @returns The computed colour.
+ */
+function tokenColourInFrame(token: string): string {
+	const probe = document.createElement('span')
+	probe.style.color = `var(${token})`
+	find('.godmin-layout').append(probe)
+	const value = getComputedStyle(probe).color
+	probe.remove()
+	return value
+}
+
 /** Waits for the frame to settle on a page width. */
-async function settled(room: number) {
-	await expect.poll(() => columnsOf().page.width).toBe(room)
+async function waitForPageWidth(pageWidth: number) {
+	await expect.poll(() => columnsOf().page.width).toBe(pageWidth)
 }
 
 /** Waits for a page width and checks where the columns sit on it. */
-async function holds({ room, beside }: Fit) {
-	await settled(room)
+async function expectColumnsFit({ pageWidth, isSideBySide }: Fit) {
+	await waitForPageWidth(pageWidth)
 	const { main, details } = columnsOf()
-	near(details.width, beside ? DETAILS : room, 'the details')
-	near(main.width, beside ? room - DETAILS - GAP : room, 'the work')
+	near(details.width, isSideBySide ? DETAILS : pageWidth, 'the details')
+	near(main.width, isSideBySide ? pageWidth - DETAILS - GAP : pageWidth, 'the work')
 }
 
 test.each(FITS)('sets the columns at $width', async (fit) => {
 	await page.viewport(fit.width, 800)
 	render(<Record />)
-	await holds(fit)
+	await expectColumnsFit(fit)
 })
 
 test('keeps the same columns after a resize down and up', async () => {
@@ -297,14 +317,14 @@ test('keeps the same columns after a resize down and up', async () => {
 
 	for (const fit of [...FITS, ...FITS.toReversed()]) {
 		await page.viewport(fit.width, 800)
-		await holds(fit)
+		await expectColumnsFit(fit)
 	}
 })
 
 test('leaves where the columns sit to the page width alone, whatever takes room from the line', async () => {
 	await page.viewport(FOLD_WINDOW, 800)
 	render(<LongRecord />)
-	await settled(FOLD)
+	await waitForPageWidth(FOLD)
 	find(ASIDE).style.marginInlineStart = `${BAR}px`
 	const { main, details } = columnsOf()
 
@@ -315,32 +335,32 @@ test('leaves where the columns sit to the page width alone, whatever takes room 
 test('folds at its own width on a bleed canvas, with the content inside the title', async () => {
 	await page.viewport(BLEED_WINDOW, 800)
 	render(
-		<AdminRoot writeTimeout={PATIENT_LIMIT}>
+		<AdminRoot writeTimeout={LONG_WRITE_TIMEOUT}>
 			<RecordPage canvas="bleed" aside={<div>Invoice details</div>}>
 				<div>Lines</div>
 			</RecordPage>
 		</AdminRoot>,
 	)
-	await settled(BLEED_FOLD)
-	const { page: room, main, details } = columnsOf()
+	await waitForPageWidth(BLEED_FOLD)
+	const { page: pageBox, main, details } = columnsOf()
 
 	near(details.width, DETAILS, 'the details')
-	near(main.left, room.left + RING_ROOM, 'the work starts inside the title')
-	near(details.right, room.right - RING_ROOM, 'the details end inside the title')
+	near(main.left, pageBox.left + FOCUS_RING_INSET, 'the work starts inside the title')
+	near(details.right, pageBox.right - FOCUS_RING_INSET, 'the details end inside the title')
 	near(main.top, details.top, 'both start on one line')
 
 	await page.viewport(BLEED_WINDOW - 1, 800)
-	await settled(BLEED_FOLD - 1)
+	await waitForPageWidth(BLEED_FOLD - 1)
 	stackedInOneBox()
 })
 
 test('holds the columns with a long word in each', async () => {
 	renderRecord(<div>{LONG_WORD}</div>, <div>{LONG_WORD}</div>)
-	await settled(ROOM)
+	await waitForPageWidth(PAGE_WIDTH)
 	const { main, details } = columnsOf()
 
 	near(details.width, DETAILS, 'the details')
-	near(main.width, ROOM - DETAILS - GAP, 'the work')
+	near(main.width, PAGE_WIDTH - DETAILS - GAP, 'the work')
 	for (const column of ['.godmin-page__main', '.godmin-page__aside']) {
 		expect(find(column).scrollWidth, column).toBeLessThanOrEqual(find(column).clientWidth)
 	}
@@ -348,32 +368,35 @@ test('holds the columns with a long word in each', async () => {
 
 test('holds the columns around a wide table', async () => {
 	render(<WideTable aside={<div>Report details</div>} />)
-	await settled(ROOM)
+	await waitForPageWidth(PAGE_WIDTH)
 	await expect.poll(() => find(SCROLLER).scrollWidth).toBeGreaterThan(find(SCROLLER).clientWidth)
 	const { main, details } = columnsOf()
 
 	near(details.width, DETAILS, 'the details')
-	near(main.width, ROOM - DETAILS - GAP, 'the work')
+	near(main.width, PAGE_WIDTH - DETAILS - GAP, 'the work')
 	near(main.top, details.top, 'both start on one line')
 })
 
 test.each([
-	{ width: 1280, room: ROOM },
-	{ width: 390, room: PHONE_ROOM },
-])('draws a wide table as a list inside a column at $width, nothing running past its box', async ({ width, room }) => {
-	await page.viewport(width, 800)
-	renderRecord(<div>Invoice details</div>, <WideCustomTable />)
-	await settled(room)
-	const box = find('.godmin-table-scroll')
+	{ width: 1280, pageWidth: PAGE_WIDTH },
+	{ width: 390, pageWidth: PHONE_PAGE_WIDTH },
+])(
+	'draws a wide table as a list inside a column at $width, nothing running past its box',
+	async ({ width, pageWidth }) => {
+		await page.viewport(width, 800)
+		renderRecord(<div>Invoice details</div>, <WideCustomTable />)
+		await waitForPageWidth(pageWidth)
+		const box = find('.godmin-table-scroll')
 
-	expect(box.clientWidth, 'the box is narrower than a table').toBeLessThan(640)
-	expect(box.scrollWidth, 'the list runs nothing past its box').toBeLessThanOrEqual(box.clientWidth)
-	expect(find(MAIN).scrollWidth, 'the column clips nothing').toBeLessThanOrEqual(find(MAIN).clientWidth)
-})
+		expect(box.clientWidth, 'the box is narrower than a table').toBeLessThan(640)
+		expect(box.scrollWidth, 'the list runs nothing past its box').toBeLessThanOrEqual(box.clientWidth)
+		expect(find(MAIN).scrollWidth, 'the column clips nothing').toBeLessThanOrEqual(find(MAIN).clientWidth)
+	},
+)
 
 test('keeps a list whole inside a column', async () => {
 	renderRecord(<div>Invoice details</div>, <SectionList />)
-	await settled(ROOM)
+	await waitForPageWidth(PAGE_WIDTH)
 	const { main } = columnsOf()
 	const row = boxOf('.dataviews-view-list__item')
 
@@ -387,13 +410,13 @@ test('sets the details at the end right to left, the split out to the canvas edg
 			<Record />
 		</div>,
 	)
-	await settled(ROOM)
-	const { main, details, page: room } = columnsOf()
+	await waitForPageWidth(PAGE_WIDTH)
+	const { main, details, page: pageBox } = columnsOf()
 	const canvas = boxOf(CANVAS)
 	const split = boxOf(SPLIT)
 
-	near(details.left, room.left, 'the details at the end')
-	near(main.right, room.right, 'the work at the start')
+	near(details.left, pageBox.left, 'the details at the end')
+	near(main.right, pageBox.right, 'the work at the start')
 	near(split.left, canvas.left, 'the split reaches the left edge')
 	near(split.right, canvas.right, 'the split reaches the right edge')
 })
@@ -401,7 +424,7 @@ test('sets the details at the end right to left, the split out to the canvas edg
 test('scrolls both columns as one box once stacked', async () => {
 	await page.viewport(390, 844)
 	render(<LongRecord />)
-	await settled(PHONE_ROOM)
+	await waitForPageWidth(PHONE_PAGE_WIDTH)
 	const split = find(SPLIT)
 	const title = boxOf('.godmin-page__header').top
 	const before = columnsOf()
@@ -416,7 +439,7 @@ test('scrolls both columns as one box once stacked', async () => {
 
 test('lifts the column limit a fraction under the fold', async () => {
 	render(<LongRecord />)
-	await settled(ROOM)
+	await waitForPageWidth(PAGE_WIDTH)
 	find('.godmin-page').style.inlineSize = '823.9px'
 	await expect.poll(() => columnsOf().page.width).toBeLessThan(824)
 
@@ -425,7 +448,7 @@ test('lifts the column limit a fraction under the fold', async () => {
 
 test('keeps what a column holds at its own height', async () => {
 	renderRecord(<TallPart />, <TallPart />)
-	await settled(ROOM)
+	await waitForPageWidth(PAGE_WIDTH)
 
 	for (const column of [MAIN, ASIDE]) {
 		near(boxOf(`${column} > .tall-part`).height, TALL, column)
@@ -435,7 +458,7 @@ test('keeps what a column holds at its own height', async () => {
 
 test('leaves the short column at its own height, with no scroll', async () => {
 	render(<LongRecord />)
-	await settled(ROOM)
+	await waitForPageWidth(PAGE_WIDTH)
 
 	expect(overflowOf(ASIDE)).toBeLessThanOrEqual(0)
 	expect(boxOf(ASIDE).height).toBeLessThan(boxOf(MAIN).height)
@@ -443,7 +466,7 @@ test('leaves the short column at its own height, with no scroll', async () => {
 
 test('reaches the last line with its gutter below, beside and stacked', async () => {
 	render(<LongRecord />)
-	await settled(ROOM)
+	await waitForPageWidth(PAGE_WIDTH)
 	const work = find(MAIN)
 	const split = find(SPLIT)
 
@@ -451,31 +474,31 @@ test('reaches the last line with its gutter below, beside and stacked', async ()
 	near(columnsOf().main.bottom + FOOT, boxOf(MAIN).bottom, 'the gutter under the work')
 	near(boxOf(MAIN).bottom, boxOf(CANVAS).bottom, 'the work reaches the canvas foot')
 	await page.viewport(390, 844)
-	await settled(PHONE_ROOM)
+	await waitForPageWidth(PHONE_PAGE_WIDTH)
 	split.scrollTop = split.scrollHeight
 	near(columnsOf().details.bottom + FOOT, boxOf(SPLIT).bottom, 'the gutter under the details')
 	near(boxOf(SPLIT).bottom, boxOf(CANVAS).bottom, 'the split reaches the canvas foot')
 })
 
 test.each([
-	{ width: 1280, room: ROOM },
-	{ width: 390, room: PHONE_ROOM },
-])('leaves the canvas still and a focus ring its room at $width', async ({ width, room }) => {
+	{ width: 1280, pageWidth: PAGE_WIDTH },
+	{ width: 390, pageWidth: PHONE_PAGE_WIDTH },
+])('leaves the canvas still and a focus ring its room at $width', async ({ width, pageWidth }) => {
 	await page.viewport(width, 800)
 	render(<LongRecord />)
-	await settled(room)
+	await waitForPageWidth(pageWidth)
 	const canvas = find(CANVAS)
 	const column = boxOf(ASIDE)
 	const form = boxOf(`${ASIDE} form`)
 
 	expect(canvas.scrollHeight, 'the canvas has nothing to scroll').toBe(canvas.clientHeight)
-	near(form.left - column.left, RING_ROOM, 'room before the field')
-	near(column.right - form.right, RING_ROOM, 'room after the field')
+	near(form.left - column.left, FOCUS_RING_INSET, 'room before the field')
+	near(column.right - form.right, FOCUS_RING_INSET, 'room after the field')
 })
 
 test('brings a field into view when it takes the focus', async () => {
 	renderRecord(<ManyFields />, <div />)
-	await settled(ROOM)
+	await waitForPageWidth(PAGE_WIDTH)
 	const fields = find(ASIDE).querySelectorAll('input')
 	const last = fields[fields.length - 1]
 
@@ -486,7 +509,7 @@ test('brings a field into view when it takes the focus', async () => {
 
 test('scrolls the canvas on a page with no aside', async () => {
 	render(
-		<AdminRoot writeTimeout={PATIENT_LIMIT}>
+		<AdminRoot writeTimeout={LONG_WRITE_TIMEOUT}>
 			<Admin>
 				<Page title="Reports">
 					<div style={{ blockSize: TALL }} />
@@ -506,7 +529,7 @@ test('scrolls the canvas on a page with no aside', async () => {
 
 test('grows a record inside a wrapper and leaves the scroll to the canvas', () => {
 	render(
-		<AdminRoot writeTimeout={PATIENT_LIMIT}>
+		<AdminRoot writeTimeout={LONG_WRITE_TIMEOUT}>
 			<Admin>
 				<div>
 					<Page title="Invoice 1042" aside={<div>Details</div>}>
@@ -525,7 +548,7 @@ test('grows a record inside a wrapper and leaves the scroll to the canvas', () =
 
 test('grows a record outside any frame', () => {
 	render(
-		<AdminRoot writeTimeout={PATIENT_LIMIT}>
+		<AdminRoot writeTimeout={LONG_WRITE_TIMEOUT}>
 			<Page title="Invoice 1042" aside={<div>Details</div>}>
 				<div style={{ blockSize: TALL }} />
 			</Page>
@@ -538,7 +561,7 @@ test('grows a record outside any frame', () => {
 
 test('draws no second line under tabs', async () => {
 	render(
-		<AdminRoot writeTimeout={PATIENT_LIMIT}>
+		<AdminRoot writeTimeout={LONG_WRITE_TIMEOUT}>
 			<Admin>
 				<Page title="Invoice 1042" tabs={<div>Tabs</div>} aside={<div>Details</div>}>
 					<div>Lines</div>
@@ -551,31 +574,60 @@ test('draws no second line under tabs', async () => {
 	near(boxOf(SPLIT).top, boxOf('.godmin-page__tabs').bottom, 'the split starts at the tab line')
 })
 
-test.each([
-	{ width: 1280, room: ROOM },
-	{ width: 390, room: PHONE_ROOM },
-])('keeps a long title and Save on one line at $width', async ({ width, room }) => {
-	await page.viewport(width, 800)
+/**
+ * Checks the title of a row gives way while each link of its trail keeps its width.
+ * @param row - The element holding the trail.
+ */
+function expectTitleOverflowsAndLinksFit(row: Element) {
+	const title = row.querySelector('.godmin-page__title') as HTMLElement
+	const links = [...row.querySelectorAll<HTMLElement>('.godmin-page__breadcrumbs li:not(.godmin-page__current)')]
+
+	expect(title.scrollWidth, 'the title gives way').toBeGreaterThan(title.clientWidth)
+	expect(links.length).toBeGreaterThan(0)
+	for (const link of links) {
+		expect(link.scrollWidth, 'the links keep their width').toBeLessThanOrEqual(link.clientWidth)
+	}
+}
+
+test('keeps a long title and Save on one line in the box of the bar at 1280', async () => {
 	render(<Record title={LONG_TITLE} />)
-	await settled(room)
+	await waitForPageWidth(PAGE_WIDTH)
+	const box = find('.godmin-bar__box')
+
+	expect(boxOf('.godmin-bar__box .godmin-page__breadcrumbs ul').height, 'the trail stays one line').toBeLessThan(
+		2 * BOX_LINE_HEIGHT,
+	)
+	near(boxOf('.godmin-bar__box-end button').right, boxOf('.godmin-bar__box').right - 5, 'Save ends at the box end')
+	expectTitleOverflowsAndLinksFit(box)
+	expect(box.scrollWidth, 'nothing runs past the box').toBeLessThanOrEqual(box.clientWidth)
+})
+
+test('keeps a long title and Save on one line in the page header at 390', async () => {
+	await page.viewport(390, 800)
+	render(<Record title={LONG_TITLE} />)
+	await waitForPageWidth(PHONE_PAGE_WIDTH)
 	const head = find(HEAD)
-	const title = find('.godmin-page__heading > :last-child')
-	const trail = find('.godmin-page__breadcrumbs')
 
 	near(boxOf(HEAD).height, TITLE_ROW, 'the row stays one line')
 	near(boxOf(`${HEAD} button`).right, boxOf(HEAD).right, 'Save ends at the row end')
-	expect(title.scrollWidth, 'the title gives way').toBeGreaterThan(title.clientWidth)
-	expect(trail.scrollWidth, 'the links keep their width').toBeLessThanOrEqual(trail.clientWidth)
+	expectTitleOverflowsAndLinksFit(head)
 	expect(head.scrollWidth, 'nothing runs past the row').toBeLessThanOrEqual(head.clientWidth)
 })
 
-test.each([
-	{ width: 1280, room: ROOM },
-	{ width: 390, room: PHONE_ROOM },
-])('keeps a short title on the line of its breadcrumbs at $width', async ({ width, room }) => {
-	await page.viewport(width, 800)
+test('keeps a short title on the line of its breadcrumbs in the box at 1280', async () => {
 	render(<Record />)
-	await settled(room)
+	await waitForPageWidth(PAGE_WIDTH)
+
+	expect(boxOf('.godmin-bar__box .godmin-page__breadcrumbs ul').height, 'the trail stays one line').toBeLessThan(
+		2 * BOX_LINE_HEIGHT,
+	)
+	expect(document.querySelector('.godmin-layout__canvas .godmin-page__header')).toBeNull()
+})
+
+test('keeps a short title on the line of its breadcrumbs in the page header at 390', async () => {
+	await page.viewport(390, 800)
+	render(<Record />)
+	await waitForPageWidth(PHONE_PAGE_WIDTH)
 
 	near(boxOf(HEAD).height, TITLE_ROW, 'the row stays one line')
 })
@@ -583,16 +635,16 @@ test.each([
 test('keeps a long trail clear of Save and the title in view on a phone', async () => {
 	await page.viewport(390, 844)
 	render(<HeaderRecord links={['Customer accounts', 'Northern region invoices']} actions={['Save']} />)
-	await settled(PHONE_ROOM)
-	const save = boxOf(`${HEAD} button`)
-	const title = boxOf('.godmin-page__heading > :last-child')
+	await waitForPageWidth(PHONE_PAGE_WIDTH)
+	const saveBox = boxOf(`${HEAD} button`)
+	const title = boxOf('.godmin-page__title')
 
-	const first = boxOf('.godmin-page__breadcrumbs li:first-child')
-	const last = boxOf('.godmin-page__breadcrumbs li:last-child')
+	const firstLinkBox = boxOf('.godmin-page__breadcrumbs li:first-child')
+	const lastLinkBox = boxOf('.godmin-page__breadcrumbs li:nth-last-child(2)')
 
-	expect(last.top, 'the links wrap whole').toBeGreaterThan(first.top)
-	expect(last.right, 'the links stop before Save').toBeLessThanOrEqual(save.left)
-	expect(title.right, 'the title stops before Save').toBeLessThanOrEqual(save.left)
+	expect(lastLinkBox.top, 'the links wrap whole').toBeGreaterThan(firstLinkBox.top)
+	expect(lastLinkBox.right, 'the links stop before Save').toBeLessThanOrEqual(saveBox.left)
+	expect(title.right, 'the title stops before Save').toBeLessThanOrEqual(saveBox.left)
 	expect(title.width, 'the title stays in view').toBeGreaterThanOrEqual(TITLE_FLOOR)
 	expect(find(HEAD).scrollWidth, 'nothing runs past the row').toBeLessThanOrEqual(find(HEAD).clientWidth)
 })
@@ -600,7 +652,7 @@ test('keeps a long trail clear of Save and the title in view on a phone', async 
 test('breaks a long word in a breadcrumb before it reaches Save on a phone', async () => {
 	await page.viewport(390, 844)
 	render(<HeaderRecord links={[LONG_WORD]} actions={['Save']} />)
-	await settled(PHONE_ROOM)
+	await waitForPageWidth(PHONE_PAGE_WIDTH)
 
 	expect(boxOf('.godmin-page__breadcrumbs a').right).toBeLessThanOrEqual(boxOf(`${HEAD} button`).left)
 	expect(find(HEAD).scrollWidth, 'nothing runs past the row').toBeLessThanOrEqual(find(HEAD).clientWidth)
@@ -609,33 +661,45 @@ test('breaks a long word in a breadcrumb before it reaches Save on a phone', asy
 test('keeps the title in view and moves wide actions under it on a phone', async () => {
 	await page.viewport(390, 844)
 	render(<HeaderRecord links={['Invoices']} actions={['Send to customer', 'Save changes']} />)
-	await settled(PHONE_ROOM)
-	const title = boxOf('.godmin-page__heading > :last-child')
+	await waitForPageWidth(PHONE_PAGE_WIDTH)
+	const title = boxOf('.godmin-page__title')
 
 	expect(title.width, 'the title stays in view').toBeGreaterThanOrEqual(TITLE_FLOOR)
 	expect(boxOf(`${HEAD} button`).top, 'the actions sit under the title').toBeGreaterThanOrEqual(title.bottom)
 	expect(find(HEAD).scrollWidth, 'nothing runs past the row').toBeLessThanOrEqual(find(HEAD).clientWidth)
 })
 
-test('paints the breadcrumb link and the slash from the tokens', () => {
+test('paints the breadcrumb link and the slash in the page header from the tokens of the canvas at 390', async () => {
+	await page.viewport(390, 800)
 	render(<Record />)
+	await waitForPageWidth(PHONE_PAGE_WIDTH)
 
 	expect(getComputedStyle(find('.godmin-page__breadcrumbs a')).color).toBe(tokenStyle('color', LINK_COLOUR))
 	expect(getComputedStyle(find('.godmin-page__separator')).color).toBe(tokenStyle('color', SLASH_COLOUR))
 })
 
+test('paints the breadcrumb link and the slash in the box from the tokens of the bar at 1280', async () => {
+	render(<Record />)
+	await waitForPageWidth(PAGE_WIDTH)
+
+	expect(getComputedStyle(find('.godmin-bar__box a')).color).toBe(tokenColourInFrame(LINK_COLOUR))
+	expect(getComputedStyle(find('.godmin-bar__box .godmin-page__separator')).color).toBe(
+		tokenColourInFrame(BOX_SLASH_COLOUR),
+	)
+})
+
 test('gives the main work the page when the details render nothing', async () => {
 	renderRecord(<Nothing />, <div>Lines</div>)
-	await expect.poll(() => boxOf('.godmin-page__header').width).toBe(ROOM)
+	await expect.poll(() => boxOf('.godmin-page').width).toBe(PAGE_WIDTH)
 
-	near(boxOf(MAIN).width - 2 * RING_ROOM, ROOM, 'the work fills the page')
+	near(boxOf(MAIN).width - 2 * FOCUS_RING_INSET, PAGE_WIDTH, 'the work fills the page')
 	expect(getComputedStyle(find(ASIDE)).display, 'the details take no room').toBe('none')
 })
 
 test('keeps the column edges when the details arrive', async () => {
 	const lines = <div>Lines</div>
 	const { rerender } = render(recordOf(<LoadingScreen label="Loading the invoice details." />, lines))
-	await settled(ROOM)
+	await waitForPageWidth(PAGE_WIDTH)
 	const before = columnEdges()
 
 	rerender(recordOf(<div>Invoice details</div>, lines))
@@ -646,7 +710,7 @@ test('keeps the column edges when the details arrive', async () => {
 
 test('sets the facts as WordPress panel rows', async () => {
 	render(<Record />)
-	await settled(ROOM)
+	await waitForPageWidth(PAGE_WIDTH)
 	const rows = [...document.querySelectorAll('.dataforms-layouts-panel__field-trigger')]
 	const value = getComputedStyle(find('.dataforms-layouts-panel__field-control'))
 

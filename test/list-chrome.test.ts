@@ -204,6 +204,7 @@ const WORDPRESS_SIDEBAR_WORDS: Record<string, Record<string, string>> = {
 		Content: 'Contenido',
 		Design: 'Diseño',
 		Menu: 'Menú',
+		New: 'Nuevo',
 	},
 	'fr-FR': {
 		Back: 'Retour',
@@ -211,6 +212,7 @@ const WORDPRESS_SIDEBAR_WORDS: Record<string, Record<string, string>> = {
 		Content: 'Contenu',
 		Design: 'Conception',
 		Menu: 'Menu',
+		New: 'Nouveau',
 	},
 }
 
@@ -265,9 +267,13 @@ const SPANISH = shipped('es-ES', spanish)
 const CATALOGUES = [SPANISH, shipped('fr-FR', french)]
 const LIST_DATE_MESSAGES = SOURCE_MESSAGES.get('list-dates.ts') ?? []
 const NO_RESULTS_MESSAGES = SOURCE_MESSAGES.get('list-empty.tsx') ?? []
-const SIDEBAR_MESSAGES = ['frame.tsx', 'navigation.tsx', 'navigation-screen.tsx', 'navigation-list.tsx'].flatMap(
-	(path) => SOURCE_MESSAGES.get(path) ?? [],
-)
+const SIDEBAR_AND_BAR_MESSAGES = [
+	'frame.tsx',
+	'frame-bar.tsx',
+	'navigation.tsx',
+	'navigation-screen.tsx',
+	'navigation-list.tsx',
+].flatMap((path) => SOURCE_MESSAGES.get(path) ?? [])
 const FRAME_MESSAGES = ['screen-title.ts', 'route-not-found.tsx'].flatMap((path) => SOURCE_MESSAGES.get(path) ?? [])
 const TIME_OUT_MESSAGES = SOURCE_MESSAGES.get('dialog-open.tsx') ?? []
 const OWN_MESSAGES = [...SOURCE_MESSAGES.values()].flat()
@@ -577,9 +583,21 @@ test('ships the words a WordPress dialog, its buttons and its close icon speak, 
 	}
 })
 
-test('reads Admin, Back, Menu, the close panel words and the section names from the sidebar parts', () => {
-	expect(new Set(SIDEBAR_MESSAGES.map(keyOf))).toEqual(
-		new Set(['Admin', 'Back', 'Close navigation panel', 'Content', 'Design', 'Manage', 'Menu']),
+test('reads Admin, Back, Menu, the close panel words, the section names and the bar places from the frame', () => {
+	expect(new Set(SIDEBAR_AND_BAR_MESSAGES.map(keyOf))).toEqual(
+		new Set([
+			'Account',
+			'Admin',
+			'Back',
+			'Close navigation panel',
+			'Content',
+			'Design',
+			'Manage',
+			'Menu',
+			'New',
+			'Notifications',
+			'You’re all caught up.',
+		]),
 	)
 })
 

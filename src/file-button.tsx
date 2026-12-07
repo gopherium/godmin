@@ -10,14 +10,16 @@ export interface FileButtonProps {
 	/** Whether the reader may choose more than one file. */
 	multiple?: boolean
 	/** Whether an upload is running, the button then busy. */
-	busy?: boolean
+	loading?: boolean
 	/** The icon drawn before the label. */
 	icon?: ComponentProps<typeof Button.Icon>['icon']
 	/** The name of the hidden file input. */
 	inputLabel?: string
-	/** The button look, solid when absent. */
+	/** The full name a screen reader says for a button that shows a short word, such as "Upload file and import". */
+	label?: string
+	/** The button look, outline when absent, as a list's main action. */
 	variant?: ComponentProps<typeof Button>['variant']
-	/** The button tone, the brand one when absent. */
+	/** The button tone, the neutral one when absent. */
 	tone?: ComponentProps<typeof Button>['tone']
 	/** The button size, compact when absent, as a page header button. */
 	size?: ComponentProps<typeof Button>['size']
@@ -41,18 +43,21 @@ function handOver(event: ChangeEvent<HTMLInputElement>, onChoose: (files: File[]
 }
 
 /**
- * Renders a button, compact and solid unless told otherwise, that opens the file dialog of a hidden file input.
- * @param props - The file types, the many and busy flags, the icon, the input name, the look, the handler, the label.
+ * Renders a button, outline, neutral and compact unless told otherwise, that opens the file dialog of a hidden file
+ * input.
+ * @param props - The file types, the many and loading flags, the icon, the input name, the full name, the look, the
+ * handler, the label.
  * @returns The button beside its hidden input.
  */
 export function FileButton({
 	accept,
 	multiple = false,
-	busy = false,
+	loading = false,
 	icon,
 	inputLabel,
-	variant = 'solid',
-	tone,
+	label,
+	variant = 'outline',
+	tone = 'neutral',
 	size = 'compact',
 	onChoose,
 	children,
@@ -64,7 +69,8 @@ export function FileButton({
 				variant={variant}
 				tone={tone}
 				size={size}
-				loading={busy}
+				aria-label={label}
+				loading={loading}
 				onClick={() => (input.current as HTMLInputElement).click()}
 			>
 				{icon === undefined ? null : <Button.Icon icon={icon} />}

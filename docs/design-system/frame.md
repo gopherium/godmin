@@ -1,14 +1,71 @@
 ---
 title: Frame
-description: How the frame changes as the reader moves between screens, with the sidebar slide, the drawer, what a screen reader hears, the frame on a phone, and why there is no full canvas.
+description: The menu, and how the frame changes as the reader moves between screens, with the sidebar slide, the drawer, what a screen reader hears, the frame on a phone, and why there is no full canvas.
 ---
 
-The frame is the outer layout of a godmin admin, a sidebar and a
-canvas. [Layout](./layout.md#the-frame) gives its areas and their
-sizes, and [Framing an application](../framing-an-application.md)
-shows how to set it up. This page gives every value of how the frame
-changes as the reader moves between screens, and where godmin differs
-from WordPress on purpose.
+The frame is the outer layout of a godmin admin: the bar across the
+top, the sidebar and the canvas. [Layout](./layout.md#the-frame) gives
+its areas and their sizes. [Admin bar](./admin-bar.md) gives every
+value of the bar. [Framing an application](../framing-an-application.md)
+shows how to set it all up. This page gives every value of the menu
+and of how the frame changes as the reader moves between screens, and
+where godmin differs from WordPress on purpose.
+
+## The menu
+
+The menu fills the sidebar, and the drawer on a small screen. It opens
+with the identity block, then the rows of the screen it shows. Its
+parts and their sizes copy the menu of WordPress's new admin.
+
+- The identity block heads the menu. It shows the `appName` of
+  `Frame.Root` over the host the admin is served at, such as
+  example.com. The host has no protocol, no leading `www.` and no
+  path. A port stays. Without `appName` the block shows the host alone.
+  Both lines are plain text, not links.
+- The block is padded `--wpds-dimension-padding-md` (12px) above and
+  below and `--wpds-dimension-padding-lg` (16px) at each side, with
+  `--wpds-dimension-gap-xs` (4px) between its two lines. So it is 64px
+  tall. It stays put while the menu under it scrolls.
+- The app name takes the `body-md` style at
+  `--wpds-typography-font-weight-emphasis` (600).
+- The host takes the `body-sm` style in
+  `--wpds-color-foreground-content-neutral-weak`.
+- The name and the host never wrap. Either one ends in an ellipsis
+  when it does not fit.
+- On the root screen, which holds the main rows, the rows start 20px
+  under the identity block. The root screen has no title.
+- A sub menu opens with its title row, which sticks to the top while
+  the menu scrolls. The row is 52px tall, with 12px of space above and
+  8px below. Back is 24px wide, 16px from the menu's edge. The title
+  starts at 48px, 8px after Back. It is the sub menu's `h1`, in the
+  sub menu title style that [the type scale](./typography.md#the-type-scale)
+  gives.
+- Rows can sit in groups. A group's label takes the `body-sm` style,
+  12px on a 16px line, at `--wpds-typography-font-weight-emphasis`
+  (600) in `--wpds-color-foreground-content-neutral-weak`. Its text
+  starts 16px from the menu's edge, and the group's first row sits
+  4px under it.
+- A group starts 16px under the row above it. So a root screen that
+  opens with a group shows its first label 36px under the identity
+  block. A group with no row the reader may open is hidden.
+- Each row is at least 32px tall, with 4px between one row and the
+  next. It sits 12px in from each side of the sidebar and of the
+  drawer, so it is 216px wide in the sidebar and 276px in the drawer.
+  It keeps 4px of padding at each end and has no border.
+- A row's 24px icon sits 16px from the menu's edge, and its label
+  starts at 48px. The label is 13px on a 20px line.
+- A row is in `--wpds-color-foreground-interactive-neutral` at rest. It
+  turns `--wpds-color-foreground-interactive-brand-active` under the
+  pointer and on focus. The current row takes that colour too, at
+  `--wpds-typography-font-weight-emphasis` (600), with no fill.
+  [The sidebar marks](#the-sidebar-marks) says which row is current.
+- A row that opens a sub menu ends in a chevron, a 24px glyph in a
+  32px box at the row's end.
+- The menu keeps no space for a scrollbar. It scrolls with the
+  browser's own scrollbar.
+
+[The frame](./layout.md#the-frame) gives the widths of the sidebar and
+the drawer.
 
 ## The sidebar slide
 
@@ -50,7 +107,7 @@ slide. Back takes no focus then, and on a small screen the drawer
 closes, since the frame looks for the exact address the row opened.
 Point such a row at the address its sub menu lands on.
 
-Only the screen moves. The sidebar footer stays still under it, and
+Only the screen moves. The identity block stays still above it, and
 the sidebar hides anything that slides past its sides.
 [Where focus goes](./accessibility.md#where-focus-goes) says where
 the focus lands after the slide. You may change the slide through
@@ -60,8 +117,12 @@ shows how.
 
 ## The drawer
 
-Below `EDGE_BREAKPOINT` (782px) the sidebar folds into a drawer,
-a panel that Menu, the menu button of the top bar, opens.
+Below `EDGE_BREAKPOINT` (782px) the sidebar folds into a drawer, a
+panel that Menu opens. Menu sits at the start of the bar. In a frame
+with no bar it stands alone in the top bar. The drawer runs from the
+top of the window, over the bar, so it covers Menu. It is a dialog
+named by the sidebar's `label`, "Admin" by default, and it opens with
+[the identity block](#the-menu).
 [The frame](./layout.md#the-frame) gives its size.
 
 - It slides in from the start edge over `--wpds-motion-duration-md`
@@ -91,9 +152,11 @@ a panel that Menu, the menu button of the top bar, opens.
   so the reader can pick a row in it.
 - It shuts when the window widens to `EDGE_BREAKPOINT` or more, where
   the sidebar takes its place, and it stays shut when the window
-  narrows again.
-- Inside the drawer a sub menu slides in on a window from
-  `EDGE_BREAKPOINT` up, and shows at once on a narrower one, as
+  narrows again. In a frame with a bar the focus then goes to Menu. In
+  a frame with no bar no Menu shows on a wide window, so the focus goes
+  nowhere.
+- Inside the drawer a sub menu always shows at once, since the drawer
+  shows only below `EDGE_BREAKPOINT`, as
   [the sidebar slide](#the-sidebar-slide) says.
 
 These are the times and the curve of the phone sidebar in WordPress's
@@ -125,6 +188,8 @@ shows how.
   `PageTitle` drawn outside any `Page`. When one `Page` holds
   another, the inner one wins. The path is the part of the address
   before any `?` or `#`, such as `/contacts`.
+- From 782px in a frame with a bar, the same title names the bar's
+  title box, as [the title box](./admin-bar.md#the-title-box) says.
 - It is spoken assertively, so it breaks in at once. It comes two
   animation frames after the new screen shows. An animation frame is
   one turn of the browser's drawing. The wait lets a toast from the
@@ -148,6 +213,9 @@ shows how.
   and the name that comes later is not spoken.
   [While a record loads](./record-pages.md#while-a-record-loads) shows
   that layout.
+- A `PageTitle` drawn outside any `Page` holds its title the same way
+  when you pass it `isRecordLoading`. Pass it while its text names
+  only the kind of record.
 - A `LoadingScreen` inside a wrapper of your own, or beside other
   content, holds nothing, so that page's title is spoken at once.
 - A screen with no `Page` of its own says the title of the `Page`
@@ -181,6 +249,8 @@ without the word WordPress at the end.
 - godmin translates the pattern `%1$s ‹ %2$s`, so a right-to-left
   translation can turn it around.
 - Without `appName` godmin leaves the tab title alone.
+- The same `appName` heads the menu and the drawer, in
+  [the identity block](#the-menu).
 
 ## The sidebar marks
 
@@ -234,14 +304,27 @@ the `padded` and `bleed` canvas modes only, as
 says. A screen that needs more room takes `bleed`.
 
 A frame drawn without `Frame.Sidebar` is not a full canvas either.
-Its canvas keeps its margin on every side, as
-[the canvas](./layout.md#the-canvas) says.
+With no bar, its canvas keeps its margin on every side, as
+[the canvas](./layout.md#the-canvas) says. With a bar, the canvas sits
+under the bar, as
+[the canvas under the bar](./admin-bar.md#the-canvas-under-the-bar)
+says.
 
 ## Where godmin differs from WordPress
 
 godmin follows WordPress's new admin and the Site Editor, and parts
 from them on purpose in these places:
 
+- The menu folds into a drawer below 782px. WordPress's new admin
+  keeps it beside the screen and has no working phone menu.
+- The identity block names the app and the host the admin is served
+  at. WordPress names the site and its home address. godmin draws no
+  empty heading under the block.
+- A group with no row the reader may open is hidden. WordPress would
+  draw its label alone.
+- Each group holds a list of rows. WordPress's rows are bare links.
+- A row that opens a sub menu may sit in a group. WordPress's new
+  admin never shows one there.
 - Browser Back and Forward play no slide. WordPress slides such a
   move the way the last click went, so half of them slide the wrong
   way, and the Site Editor also pulls the focus into the sidebar.

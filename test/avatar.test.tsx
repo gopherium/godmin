@@ -15,10 +15,10 @@ afterEach(() => {
 })
 
 /** The address of the picture the image tests show. */
-const PICTURE = 'https://example.com/avatar.png'
+const AVATAR_URL = 'https://example.com/avatar.png'
 
 /** The address of a second picture, shown after the first one fails. */
-const OTHER_PICTURE = 'https://example.com/other-avatar.png'
+const OTHER_AVATAR_URL = 'https://example.com/other-avatar.png'
 
 /**
  * Returns the avatar element drawn for a name.
@@ -152,11 +152,11 @@ test('offers the avatar from the package entry', () => {
 })
 
 test('shows the picture it is given in the round box, as decorative as the letter', () => {
-	const { container } = renderAdmin(<InitialsAvatar name="Maria Perez" src={PICTURE} />)
+	const { container } = renderAdmin(<InitialsAvatar name="Maria Perez" src={AVATAR_URL} />)
 	const avatar = container.querySelector('.godmin-avatar') as HTMLElement
 	const image = avatar.querySelector('img') as HTMLImageElement
 
-	expect(image.getAttribute('src')).toBe(PICTURE)
+	expect(image.getAttribute('src')).toBe(AVATAR_URL)
 	expect(image.getAttribute('alt')).toBe('')
 	expect(avatar.getAttribute('aria-hidden')).toBe('true')
 	expect(avatar.textContent).toBe('')
@@ -164,7 +164,7 @@ test('shows the picture it is given in the round box, as decorative as the lette
 })
 
 test('draws the picture at the size it is given', () => {
-	const { container } = renderAdmin(<InitialsAvatar name="Maria Perez" src={PICTURE} size={16} />)
+	const { container } = renderAdmin(<InitialsAvatar name="Maria Perez" src={AVATAR_URL} size={16} />)
 	const avatar = container.querySelector('.godmin-avatar') as HTMLElement
 
 	expect(avatar.style.inlineSize).toBe('16px')
@@ -180,7 +180,7 @@ test('draws the letter for an empty picture address', () => {
 })
 
 test('draws the letter in its colours when the picture fails to load', () => {
-	const { container } = renderAdmin(<InitialsAvatar name="Maria Perez" src={PICTURE} />)
+	const { container } = renderAdmin(<InitialsAvatar name="Maria Perez" src={AVATAR_URL} />)
 	fireEvent.error(container.querySelector('.godmin-avatar img') as HTMLImageElement)
 	const avatar = container.querySelector('.godmin-avatar') as HTMLElement
 
@@ -190,20 +190,20 @@ test('draws the letter in its colours when the picture fails to load', () => {
 })
 
 test('tries a new picture address after one failed', () => {
-	const { container, rerender } = renderAdmin(<InitialsAvatar name="Maria Perez" src={PICTURE} />)
+	const { container, rerender } = renderAdmin(<InitialsAvatar name="Maria Perez" src={AVATAR_URL} />)
 	fireEvent.error(container.querySelector('.godmin-avatar img') as HTMLImageElement)
-	rerender(<InitialsAvatar name="Maria Perez" src={OTHER_PICTURE} />)
+	rerender(<InitialsAvatar name="Maria Perez" src={OTHER_AVATAR_URL} />)
 
-	expect(container.querySelector('.godmin-avatar img')?.getAttribute('src')).toBe(OTHER_PICTURE)
+	expect(container.querySelector('.godmin-avatar img')?.getAttribute('src')).toBe(OTHER_AVATAR_URL)
 })
 
 test('tries a picture again when its address comes back after another one', () => {
-	const { container, rerender } = renderAdmin(<InitialsAvatar name="Maria Perez" src={PICTURE} />)
+	const { container, rerender } = renderAdmin(<InitialsAvatar name="Maria Perez" src={AVATAR_URL} />)
 	fireEvent.error(container.querySelector('.godmin-avatar img') as HTMLImageElement)
-	rerender(<InitialsAvatar name="Maria Perez" src={OTHER_PICTURE} />)
-	rerender(<InitialsAvatar name="Maria Perez" src={PICTURE} />)
+	rerender(<InitialsAvatar name="Maria Perez" src={OTHER_AVATAR_URL} />)
+	rerender(<InitialsAvatar name="Maria Perez" src={AVATAR_URL} />)
 
-	expect(container.querySelector('.godmin-avatar img')?.getAttribute('src')).toBe(PICTURE)
+	expect(container.querySelector('.godmin-avatar img')?.getAttribute('src')).toBe(AVATAR_URL)
 })
 
 test('picks the colour and the letter without the browser locale, as the server does', () => {

@@ -158,7 +158,7 @@ godmin is a TypeScript brick, unlike its Go siblings
 whose login and user screens are built from the same design system.
 
 Read [framing an application](./framing-an-application.md)
-next for the layout and the sidebar menu. And read
+next for the layout, the admin bar and the menu. And read
 [build configuration](./build-and-versioning.md) before your
 first build, because a duplicate package is much easier to avoid
 than to debug.

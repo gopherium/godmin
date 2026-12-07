@@ -13,9 +13,12 @@ and behaves.
 ## Where a toast sits
 
 Toasts stack in one column fixed to the window. The column spans the
-whole width of the window, the sidebar included, and centers each
-toast in it. So a toast sits at the center of the window, as in
-WordPress's new admin. The sidebar and the drawer never move it.
+whole width of the window, the sidebar included, as
+[the bar](./admin-bar.md) across the top does. It centers each toast
+in it. So a toast sits at the center of the window, as in WordPress's
+new admin. The sidebar and the drawer never move it.
+[Hiding the menu](./admin-bar.md#hiding-the-menu) with the Menu
+button never moves it either.
 
 - The column sits `--wpds-dimension-size-md` (32px) above the bottom
   edge of the window.
@@ -27,9 +30,9 @@ WordPress's new admin. The sidebar and the drawer never move it.
   the gap and its own height.
 - A click on the column between toasts reaches the page under it.
 
-A toast paints above the canvas and the sidebar. On a list page it
-floats over the list footer, as it does in WordPress. Two things paint
-above a toast:
+A toast paints above the bar, the canvas and the sidebar. On a list
+page it floats over the list footer, as it does in WordPress. Two
+things paint above a toast:
 
 - The drawer on a small screen.
 - An open dialog. A toast shows dimmed under the dark layer around

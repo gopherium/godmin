@@ -3,7 +3,7 @@
 import { expect, test } from 'vitest'
 
 import { blockOf, ruleOf } from './css-rules.js'
-import { DRAWER_BACKDROP, base, drawerModule } from './styles.js'
+import { DRAWER_BACKDROP, base, drawerModule, installedFile } from './styles.js'
 
 test('names the sidebar width once, 240px as the new admin draws its menu, and sizes the sidebar with it', () => {
 	expect(ruleOf(':root')).toMatch(/--godmin-nav-sidebar-width:\s*240px/)
@@ -70,11 +70,16 @@ test('sets the backdrop opacity @wordpress/ui fades its black backdrop to, so th
 	expect(backdrop).toContain('opacity:calc(var(--backdrop-opacity)*(1 - var(--drawer-swipe-progress)))')
 })
 
-test('keeps Menu the 52 by 46 box of the top bar, the slot of the WordPress phone admin bar', () => {
-	const menu = ruleOf('.godmin-layout__menu')
+/** The one rule of Menu and the places below 782px, where each fills a slot of the WordPress phone admin bar. */
+const smallViewportButtonRule = () =>
+	ruleOf('.godmin-layout__menu,\n\t\t.godmin-bar__button', blockOf('@media (max-width: 781px)'))
 
-	expect(menu).toMatch(/(?:^|\s)inline-size:\s*52px;/)
-	expect(menu).toMatch(/(?:^|\s)block-size:\s*46px;/)
+test('keeps Menu and the places 52 by 46 below 782px in one rule, the slot of the WordPress phone admin bar', () => {
+	const buttonRule = smallViewportButtonRule()
+
+	expect(buttonRule).toMatch(/(?:^|\s)inline-size:\s*52px;/)
+	expect(buttonRule).toMatch(/(?:^|\s)block-size:\s*46px;/)
+	expect(buttonRule).toMatch(/--wp-ui-button-aspect-ratio:\s*auto;/)
 })
 
 test('draws the top bar 46px tall, as the WordPress admin bar is on a narrow screen', () => {
@@ -91,26 +96,45 @@ test('keeps no gap or end room in the top bar, since Menu stands alone in it wit
 	expect(bar).not.toMatch(/padding-inline/)
 })
 
-test('fits Menu to its slot with no padding, no floor and square corners, so the WPDS button fills it', () => {
+test('fits Menu and the places to their slots below 782px with no padding and square corners', () => {
+	const buttonRule = smallViewportButtonRule()
+
+	expect(buttonRule).toMatch(/--wp-ui-button-padding-block:\s*0px;/)
+	expect(buttonRule).toMatch(/border-radius:\s*0;/)
+})
+
+test('squares Menu from 782px as the WPDS icon button squares itself, keeping its own corners and ring', () => {
 	const menu = ruleOf('.godmin-layout__menu')
 
 	expect(menu).toMatch(/(?:^|\s)flex:\s*none;/)
+	expect(menu).toMatch(/--wp-ui-button-aspect-ratio:\s*1;/)
 	expect(menu).toMatch(/--wp-ui-button-padding-inline:\s*0px;/)
-	expect(menu).toMatch(/--wp-ui-button-padding-block:\s*0px;/)
 	expect(menu).toMatch(/--wp-ui-button-min-width:\s*unset;/)
-	expect(menu).toMatch(/border-radius:\s*0;/)
+	expect(menu).not.toMatch(/(?:^|\s)(?:inline-size|block-size|border-radius|outline-offset):/)
+	expect(ruleOf('.godmin-layout__menu > svg')).toMatch(/(?:^|\s)margin:\s*-1px;/)
 })
 
-test('leaves the colours of Menu to the WPDS minimal neutral button, with no state rule of its own', () => {
-	expect(ruleOf('.godmin-layout__menu')).not.toMatch(/(?:^|\s)(?:color|background|border|cursor|display):/)
+test('takes the square of Menu from the installed WPDS icon button, whose glyph sits 1px into the border', () => {
+	const iconButtonModule = installedFile('@wordpress/ui/build-module/icon-button/icon-button.mjs')
+
+	expect(iconButtonModule).toContain(
+		'--wp-ui-button-aspect-ratio:1;--wp-ui-button-padding-inline:0px;--wp-ui-button-min-width:unset',
+	)
+	expect(iconButtonModule).toMatch(/__icon\{margin:-1px\}/)
+})
+
+test('leaves the colours of Menu at every width to the WPDS minimal neutral button, with no state rule', () => {
+	for (const menu of [ruleOf('.godmin-layout__menu'), smallViewportButtonRule()]) {
+		expect(menu).not.toMatch(/(?:^|\s)(?:color|background|border|cursor|display):/)
+	}
 	expect(base).not.toMatch(/\.godmin-layout__menu:/)
 })
 
-test('rings Menu inside its slot by the width of the ring, on any focus but a press as WPDS rings it', () => {
-	const menu = ruleOf('.godmin-layout__menu')
+test('rings Menu and the places inside their slots below 782px by the ring width, on any focus but a press', () => {
+	const buttonRule = smallViewportButtonRule()
 
-	expect(menu).toMatch(/outline-offset:\s*calc\(-1 \* var\(--wpds-border-width-focus\)\);/)
-	expect(menu).not.toMatch(/(?:^|\s)outline:/)
+	expect(buttonRule).toMatch(/outline-offset:\s*calc\(-1 \* var\(--wpds-border-width-focus\)\);/)
+	expect(buttonRule).not.toMatch(/(?:^|\s)outline:/)
 })
 
 test('maps the tooltips of the frame to the chrome surface and text, which the frame theme resolves', () => {
@@ -131,7 +155,7 @@ test('paints the drawer with the sidebar column fill, the fill of the sticky tit
 	expect(ruleOf('.godmin-layout__drawer')).toMatch(fill)
 })
 
-test('lets the sidebar content take the room above the footer and scroll in it, hiding a sideways slide', () => {
+test('lets the sidebar content take the room under the identity block and scroll, hiding a sideways slide', () => {
 	const content = ruleOf('.godmin-sidebar__content')
 
 	expect(content).toMatch(/(?:^|\s)flex:\s*1 1 0;/)
@@ -141,26 +165,8 @@ test('lets the sidebar content take the room above the footer and scroll in it, 
 	expect(content).toMatch(/contain:\s*content;/)
 })
 
-test('draws the sidebar footer as the Site Editor draws its save hub, a padded column under a weak line', () => {
-	const footer = ruleOf('.godmin-sidebar__footer')
-
-	expect(footer).toMatch(/display:\s*flex;/)
-	expect(footer).toMatch(/flex-direction:\s*column;/)
-	expect(footer).toMatch(/flex-shrink:\s*0;/)
-	expect(footer).toMatch(/(?:^|\s)gap:\s*8px;/)
-	expect(footer).toMatch(/(?:^|\s)padding:\s*16px;/)
-	expect(footer).toMatch(/border-top:\s*1px solid var\(--wpds-color-stroke-surface-neutral\);/)
-})
-
-test('sets the sidebar footer note in small weak text', () => {
-	const note = ruleOf('.godmin-sidebar__footer-note')
-
-	expect(note).toMatch(/font-size:\s*var\(--wpds-typography-font-size-sm\);/)
-	expect(note).toMatch(/(?:^|\s)color:\s*var\(--wpds-color-foreground-content-neutral-weak\);/)
-})
-
-test('sets the footer note on the 16px line WordPress gives 12px text, in the column and the drawer alike', () => {
-	expect(ruleOf('.godmin-sidebar__footer-note')).toMatch(/line-height:\s*var\(--wpds-typography-line-height-xs\);/)
+test('draws no sidebar footer, since the account sits at the end of the bar', () => {
+	expect(base).not.toContain('godmin-sidebar__footer')
 })
 
 test('fills the sidebar content with the menu, a flex column', () => {

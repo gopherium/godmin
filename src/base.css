@@ -150,6 +150,8 @@ body {
 	:root {
 		--godmin-nav-sidebar-width: 240px;
 		--godmin-nav-drawer-width: 300px;
+		--godmin-bar-height: 64px;
+		--godmin-bar-box-width: min(480px, 40vw);
 		--godmin-canvas-margin: 16px;
 		--godmin-navigation-slide-distance: 50px;
 		--godmin-navigation-slide-duration: 140ms;
@@ -161,12 +163,23 @@ body {
 		background: var(--wpds-color-background-surface-neutral-weak);
 		color: var(--wpds-color-foreground-content-neutral);
 		--wp-ui-drawer-z-index: 2;
+		--wp-ui-tooltip-z-index: 2;
 		--godmin-bar-tip-background: var(--wpds-color-background-surface-neutral-strong);
 		--godmin-bar-tip-foreground: var(--wpds-color-foreground-content-neutral);
 	}
 
 	.godmin-layout--small {
 		flex-direction: column;
+	}
+
+	.godmin-layout--bar {
+		display: grid;
+		grid-template-rows: var(--godmin-bar-height) minmax(0, 1fr);
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.godmin-layout--bar:has(> .godmin-layout__sidebar) {
+		grid-template-columns: var(--godmin-nav-sidebar-width) minmax(0, 1fr);
 	}
 
 	.godmin-layout__sidebar {
@@ -179,6 +192,76 @@ body {
 		box-sizing: border-box;
 	}
 
+	.godmin-layout--bar > .godmin-layout__sidebar {
+		grid-row: 2;
+		grid-column: 1;
+		z-index: 0;
+		min-block-size: 0;
+	}
+
+	.godmin-layout--bar > .godmin-layout__sidebar--hidden {
+		visibility: hidden;
+		opacity: 0;
+		transform: translateX(-24px);
+	}
+
+	.godmin-layout--bar > .godmin-layout__sidebar--hidden:dir(rtl) {
+		transform: translateX(24px);
+	}
+
+	.godmin-bar {
+		position: relative;
+		grid-row: 1;
+		grid-column: 1 / -1;
+		display: flex;
+		align-items: center;
+		gap: var(--wpds-dimension-gap-xs);
+		min-width: 0;
+		color: var(--wpds-color-foreground-content-neutral);
+	}
+
+	.godmin-bar__start {
+		display: flex;
+		flex: none;
+		align-items: center;
+		justify-content: center;
+		inline-size: var(--godmin-bar-height);
+		block-size: var(--godmin-bar-height);
+	}
+
+	.godmin-bar__middle {
+		flex: 1;
+		min-width: 0;
+	}
+
+	.godmin-bar__end {
+		display: flex;
+		flex: none;
+		align-items: center;
+		gap: var(--wpds-dimension-gap-xs);
+		padding-inline-start: var(--wpds-dimension-padding-md);
+	}
+
+	.godmin-bar__global {
+		display: flex;
+		flex: none;
+		align-items: center;
+		gap: var(--wpds-dimension-gap-xs);
+		padding-inline: var(--wpds-dimension-padding-md);
+		margin-inline-start: calc(var(--wpds-dimension-padding-md) - var(--wpds-dimension-gap-xs));
+	}
+
+	.godmin-bar__button {
+		--wp-ui-button-aspect-ratio: 1;
+		--wp-ui-button-padding-inline: 0px;
+		--wp-ui-button-min-width: unset;
+		flex: none;
+	}
+
+	.godmin-bar__button > svg {
+		margin: -1px;
+	}
+
 	.godmin-layout__topbar {
 		display: flex;
 		flex-shrink: 0;
@@ -187,19 +270,27 @@ body {
 	}
 
 	.godmin-layout__menu {
+		--wp-ui-button-aspect-ratio: 1;
 		--wp-ui-button-padding-inline: 0px;
-		--wp-ui-button-padding-block: 0px;
 		--wp-ui-button-min-width: unset;
 		flex: none;
-		inline-size: 52px;
-		block-size: 46px;
-		border-radius: 0;
-		outline-offset: calc(-1 * var(--wpds-border-width-focus));
+	}
+
+	.godmin-layout__menu > svg {
+		margin: -1px;
 	}
 
 	.godmin-bar__tip {
 		background-color: var(--godmin-bar-tip-background);
 		color: var(--godmin-bar-tip-foreground);
+	}
+
+	.godmin-bar__notifications {
+		inline-size: 280px;
+	}
+
+	.godmin-bar__notifications-title {
+		margin-block-end: var(--wpds-dimension-gap-xs);
 	}
 
 	.godmin-layout__drawer {
@@ -278,21 +369,6 @@ body {
 		contain: content;
 	}
 
-	.godmin-sidebar__footer {
-		display: flex;
-		flex-direction: column;
-		flex-shrink: 0;
-		gap: 8px;
-		padding: 16px;
-		border-top: 1px solid var(--wpds-color-stroke-surface-neutral);
-	}
-
-	.godmin-sidebar__footer-note {
-		color: var(--wpds-color-foreground-content-neutral-weak);
-		font-size: var(--wpds-typography-font-size-sm);
-		line-height: var(--wpds-typography-line-height-xs);
-	}
-
 	.godmin-menu-count__badge {
 		--godmin-menu-count-size: 18px;
 		display: inline-block;
@@ -315,7 +391,7 @@ body {
 	.godmin-layout__canvas {
 		--godmin-canvas-gutter: 24px;
 		--godmin-canvas-gutter-block: var(--wpds-dimension-padding-lg);
-		--wp-dataviews-color-background: var(--wpds-color-background-surface-neutral-strong);
+		--wp-dataviews-color-background: var(--wpds-color-background-surface-neutral);
 		display: flex;
 		flex-direction: column;
 		flex: 1;
@@ -324,9 +400,8 @@ body {
 		padding: var(--godmin-canvas-gutter-block) var(--godmin-canvas-gutter);
 		box-sizing: border-box;
 		border-radius: var(--wpds-border-radius-xl);
-		background: var(--wpds-color-background-surface-neutral-strong);
+		background: var(--wpds-color-background-surface-neutral);
 		color: var(--wpds-color-foreground-content-neutral);
-		box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
 		overflow-x: hidden;
 		overflow-y: auto;
 	}
@@ -339,6 +414,41 @@ body {
 
 	.godmin-layout:has(> .godmin-layout__sidebar) .godmin-layout__canvas {
 		margin-inline-start: 0;
+	}
+
+	:where(.godmin-layout--bar) .godmin-layout__canvas {
+		position: relative;
+		z-index: 1;
+		grid-row: 2;
+		grid-column: -2 / -1;
+		margin-block: 0 8px;
+		margin-inline: 0 8px;
+	}
+
+	:where(.godmin-layout--bar:not(:has(> .godmin-layout__sidebar))) .godmin-layout__canvas {
+		margin-inline-start: 8px;
+	}
+
+	.godmin-layout--bar.godmin-layout--menu-hidden .godmin-layout__canvas {
+		margin-inline-start: calc(8px - var(--godmin-nav-sidebar-width));
+	}
+
+	@media not (prefers-reduced-motion) {
+		.godmin-layout--menu-moving > .godmin-layout__sidebar {
+			transition-property: transform, visibility, opacity;
+			transition-duration: var(--wpds-motion-duration-md), 0s, 0s;
+			transition-timing-function: var(--wpds-motion-easing-balanced);
+		}
+
+		.godmin-layout--menu-moving > .godmin-layout__sidebar--hidden {
+			transition-duration: var(--wpds-motion-duration-md), 0s, var(--wpds-motion-duration-md);
+			transition-delay: 0s, var(--wpds-motion-duration-md), 0s;
+			transition-timing-function: var(--wpds-motion-easing-balanced), linear, cubic-bezier(0.55, 0, 1, 0.45);
+		}
+
+		:where(.godmin-layout--menu-moving) .godmin-layout__canvas {
+			transition: margin-inline-start var(--wpds-motion-duration-md) var(--wpds-motion-easing-balanced);
+		}
 	}
 
 	.godmin-layout__notices {
@@ -724,25 +834,13 @@ body {
 		min-block-size: var(--wpds-dimension-size-md);
 	}
 
-	.godmin-page__heading {
-		display: flex;
-		flex: 1 1 calc(var(--wpds-dimension-surface-width-xs) / 2);
-		flex-wrap: wrap;
-		align-items: center;
-		min-inline-size: 0;
-	}
-
-	.godmin-page__heading > :last-child {
-		flex: 1 1 calc(var(--wpds-dimension-surface-width-xs) / 2);
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-
 	.godmin-page__breadcrumbs {
-		flex: none;
-		max-inline-size: 100%;
 		overflow-wrap: anywhere;
+	}
+
+	.godmin-page__breadcrumbs:has(.godmin-page__current:not(:only-child)) {
+		flex: 1 1 calc(var(--wpds-dimension-surface-width-xs) / 2);
+		min-inline-size: 0;
 	}
 
 	.godmin-page__breadcrumbs ul {
@@ -754,6 +852,22 @@ body {
 		list-style: none;
 	}
 
+	.godmin-page__breadcrumbs li:not(.godmin-page__current) {
+		flex: none;
+		max-inline-size: 100%;
+	}
+
+	.godmin-page__current:not(:only-child) {
+		flex: 1 1 calc(var(--wpds-dimension-surface-width-xs) / 2);
+		min-inline-size: 0;
+	}
+
+	.godmin-page__current:not(:only-child) > .godmin-page__title {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
 	.godmin-page__separator {
 		margin-inline: var(--wpds-dimension-gap-sm);
 		color: var(--wpds-color-stroke-surface-neutral);
@@ -762,6 +876,80 @@ body {
 
 	.godmin-page__subtitle {
 		padding-block-end: var(--wpds-dimension-padding-xs);
+		color: var(--wpds-color-foreground-content-neutral-weak);
+	}
+
+	.godmin-bar__box {
+		position: absolute;
+		inset: 0;
+		display: grid;
+		grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr);
+		align-items: center;
+		gap: var(--wpds-dimension-gap-sm);
+		box-sizing: border-box;
+		inline-size: var(--godmin-bar-box-width);
+		block-size: var(--wpds-dimension-size-lg);
+		margin: auto;
+		padding-inline: var(--wpds-dimension-padding-sm) var(--wpds-dimension-padding-xs);
+		border: var(--wpds-border-width-xs) solid var(--wpds-color-stroke-surface-neutral);
+		border-radius: var(--wpds-border-radius-lg);
+		background: var(--wpds-color-background-surface-neutral-weak);
+	}
+
+	.godmin-bar__box[hidden] {
+		display: none;
+	}
+
+	.godmin-bar__box-start {
+		display: flex;
+		align-items: center;
+	}
+
+	.godmin-bar__box-end {
+		display: flex;
+		align-items: center;
+		justify-content: flex-end;
+		gap: var(--wpds-dimension-gap-xs);
+	}
+
+	.godmin-bar__box > .godmin-page__breadcrumbs {
+		min-inline-size: 0;
+	}
+
+	.godmin-bar__box > .godmin-page__breadcrumbs ul {
+		flex-wrap: nowrap;
+		justify-content: center;
+	}
+
+	.godmin-bar__box > .godmin-page__breadcrumbs li {
+		font-size: var(--wpds-typography-font-size-md);
+		line-height: var(--wpds-typography-line-height-sm);
+	}
+
+	.godmin-bar__box > .godmin-page__breadcrumbs li:not(.godmin-page__current) {
+		max-inline-size: none;
+	}
+
+	.godmin-bar__box > .godmin-page__breadcrumbs .godmin-page__current {
+		flex: 0 1 auto;
+		min-inline-size: 0;
+	}
+
+	.godmin-bar__box > .godmin-page__breadcrumbs :is(a, .godmin-page__separator) {
+		font-size: var(--wpds-typography-font-size-md);
+		font-weight: var(--wpds-typography-font-weight-default);
+		line-height: var(--wpds-typography-line-height-sm);
+	}
+
+	.godmin-bar__box > .godmin-page__breadcrumbs .godmin-page__title {
+		margin: 0;
+		padding: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.godmin-bar__box > .godmin-page__breadcrumbs .godmin-page__separator {
 		color: var(--wpds-color-foreground-content-neutral-weak);
 	}
 
@@ -789,6 +977,11 @@ body {
 
 	.godmin-page > .godmin-page__tabs + .godmin-page__split {
 		margin-block-start: calc(-1 * var(--wpds-dimension-gap-lg));
+		border-block-start: none;
+	}
+
+	.godmin-page:not(.godmin-page .godmin-page) > .godmin-page__split:first-child {
+		margin-block-start: calc(-1 * var(--godmin-canvas-gutter-block, 0px));
 		border-block-start: none;
 	}
 
@@ -848,6 +1041,10 @@ body {
 		min-block-size: 0;
 	}
 
+	.godmin-page:not(.godmin-page .godmin-page) > .godmin-page__list:first-child:has(> .dataviews-wrapper:first-child) {
+		margin-block-start: calc(-1 * var(--godmin-canvas-gutter-block, 0px));
+	}
+
 	.godmin-list {
 		margin-inline: calc(-1 * min(var(--wpds-dimension-padding-2xl), var(--godmin-canvas-gutter, 0px)));
 	}
@@ -890,7 +1087,7 @@ body {
 		z-index: 2;
 		outline: calc(2 * var(--wpds-border-width-focus)) solid var(--wpds-color-stroke-focus);
 		outline-offset: calc(-2 * var(--wpds-border-width-focus));
-		box-shadow: inset 0 0 0 calc(2 * var(--wpds-border-width-focus) + var(--wpds-border-width-xs)) var(--wpds-color-background-surface-neutral-strong);
+		box-shadow: inset 0 0 0 calc(2 * var(--wpds-border-width-focus) + var(--wpds-border-width-xs)) var(--wpds-color-background-surface-neutral);
 		pointer-events: none;
 	}
 
@@ -1046,6 +1243,10 @@ body {
 	}
 
 	.godmin-page:has(> .godmin-page__list) > .godmin-page__header {
+		padding-inline: calc(var(--wpds-dimension-padding-2xl) - var(--godmin-canvas-gutter, 0px));
+	}
+
+	.godmin-page:has(> .godmin-page__list) > .godmin-page__subtitle {
 		padding-inline: calc(var(--wpds-dimension-padding-2xl) - var(--godmin-canvas-gutter, 0px));
 	}
 
@@ -1648,10 +1849,32 @@ body {
 	/* Small viewport overrides live together at the end of the sheet, so they
 	   always win over the rules above them without extra specificity. */
 	@media (max-width: 781px) {
+		:root {
+			--godmin-bar-height: 46px;
+		}
+
 		.godmin-layout__canvas {
 			margin: 0;
 			border-radius: 0;
-			box-shadow: none;
+		}
+
+		.godmin-bar__start {
+			inline-size: auto;
+		}
+
+		.godmin-bar__global {
+			gap: 0;
+			padding-inline: 0;
+		}
+
+		.godmin-layout__menu,
+		.godmin-bar__button {
+			--wp-ui-button-aspect-ratio: auto;
+			--wp-ui-button-padding-block: 0px;
+			inline-size: 52px;
+			block-size: 46px;
+			border-radius: 0;
+			outline-offset: calc(-1 * var(--wpds-border-width-focus));
 		}
 
 		.godmin-navigation__screen-wrapper {

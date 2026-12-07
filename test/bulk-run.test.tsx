@@ -86,7 +86,7 @@ function TrashScreen({ bench }: { bench: Bench }) {
 	return (
 		<Page
 			title="Posts"
-			list
+			isList
 			listLabel="Posts"
 			listRef={region}
 			actions={
@@ -351,7 +351,7 @@ function ConfirmedTrash({
 	const bulk = useBulkRun<Post>(run, refresh)
 	reloads.push(refreshing)
 	return (
-		<Page title="Posts" list listLabel="Posts" listRef={region}>
+		<Page title="Posts" isList listLabel="Posts" listRef={region}>
 			<ConfirmDialog
 				title="Move these posts to the trash?"
 				confirmLabel="Trash"
@@ -1123,7 +1123,7 @@ function TimedTrash({ items, call, onClose }: Timed) {
 	const { run, region } = useListRun('post publish', () => {})
 	const write = useDialogRun<Post>(run, async () => undefined)
 	return (
-		<Page title="Posts" list listLabel="Posts" listRef={region}>
+		<Page title="Posts" isList listLabel="Posts" listRef={region}>
 			<ConfirmDialog
 				title="Move these posts to the trash?"
 				confirmLabel="Trash"

@@ -9,11 +9,12 @@ import {
 	createRoute,
 	createRouter,
 } from '@tanstack/react-router'
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import { Link, Text } from '@wordpress/ui'
 import { expect, test } from 'vitest'
 
 import { PageBreadcrumb, PageBreadcrumbs } from '../src/page-breadcrumbs.js'
+import { Page } from '../src/page.js'
 import { installTestEnvironment, renderAdmin } from '../src/testing.js'
 
 installTestEnvironment()
@@ -60,6 +61,71 @@ test('names the navigation region', () => {
 	renderTrail()
 
 	expect(screen.getByRole('navigation', { name: 'Breadcrumbs' })).not.toBeNull()
+})
+
+test('ends its list with the title of the Page it heads, a heading with no link and no slash', () => {
+	const headingClasses = sampledClasses(<Text id="sample" variant="heading-lg" />)
+
+	renderAdmin(
+		<Page
+			title="Maria Perez"
+			breadcrumbs={
+				<PageBreadcrumbs label="Breadcrumbs">
+					<PageBreadcrumb href="/contacts">Contacts</PageBreadcrumb>
+				</PageBreadcrumbs>
+			}
+		>
+			body
+		</Page>,
+	)
+
+	const items = within(screen.getByRole('navigation', { name: 'Breadcrumbs' })).getAllByRole('listitem')
+	const title = screen.getByRole('heading', { level: 1, name: 'Maria Perez' })
+	expect(items).toHaveLength(2)
+	expect([...items[1].childNodes]).toEqual([title])
+	expect(items[1].querySelector('a, .godmin-page__separator')).toBeNull()
+	expect([...title.classList]).toEqual(expect.arrayContaining(headingClasses))
+})
+
+test('ends the trail of an inner Page with the inner title, and a trail in a page body with no title', () => {
+	renderAdmin(
+		<Page title="Settings">
+			<Page
+				title="General"
+				breadcrumbs={
+					<PageBreadcrumbs label="Settings trail">
+						<PageBreadcrumb href="/settings">Settings</PageBreadcrumb>
+					</PageBreadcrumbs>
+				}
+			>
+				<PageBreadcrumbs label="Related">
+					<PageBreadcrumb href="/users">Users</PageBreadcrumb>
+				</PageBreadcrumbs>
+			</Page>
+		</Page>,
+	)
+
+	const innerItems = within(screen.getByRole('navigation', { name: 'Settings trail' })).getAllByRole('listitem')
+	const relatedItems = within(screen.getByRole('navigation', { name: 'Related' })).getAllByRole('listitem')
+	expect(innerItems.map((item) => item.textContent)).toEqual(['Settings/', 'General'])
+	expect(relatedItems.map((item) => item.textContent)).toEqual(['Users/'])
+})
+
+test('sets no direction on any item of a trail inside a Page', () => {
+	const { container } = renderAdmin(
+		<Page
+			title="Maria Perez"
+			breadcrumbs={
+				<PageBreadcrumbs label="Breadcrumbs">
+					<PageBreadcrumb href="/contacts">Contacts</PageBreadcrumb>
+				</PageBreadcrumbs>
+			}
+		>
+			body
+		</Page>,
+	)
+
+	expect(container.querySelector('[dir]')).toBeNull()
 })
 
 test('keeps the list role a list loses with its markers in some browsers', () => {
@@ -135,4 +201,47 @@ test('ties every link to one list item', () => {
 	expect(items).toHaveLength(2)
 	expect(items[0].querySelector('a')?.textContent).toBe('Forms')
 	expect(items[1].querySelector('a')?.textContent).toBe('Contact form')
+})
+
+test.each([
+	{ given: 'a fragment holding false', breadcrumbs: <>{false}</> },
+	{ given: 'a fragment holding null', breadcrumbs: <>{null}</> },
+	{
+		given: 'a fragment holding an empty fragment',
+		breadcrumbs: (
+			<>
+				<>{false}</>
+			</>
+		),
+	},
+])('treats breadcrumbs given as $given as none, ending its own trail with the title', ({ breadcrumbs }) => {
+	renderAdmin(
+		<Page title="Reports" breadcrumbs={breadcrumbs}>
+			body
+		</Page>,
+	)
+
+	const trail = screen.getByRole('navigation', { name: 'Breadcrumbs' })
+	expect(within(trail).getByRole('heading', { level: 1, name: 'Reports' })).not.toBeNull()
+})
+
+test('draws breadcrumbs given inside a fragment, ending them with the title', () => {
+	renderAdmin(
+		<Page
+			title="Maria Perez"
+			breadcrumbs={
+				<>
+					<PageBreadcrumbs label="Breadcrumbs">
+						<PageBreadcrumb href="/contacts">Contacts</PageBreadcrumb>
+					</PageBreadcrumbs>
+				</>
+			}
+		>
+			body
+		</Page>,
+	)
+
+	const trail = screen.getByRole('navigation', { name: 'Breadcrumbs' })
+	expect(within(trail).getByRole('link', { name: 'Contacts' })).not.toBeNull()
+	expect(within(trail).getByRole('heading', { level: 1, name: 'Maria Perez' })).not.toBeNull()
 })

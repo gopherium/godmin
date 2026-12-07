@@ -11,10 +11,12 @@ import {
 } from '@tanstack/react-router'
 import { act, fireEvent, screen } from '@testing-library/react'
 import { comment, page, people, post } from '@wordpress/icons'
+import { Menu } from '@wordpress/ui'
 import type { ComponentType } from 'react'
 
 import { DrilldownItem } from '../src/drilldown-item.js'
 import { Frame } from '../src/frame.js'
+import type { FrameBarAccount } from '../src/frame-bar.js'
 import type { MenuItem } from '../src/menu-item.js'
 import { Navigation } from '../src/navigation.js'
 import { NavigationItem } from '../src/navigation-item.js'
@@ -101,27 +103,47 @@ export interface SidebarAppOptions {
 	later?: ComponentType
 	/** The sidebar screen of a thing, a drilldown row to a chat and a row to another thing when absent. */
 	thing?: ComponentType
+	/** Whether the frame draws its bar, no bar when absent. */
+	hasBar?: boolean
+}
+
+/** The reader the bar of the app shows, with the two rows of the new admin's Account menu. */
+const ACCOUNT: FrameBarAccount = {
+	name: 'Maria Perez',
+	menu: (
+		<>
+			<Menu.Item disabled>
+				<Menu.ItemLabel>Edit profile</Menu.ItemLabel>
+			</Menu.Item>
+			<Menu.Item>
+				<Menu.ItemLabel>Log out</Menu.ItemLabel>
+			</Menu.Item>
+		</>
+	),
 }
 
 /**
- * Returns a router drawing a whole admin: a frame whose sidebar holds a Navigation over the root rows
- * with an account footer and a version note, and a canvas holding the page.
+ * Returns a router drawing a whole admin: a frame whose sidebar holds a Navigation over the root rows,
+ * under a bar showing the reader's account when asked, and a canvas holding the page.
  * @param path - The address to start at.
  * @param options - The check, the nav name, the root rows, the later screen and the thing screen.
  * @returns The router, not drawn yet.
  */
 export function sidebarAppRouter(path: string, options: SidebarAppOptions = {}) {
-	const { can = holdsEvery, label, rows = ROOT_ROWS, later = laterScreen, thing: thingSidebar = thingScreen } = options
+	const {
+		can = holdsEvery,
+		label,
+		rows = ROOT_ROWS,
+		later: laterSidebar = laterScreen,
+		thing: thingSidebar = thingScreen,
+		hasBar = false,
+	} = options
 	const rootRoute = createRootRoute({
 		component: function Layout() {
 			return (
 				<Frame.Root location={useFrameLocation()} appName="Acme">
-					<Frame.Sidebar
-						menuLabel="Open navigation"
-						label={label}
-						footer={<button type="button">Maria Perez</button>}
-						footerNote="v1.2.3"
-					>
+					{hasBar ? <Frame.Bar account={ACCOUNT} /> : null}
+					<Frame.Sidebar menuLabel="Open navigation" label={label}>
 						<Navigation items={rows} home={<Link to="/posts" />} can={can} />
 					</Frame.Sidebar>
 					<Frame.Canvas>
@@ -152,7 +174,11 @@ export function sidebarAppRouter(path: string, options: SidebarAppOptions = {}) 
 		staticData: { Sidebar: thingSidebar },
 		component: textPage('Thing page'),
 	})
-	const laterRoute = createRoute({ getParentRoute: () => rootRoute, path: '/later', staticData: { Sidebar: later } })
+	const laterRoute = createRoute({
+		getParentRoute: () => rootRoute,
+		path: '/later',
+		staticData: { Sidebar: laterSidebar },
+	})
 	return createRouter({
 		routeTree: rootRoute.addChildren([posts, pages, users, chats.addChildren([chat]), thing, laterRoute]),
 		history: createMemoryHistory({ initialEntries: [path] }),

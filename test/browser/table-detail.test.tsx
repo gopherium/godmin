@@ -16,11 +16,11 @@ import { Admin, RecordPage } from '../../stories/frames.js'
 import { backgroundOf, columnsOf, middleAcross, middleDown, onTop } from '../../stories/measure.js'
 
 /** A write time limit in milliseconds no test here runs into. */
-const PATIENT_LIMIT = 60_000
+const LONG_WRITE_TIMEOUT = 60_000
 
 /** The page width the frame leaves at the window the tests open on, and on a phone inside its gutter. */
-const ROOM = 976
-const PHONE_ROOM = 358
+const PAGE_WIDTH = 984
+const PHONE_PAGE_WIDTH = 358
 const GUTTER = 16
 
 /** How long a detail row takes to open or close, and the moment a test stops its motion at. */
@@ -291,7 +291,7 @@ function Fields({ keep = 'unmount', open = [], fields = FIELDS }: FieldsProps) {
 function pageOf(content: ReactNode, dir: Direction = 'ltr') {
 	return (
 		<div dir={dir}>
-			<AdminRoot writeTimeout={PATIENT_LIMIT}>
+			<AdminRoot writeTimeout={LONG_WRITE_TIMEOUT}>
 				<Admin>
 					<Page title="Fields">{content}</Page>
 				</Admin>
@@ -303,7 +303,7 @@ function pageOf(content: ReactNode, dir: Direction = 'ltr') {
 /** Returns what a test draws in the main column of a record page. */
 function recordPageOf(content: ReactNode) {
 	return (
-		<AdminRoot writeTimeout={PATIENT_LIMIT}>
+		<AdminRoot writeTimeout={LONG_WRITE_TIMEOUT}>
 			<RecordPage aside={<div>Field group details</div>}>{content}</RecordPage>
 		</AdminRoot>
 	)
@@ -312,9 +312,9 @@ function recordPageOf(content: ReactNode) {
 /** Returns what a test draws on a list page of the admin frame. */
 function listPageOf(content: ReactNode) {
 	return (
-		<AdminRoot writeTimeout={PATIENT_LIMIT}>
+		<AdminRoot writeTimeout={LONG_WRITE_TIMEOUT}>
 			<Admin>
-				<Page title="Fields" list>
+				<Page title="Fields" isList>
 					{content}
 				</Page>
 			</Admin>
@@ -643,7 +643,7 @@ test.each<Direction>(['ltr', 'rtl'])(
 		const region = regionOf('Fields')
 
 		near(region.getBoundingClientRect().left, GUTTER, 'the region starts at the gutter')
-		near(region.getBoundingClientRect().width, PHONE_ROOM, 'the region fills the page')
+		near(region.getBoundingClientRect().width, PHONE_PAGE_WIDTH, 'the region fills the page')
 		insideUnscrolled(PHONE, region)
 	},
 )
@@ -865,16 +865,16 @@ test.each([
 	{
 		parent: 'a WPDS column Stack on a page',
 		frame: (fields: ReactNode) => pageOf(<Stack direction="column">{fields}</Stack>),
-		room: () => ROOM,
+		pageWidth: () => PAGE_WIDTH,
 	},
-	{ parent: 'a record page column', frame: recordPageOf, room: () => columnsOf().main.width },
-])('keeps the width of a region whose rows open in $parent', async ({ frame, room }) => {
+	{ parent: 'a record page column', frame: recordPageOf, pageWidth: () => columnsOf().main.width },
+])('keeps the width of a region whose rows open in $parent', async ({ frame, pageWidth }) => {
 	await draw(frame(<Fields keep="findable" />))
-	const width = () => regionOf('Fields').getBoundingClientRect().width
+	const regionWidth = () => regionOf('Fields').getBoundingClientRect().width
 
-	near(width(), room(), 'every row closed')
+	near(regionWidth(), pageWidth(), 'every row closed')
 	await press('open', [PHONE])
-	near(width(), room(), 'a row open')
+	near(regionWidth(), pageWidth(), 'a row open')
 })
 
 test.each([1280, 390])('aligns the open part to the start edge in a right to left page at %i', async (width) => {

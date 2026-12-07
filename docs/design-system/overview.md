@@ -21,7 +21,8 @@ works out every shade it needs from it:
 
 - The chrome seed paints the chrome, the part of the
   [frame](./layout.md#the-frame) around your screens. That is the
-  sidebar, or the top bar and its drawer on a small screen.
+  bar, the sidebar and the drawer. A frame with no bar shows a top
+  bar on a small screen in its place.
 - The canvas seed paints the canvas, the panel that shows the current
   screen.
 - The accent is the color of primary buttons, selected rows and
@@ -64,8 +65,9 @@ ones you may read or change.
 Write the token, not the value it holds today. The value can change.
 Color tokens follow the seeds, and radius tokens follow
 [the corner radius setting](./radius-and-elevation.md#the-corner-radius-setting)
-of `AdminRoot`. The same color token holds one value in the sidebar
-and another in the canvas, because each region has its own seed.
+of `AdminRoot`. The same color token holds one value in the bar and
+the sidebar, and another in the canvas, because each region has its
+own seed.
 
 The design system ships rules for stylelint, a checker for CSS files.
 They catch a token name that does not exist, and a token you set
@@ -101,7 +103,7 @@ layer.
 - [Custom properties](./custom-properties.md): every godmin custom
   property, where it is set and what it changes.
 
-Six more pages cover a single part each, how it looks and how it
+Seven more pages cover a single part each, how it looks and how it
 behaves:
 
 - [Toasts](./toasts.md): where a toast sits, how it looks, how long it
@@ -118,7 +120,10 @@ behaves:
 - [Dialogs](./dialogs.md): when an action asks first, how a confirm
   looks and moves, what happens while its write runs, where a failure
   shows, and what a keyboard or a screen reader meets.
-- [Frame](./frame.md): how the frame changes as the reader moves
-  between screens, the sidebar slide, the drawer, what a screen reader
-  hears, the sidebar marks, the frame on a phone, and why there is no
-  full canvas.
+- [Frame](./frame.md): the menu, how the frame changes as the reader
+  moves between screens, the sidebar slide, the drawer, what a screen
+  reader hears, the sidebar marks, the frame on a phone, and why there
+  is no full canvas.
+- [Admin bar](./admin-bar.md): the strip across the top, Menu and
+  hiding the menu, the title box, the places, the canvas under the bar
+  and the bar on a phone.

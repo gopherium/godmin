@@ -8,10 +8,21 @@ minor releases may break. Releases are tagged `vX.Y.Z` and publish from CI.
 
 ### Added
 
+- `Frame.Bar` draws the admin bar of WordPress's new admin across the frame: Menu at its start, the screen's title box in its middle, and New, Notifications and Account at its end.
+- `Frame.Bar` takes `logo`, `newMenu` and `account`, typed by `FrameBarProps` and `FrameBarAccount`.
+- Menu hides and shows the menu from 782px, and the menu stays hidden until the page reloads.
+- Notifications opens a popover that says "You’re all caught up.", as WordPress's new admin does for now.
+- Account shows the account's picture or its initials, and opens the menu the app passes.
+- From 782px, a `Page` in a frame with a bar shows its title, breadcrumbs and actions in the bar's title box.
+- From 782px, a `PageTitle` outside any `Page` names the title box in a frame with a bar.
+- `PageTitle` takes `isRecordLoading`, which holds the spoken and tab title while its screen loads.
+- `FileButton` takes `label`, its full name.
+- `docs/design-system/admin-bar.md` gives every value of the admin bar.
+- The Spanish and French catalogues translate "New", "Account", "You’re all caught up." and "Breadcrumbs".
 - The menu and the phone drawer open with the app name over the host the admin is served at, as WordPress's new admin heads its menu.
 - `MenuItem` takes `group`, typed `MenuGroup`, which sets a row under the Content, Design or Manage label.
-- `--godmin-nav-drawer-width` sizes the phone drawer, 300px.
-- The phone menu button shows its name in a tooltip painted in the frame's chrome colours.
+- `--godmin-bar-height`, `--godmin-bar-box-width` and `--godmin-nav-drawer-width` size the bar, its title box and the phone drawer.
+- Menu, New and Notifications show their names in a tooltip painted in the frame's chrome colours.
 - The Spanish and French catalogues translate "Admin", "Menu" and the three section labels.
 - `docs/build-and-versioning.md` lists every change an app upgrading from 0.34.0 makes.
 
@@ -22,13 +33,23 @@ minor releases may break. Releases are tagged `vX.Y.Z` and publish from CI.
 - The phone drawer closes when the window widens past 781px.
 - A sub menu's title row has a 24px Back and a 15px title, as WordPress's new admin draws it.
 - The menu keeps no space for a scrollbar.
+- The canvas paints the plain surface role at every width and draws no shadow, as WordPress's new admin does.
+- From 782px with a bar, the canvas sits right under it, 8px from the window's end and bottom.
+- A record page puts Save before More options.
+- `react-dom` is a required peer, in the same window as `react`, since a `Page` uses it to draw its title box into the bar.
 - **Breaking.** `SIDEBAR_BREAKPOINT` is gone and `SMALL_VIEWPORT` reads `(max-width: 781px)`, so the menu folds into the drawer below 782px.
 - **Breaking.** `--godmin-nav-sidebar-width` is 240px and no longer sizes the drawer.
-- **Breaking.** `Frame.Sidebar` no longer takes `brand`, and throws outside a `Frame.Root`.
+- **Breaking.** `Frame.Sidebar` no longer takes `footer`, `footerNote` or `brand`, and throws outside a `Frame.Root`.
 - **Breaking.** `Navigation` no longer takes `title`, and the main menu screen draws no title row.
 - **Breaking.** `Frame.Sidebar` draws the menu as a navigation named "Admin" and the drawer as a dialog of that name, in place of "Navigation".
 - **Breaking.** `menuLabel` names the menu button "Menu" by default, in place of "Open navigation panel".
 - **Breaking.** Menu rows are 32px tall and 4px apart in the neutral text role, the current row is bold with no fill, and `godmin-navigation-item--with-suffix` is gone.
+- **Breaking.** A `Page` title is the last item of a navigation named "Breadcrumbs", which a `Page` with no breadcrumbs draws too, and `godmin-page__heading` is gone.
+- **Breaking.** In a frame with a bar, the screen's title is the `h1` at every width, whatever `headingLevel` or a `PageTitle`'s `level` says.
+- **Breaking.** From 782px in a frame with a bar, a submit button in `actions` names its form with `form`.
+- **Breaking.** `FileButton` is outline, neutral and compact by default.
+- **Breaking.** `Page` takes `isList` in place of `list`.
+- **Breaking.** `FileButton` takes `loading` in place of `busy`, the name the `@wordpress/ui` Button gives it.
 
 ### Fixed
 

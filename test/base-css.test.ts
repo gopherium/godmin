@@ -76,13 +76,13 @@ test('pads the canvas 16px above and below its screen, as WordPress pads a page'
 	expect(ruleOf('.godmin-layout__canvas')).toMatch(/--godmin-canvas-gutter-block:\s*var\(--wpds-dimension-padding-lg\)/)
 })
 
-test('takes the canvas to the screen edges below 782px, with no margin, corners or shadow', () => {
+test('takes the canvas to the screen edges below 782px, with no margin or corners and no shadow to drop', () => {
 	const canvas = ruleOf('.godmin-layout__canvas', blockOf(`@media (max-width: ${EDGE_BREAKPOINT - 1}px)`))
 
 	expect(EDGE_BREAKPOINT).toBe(782)
 	expect(canvas).toMatch(/margin:\s*0/)
 	expect(canvas).toMatch(/border-radius:\s*0/)
-	expect(canvas).toMatch(/box-shadow:\s*none/)
+	expect(canvas).not.toMatch(/box-shadow/)
 	expect(canvas, 'the gutter stays 24px down to 640px').not.toMatch(/--godmin-canvas-gutter/)
 })
 
@@ -486,11 +486,12 @@ test('keeps a list beside an aside inside its column', () => {
 	expect(base).not.toMatch(/^\s*\.godmin-page__list\s*[,{]/m)
 })
 
-test('paints the canvas and a DataViews list on it with the strong surface, white like a WordPress page', () => {
+test('paints the canvas and a DataViews list on it with the plain surface and no shadow, as the new admin does', () => {
 	const canvas = ruleOf('.godmin-layout__canvas')
 
-	expect(canvas).toMatch(/(?:^|[^-])background:\s*var\(--wpds-color-background-surface-neutral-strong\);/m)
-	expect(canvas).toMatch(/--wp-dataviews-color-background:\s*var\(--wpds-color-background-surface-neutral-strong\);/)
+	expect(canvas).toMatch(/(?:^|[^-])background:\s*var\(--wpds-color-background-surface-neutral\);/m)
+	expect(canvas).toMatch(/--wp-dataviews-color-background:\s*var\(--wpds-color-background-surface-neutral\);/)
+	expect(canvas).not.toMatch(/box-shadow/)
 })
 
 test('lets a list page fill the canvas, so the DataViews footer rests on the canvas bottom', () => {

@@ -4,8 +4,10 @@ description: Components for the layout every admin screen repeats, a title, some
 ---
 
 Almost every admin screen has the same top: a title on the left,
-maybe a button or two on the right, and the content below. The page
-kit is that layout as components, so you stop re-typing it.
+maybe a button or two on the right, and the content below. From 782px
+in a frame with [the admin bar](./design-system/admin-bar.md), the
+title and the main action show in the bar's title box instead. The
+page kit is that layout as components, so you stop re-typing it.
 
 Each component's props interface is exported under its own name,
 such as `PageProps` and `NavigationScreenProps`, for when you wrap
@@ -14,38 +16,87 @@ one in a component of your own.
 ## Page
 
 ```tsx
-<Page title="Reports" actions={<Button>New report</Button>}>
+<Page
+	title="Reports"
+	actions={
+		<Button variant="outline" tone="neutral" size="compact" aria-label="Add report">
+			Add
+		</Button>
+	}
+>
 	<ReportTable />
 </Page>
 ```
 
 `title` is required and becomes the page's heading, at the size of a
-WordPress page title. It is an `h1` unless you pass
-`headingLevel`, as [heading levels](#heading-levels) explains. It is
-also what a screen reader hears when the screen opens, as
+WordPress page title. It is also what a screen reader hears when the
+screen opens, as
 [what a screen reader hears when the screen changes](./design-system/frame.md#what-a-screen-reader-hears-when-the-screen-changes)
-says.
-`actions` renders top right,
-and `className` and `children` do what they always do. When the
-actions no longer fit beside the title, on a phone for example, they
-move to a line of their own under it. Beside breadcrumbs the title
-gives way first, and the actions move only once it reaches its
+says. In a frame with a bar it is the `h1` at every width. Elsewhere
+it is an `h1` unless you pass `headingLevel`, as
+[heading levels](#heading-levels) explains.
+
+Where the top of the page shows depends on the frame:
+
+- From 782px in a frame with a bar, the title, the breadcrumbs and the
+  actions show in the bar's title box, and the page draws no header.
+  [The title box](./design-system/admin-bar.md#the-title-box) gives
+  how it looks.
+- Below 782px, in a frame with no bar, or outside any frame, the
+  page draws its own header. The trail ends with the title, and the
+  actions sit at the end of the row.
+- When one `Page` holds another, the inner one names the screen and
+  takes the box. The outer one keeps its header in the page.
+
+`actions` renders at the end of the header or of the box, and
+`className` and `children` do what they always do. When the actions
+no longer fit beside the title in the header, on a phone for example,
+they move to a line of their own under it. Beside breadcrumbs the
+title gives way first, and the actions move only once it reaches its
 smallest width.
 
+Give a screen one main action, then a More options menu with every
+other action, as
+[actions in the box](./design-system/admin-bar.md#actions-in-the-box)
+shows. On a record page Save is the main action. A control that is
+not an action, such as a pager, goes in the page.
+
+From 782px the actions sit in the bar, outside the page. Three things
+follow from that:
+
+- A submit button in `actions` sits outside any `form` around the
+  `Page`. Name its form with `form`, as in
+  `<Button type="submit" form="invoice-form">Save</Button>`.
+- The box is drawn through a portal, React's way to draw a part
+  somewhere else in the document. React still passes the box's events
+  to the components around the `Page`, such as an `onKeyDown` on a
+  wrapper of yours. But a `form` element around the `Page` holds none
+  of its buttons.
+- The actions mount again when the window crosses 782px, since they
+  move between the box and the header. So an action keeps no state it
+  cannot lose. The screen holds a dialog's open state and any running
+  work, such as an upload, and the action only sets them. The same
+  goes for a More options item, since the menu closes when an item is
+  pressed. [A form dialog](./lists.md#a-form-dialog) shows a screen
+  that holds its dialog.
+
 `subtitle` renders as one grey line under the title and the actions,
-the way WordPress sets the sentence under a page title. The title row
-keeps its height even with no actions, so the title and the subtitle
-sit in the same place on every page. Give the page compact buttons,
-`size="compact"`, to match the buttons of a WordPress page header. A
-button of the default size makes the row taller.
+the way WordPress sets the sentence under a page title. From 782px in
+a frame with a bar it is the page's first line. The title row keeps
+its height even with no actions, so the title and the subtitle sit in
+the same place on every page. Give the page compact buttons,
+`size="compact"`, to match the buttons of a WordPress page header and
+of the title box. In the header a button of the default size makes
+the row taller.
 [The page header](./design-system/record-pages.md#the-page-header)
 gives the values.
 
-`tabs` renders a row of tabs under the title block. See
+`tabs` renders a row of tabs under the title and the subtitle. See
 [PageTabs](#pagetabs) below.
 
-`breadcrumbs` renders links back to what a record belongs to, before
-the title. See [PageBreadcrumbs](#pagebreadcrumbs) below.
+`breadcrumbs` renders links back to what a record belongs to. They
+lead the title in one trail, in the box from 782px. See
+[PageBreadcrumbs](#pagebreadcrumbs) below.
 
 `aside` adds the details of a record in a fixed column at the end of
 the page. `asideLabel` names that column for a screen reader:
@@ -60,18 +111,19 @@ Put what grows, such as the invoice lines or a history, in the
 content, and the record's own short fields and facts in the aside.
 When the page is too narrow for both, the aside moves under the
 content. An aside that renders nothing takes no room. A page with an
-aside keeps its title in view while the content scrolls under it.
+aside keeps its title in view while the content scrolls under it, in
+the page header, or in the bar from 782px.
 [Record pages](./design-system/record-pages.md) gives every value, and
 what goes where.
 
-`list` marks a page whose content is a list, such as a DataViews
+`isList` marks a page whose content is a list, such as a DataViews
 table. The content then reaches out to the canvas edges, so the
 list's row lines run from edge to edge and its own padding lines up
-with the title. A page with an `aside` keeps its list inside the main
-column. [Lists with DataViews](./lists.md) shows it in full.
+with the page's text. A page with an `aside` keeps its list inside
+the main column. [Lists with DataViews](./lists.md) shows it in full.
 
 ```tsx
-<Page title="Users" list>
+<Page title="Users" isList>
 	<UserList />
 </Page>
 ```
@@ -96,8 +148,32 @@ hears when the screen opens:
 <PageTitle>Conversations</PageTitle>
 ```
 
-It draws the large heading by default. Pass `variant` to change
-the text size, and `level` to change the heading level.
+It draws the large heading by default. Pass `variant` to change the
+text size. In a frame with a bar:
+
+- From 782px a `PageTitle` outside any `Page` names the screen in the
+  bar's title box and draws nothing where it stands. Below 782px it
+  draws in place.
+- Outside any `Page` it is the `h1` at every width, whatever `level`
+  says. Inside a `Page` it is an `h2`, since the title of that `Page`
+  is the `h1`.
+- A child that is not plain text reports no title, so it stays in the
+  page and claims no box.
+- Beside a deeper `Page` it claims no box and stays an `h1` in the
+  page, so the screen shows two. Draw one or the other.
+
+In a frame with no bar, or outside any frame, `level` sets the
+heading level, 1 by default.
+
+Pass `isRecordLoading` while the screen loads and only knows the
+kind of record. The spoken title and the tab title then wait for the
+record's name, as
+[what a screen reader hears when the screen changes](./design-system/frame.md#what-a-screen-reader-hears-when-the-screen-changes)
+and [the tab title](./design-system/frame.md#the-tab-title) say.
+
+From 782px a header of your own that holds only the `PageTitle` is
+empty, since the title moved to the bar. Hide it with a `:empty` rule,
+so it takes no room.
 
 ## PageTabs
 
@@ -108,7 +184,7 @@ WordPress page:
 ```tsx
 <Page
 	title="Users"
-	list
+	isList
 	tabs={
 		<PageTabs label="User sections">
 			<PageTab render={<Link to="/users" activeOptions={{ exact: true }} />} current>
@@ -138,8 +214,11 @@ hear both tabs as the current page. Pass it on every tab link, as the
 example does.
 
 `label` names the tab row for assistive technology. The row is a
-navigation region, and a screen reader lists it beside the sidebar,
-so the name tells them apart.
+navigation region, and a screen reader lists it beside the menu's
+"Admin" navigation and the trail, so the name tells them apart.
+
+Give a tab's own screen its own title, with the screen above it as a
+trail link, such as "Users / API tokens".
 
 The tabs look like the WordPress tabs: 13px labels 16px apart, the
 current one underlined by a 2px dark line as wide as its label, and a
@@ -174,9 +253,15 @@ way a WordPress record page names its list:
 </Page>
 ```
 
-Each breadcrumb is a link. Pass your router's link element as
-`render`, or a plain address as `href`, as with `PageTab`. Leave the
-page on screen out of the list, since its title already names it.
+The trail is one navigation, and the title is its last item and the
+`h1`. Each breadcrumb before it is a link. Pass your router's link
+element as `render`, or a plain address as `href`, as with `PageTab`.
+Leave the page on screen out of the list, since the `Page` adds its
+title there itself.
+
+Pass `PageBreadcrumbs` straight to `breadcrumbs`, with no element of
+your own around it. The styles of the header and of the box find the
+trail only there, so a wrapper loses them.
 
 No breadcrumb is the current page, yet a router link can mark itself
 as one for screen readers. TanStack Router counts a link to
@@ -185,15 +270,25 @@ as one for screen readers. TanStack Router counts a link to
 breadcrumb as the page on screen. Pass it on every breadcrumb link, as
 the example does.
 
-`label` names the links for assistive technology. They are a
-navigation region, and a screen reader lists it beside the sidebar and
-any tabs, so the name tells them apart. Translate it.
+`label` names the trail for assistive technology. It is a navigation
+region, and a screen reader lists it beside the menu's "Admin"
+navigation and any tabs, so the name tells them apart. Translate it.
+From 782px in a frame with a bar the trail sits in the box, so a
+screen reader lists it inside the bar.
+
+A `Page` with no breadcrumbs draws a trail too, named "Breadcrumbs",
+which holds only its title. godmin translates that name. When one
+`Page` holds another, each draws its own trail, so a screen reader
+lists two navigations named "Breadcrumbs".
 
 Every page opened from a list takes breadcrumbs, a create page too,
-as in `Contacts / New contact`. Beside breadcrumbs the title stays on
-one line, so a long one ends in an ellipsis.
+as in `Contacts / Add Contact`. The links never shrink, only the
+title. Beside breadcrumbs it stays on one line, so a long one ends in
+an ellipsis.
 [The page header](./design-system/record-pages.md#the-page-header)
-gives the values.
+gives the values, and
+[the title box](./design-system/admin-bar.md#the-title-box) gives
+those of the box.
 
 ## SectionTitle
 
@@ -211,21 +306,24 @@ it.
 
 ## Heading levels
 
-With [the sidebar menu](./framing-an-application.md#the-sidebar-menu),
-the title of a sub menu is the `h1`, and the root screen of the menu
-draws no heading. Pass `headingLevel={2}` to every `Page` beside it:
+In a frame with a bar, the title of the `Page` that names the screen
+is the `h1` at every width, and its sections start at `h2`. Neither
+`headingLevel` nor the `level` of a `PageTitle` changes that. When one
+`Page` holds another, the inner one names the screen. The outer one's
+title is then an `h2`, and its own sections sit one level under it.
 
-```tsx
-<Page title="Posts" headingLevel={2} list>
-	<PostList />
-</Page>
-```
+In a frame with no bar, or outside any frame, `headingLevel` and
+`level` set the level, 1 by default. Leave both at their defaults.
+The root screen of
+[the sidebar menu](./framing-an-application.md#the-sidebar-menu)
+draws no heading in any frame, so the screen's title is the `h1`
+there too. A sub menu's title is also an `h1`, as WordPress's new
+admin draws it.
 
-Every title inside that `Page`, such as a `SectionTitle`, then moves
-down one level. Pass `level={2}` to a `PageTitle` you draw yourself
-beside the sidebar.
+Every title inside a `Page` whose title is an `h2`, such as a
+`SectionTitle`, moves down one level.
 [The heading outline](./design-system/typography.md#the-heading-outline)
-gives the level each title takes, with and without the sidebar.
+gives the level each title takes.
 
 ## NavigationScreen
 
@@ -240,7 +338,10 @@ the content.
 </NavigationScreen>
 ```
 
-- `title` is the `h1` of the sub menu, in 15px text on a 32px line.
+- `title` is the `h1` of the sub menu, in the style
+  [the type scale](./design-system/typography.md#the-type-scale)
+  gives. The root screen has no title row, since the identity block
+  heads the menu.
 - Back is a chevron link at the start of the title row. Inside
   `Navigation` it goes to the app's `home`. Pass `back`, a link
   element from your router, to send it somewhere else. The root

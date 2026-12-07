@@ -5,6 +5,7 @@ import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 
+import type { ComponentProps, ReactElement, ReactNode } from 'react'
 import { expect, expectTypeOf, test } from 'vitest'
 
 import manifest from '../package.json'
@@ -135,6 +136,15 @@ test('the i18n package is a required peer, which every app already has through t
 	expect(meta[i18nPackage]).toBeUndefined()
 })
 
+test('react-dom is a required peer in the window of react, as the main entry draws the title box through it', () => {
+	const peers = manifest.peerDependencies as Record<string, string | undefined>
+	const meta = manifest.peerDependenciesMeta as Record<string, { optional?: boolean } | undefined>
+
+	expect(packagesReachedFrom(join(source, 'index.ts')).has('react-dom')).toBe(true)
+	expect(peers['react-dom']).toBe(peers.react)
+	expect(meta['react-dom']).toBeUndefined()
+})
+
 test('no source file reaches the components package, so no entry ever loads the WordPress components', () => {
 	const files = readdirSync(source, { recursive: true, encoding: 'utf8' }).filter((name) => /\.tsx?$/.test(name))
 
@@ -200,9 +210,12 @@ test('the router entry hands out the hook that reads the path the router has sho
 	expect(typeof router.useShownPath).toBe('function')
 })
 
-test.each(['frame.tsx', 'screen-title.ts'])('%s reaches no router, so the main entry speaks without one', (file) => {
-	expect(packagesReachedFrom(join(source, file)).has('@tanstack/react-router')).toBe(false)
-})
+test.each(['frame.tsx', 'frame-bar.tsx', 'title-box.tsx', 'screen-title.ts'])(
+	'%s reaches no router, so the main entry speaks without one',
+	(file) => {
+		expect(packagesReachedFrom(join(source, file)).has('@tanstack/react-router')).toBe(false)
+	},
+)
 
 test('the screen titles reach React, the announcer and the translations alone', () => {
 	expect([...packagesReachedFrom(join(source, 'screen-title.ts'))].sort()).toEqual([
@@ -259,6 +272,16 @@ test('the main entry hands out the list view types of the router entry, to type 
 	expectTypeOf<MainEntry.ListViewShape>().toEqualTypeOf<Shape>()
 	expectTypeOf<MainEntry.ListView<Shape>>().toEqualTypeOf<RouterEntry.ListView<Shape>>()
 	expectTypeOf<MainEntry.ListDefaults>().toEqualTypeOf<RouterEntry.ListDefaults>()
+})
+
+test('the main entry hands out the props of the bar, a glyph for Menu to show', () => {
+	expectTypeOf<MainEntry.FrameBarProps['logo']>().toEqualTypeOf<ReactElement<ComponentProps<'svg'>> | undefined>()
+})
+
+test('the main entry hands out the reader the bar shows, rows to create and an account menu', () => {
+	expectTypeOf<MainEntry.FrameBarProps['newMenu']>().toEqualTypeOf<ReactNode>()
+	expectTypeOf<MainEntry.FrameBarProps['account']>().toEqualTypeOf<MainEntry.FrameBarAccount | undefined>()
+	expectTypeOf<MainEntry.FrameBarAccount>().toEqualTypeOf<{ name: string; avatarUrl?: string; menu: ReactNode }>()
 })
 
 test('the router entry hands out the three sections a menu row may name, those of the new admin', () => {
