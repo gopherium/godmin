@@ -35,11 +35,11 @@ export interface ListRun {
 	onRefresh: () => () => void
 }
 
-/** The run a list's actions start, the region a finished run focuses, and whether the list reloads. */
+/** The run a list's actions start, the list a finished run focuses, and whether the list reloads. */
 export interface ListRunState {
 	/** What the list does around a run, the same object for as long as the screen stays. */
 	run: ListRun
-	/** The list region a finished run focuses, handed to `Page` as `listRef`. */
+	/** The list group a finished run focuses, handed to `Page` as `listRef`. */
 	region: RefObject<HTMLDivElement | null>
 	/** Whether a run reloads the list after its own write, to pass to DataViews `isLoading`. */
 	refreshing: boolean
