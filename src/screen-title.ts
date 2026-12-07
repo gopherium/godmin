@@ -128,9 +128,8 @@ export function useReportTitle(
 		setCurrentReport(report)
 		return titles.report(report)
 	}, [titles, title, depth, isRecordLoading])
-	return useSyncExternalStore(titles?.subscribe ?? subscribeToNothing, () =>
-		isDeepestReport(titles, title, currentReport),
-	)
+	const isDeepest = () => isDeepestReport(titles, title, currentReport)
+	return useSyncExternalStore(titles?.subscribe ?? subscribeToNothing, isDeepest, isDeepest)
 }
 
 /**

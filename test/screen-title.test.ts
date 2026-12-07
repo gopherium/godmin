@@ -3,6 +3,7 @@
 import { renderHook } from '@testing-library/react'
 import { StrictMode, createElement } from 'react'
 import type { ReactNode } from 'react'
+import { renderToString } from 'react-dom/server'
 import { expect, test } from 'vitest'
 
 import { ScreenTitleContext, TITLE_WAIT, createScreenTitles, useReportTitle } from '../src/screen-title.js'
@@ -189,4 +190,26 @@ test('leaves one report in the store under StrictMode, which leaves with the hoo
 	expect(reportBeforeUnmount).toEqual({ title: 'Contacts', depth: 1, isRecordLoading: true })
 	expect(deepestFlags.at(-1)).toBe(true)
 	expect(titles.deepest()).toBeUndefined()
+})
+
+/**
+ * Renders the answer a hook that reports a title gives on its first render, as text.
+ * @param props - The title the hook reports.
+ * @returns The answer as text.
+ */
+function FirstDeepestFlag({ title }: { title: string }) {
+	return String(useReportTitle(title, 1, false))
+}
+
+test('answers on the server as on a first client render, false with no frame and nothing yet inside one', () => {
+	const htmlOutsideFrame = renderToString(createElement(FirstDeepestFlag, { title: 'Contacts' }))
+	const htmlInsideFrame = renderToString(
+		createElement(
+			ScreenTitleContext.Provider,
+			{ value: createScreenTitles() },
+			createElement(FirstDeepestFlag, { title: 'Contacts' }),
+		),
+	)
+
+	expect([htmlOutsideFrame, htmlInsideFrame]).toEqual(['false', 'undefined'])
 })
