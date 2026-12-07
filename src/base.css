@@ -1645,6 +1645,97 @@ body {
 		color: var(--wpds-color-foreground-content-neutral-weak);
 	}
 
+	/* Stacks the rows of a file list 12px apart, with no markers. */
+	.godmin-file-list {
+		display: flex;
+		flex-direction: column;
+		gap: var(--wpds-dimension-gap-md);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	/* Sets a file row's summary at the start and its actions at the end, 12px apart. */
+	.godmin-file-row {
+		display: flex;
+		justify-content: space-between;
+		gap: var(--wpds-dimension-gap-md);
+		color: var(--wpds-color-foreground-content-neutral);
+	}
+
+	/* Sets the tile beside the name column, 12px apart, narrower than its longest word when it must be. */
+	.godmin-file-row__summary {
+		display: flex;
+		gap: var(--wpds-dimension-gap-md);
+		min-inline-size: 0;
+	}
+
+	/* Draws the 32px round tile of a file row 8px down, its icon in the middle. */
+	.godmin-file-row__tile {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex: none;
+		inline-size: var(--wpds-dimension-size-md);
+		block-size: var(--wpds-dimension-size-md);
+		margin-block-start: var(--wpds-dimension-gap-sm);
+		border-radius: 50%;
+		background: var(--wpds-color-background-surface-neutral-weak);
+	}
+
+	/* Draws the tile icon at 18px. */
+	.godmin-file-row__icon {
+		inline-size: 18px;
+		block-size: 18px;
+	}
+
+	/* Wraps a long file name anywhere. */
+	.godmin-file-row__text {
+		min-inline-size: 0;
+		overflow-wrap: anywhere;
+	}
+
+	/* Writes why a file cannot be downloaded, bold and muted. */
+	.godmin-file-row__reason {
+		margin: 0;
+		font-weight: var(--wpds-typography-font-weight-emphasis);
+		color: var(--wpds-color-foreground-content-neutral-weak);
+	}
+
+	/* Keeps the controls of a file row at their full width, 4px apart. */
+	.godmin-file-row__actions {
+		display: flex;
+		align-items: flex-start;
+		flex: none;
+		gap: var(--wpds-dimension-gap-xs);
+	}
+
+	/* Hides the controls box of a row that has none. */
+	.godmin-file-row__actions:empty {
+		display: none;
+	}
+
+	/* Draws the Download link as a square. */
+	.godmin-file-row__download {
+		--wp-ui-button-aspect-ratio: 1;
+		--wp-ui-button-padding-inline: 0px;
+		--wp-ui-button-min-width: unset;
+	}
+
+	/* Grows the tile to 40px with a 24px icon and no offset above 782px. */
+	@media (width > 782px) {
+		.godmin-file-row__tile {
+			inline-size: var(--wpds-dimension-size-lg);
+			block-size: var(--wpds-dimension-size-lg);
+			margin-block-start: 0;
+		}
+
+		.godmin-file-row__icon {
+			inline-size: var(--wpds-dimension-size-sm);
+			block-size: var(--wpds-dimension-size-sm);
+		}
+	}
+
 	/* Small viewport overrides live together at the end of the sheet, so they
 	   always win over the rules above them without extra specificity. */
 	@media (max-width: 781px) {
