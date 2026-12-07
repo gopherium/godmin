@@ -25,7 +25,7 @@ async function renderAppAt(width: number) {
 			<RouterProvider router={sidebarAppRouter('/posts')} />
 		</AdminRoot>,
 	)
-	await screen.findByRole('main')
+	await expect.poll(() => document.querySelector('.godmin-layout__canvas')).not.toBeNull()
 }
 
 /** Returns where an element sits in the window and how big it is. */
@@ -67,7 +67,7 @@ test('puts the 24px row icon at x 16 and the label at x 48', async () => {
 
 test('sets the rows in 13px text on a 20px line, at rest in the interactive neutral colour with no fill', async () => {
 	await renderAppAt(1280)
-	await userEvent.hover(screen.getByRole('main'))
+	await userEvent.hover(document.querySelector('.godmin-layout__canvas') as HTMLElement)
 
 	const style = getComputedStyle(row('Pages'))
 	expect([style.fontSize, style.lineHeight, style.fontWeight]).toEqual(['13px', '20px', '400'])
@@ -77,7 +77,7 @@ test('sets the rows in 13px text on a 20px line, at rest in the interactive neut
 
 test('marks the current row bold in the brand active colour, with no fill', async () => {
 	await renderAppAt(1280)
-	await userEvent.hover(screen.getByRole('main'))
+	await userEvent.hover(document.querySelector('.godmin-layout__canvas') as HTMLElement)
 
 	const style = getComputedStyle(row('Posts'))
 	expect(row('Posts').getAttribute('aria-current')).toBe('page')

@@ -267,3 +267,13 @@ export function TitleWatch({ titles, shownPath, location, appName }: TitleWatchP
 	useSpokenTitle(title, shownPath, location)
 	return null
 }
+
+/**
+ * Returns the deepest title the frame holds, at once while a record loads, with no wait.
+ * @returns The title, undefined outside any frame or while no screen reports one.
+ */
+export function useDeepestTitle(): string | undefined {
+	const titles = useContext(ScreenTitleContext)
+	const deepestTitle = () => titles?.deepest()?.title
+	return useSyncExternalStore(titles?.subscribe ?? subscribeToNothing, deepestTitle, deepestTitle)
+}

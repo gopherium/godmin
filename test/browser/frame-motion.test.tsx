@@ -46,7 +46,7 @@ async function renderAppAt(width: number) {
 			<RouterProvider router={sidebarAppRouter('/posts')} />
 		</AdminRoot>,
 	)
-	await screen.findByRole('main')
+	await expect.poll(() => document.querySelector('.godmin-layout__canvas')).not.toBeNull()
 }
 
 /** Opens the drawer when the frame folds its sidebar into one, and waits for the drawer to settle. */
