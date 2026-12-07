@@ -299,6 +299,74 @@ what a TanStack Query infinite query looks like, but nothing here
 imports TanStack Query, so any object with those three works. The
 button disables itself while a page is loading.
 
+## MoreItemsSeparator
+
+`MoreItemsSeparator` stands for items a page leaves out, such as the
+older messages in the middle of a long thread. It draws a button
+between two thin rules, the row Gutenberg's Notes shows for the
+replies it hides:
+
+```tsx
+<MoreItemsSeparator onClick={() => setIsEveryMessageShown(true)}>
+	{sprintf(_n('%s older message', '%s older messages', hiddenCount), hiddenCount)}
+</MoreItemsSeparator>
+```
+
+- Give the words as children, with your own translation and its
+  plural, the way WordPress writes "%s more replies". godmin adds no
+  words here, since only your page knows what it leaves out.
+- `onClick` gets the click event. Stop it there when the row sits in
+  something that answers a click too.
+- The button is a compact minimal button in the accent colour, 32px
+  tall, its words 13px at the emphasis weight. Each rule is 1px,
+  `--wpds-border-width-xs`, in `--wpds-color-stroke-surface-neutral`.
+  The two rules share the room beside the button, so it sits in the
+  middle.
+- The row adds no space around itself. Set it in a column with a gap,
+  such as a WPDS `Stack` with `gap="lg"`.
+- It is a real button. Tab reaches it, and Enter or Space presses it.
+
+The button leaves the page once your page shows the items. Move the
+focus to the first control that showed, such as the toggle of the
+first card, as [where focus goes](./design-system/accessibility.md#where-focus-goes)
+says. Otherwise the focus falls to the page. `useFocusOnMount` from
+`@wordpress/compose` does it. Put its ref on the element that holds
+the items that showed:
+
+```tsx
+function Thread({ messages }: { messages: Message[] }) {
+	const [isEveryMessageShown, setIsEveryMessageShown] = useState(false)
+	const focusFirstControl = useFocusOnMount('firstElement')
+	const middleMessages = messages.slice(1, -1)
+	const hasHiddenMessages = !isEveryMessageShown && middleMessages.length > 0
+	return (
+		<Stack direction="column" gap="lg">
+			<MessageCard message={messages[0]} />
+			{isEveryMessageShown && (
+				<Stack ref={focusFirstControl} direction="column" gap="lg">
+					{middleMessages.map((message) => (
+						<MessageCard key={message.id} message={message} />
+					))}
+				</Stack>
+			)}
+			{hasHiddenMessages && (
+				<MoreItemsSeparator onClick={() => setIsEveryMessageShown(true)}>
+					{sprintf(_n('%s older message', '%s older messages', middleMessages.length), middleMessages.length)}
+				</MoreItemsSeparator>
+			)}
+			<MessageCard message={messages[messages.length - 1]} />
+		</Stack>
+	)
+}
+```
+
+The focus moves after a zero delay timer, and the hook skips an
+element with no layout box. So a jsdom test calls `stubLayout` from
+`@gopherium/godmin/testing` first and waits for the focus.
+
+The example takes a thread of two messages or more. Two messages
+show both, with no row between them.
+
 ## LogList
 
 `LogList` shows items one under the other, such as the dated notes
