@@ -3,7 +3,7 @@
 import { composeStories } from '@storybook/react-vite'
 import { render, screen, within } from '@testing-library/react'
 import { expect, test } from 'vitest'
-import { page } from 'vitest/browser'
+import { page, userEvent } from 'vitest/browser'
 
 import { AdminRoot } from '../../src/admin-root.js'
 import { RecordPage } from '../../stories/frames.js'
@@ -62,6 +62,23 @@ test('lines the row icons of the sample admin up with its app name, 16px in from
 	expect(sidebarRows().map((row) => (row.querySelector('svg') as Element).getBoundingClientRect().left)).toEqual(
 		ROW_LABELS.map(() => appNameLeft),
 	)
+})
+
+test('shuts the phone drawer of the sample admin once a menu row is picked in it', async () => {
+	await page.viewport(390, 844)
+	render(
+		<AdminRoot writeTimeout={LONG_WRITE_TIMEOUT}>
+			<RecordPage aside={<p>Details</p>}>
+				<p>Work</p>
+			</RecordPage>
+		</AdminRoot>,
+	)
+	await userEvent.click(screen.getByRole('button', { name: 'Menu' }))
+	const drawer = await screen.findByRole('dialog', { name: 'Admin' })
+
+	await userEvent.click(await within(drawer).findByRole('link', { name: 'Users' }))
+
+	await expect.poll(() => screen.queryByRole('dialog', { name: 'Admin' })).toBeNull()
 })
 
 test('keeps the page title the only h1 of the sample admin, in the box of the bar', async () => {
