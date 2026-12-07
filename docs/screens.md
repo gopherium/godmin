@@ -560,6 +560,95 @@ inputs on a narrow row, and move the focus after a remove as
 `RepeatRows` does. When the arrows are off, the trash keeps no extra
 gap.
 
+## useRowOrder
+
+`useRowOrder` is for a list the server saves on every move, such as
+the fields of a form. A move shows at once, and the hook saves the
+ids of every row in their new order, one save at a time.
+`RepeatRows` and `useRowKeys` stay the pick for a list the screen
+keeps until its form is saved.
+
+```tsx
+import { RowControls, useRowOrder, useToaster } from '@gopherium/godmin'
+
+interface FieldTableProps {
+	fields: Field[]
+	reload: () => void
+}
+
+function FieldTable({ fields, reload }: FieldTableProps) {
+	const toaster = useToaster()
+	const order = useRowOrder(fields, {
+		getItemId: (field) => field.key,
+		saveOrder: saveFieldOrder,
+		onSuccess: reload,
+		onError: (error) => {
+			toaster.show('Could not save the new order.')
+			if (!(error instanceof TypeError)) {
+				reload()
+			}
+		},
+	})
+	return (
+		<div className="godmin-table-scroll" role="region" aria-label="Fields" tabIndex={0}>
+			<table className="godmin-table">
+				<tbody>
+					{order.rows.map((field, index) => (
+						<tr key={field.key}>
+							<td className="godmin-table__title">
+								<div className="godmin-table__cell">{field.label}</div>
+							</td>
+							<td className="godmin-table__actions">
+								<div className="godmin-table__cell">
+									<RowControls
+										at={index}
+										count={order.rows.length}
+										labels={{
+											moveUp: `Move ${field.label} up`,
+											moveDown: `Move ${field.label} down`,
+											remove: `Remove ${field.label}`,
+										}}
+										onMove={(offset) => order.move(field.key, offset)}
+										onRemove={() => removeField(field)}
+									/>
+								</div>
+							</td>
+						</tr>
+					))}
+				</tbody>
+			</table>
+		</div>
+	)
+}
+```
+
+- Pass the rows as the server answered them, a new array after each
+  read. While no save is on its way, a new array shows in the order
+  it comes in.
+- `getItemId` returns the id a row is saved under. Leave it out when
+  each row has a string `id`, as DataViews does.
+- `saveOrder` gets every id in the order shown. It fails when it
+  rejects, throws or answers with an error, as `runEach` counts a
+  call.
+- One save at a time: moves made while a save is on its way only
+  show. Once that save worked, the hook saves the order shown once
+  more when it changed, and runs `onSuccess` after the last save.
+  Read the rows again there.
+- Pass `successMessage` with your words, such as "The order was
+  saved.", and a screen reader hears them once the last save worked.
+- A failed save puts the rows back in the order before it, drops the
+  moves made meanwhile and runs `onError` with the error. Say so in a
+  toast. Read the rows again only when the server answered. A save
+  that never reached the server, such as a `fetch` that rejected with
+  a `TypeError`, changed nothing.
+- Rows that arrive while a save is on its way keep the order the
+  reader set. A new row goes last and a row that left drops out.
+- `move(id, offset)` takes the id of the row, so a press always moves
+  the row it names. A move past either end, by no places, or of an id
+  no row holds does nothing.
+- Keep the focus on the pressed arrow as its row moves, as WordPress
+  does on the boxes of its dashboard.
+
 ## keyFromLabel
 
 `keyFromLabel` turns a label someone typed into a key for code.

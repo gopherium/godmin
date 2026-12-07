@@ -58,6 +58,17 @@ const ROWS_WITHOUT_ARROWS: [string, string][] = [
 	['Stylesheet helpers', '| `godmin-rows__inputs` |'],
 ]
 
+/** What the screens page says of `useRowOrder`, each by its section and its words. */
+const ROW_ORDER_WORDS: [string, string][] = [
+	['useRowOrder', 'one save at a time'],
+	['useRowOrder', '`getItemId`'],
+	['useRowOrder', '`onSuccess`'],
+	['useRowOrder', '`onError`'],
+	['useRowOrder', 'puts the rows back in the order before it'],
+	['useRowOrder', 'never reached the server'],
+	['useRowOrder', '`successMessage`'],
+]
+
 /**
  * Returns a node followed by every node under it.
  * @param node - The node to walk.
@@ -257,6 +268,12 @@ test.each(ROWS_WITHOUT_ARROWS)(
 		expect(section.replace(/\s+/g, ' ')).toContain(words)
 	},
 )
+
+test.each(ROW_ORDER_WORDS)('the %s section of the screens page says %s', (heading, words) => {
+	const section = sectionOf(pages.get('screens.md')?.text ?? '', `## ${heading}`)
+
+	expect(section.replace(/\s+/g, ' ')).toContain(words)
+})
 
 test.each([...pages, ['README.md', readme] as const])(
 	'%s says the signal stops the request, never the write a server may still finish',
