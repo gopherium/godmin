@@ -176,6 +176,9 @@ importers:
       '@wordpress/icons':
         specifier: 20.0.0
         version: 20.0.0(@types/react-dom@18.3.7(@types/react@19.2.17))(@types/react@19.2.17)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+      '@wordpress/is-shallow-equal':
+        specifier: 6.1.0
+        version: 6.1.0
       '@wordpress/style-runtime':
         specifier: 0.15.0
         version: 0.15.0

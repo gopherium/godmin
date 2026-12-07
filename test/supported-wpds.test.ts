@@ -86,6 +86,7 @@ test.each([
 	'@wordpress/date',
 	'@wordpress/i18n',
 	'@wordpress/icons',
+	'@wordpress/is-shallow-equal',
 	'@wordpress/style-runtime',
 	'@wordpress/theme',
 	'@wordpress/theme-build-tools',
@@ -108,7 +109,8 @@ test.each([
 )
 
 test(
-	'the floor check reads each @wordpress package godmin pins and checks the a11y, compose, date and i18n peers',
+	'the floor check reads each @wordpress package godmin pins and checks the a11y, compose, date, i18n ' +
+		'and is-shallow-equal peers',
 	() => {
 		expect(installed.map(({ name, version }) => `${name}@${version}`)).toEqual(
 			wordpressPins.map((name) => `${name}@${ownPins[name]}`),
@@ -117,12 +119,22 @@ test(
 			expect.arrayContaining(['@wordpress/components', '@wordpress/dataviews', '@wordpress/ui']),
 		)
 		expect(wordpressPeers).toEqual(
-			expect.arrayContaining(['@wordpress/a11y', '@wordpress/compose', '@wordpress/date', '@wordpress/i18n']),
+			expect.arrayContaining([
+				'@wordpress/a11y',
+				'@wordpress/compose',
+				'@wordpress/date',
+				'@wordpress/i18n',
+				'@wordpress/is-shallow-equal',
+			]),
 		)
 		expect(
-			['@wordpress/a11y', '@wordpress/compose', '@wordpress/date', '@wordpress/i18n'].filter(
-				(name) => asksFor(name).length === 0,
-			),
+			[
+				'@wordpress/a11y',
+				'@wordpress/compose',
+				'@wordpress/date',
+				'@wordpress/i18n',
+				'@wordpress/is-shallow-equal',
+			].filter((name) => asksFor(name).length === 0),
 			'the installed @wordpress packages ask for each of these peers',
 		).toEqual([])
 	},

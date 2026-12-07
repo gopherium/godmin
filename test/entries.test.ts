@@ -23,6 +23,9 @@ const momentPackage = 'moment'
 /** The package of WordPress React hooks, the copy to clipboard one among them. */
 const composePackage = '@wordpress/compose'
 
+/** The package godmin compares two orders of row ids with. */
+const shallowEqualPackage = '@wordpress/is-shallow-equal'
+
 /** The package godmin translates its own words with, as the design system translates its own. */
 const i18nPackage = '@wordpress/i18n'
 
@@ -154,6 +157,14 @@ test('the compose package is a required peer, which every app already has throug
 
 	expect(peers[composePackage]).toBe('>=9.1.0 <10.0.0')
 	expect(meta[composePackage]).toBeUndefined()
+})
+
+test('the is-shallow-equal package is a required peer, which every app already has through compose', () => {
+	const meta = manifest.peerDependenciesMeta as Record<string, { optional?: boolean } | undefined>
+	const peers: Record<string, string> = manifest.peerDependencies
+
+	expect(peers[shallowEqualPackage]).toBe('>=6.1.0 <7.0.0')
+	expect(meta[shallowEqualPackage]).toBeUndefined()
 })
 
 test('the i18n package is a required peer, which every app already has through the design system', () => {
