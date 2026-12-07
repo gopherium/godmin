@@ -25,7 +25,7 @@ interface Seen {
 /**
  * Renders a list screen whose runs start in the list, a confirm or an alert dialog, with two more buttons and a form.
  * @param props - The list on show, whether it draws its region and the confirm, the confirm's role, the spy, a record.
- * @returns The page with its list region and the dialogs.
+ * @returns The page with its list group and the dialogs.
  */
 function ListScreen({
 	scope,
@@ -96,7 +96,7 @@ function ListScreen({
 /**
  * Renders the list screen on the given list.
  * @param scope - The list on show.
- * @param region - Whether the screen draws its list region.
+ * @param region - Whether the screen draws its list group.
  * @param role - The role of the confirm.
  * @returns What the screen recorded, the selection spy, an unmount, and rerenders onto another list or a confirm.
  */
@@ -160,11 +160,11 @@ function settle(settle: RunSettled, moved: boolean): void {
 }
 
 /**
- * Returns the list region a finished run focuses.
- * @returns The region named Posts.
+ * Returns the list group a finished run focuses.
+ * @returns The group named Posts.
  */
-function listRegion(): HTMLElement {
-	return screen.getByRole('region', { name: 'Posts' })
+function listGroup(): HTMLElement {
+	return screen.getByRole('group', { name: 'Posts' })
 }
 
 test('holds no failure above the list, since a run shows its failure in a toast', () => {
@@ -177,41 +177,41 @@ test('holds no failure above the list, since a run shows its failure in a toast'
 	expect(screen.queryByRole('alert')).toBeNull()
 })
 
-test('focuses the list region once a run moved an item while the focus sat inside the list', () => {
+test('focuses the list group once a run moved an item while the focus sat inside the list', () => {
 	const { seen } = renderList('post publish')
 	start()
 
 	settle(seen.settles[0], true)
 
-	expect(document.activeElement).toBe(listRegion())
+	expect(document.activeElement).toBe(listGroup())
 })
 
-test('focuses the list region once a run moved an item and the focus fell to the page', () => {
+test('focuses the list group once a run moved an item and the focus fell to the page', () => {
 	const { seen } = renderList('post publish')
 	start()
 	dropFocus()
 
 	settle(seen.settles[0], true)
 
-	expect(document.activeElement).toBe(listRegion())
+	expect(document.activeElement).toBe(listGroup())
 })
 
-test('focuses the list region once a run moved an item while the confirm it started in still holds the focus', () => {
+test('focuses the list group once a run moved an item while the confirm it started in still holds the focus', () => {
 	const { seen } = renderList('post publish')
 	start('Move to trash')
 
 	settle(seen.settles[0], true)
 
-	expect(document.activeElement).toBe(listRegion())
+	expect(document.activeElement).toBe(listGroup())
 })
 
-test('focuses the list region once a run started in an alert dialog that still holds the focus moved an item', () => {
+test('focuses the list group once a run started in an alert dialog that still holds the focus moved an item', () => {
 	const { seen } = renderList('post publish')
 	start('Delete permanently')
 
 	settle(seen.settles[0], true)
 
-	expect(document.activeElement).toBe(listRegion())
+	expect(document.activeElement).toBe(listGroup())
 })
 
 test('leaves the focus in a dialog opened during a run that started outside every dialog', () => {
@@ -254,7 +254,7 @@ test('leaves the focus on a control outside the list the reader moved to during 
 	expect(document.activeElement).toBe(control('Add Post'))
 })
 
-test('focuses the list region once a run moved an item with the focus on the toast region a leaving toast gave', () => {
+test('focuses the list group once a run moved an item with the focus on the toast region a leaving toast gave', () => {
 	const { seen } = renderList('post publish')
 	start()
 	fireEvent.click(control('Show a toast'))
@@ -265,7 +265,7 @@ test('focuses the list region once a run moved an item with the focus on the toa
 
 	settle(seen.settles[0], true)
 
-	expect(document.activeElement).toBe(listRegion())
+	expect(document.activeElement).toBe(listGroup())
 })
 
 test('leaves the focus on a plain toast a reader moved to during a run', () => {
@@ -306,7 +306,7 @@ const keepTicks = () => {}
 /**
  * Renders a trash list whose Empty Trash opens a confirm that starts a run and closes at once, by Add Post and Edit.
  * @param props - Whether Empty Trash is on the page and where to record the settle of each run started.
- * @returns The page with its list region, the confirm while asked and the Edit form.
+ * @returns The page with its list group, the confirm while asked and the Edit form.
  */
 function TrashScreen({ opener, settles }: { opener: boolean; settles: RunSettled[] }) {
 	const [asking, setAsking] = useState(false)
@@ -369,15 +369,15 @@ async function emptyTrash(openerLeaves = false) {
 	return { settles, dropOpener }
 }
 
-test('focuses the list region once a run moved an item after its confirm closed at once', async () => {
+test('focuses the list group once a run moved an item after its confirm closed at once', async () => {
 	const { settles, dropOpener } = await emptyTrash()
 	expect(document.activeElement).toBe(control('Empty Trash'))
 
 	settle(settles[0], true)
 
-	expect(document.activeElement).toBe(listRegion())
+	expect(document.activeElement).toBe(listGroup())
 	dropOpener()
-	expect(document.activeElement).toBe(listRegion())
+	expect(document.activeElement).toBe(listGroup())
 })
 
 test('leaves the focus in a dialog opened after the confirm the run started in closed', async () => {
@@ -427,7 +427,7 @@ test('takes the focus from the control that opened a dialog once that dialog lef
 
 	runThenClose(list, 'Add Post')
 
-	expect(document.activeElement).toBe(listRegion())
+	expect(document.activeElement).toBe(listGroup())
 })
 
 test('keeps the note of the control that opened a dialog through a Tab inside the dialog', () => {
@@ -437,7 +437,7 @@ test('keeps the note of the control that opened a dialog through a Tab inside th
 
 	runThenClose(list, 'Add Post')
 
-	expect(document.activeElement).toBe(listRegion())
+	expect(document.activeElement).toBe(listGroup())
 })
 
 test('keeps the note of the control that opened a dialog through a move out of that dialog and back', () => {
@@ -448,7 +448,7 @@ test('keeps the note of the control that opened a dialog through a move out of t
 
 	runThenClose(list, 'Add Post')
 
-	expect(document.activeElement).toBe(listRegion())
+	expect(document.activeElement).toBe(listGroup())
 })
 
 test('keeps the note of the control that opened a dialog through a move into another dialog and back', () => {
@@ -461,7 +461,7 @@ test('keeps the note of the control that opened a dialog through a move into ano
 
 	runThenClose(list, 'Add Post')
 
-	expect(document.activeElement).toBe(listRegion())
+	expect(document.activeElement).toBe(listGroup())
 })
 
 test('leaves the focus on a control that opened an earlier dialog when a later one took it from the page', () => {
@@ -486,7 +486,7 @@ test('takes the focus from the control that opened the dialog on show, not one t
 
 	runThenClose(list, 'Beside the dialog')
 
-	expect(document.activeElement).toBe(listRegion())
+	expect(document.activeElement).toBe(listGroup())
 })
 
 test('takes the focus from the control that opened an alert dialog once that alert dialog left the page', () => {
@@ -495,7 +495,7 @@ test('takes the focus from the control that opened an alert dialog once that ale
 
 	runThenClose(list, 'Add Post')
 
-	expect(document.activeElement).toBe(listRegion())
+	expect(document.activeElement).toBe(listGroup())
 })
 
 test('takes the focus from the control that opened a dialog for a second run started in that dialog', () => {
@@ -507,7 +507,7 @@ test('takes the focus from the control that opened a dialog for a second run sta
 	runThenClose(list, 'Add Post')
 
 	expect(list.seen.settles).toHaveLength(2)
-	expect(document.activeElement).toBe(listRegion())
+	expect(document.activeElement).toBe(listGroup())
 })
 
 test('takes the focus from the control that opened a dialog when a handler stops its focusout event', () => {
@@ -517,7 +517,7 @@ test('takes the focus from the control that opened a dialog when a handler stops
 
 	runThenClose(list, 'Add Post')
 
-	expect(document.activeElement).toBe(listRegion())
+	expect(document.activeElement).toBe(listGroup())
 })
 
 test('leaves the focus on a control inside another dialog that opened the dialog the run started in', () => {
@@ -821,7 +821,7 @@ test('ignores a run started before the list changed, even once the first list is
 	expect(document.activeElement).toBe(control('Trash'))
 })
 
-test('settles a run on a screen that draws no list region, with nothing to focus', () => {
+test('settles a run on a screen that draws no list group, with nothing to focus', () => {
 	const { seen } = renderList('post publish', false)
 	start()
 	dropFocus()
@@ -893,7 +893,7 @@ function rowsOf({ shown, marked, rebuilt }: { shown: string[] } & RowParts) {
 /**
  * Renders post rows, each with its title and its actions as DataViews draws them, a bulk bar, a confirm and a menu.
  * @param props - The list and the rows on show, whether the bar and the region show, the row's parts, what to record.
- * @returns The page with its list region, Add Post in its header, the confirm once asked, and the menu.
+ * @returns The page with its list group, Add Post in its header, the confirm once asked, and the menu.
  */
 function RowsScreen({
 	scope,
@@ -989,7 +989,7 @@ function RowsScreen({
 /**
  * Renders the rows screen with every post and its bulk bar.
  * @param parts - What each row draws.
- * @returns What the screen recorded, and rerenders with the rows left, onto another list and with no list region.
+ * @returns What the screen recorded, and rerenders with the rows left, onto another list and with no list group.
  */
 function renderRows(parts: RowParts = {}) {
 	const seen: RowsSeen = { settles: [], runs: [] }
@@ -1055,7 +1055,7 @@ test('puts the focus back on the control the reader pressed once the list has re
 
 	endReload(end)
 
-	expect([during, document.activeElement]).toEqual([listRegion(), restore])
+	expect([during, document.activeElement]).toEqual([listGroup(), restore])
 })
 
 test('moves the focus to the box of the row that took the place of the removed row once it reloaded', () => {
@@ -1153,24 +1153,24 @@ test('moves the focus to the box of the row now last when the last row left', ()
 	expect(document.activeElement).toBe(screen.getByRole('checkbox', { name: 'Maria Perez' }))
 })
 
-test('keeps the focus on the list region when the first control of the row in its place is an action button', () => {
+test('keeps the focus on the list group when the first control of the row in its place is an action button', () => {
 	const { seen, leave } = renderRows({ boxes: false })
 	const end = writeFrom(seen, rowButton('Maria Perez', 'Actions'))
 	leave(['Hello', 'Goodbye'])
 
 	endReload(end)
 
-	expect(document.activeElement).toBe(listRegion())
+	expect(document.activeElement).toBe(listGroup())
 })
 
-test('keeps the focus on the list region when the row now last starts with an action button', () => {
+test('keeps the focus on the list group when the row now last starts with an action button', () => {
 	const { seen, leave } = renderRows({ boxes: false })
 	const end = writeFrom(seen, rowButton('Goodbye', 'Actions'))
 	leave(['Hello', 'Maria Perez'])
 
 	endReload(end)
 
-	expect(document.activeElement).toBe(listRegion())
+	expect(document.activeElement).toBe(listGroup())
 })
 
 test('moves the focus to the actions menu button of the row in its place when the rows draw only that menu', () => {
@@ -1215,7 +1215,7 @@ test('puts the focus back on the control the reader pressed when the run settled
 
 	endReload(end)
 
-	expect([during, document.activeElement]).toEqual([listRegion(), restore])
+	expect([during, document.activeElement]).toEqual([listGroup(), restore])
 })
 
 test('moves the focus to the box of the row in its place when the run settled before it marked the list', () => {
@@ -1252,7 +1252,7 @@ test('moves the focus to the box of the first row of the page that shows before 
 	expect(document.activeElement).toBe(screen.getByRole('checkbox', { name: 'Hello' }))
 })
 
-test('keeps the focus on the list region when the rows of another page show only after the reload ended', () => {
+test('keeps the focus on the list group when the rows of another page show only after the reload ended', () => {
 	const { seen, leave } = renderRows()
 	leave(['Goodbye'])
 	const end = writeFrom(seen, rowButton('Goodbye', 'Restore'))
@@ -1261,27 +1261,27 @@ test('keeps the focus on the list region when the rows of another page show only
 
 	leave(['Hello', 'Maria Perez'])
 
-	expect(document.activeElement).toBe(listRegion())
+	expect(document.activeElement).toBe(listGroup())
 })
 
-test('keeps the focus on the list region when no row came back', () => {
+test('keeps the focus on the list group when no row came back', () => {
 	const { seen, leave } = renderRows()
 	const end = writeFrom(seen, rowButton('Maria Perez', 'Restore'))
 	leave([])
 
 	endReload(end)
 
-	expect(document.activeElement).toBe(listRegion())
+	expect(document.activeElement).toBe(listGroup())
 })
 
-test('keeps the focus on the list region when the bulk bar the reader pressed in is gone', () => {
+test('keeps the focus on the list group when the bulk bar the reader pressed in is gone', () => {
 	const { seen, leave } = renderRows()
 	const end = writeFrom(seen, screen.getByRole('button', { name: 'Trash' }))
 	leave(['Hello'], false)
 
 	endReload(end)
 
-	expect(document.activeElement).toBe(listRegion())
+	expect(document.activeElement).toBe(listGroup())
 })
 
 test('puts the focus back on the button a confirm opened from once a run from that confirm has reloaded', () => {
@@ -1293,10 +1293,10 @@ test('puts the focus back on the button a confirm opened from once a run from th
 
 	endReload(end)
 
-	expect([during, document.activeElement]).toEqual([listRegion(), opener])
+	expect([during, document.activeElement]).toEqual([listGroup(), opener])
 })
 
-test('keeps the focus on the list region after a run from a confirm the reader opened outside the list', () => {
+test('keeps the focus on the list group after a run from a confirm the reader opened outside the list', () => {
 	const { seen } = renderRows()
 	act(() => rowButton('Hello', 'Restore').focus())
 	press(screen.getByRole('button', { name: 'Add Post' }))
@@ -1304,10 +1304,10 @@ test('keeps the focus on the list region after a run from a confirm the reader o
 
 	endReload(end)
 
-	expect(document.activeElement).toBe(listRegion())
+	expect(document.activeElement).toBe(listGroup())
 })
 
-test('keeps the focus on the list region after a run from a confirm opened outside the list from a menu', () => {
+test('keeps the focus on the list group after a run from a confirm opened outside the list from a menu', () => {
 	const { seen } = renderRows()
 	act(() => rowButton('Maria Perez', 'Actions').focus())
 	act(() => screen.getByRole('menu').focus())
@@ -1316,7 +1316,7 @@ test('keeps the focus on the list region after a run from a confirm opened outsi
 
 	endReload(end)
 
-	expect(document.activeElement).toBe(listRegion())
+	expect(document.activeElement).toBe(listGroup())
 })
 
 test('leaves a focus the reader moved while the list reloaded where it is', () => {
@@ -1336,20 +1336,20 @@ test('drops the place the reader stood in once another list is shown', () => {
 
 	show('post publish')
 
-	expect(document.activeElement).toBe(listRegion())
+	expect(document.activeElement).toBe(listGroup())
 })
 
-test('puts the focus back once per run, and leaves it on the list region after a later reload', () => {
+test('puts the focus back once per run, and leaves it on the list group after a later reload', () => {
 	const { seen } = renderRows()
 	const restore = rowButton('Maria Perez', 'Restore')
 	endReload(writeFrom(seen, restore))
 	const first = document.activeElement
-	act(() => listRegion().focus())
+	act(() => listGroup().focus())
 	const later = reload(seen.runs[0])
 
 	endReload(later)
 
-	expect([first, document.activeElement]).toEqual([restore, listRegion()])
+	expect([first, document.activeElement]).toEqual([restore, listGroup()])
 })
 
 /**
@@ -1376,15 +1376,15 @@ test('puts the focus back on the pressed bulk action when its reload ended befor
 	expect(document.activeElement).toBe(trash)
 })
 
-test('leaves the focus on the list region after a later reload once a reload that ended unseen put it back', () => {
+test('leaves the focus on the list group after a later reload once a reload that ended unseen put it back', () => {
 	const { seen } = renderRows()
 	writeInOneUpdate(seen, rowButton('Maria Perez', 'Restore'))
-	act(() => listRegion().focus())
+	act(() => listGroup().focus())
 	const later = reload(seen.runs[0])
 
 	endReload(later)
 
-	expect(document.activeElement).toBe(listRegion())
+	expect(document.activeElement).toBe(listGroup())
 })
 
 test('puts the focus back on the pressed control when a row above it left', () => {
@@ -1404,11 +1404,11 @@ test('forgets the opener of a confirm once a run from that confirm moved nothing
 	press(screen.getByRole('button', { name: 'Delete' }))
 	settle(seen.settles.at(-1) as RunSettled, false)
 	const end = reload(seen.runs[0])
-	act(() => listRegion().focus())
+	act(() => listGroup().focus())
 
 	endReload(end)
 
-	expect(document.activeElement).toBe(listRegion())
+	expect(document.activeElement).toBe(listGroup())
 })
 
 test('drops the place of an earlier run once a run starts outside every dialog', () => {
@@ -1423,7 +1423,7 @@ test('drops the place of an earlier run once a run starts outside every dialog',
 	endReload(first)
 	endReload(second)
 
-	expect(document.activeElement).toBe(listRegion())
+	expect(document.activeElement).toBe(listGroup())
 })
 
 test('forgets the opener of a confirm once the focus leaves the list for a control outside every dialog', () => {
@@ -1437,10 +1437,10 @@ test('forgets the opener of a confirm once the focus leaves the list for a contr
 
 	endReload(end)
 
-	expect(document.activeElement).toBe(listRegion())
+	expect(document.activeElement).toBe(listGroup())
 })
 
-test('puts nothing back once the list region left while the list reloaded', () => {
+test('puts nothing back once the list group left while the list reloaded', () => {
 	const { seen, hide } = renderRows()
 	const end = writeFrom(seen, rowButton('Maria Perez', 'Restore'))
 	hide()

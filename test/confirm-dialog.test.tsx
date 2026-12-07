@@ -38,9 +38,9 @@ const OFFLINE = 'Unable to connect. Please check your Internet connection.'
 type Opening = Partial<Pick<ComponentProps<typeof ConfirmDialog>, 'description' | 'intent' | 'onConfirm'>>
 
 /**
- * Renders a button that asks the dialog, beside a list region an action may focus.
+ * Renders a button that asks the dialog, beside a list group an action may focus.
  * @param props - What the test changes on the dialog, the action and the spy told when the dialog is gone.
- * @returns The opener, the region and the dialog while it is asked for.
+ * @returns The opener, the list group and the dialog while it is asked for.
  */
 function TrashButton({
 	onConfirm,
@@ -53,7 +53,7 @@ function TrashButton({
 			<button type="button" onClick={() => setAsking(true)}>
 				Ask
 			</button>
-			<div role="region" aria-label="Posts" tabIndex={-1} />
+			<div role="group" aria-label="Posts" tabIndex={-1} />
 			{asking ? (
 				<ConfirmDialog
 					title={TITLE}
@@ -75,7 +75,7 @@ function TrashButton({
  * Renders the opener and asks the dialog from it.
  * @param opening - What the test changes on the dialog.
  * @param writeTimeout - The write time limit of the admin root in milliseconds, none when left out.
- * @returns The action spy, the close spy, the opener, the region and what takes the page away.
+ * @returns The action spy, the close spy, the opener, the list group and what takes the page away.
  */
 async function openDialog(opening: Opening = {}, writeTimeout?: number) {
 	const onConfirm = vi.fn(opening.onConfirm ?? (() => undefined))
@@ -86,8 +86,8 @@ async function openDialog(opening: Opening = {}, writeTimeout?: number) {
 	const opener = screen.getByRole('button', { name: 'Ask' })
 	await userEvent.setup().click(opener)
 	await screen.findByRole('alertdialog')
-	const region = screen.getByRole('region', { name: 'Posts', hidden: true })
-	return { onConfirm, onClose, opener, region, leave: unmount }
+	const listGroup = screen.getByRole('group', { name: 'Posts', hidden: true })
+	return { onConfirm, onClose, opener, listGroup, leave: unmount }
 }
 
 /**
@@ -465,19 +465,19 @@ test('gives the focus back to the control that asked it once it closed', async (
 
 test('leaves the focus where the action moved it', async () => {
 	stubLayout()
-	let region: HTMLElement | undefined
-	const moved = await openDialog({
+	let listGroup: HTMLElement | undefined
+	const dialogParts = await openDialog({
 		onConfirm: async () => {
-			region?.focus()
+			listGroup?.focus()
 		},
 	})
-	region = moved.region
+	listGroup = dialogParts.listGroup
 	await waitFor(() => expect(document.activeElement).toBe(button('Keep')))
 
 	await press('Trash')
 
 	expect(dialog()).toBeNull()
-	expect(document.activeElement).toBe(moved.region)
+	expect(document.activeElement).toBe(dialogParts.listGroup)
 })
 
 test('hands the action a signal that has not fired', async () => {

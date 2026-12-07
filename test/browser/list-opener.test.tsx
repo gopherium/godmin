@@ -213,7 +213,7 @@ async function expectListTakesFocus(popup: HTMLElement, settles: RunSettled[]): 
 	settles[0](true)
 
 	expect(document.activeElement, 'the focus once the run moved an item').toBe(
-		screen.getByRole('region', { name: 'Posts' }),
+		screen.getByRole('group', { name: 'Posts' }),
 	)
 }
 

@@ -61,7 +61,7 @@ interface Bench {
 	reloads: boolean[]
 	/** Whether the Trash button sits in a footer that turns inert while the list reloads, as DataViews' footer does. */
 	inertFooter: boolean
-	/** Whether Add Post sits in a header part, outside the list region, that turns inert while the list reloads. */
+	/** Whether Add Post sits in a header part, outside the list group, that turns inert while the list reloads. */
 	inertHeader: boolean
 }
 
@@ -254,11 +254,11 @@ function toasts(): string[] {
 }
 
 /**
- * Returns the list region a finished run focuses.
- * @returns The region named Posts.
+ * Returns the list group a finished run focuses.
+ * @returns The group named Posts.
  */
-function listRegion(): HTMLElement {
-	return screen.getByRole('region', { name: 'Posts' })
+function listGroup(): HTMLElement {
+	return screen.getByRole('group', { name: 'Posts' })
 }
 
 /**
@@ -451,7 +451,7 @@ test('shows no toast for a run handed no items', async () => {
 test('focuses the list once an item finished, and leaves the focus alone when every item failed', async () => {
 	const { refresh, reload } = heldRefresh()
 	await trash(renderTrash({ call: failHello, refresh }))
-	expect(document.activeElement).toBe(listRegion())
+	expect(document.activeElement).toBe(listGroup())
 	await act(async () => reload())
 	cleanup()
 
@@ -468,7 +468,7 @@ test('shows its toast and settles the run as the calls end, while the refresh st
 
 	expect(refresh).toHaveBeenCalledOnce()
 	expect(toasts()).toEqual(['Not moved to the trash: 1 of 2.'])
-	expect(document.activeElement).toBe(listRegion())
+	expect(document.activeElement).toBe(listGroup())
 	await act(async () => reload())
 })
 
@@ -586,7 +586,7 @@ test('shows its toast, settles and resolves only once the last call ended, the l
 
 	expect(midway).toEqual([true, 'pending', [], 'Trash'])
 	expect([run.state, toasts()]).toEqual(['resolved', ['Moved to the trash: 2.']])
-	expect(document.activeElement).toBe(listRegion())
+	expect(document.activeElement).toBe(listGroup())
 	expect(refresh).toHaveBeenCalledExactlyOnceWith(POSTS)
 	await act(async () => reload())
 })
@@ -639,11 +639,11 @@ test('focuses the list at the last call when the focus fell to the page as the l
 	await calls.end(POSTS[1])
 
 	expect([marked, fell]).toEqual([true, document.body])
-	expect(document.activeElement).toBe(listRegion())
+	expect(document.activeElement).toBe(listGroup())
 	await act(async () => reload())
 })
 
-test('moves the focus to the list region as the first call that works makes its part inert, mid run', async () => {
+test('moves the focus to the list group as the first call that works makes its part inert, mid run', async () => {
 	const calls = heldCalls()
 	const { refresh, reload } = heldRefresh()
 	const bench = renderTrash({ call: calls.call, refresh, inertFooter: true })
@@ -652,13 +652,13 @@ test('moves the focus to the list region as the first call that works makes its 
 
 	await calls.end(POSTS[0])
 
-	expect([bench.reloads.at(-1), run.state, document.activeElement]).toEqual([true, 'pending', listRegion()])
+	expect([bench.reloads.at(-1), run.state, document.activeElement]).toEqual([true, 'pending', listGroup()])
 	await calls.end(POSTS[1])
-	expect(document.activeElement).toBe(listRegion())
+	expect(document.activeElement).toBe(listGroup())
 	await act(async () => reload())
 })
 
-test('leaves a focus outside the list region where it is as a run marks the list reloading', async () => {
+test('leaves a focus outside the list group where it is as a run marks the list reloading', async () => {
 	const calls = heldCalls()
 	const { refresh, reload } = heldRefresh()
 	renderTrash({ call: calls.call, refresh, inertFooter: true })
@@ -673,7 +673,7 @@ test('leaves a focus outside the list region where it is as a run marks the list
 	await act(async () => reload())
 })
 
-test('never pulls a focus from an inert part outside the list region into the list as a run marks it', async () => {
+test('never pulls a focus from an inert part outside the list group into the list as a run marks it', async () => {
 	const calls = heldCalls()
 	const { refresh, reload } = heldRefresh()
 	renderTrash({ call: calls.call, refresh, inertHeader: true })
@@ -689,16 +689,16 @@ test('never pulls a focus from an inert part outside the list region into the li
 	await act(async () => reload())
 })
 
-test('leaves the focus on the list region as a run marks the list reloading', async () => {
+test('leaves the focus on the list group as a run marks the list reloading', async () => {
 	const calls = heldCalls()
 	const { refresh, reload } = heldRefresh()
 	renderTrash({ call: calls.call, refresh, inertFooter: true })
 	pressTrash()
-	act(() => listRegion().focus())
+	act(() => listGroup().focus())
 
 	await calls.end(POSTS[0])
 
-	expect(document.activeElement).toBe(listRegion())
+	expect(document.activeElement).toBe(listGroup())
 	await calls.end(POSTS[1])
 	await act(async () => reload())
 })
@@ -766,7 +766,7 @@ test('puts the focus back on the pressed control when the reload fails', async (
 	await act(async () => fail(new Error('offline')))
 	await drain()
 
-	expect([during, document.activeElement]).toEqual([listRegion(), screen.getByRole('button', { name: 'Trash' })])
+	expect([during, document.activeElement]).toEqual([listGroup(), screen.getByRole('button', { name: 'Trash' })])
 })
 
 test('still refreshes and ends the reload when the words throw, settles, then hands the error on', async () => {
@@ -867,7 +867,7 @@ test('answers nothing for one item that worked, toasts, focuses the list and mar
 
 	expect(answer).toBeUndefined()
 	expect(toasts()).toEqual(['"Hello" moved to the trash.'])
-	expect(document.activeElement).toBe(listRegion())
+	expect(document.activeElement).toBe(listGroup())
 	expect(bench.reloads.at(-1)).toBe(true)
 	await act(async () => held.reload())
 })
