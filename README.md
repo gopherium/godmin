@@ -74,7 +74,10 @@ dialog whose write ran past its time limit says WordPress's words, "Could not
 get a valid response from the server.", or "Unable to connect. Please check
 your Internet connection." while the browser is offline. `CopyButton` is
 named "Copy". After a copy, a screen reader hears "Copied to clipboard", or
-"Couldn't copy to clipboard." when the copy fails. GodMin translates them
+"Couldn't copy to clipboard." when the copy fails. `FileRow` shows
+"Download" in the tooltip of its Download link and names the link
+`Download “%s”`, with the file name in place of `%s`. It writes the size line
+as `%1$s, %2$s`, the size then the type. GodMin translates them
 in the WordPress `default` text domain, as `@wordpress/ui` translates its
 own, so `@wordpress/i18n` is a required peer. Every app already has it,
 since `@wordpress/ui` depends on it.

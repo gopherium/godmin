@@ -304,7 +304,10 @@ a valid response from the server.", or "Unable to connect. Please
 check your Internet connection." while the browser is offline.
 `CopyButton` is named "Copy". After a copy, a screen reader hears
 "Copied to clipboard", or "Couldn't copy to clipboard." when the copy
-fails. godmin translates them in the WordPress `default` text domain, as the design system
+fails. `FileRow` shows "Download" in the tooltip of its Download link
+and names the link `Download “%s”`, with the file name in place of
+`%s`. It writes the size line as `%1$s, %2$s`, the size then the
+type. godmin translates them in the WordPress `default` text domain, as the design system
 does. The Spanish and French catalogues that `listChromeCatalogFor`
 returns hold them, so load it as
 [the list chrome](./lists.md#the-list-chrome-in-spanish) shows.
