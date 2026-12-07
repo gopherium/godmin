@@ -14,6 +14,7 @@ minor releases may break. Releases are tagged `vX.Y.Z` and publish from CI.
 - The Spanish and French catalogues translate "Copy", "Copied to clipboard" and "Couldn't copy to clipboard.".
 - `FileRowList` and `FileRow` show files one under the other, each with a round type tile, its name, its size and type, and a Download link or the reason there is none.
 - The Spanish and French catalogues translate "Download" and "Download “%s”".
+- `MoreItemsSeparator` draws a button between two thin rules that stands for the items a page leaves out, such as the older messages of a thread.
 - `docs/build-and-versioning.md` lists every change an app upgrading from 0.34.0 makes.
 
 ### Changed
