@@ -265,7 +265,7 @@ function rowsInert(): boolean {
 	return document.querySelector('.dataviews-view-table')?.hasAttribute('inert') === true
 }
 
-/** Renders a link, two rows that each ask a confirm, a region and a button that drops Row B. */
+/** Renders a link, two rows that each ask a confirm, a list group and a button that drops Row B. */
 function Bench({ onConfirm = () => undefined, askedOnArrival = false }: Drawn) {
 	const [asking, setAsking] = useState(askedOnArrival)
 	const [rowB, setRowB] = useState(true)
@@ -280,7 +280,7 @@ function Bench({ onConfirm = () => undefined, askedOnArrival = false }: Drawn) {
 					Row B
 				</button>
 			) : null}
-			<div role="region" aria-label="Posts" tabIndex={-1} />
+			<div role="group" aria-label="Posts" tabIndex={-1} />
 			<button type="button" onClick={() => setRowB(false)}>
 				Drop Row B
 			</button>
@@ -302,9 +302,9 @@ function pageControl(name: string): HTMLElement {
 	return screen.getByRole('button', { name, hidden: true })
 }
 
-/** Returns the region of the page, whether or not the dialog hides it. */
-function region(): HTMLElement {
-	return screen.getByRole('region', { name: 'Posts', hidden: true })
+/** Returns the list group of the page, whether or not the dialog hides it. */
+function listGroup(): HTMLElement {
+	return screen.getByRole('group', { name: 'Posts', hidden: true })
 }
 
 /** Returns the dimmed layer behind the dialog. */
@@ -408,7 +408,7 @@ test('keeps the focus where a handler that ended well moved it', async () => {
 	render(
 		<Bench
 			onConfirm={async () => {
-				region().focus()
+				listGroup().focus()
 			}}
 		/>,
 	)
@@ -418,7 +418,7 @@ test('keeps the focus where a handler that ended well moved it', async () => {
 	await userEvent.keyboard('{Enter}')
 	await left(popup)
 
-	expect(document.activeElement).toBe(region())
+	expect(document.activeElement).toBe(listGroup())
 })
 
 test('leaves the focus on the page for a dialog asked from the page, never on the first link', async () => {
@@ -476,7 +476,7 @@ test.each([
 	writes.ended.forEach((end) => end())
 	await left(popup)
 	expect(document.activeElement, 'the focus while the list reloads').toBe(
-		screen.getByRole('region', { name: 'Reports' }),
+		screen.getByRole('group', { name: 'Reports' }),
 	)
 
 	writes.reloaded([shape.ids[0]])
@@ -488,7 +488,7 @@ test.each([
 test.each([
 	{ way: 'key', ask: askFromBulkMenuByKey },
 	{ way: 'mouse', ask: askFromBulkMenuByMouse },
-])('puts the focus on the list region after a bulk confirm at 700 by $way, the rows drawn anew', async (shape) => {
+])('puts the focus on the list group after a bulk confirm at 700 by $way, the rows drawn anew', async (shape) => {
 	await page.viewport(NARROW, 800)
 	onTestFinished(async () => page.viewport(1280, 800))
 	renderList()
@@ -501,7 +501,7 @@ test.each([
 	await userEvent.keyboard('{Escape}')
 	await left(popup)
 
-	expect(document.activeElement, 'the focus once the dialog left').toBe(screen.getByRole('region', { name: 'Reports' }))
+	expect(document.activeElement, 'the focus once the dialog left').toBe(screen.getByRole('group', { name: 'Reports' }))
 })
 
 test.each([
@@ -525,7 +525,7 @@ test.each([
 	writes.ended.forEach((end) => end())
 	await left(popup)
 	expect(document.activeElement, 'the focus while the list reloads').toBe(
-		screen.getByRole('region', { name: 'Reports' }),
+		screen.getByRole('group', { name: 'Reports' }),
 	)
 
 	writes.reloaded(['1'])
@@ -581,7 +581,7 @@ test('leaves the focus on the page once the rows were drawn anew, and the list l
 	expect(document.activeElement, 'the focus once the dialog left').toBe(rowControl('Report 3', 'button', 'Actions'))
 })
 
-test('puts the focus on the list region once Undo from a toast ran', async () => {
+test('puts the focus on the list group once Undo from a toast ran', async () => {
 	const writes = renderList()
 	await askByKey(rowControl('Report 3', 'button', 'Restore'))
 	const { popup, confirm } = await dialogInFocus('Change them')
@@ -600,7 +600,7 @@ test('puts the focus on the list region once Undo from a toast ran', async () =>
 	await expect.poll(() => writes.ended.size).toBe(1)
 	writes.ended.forEach((end) => end())
 
-	await expect.poll(() => document.activeElement).toBe(screen.getByRole('region', { name: 'Reports' }))
+	await expect.poll(() => document.activeElement).toBe(screen.getByRole('group', { name: 'Reports' }))
 })
 
 test('sends once on a double click on the confirm button of a dialog that stays, then on Enter and Space', async () => {

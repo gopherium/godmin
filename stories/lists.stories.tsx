@@ -290,15 +290,15 @@ async function centredUnderTheToolbar() {
 	await centredIn(empty.getBoundingClientRect(), box)
 }
 
-/** Checks the list region holds a keyboard focus and draws its ring, not the browser's, over its sticky header row. */
+/** Checks the list group holds a keyboard focus and draws its ring, not the browser's, over its sticky header row. */
 async function ringsTheList() {
-	const region = find('.godmin-page__list')
-	const ring = getComputedStyle(region, '::after')
+	const listGroup = find('.godmin-page__list')
+	const ring = getComputedStyle(listGroup, '::after')
 	const header = getComputedStyle(find('.dataviews-view-table thead'))
-	await expect(region).toHaveFocus()
-	await expect(region.matches(':focus-visible'), 'a keyboard focus').toBe(true)
-	await expect(ring.outlineStyle, 'the region draws its ring').toBe('solid')
-	await expect(getComputedStyle(region).outlineStyle, 'the browser ring is off').toBe('none')
+	await expect(listGroup).toHaveFocus()
+	await expect(listGroup.matches(':focus-visible'), 'a keyboard focus').toBe(true)
+	await expect(ring.outlineStyle, 'the list group draws its ring').toBe('solid')
+	await expect(getComputedStyle(listGroup).outlineStyle, 'the browser ring is off').toBe('none')
 	await expect(Number(ring.zIndex), 'the ring paints over the header row').toBeGreaterThan(Number(header.zIndex))
 }
 
@@ -379,8 +379,8 @@ export const AfterTheWrite: Story = {
 		await expect(find('.dataviews-view-table')).toHaveAttribute('aria-busy', 'true')
 		await expect(find('.dataviews-view-table')).toHaveAttribute('inert')
 		await expect(
-			within(document.body).getByRole('region', { name: 'Reports' }),
-			'the list region named Reports holds the focus as the toast shows',
+			within(document.body).getByRole('group', { name: 'Reports' }),
+			'the list group named Reports holds the focus as the toast shows',
 		).toHaveFocus()
 		await expect(find('.godmin-toast')).toHaveTextContent('"Report 2" has been restored.')
 		await settleToasts()

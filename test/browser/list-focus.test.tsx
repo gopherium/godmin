@@ -187,7 +187,7 @@ function tableInert(): boolean {
 	return layout?.hasAttribute('inert') === true
 }
 
-/** Renders the bench: forty rows and no DataViews sheet, a region shorter than its rows, guarding the focus option. */
+/** Renders the bench: forty rows and no DataViews sheet, a list shorter than its rows, guarding the focus option. */
 function renderTall(bench: Held): HTMLElement {
 	render(
 		<Toaster>
@@ -366,14 +366,14 @@ async function tabInBar(control: HTMLElement): Promise<void> {
 	await frames(2)
 }
 
-test('keeps the focus on the list region, never on the page, while the calls of a bulk run end apart', async () => {
+test('keeps the focus on the list group, never on the page, while the calls of a bulk run end apart', async () => {
 	const bench = held()
 	render(
 		<Toaster>
 			<Reports bench={bench} />
 		</Toaster>,
 	)
-	const region = screen.getByRole('region', { name: 'Reports' })
+	const listGroup = screen.getByRole('group', { name: 'Reports' })
 	const bar = bulkBar()
 	const pressed = within(bar).getByRole('button', { name: 'Trash' })
 	pressed.focus()
@@ -386,12 +386,12 @@ test('keeps the focus on the list region, never on the page, while the calls of 
 	await frames(3)
 
 	expect(bar.closest('[inert]'), 'the bulk bar is inert').not.toBeNull()
-	expect(document.activeElement, 'the focus as the list turned inert').toBe(region)
-	expect(region.matches(':focus-visible'), 'the ring as the list turned inert').toBe(true)
+	expect(document.activeElement, 'the focus as the list turned inert').toBe(listGroup)
+	expect(listGroup.matches(':focus-visible'), 'the ring as the list turned inert').toBe(true)
 	bench.ended.get('2')?.()
 	await expect.poll(toastText).toBe('2 reports moved to the trash.')
 	await frames(3)
-	expect(document.activeElement, 'the focus as the run ended').toBe(region)
+	expect(document.activeElement, 'the focus as the run ended').toBe(listGroup)
 	bench.reloaded()
 	await expect.poll(tableInert).toBe(false)
 	focus.stop()
@@ -399,14 +399,14 @@ test('keeps the focus on the list region, never on the page, while the calls of 
 	expect(focus.seen.has(document.body), 'the focus fell to the page').toBe(false)
 })
 
-test('moves a focus on a row of the table to the list region as the first call that works makes it inert', async () => {
+test('moves a focus on a row of the table to the list group as the first call that works makes it inert', async () => {
 	const bench = held()
 	render(
 		<Toaster>
 			<Reports bench={bench} />
 		</Toaster>,
 	)
-	const region = screen.getByRole('region', { name: 'Reports' })
+	const listGroup = screen.getByRole('group', { name: 'Reports' })
 	bulkControl('Trash').focus()
 	await userEvent.keyboard('{Enter}')
 	await expect.poll(() => bench.ended.size).toBe(2)
@@ -419,7 +419,7 @@ test('moves a focus on a row of the table to the list region as the first call t
 	await frames(3)
 
 	expect(row.closest('table')?.hasAttribute('inert'), 'the table holding the row is inert').toBe(true)
-	expect(document.activeElement, 'the focus as the table turned inert').toBe(region)
+	expect(document.activeElement, 'the focus as the table turned inert').toBe(listGroup)
 	bench.ended.get('2')?.()
 	await expect.poll(toastText).toBe('2 reports moved to the trash.')
 	bench.reloaded()
@@ -429,10 +429,10 @@ test('moves a focus on a row of the table to the list region as the first call t
 	expect(focus.seen.has(document.body), 'the focus fell to the page').toBe(false)
 })
 
-test('keeps the rows where the reader left them as the list region takes the focus mid run', async () => {
+test('keeps the rows where the reader left them as the list group takes the focus mid run', async () => {
 	const bench = held()
 	await renderReal(bench, { ticked: TALL.map((row) => row.id) })
-	const region = screen.getByRole('region', { name: 'Reports' })
+	const listGroup = screen.getByRole('group', { name: 'Reports' })
 	const rows = await scrollRowsDown()
 	await tabInBar(bulkControl('Trash'))
 	const left = rows.scrollTop
@@ -444,8 +444,8 @@ test('keeps the rows where the reader left them as the list region takes the foc
 	await frames(3)
 
 	expect(left, 'the rows scrolled down').toBeGreaterThan(0)
-	expect(document.activeElement, 'the focus as the list turned inert').toBe(region)
-	expect(region.matches(':focus-visible'), 'the ring as the list turned inert').toBe(true)
+	expect(document.activeElement, 'the focus as the list turned inert').toBe(listGroup)
+	expect(listGroup.matches(':focus-visible'), 'the ring as the list turned inert').toBe(true)
 	expect(rows.scrollTop, 'the rows as the list turned inert').toBe(left)
 	for (const end of bench.ended.values()) {
 		end()
@@ -458,10 +458,10 @@ test('keeps the rows where the reader left them as the list region takes the foc
 	expect(rows.scrollTop, 'the rows once the list reloaded').toBe(left)
 })
 
-test('keeps the canvas still as a one row write from a low row ends and the list region takes the focus', async () => {
+test('keeps the canvas still as a one row write from a low row ends and the list group takes the focus', async () => {
 	const bench = held()
 	const canvas = renderTall(bench)
-	const region = screen.getByRole('region', { name: 'Reports' })
+	const listGroup = screen.getByRole('group', { name: 'Reports' })
 	const pressed = rowButton('Report 38', 'Restore')
 	const left = await focusAtBottom(pressed, canvas)
 	await userEvent.keyboard('{Enter}')
@@ -473,7 +473,7 @@ test('keeps the canvas still as a one row write from a low row ends and the list
 	await frames(3)
 
 	expect(left, 'the canvas scrolled down to the row').toBeGreaterThan(0)
-	expect(document.activeElement, 'the focus as the run ended').toBe(region)
+	expect(document.activeElement, 'the focus as the run ended').toBe(listGroup)
 	expect(canvas.scrollTop, 'the canvas as the run ended').toBe(left)
 	bench.reloaded()
 	await expect.poll(tableInert).toBe(false)
@@ -481,10 +481,10 @@ test('keeps the canvas still as a one row write from a low row ends and the list
 	expect(canvas.scrollTop, 'the canvas once the list reloaded').toBe(left)
 })
 
-test('keeps the rows still as a run from a bulk bar confirm ends and the list region takes the focus', async () => {
+test('keeps the rows still as a run from a bulk bar confirm ends and the list group takes the focus', async () => {
 	const bench = held()
 	await renderReal(bench, { ticked: TALL.map((row) => row.id) })
-	const region = screen.getByRole('region', { name: 'Reports' })
+	const listGroup = screen.getByRole('group', { name: 'Reports' })
 	const rows = await scrollRowsDown()
 	const opener = bulkControl('Permanently delete')
 	await tabInBar(opener)
@@ -504,7 +504,7 @@ test('keeps the rows still as a run from a bulk bar confirm ends and the list re
 
 	expect(left, 'the rows scrolled down').toBeGreaterThan(0)
 	expect(tableInert(), 'the table as the confirm closed').toBe(true)
-	expect(document.activeElement, 'the focus once the confirm closed').toBe(region)
+	expect(document.activeElement, 'the focus once the confirm closed').toBe(listGroup)
 	expect(rows.scrollTop, 'the rows once the confirm closed').toBe(left)
 	bench.reloaded()
 	await expect.poll(tableInert).toBe(false)
@@ -515,7 +515,7 @@ test('keeps the rows still as a run from a bulk bar confirm ends and the list re
 test('puts the focus on the box named after the row that took its place once a low Restore reloads', async () => {
 	const bench = held()
 	await renderReal(bench)
-	const region = screen.getByRole('region', { name: 'Reports' })
+	const listGroup = screen.getByRole('group', { name: 'Reports' })
 	await tabTo(rowButton('Report 38', 'Restore'))
 	expect(document.activeElement, 'the focus reached by Tab').toBe(rowButton('Report 38', 'Restore'))
 	await userEvent.keyboard('{Enter}')
@@ -524,7 +524,7 @@ test('puts the focus on the box named after the row that took its place once a l
 	bench.ended.get('38')?.()
 	await expect.poll(toastText).toBe('"Report 38" has been restored.')
 	await frames(3)
-	expect(document.activeElement, 'the focus while the list reloads').toBe(region)
+	expect(document.activeElement, 'the focus while the list reloads').toBe(listGroup)
 	bench.reloaded(['38'])
 	await expect.poll(tableInert).toBe(false)
 	await frames(3)
@@ -546,7 +546,7 @@ test('puts the focus on the box named after the row that took its place once a l
 test('puts the focus back on the bulk button that stays after the reload, the next Tab going on from it', async () => {
 	const bench = held()
 	await renderReal(bench, { ticked: ['36', '37', '38'] })
-	const region = screen.getByRole('region', { name: 'Reports' })
+	const listGroup = screen.getByRole('group', { name: 'Reports' })
 	const pressed = bulkControl('Trash')
 	await tabTo(pressed)
 	await userEvent.keyboard('{Enter}')
@@ -558,7 +558,7 @@ test('puts the focus back on the bulk button that stays after the reload, the ne
 	bench.ended.get('38')?.()
 	await expect.poll(toastText).toBe('1 reports could not be moved to the trash.')
 	await frames(3)
-	expect(document.activeElement, 'the focus while the list reloads').toBe(region)
+	expect(document.activeElement, 'the focus while the list reloads').toBe(listGroup)
 	bench.reloaded(['36', '38'])
 	await expect.poll(tableInert).toBe(false)
 	await frames(3)
@@ -574,7 +574,7 @@ test('puts the focus back on the bulk Actions button at 700 once a Trash picked 
 	onTestFinished(async () => page.viewport(1280, 800))
 	const bench = held()
 	await renderReal(bench, { ticked: ['36', '37', '38'] })
-	const region = screen.getByRole('region', { name: 'Reports' })
+	const listGroup = screen.getByRole('group', { name: 'Reports' })
 	await tabTo(bulkControl('Actions'))
 	await userEvent.keyboard('{Enter}')
 	const item = await screen.findByRole('menuitem', { name: 'Trash' })
@@ -588,7 +588,7 @@ test('puts the focus back on the bulk Actions button at 700 once a Trash picked 
 	bench.ended.get('38')?.()
 	await expect.poll(toastText).toBe('1 reports could not be moved to the trash.')
 	await frames(3)
-	expect(document.activeElement, 'the focus while the list reloads').toBe(region)
+	expect(document.activeElement, 'the focus while the list reloads').toBe(listGroup)
 	bench.reloaded(['36', '38'])
 	await expect.poll(tableInert).toBe(false)
 	await frames(3)
@@ -599,7 +599,7 @@ test('puts the focus back on the bulk Actions button at 700 once a Trash picked 
 test('puts the focus on the box of the row in its place once a run from a row menu reloads', async () => {
 	const bench = held()
 	await renderReal(bench)
-	const region = screen.getByRole('region', { name: 'Reports' })
+	const listGroup = screen.getByRole('group', { name: 'Reports' })
 	await tabTo(rowButton('Report 38', 'Actions'))
 	await userEvent.keyboard('{Enter}')
 	const item = await screen.findByRole('menuitem', { name: 'Trash' })
@@ -610,7 +610,7 @@ test('puts the focus on the box of the row in its place once a run from a row me
 	bench.ended.get('38')?.()
 	await expect.poll(toastText).toBe('1 reports moved to the trash.')
 	await frames(3)
-	expect(document.activeElement, 'the focus while the list reloads').toBe(region)
+	expect(document.activeElement, 'the focus while the list reloads').toBe(listGroup)
 	bench.reloaded(['38'])
 	await expect.poll(tableInert).toBe(false)
 	await frames(3)
@@ -621,7 +621,7 @@ test('puts the focus on the box of the row in its place once a run from a row me
 test('puts the focus on the box of the row in its place after a run confirmed from that row menu', async () => {
 	const bench = held()
 	await renderReal(bench)
-	const region = screen.getByRole('region', { name: 'Reports' })
+	const listGroup = screen.getByRole('group', { name: 'Reports' })
 	await tabTo(rowButton('Report 38', 'Actions'))
 	await userEvent.keyboard('{Enter}')
 	const item = await screen.findByRole('menuitem', { name: 'Permanently delete' })
@@ -635,7 +635,7 @@ test('puts the focus on the box of the row in its place after a run confirmed fr
 	bench.ended.get('38')?.()
 	await expect.poll(() => confirm.isConnected).toBe(false)
 	await frames(3)
-	expect(document.activeElement, 'the focus while the list reloads').toBe(region)
+	expect(document.activeElement, 'the focus while the list reloads').toBe(listGroup)
 	bench.reloaded(['38'])
 	await expect.poll(tableInert).toBe(false)
 	await frames(3)
@@ -646,7 +646,7 @@ test('puts the focus on the box of the row in its place after a run confirmed fr
 test('puts the focus on the box of the row in its place after a run confirmed from its menu by mouse', async () => {
 	const bench = held()
 	await renderReal(bench)
-	const region = screen.getByRole('region', { name: 'Reports' })
+	const listGroup = screen.getByRole('group', { name: 'Reports' })
 	await userEvent.click(rowButton('Report 38', 'Actions'))
 	await userEvent.click(await screen.findByRole('menuitem', { name: 'Permanently delete' }))
 	const confirm = await screen.findByRole('alertdialog')
@@ -656,7 +656,7 @@ test('puts the focus on the box of the row in its place after a run confirmed fr
 	bench.ended.get('38')?.()
 	await expect.poll(() => confirm.isConnected).toBe(false)
 	await frames(3)
-	expect(document.activeElement, 'the focus while the list reloads').toBe(region)
+	expect(document.activeElement, 'the focus while the list reloads').toBe(listGroup)
 	bench.reloaded(['38'])
 	await expect.poll(tableInert).toBe(false)
 	await frames(3)
@@ -681,10 +681,10 @@ test('puts the focus on the box of the row now last once the last row left after
 	expect(document.activeElement, 'the focus once the list reloaded').toBe(rowBox('Report 39'))
 })
 
-test('keeps the focus on the list region when the row in its place starts with a primary action', async () => {
+test('keeps the focus on the list group when the row in its place starts with a primary action', async () => {
 	const bench = held()
 	await renderReal(bench, { bulkActions: false })
-	const region = screen.getByRole('region', { name: 'Reports' })
+	const listGroup = screen.getByRole('group', { name: 'Reports' })
 	expect(screen.queryByRole('checkbox'), 'a box in the list').toBeNull()
 	await tabTo(rowButton('Report 38', 'Actions'))
 	await userEvent.keyboard('{Enter}')
@@ -694,18 +694,18 @@ test('keeps the focus on the list region when the row in its place starts with a
 
 	await endCall(bench, '38', '1 reports moved to the trash.')
 
-	expect(document.activeElement, 'the focus once the list reloaded').toBe(region)
+	expect(document.activeElement, 'the focus once the list reloaded').toBe(listGroup)
 })
 
-test('keeps the focus on the list region when the row now last starts with a primary action', async () => {
+test('keeps the focus on the list group when the row now last starts with a primary action', async () => {
 	const bench = held()
 	await renderReal(bench, { bulkActions: false })
-	const region = screen.getByRole('region', { name: 'Reports' })
+	const listGroup = screen.getByRole('group', { name: 'Reports' })
 	await pressKey(rowButton('Report 40', 'Restore'))
 
 	await endCall(bench, '40', '"Report 40" has been restored.')
 
-	expect(document.activeElement, 'the focus once the list reloaded').toBe(region)
+	expect(document.activeElement, 'the focus once the list reloaded').toBe(listGroup)
 })
 
 test.each([
@@ -714,12 +714,12 @@ test.each([
 ])('writes nothing on a second Enter and tabs to the search after a primary action from $way', async ({ press }) => {
 	const bench = held()
 	await renderReal(bench, { bulkActions: false })
-	const region = screen.getByRole('region', { name: 'Reports' })
+	const listGroup = screen.getByRole('group', { name: 'Reports' })
 	await press(rowButton('Report 38', 'Restore'))
 
 	await endCall(bench, '38', '"Report 38" has been restored.')
 
-	expect.soft(document.activeElement, 'the focus once the list reloaded').toBe(region)
+	expect.soft(document.activeElement, 'the focus once the list reloaded').toBe(listGroup)
 	await userEvent.keyboard('{Enter}')
 	await frames(3)
 	expect.soft([...bench.ended.keys()], 'the calls after a second Enter').toEqual(['38'])
@@ -758,18 +758,18 @@ test('puts the focus on the title of the row in its place when it opens the item
 	expect([bench.ended.size, opened], 'the calls and the items opened by a second Enter').toEqual([1, ['39']])
 })
 
-test('keeps the focus on the list region once the confirm of a primary action closed and the row left', async () => {
+test('keeps the focus on the list group once the confirm of a primary action closed and the row left', async () => {
 	const bench = held()
 	await renderReal(bench, { bulkActions: false, primary: 'delete' })
-	const region = screen.getByRole('region', { name: 'Reports' })
+	const listGroup = screen.getByRole('group', { name: 'Reports' })
 
 	await confirmReport38(bench)
-	expect(document.activeElement, 'the focus once the confirm closed').toBe(region)
+	expect(document.activeElement, 'the focus once the confirm closed').toBe(listGroup)
 	bench.reloaded(['38'])
 	await expect.poll(tableInert).toBe(false)
 	await frames(3)
 
-	expect(document.activeElement, 'the focus once the list reloaded').toBe(region)
+	expect(document.activeElement, 'the focus once the list reloaded').toBe(listGroup)
 })
 
 test('puts the focus back on the primary action that opened the confirm when its row stays', async () => {
@@ -977,7 +977,7 @@ test('keeps the rows where a mouse reader scrolled them as the focus goes back o
 test('paints the focus style of the box in its place after a mouse run, no region ring, rows still', async () => {
 	const bench = held()
 	await renderReal(bench)
-	const region = screen.getByRole('region', { name: 'Reports' })
+	const listGroup = screen.getByRole('group', { name: 'Reports' })
 	const rows = document.querySelector<HTMLElement>('.dataviews-layout__container') as HTMLElement
 	await click(rowButton('Report 38', 'Restore'))
 	await expect.poll(() => bench.ended.size).toBe(1)
@@ -985,9 +985,9 @@ test('paints the focus style of the box in its place after a mouse run, no regio
 	bench.ended.get('38')?.()
 	await expect.poll(toastText).toBe('"Report 38" has been restored.')
 	await frames(3)
-	expect(document.activeElement, 'the focus while the list reloads').toBe(region)
-	expect(region.matches(':focus-visible'), 'the keyboard state of the region').toBe(false)
-	expect(getComputedStyle(region, '::after').outlineStyle, 'the ring of the region').toBe('none')
+	expect(document.activeElement, 'the focus while the list reloads').toBe(listGroup)
+	expect(listGroup.matches(':focus-visible'), 'the keyboard state of the list group').toBe(false)
+	expect(getComputedStyle(listGroup, '::after').outlineStyle, 'the ring of the list group').toBe('none')
 	rows.scrollTop = 0
 	await frames(3)
 	bench.reloaded(['38'])
