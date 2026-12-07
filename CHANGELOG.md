@@ -10,6 +10,8 @@ minor releases may break. Releases are tagged `vX.Y.Z` and publish from CI.
 
 - `bylineDate` writes a moment as a WordPress byline does, such as "2 days ago" or "hace 2 días" under 30 days and "October 31, 2026" from then on.
 - The Spanish and French catalogues translate the WordPress relative time words and the `F j, Y` date format.
+- `CopyButton` puts a text on the clipboard, shows a check or an error icon for two seconds and speaks how the copy went, as WordPress's copy to clipboard pattern does.
+- The Spanish and French catalogues translate "Copy", "Copied to clipboard" and "Couldn't copy to clipboard.".
 - `docs/build-and-versioning.md` lists every change an app upgrading from 0.34.0 makes.
 
 ### Changed
