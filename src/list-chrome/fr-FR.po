@@ -122,7 +122,7 @@ msgstr "Télécharger"
 
 #, fuzzy
 msgid "Download “%s”"
-msgstr "Télécharger « %s »"
+msgstr "Télécharger « %s »"
 
 #, fuzzy
 msgid "F j, Y"

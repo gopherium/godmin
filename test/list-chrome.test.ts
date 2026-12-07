@@ -314,7 +314,7 @@ const WORDPRESS_DOWNLOAD_TRANSLATIONS: Record<string, Record<string, string>> = 
 	'fr-FR': {
 		'%1$s, %2$s': '%1$s, %2$s',
 		Download: 'Télécharger',
-		'Download “%s”': 'Télécharger « %s »',
+		'Download “%s”': 'Télécharger «\u00a0%s\u00a0»',
 	},
 }
 

@@ -31,7 +31,7 @@ const catalog: ListChromeCatalog = {
 	December: ['décembre'],
 	'December abbreviation\u0004Dec': ['Déc'],
 	Download: ['Télécharger'],
-	'Download “%s”': ['Télécharger « %s »'],
+	'Download “%s”': ['Télécharger «\u00a0%s\u00a0»'],
 	'F j, Y': ['j F Y'],
 	'F j, Y g:i a': ['d F Y G\\hi'],
 	February: ['février'],
