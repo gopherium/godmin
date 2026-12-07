@@ -10,7 +10,7 @@ import {
 } from '@tanstack/react-router'
 import { page, people, post, settings } from '@wordpress/icons'
 import { Button, Menu } from '@wordpress/ui'
-import { useState } from 'react'
+import { useState, useSyncExternalStore } from 'react'
 import type { ReactNode } from 'react'
 
 import { Frame } from '../src/frame.js'
@@ -97,11 +97,23 @@ interface AdminProps {
 	children: ReactNode
 }
 
+/**
+ * Returns the pathname the router of the sample admin's menu shows, following each move it finishes.
+ * @param menuRouter - The router of the menu.
+ * @returns The pathname.
+ */
+function useMenuPathname(menuRouter: ReturnType<typeof adminMenuRouter>): string {
+	return useSyncExternalStore(
+		(onChange) => menuRouter.subscribe('onResolved', onChange),
+		() => menuRouter.state.location.pathname,
+	)
+}
+
 /** Renders an admin frame with the bar, a sidebar of menu rows, none current at the home address, and a canvas. */
 export function Admin({ canvas, menuPath = '/', children }: AdminProps) {
 	const [menuRouter] = useState(() => adminMenuRouter(menuPath))
 	return (
-		<Frame.Root location="/" appName="Acme">
+		<Frame.Root location={useMenuPathname(menuRouter)} appName="Acme">
 			<AdminBar />
 			<Frame.Sidebar>
 				<RouterProvider router={menuRouter} />
