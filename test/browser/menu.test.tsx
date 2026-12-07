@@ -57,7 +57,7 @@ async function renderAppWithBarAt(path: string, width: number) {
 			<RouterProvider router={sidebarAppRouter(path, { hasBar: true })} />
 		</AdminRoot>,
 	)
-	await screen.findByRole('main')
+	await expect.poll(() => document.querySelector('.godmin-layout__canvas')).not.toBeNull()
 }
 
 /** Returns Menu by its name, also while the open drawer hides it from assistive technology. */

@@ -26,7 +26,7 @@ async function renderApp() {
 			<RouterProvider router={sidebarAppRouter('/posts')} />
 		</AdminRoot>,
 	)
-	await screen.findByRole('main')
+	await expect.poll(() => document.querySelector('.godmin-layout__canvas')).not.toBeNull()
 }
 
 /** Waits until Back holds the focus and the sub menu has ended its slide, then returns Back. */
