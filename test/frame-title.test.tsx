@@ -12,7 +12,7 @@ import {
 	redirect,
 	useParams,
 } from '@tanstack/react-router'
-import { act, screen } from '@testing-library/react'
+import { act, screen, waitFor } from '@testing-library/react'
 import { resetLocaleData, setLocaleData } from '@wordpress/i18n'
 import { StrictMode, useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
@@ -259,7 +259,7 @@ async function renderTitleApp(path: string, options: TitleAppOptions = {}) {
 	const router = titleAppRouter(path, options)
 	const app = <RouterProvider router={router} />
 	renderAdmin(options.strict === true ? <StrictMode>{app}</StrictMode> : app)
-	await screen.findByRole('main')
+	await waitFor(() => expect(document.querySelector('.godmin-layout__canvas')).not.toBeNull())
 	await waitForAnimationFrames()
 	return router
 }

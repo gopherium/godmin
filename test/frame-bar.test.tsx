@@ -5,12 +5,13 @@ import userEvent from '@testing-library/user-event'
 import { resetLocaleData, setLocaleData } from '@wordpress/i18n'
 import { menu, wordpress } from '@wordpress/icons'
 import { Button, Icon } from '@wordpress/ui'
-import type { ComponentProps, ReactElement } from 'react'
+import type { ComponentProps, ReactElement, ReactNode } from 'react'
 import { afterEach, expect, onTestFinished, test, vi } from 'vitest'
 
 import { Frame } from '../src/frame.js'
 import spanish from '../src/list-chrome/es-ES.js'
-import { Page } from '../src/page.js'
+import { Page, PageTitle } from '../src/page.js'
+import { RouteNotFound } from '../src/route-not-found.js'
 import { installTestEnvironment, renderAdmin, setViewport } from '../src/testing.js'
 import { renderSidebarApp } from './sidebar-app.js'
 
@@ -178,6 +179,40 @@ test('draws no banner in a frame with no bar', () => {
 	expect(screen.queryAllByRole('banner')).toEqual([])
 })
 
+/** The screens the one banner test draws, each with the words that name it in the test title. */
+const BANNER_SCREENS: Array<[string, ReactNode]> = [
+	[
+		'a list',
+		<Page key="list" title="Contacts" isList listLabel="Contacts">
+			Rows
+		</Page>,
+	],
+	[
+		'a record',
+		<Page key="record" title="Maria Perez" aside="Details" asideLabel="Contact details">
+			Notes
+		</Page>,
+	],
+	['a PageTitle outside any Page', <PageTitle key="title">Conversation</PageTitle>],
+	['a screen with no title', 'Plain text'],
+	['the not found screen', <RouteNotFound key="not-found" />],
+]
+
+test.each(BANNER_SCREENS)('draws one banner, the bar, at 1280 and at 390 on %s', (screenName, screenContent) => {
+	for (const width of [1280, 390]) {
+		setViewport({ width })
+		const renderResult = renderAdmin(
+			<Frame.Root>
+				<Frame.Bar />
+				<Frame.Canvas>{screenContent}</Frame.Canvas>
+			</Frame.Root>,
+		)
+
+		expect(screen.getAllByRole('banner').map(classesOf), `${screenName} at ${width}`).toEqual([['godmin-bar']])
+		renderResult.unmount()
+	}
+})
+
 test('lays the bar out as its start, its middle and its end, in that order', () => {
 	renderAdmin(barFrame())
 
@@ -236,6 +271,12 @@ function pageFrame(hasBar = true) {
 		</Frame.Root>
 	)
 }
+
+test('draws no banner in a frame with no bar, the header of a Page included', () => {
+	renderAdmin(pageFrame(false))
+
+	expect(screen.queryAllByRole('banner')).toEqual([])
+})
 
 test('hands the middle of the bar to the frame, where the Page that names the screen draws its box', () => {
 	renderAdmin(pageFrame())

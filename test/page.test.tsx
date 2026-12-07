@@ -377,6 +377,17 @@ test('leaves an aside that renders nothing empty, so the stylesheet hides it', (
 	expect(container.querySelector('.godmin-page__aside:empty')).not.toBeNull()
 })
 
+test('draws the page header as a div, so a Page draws no banner', () => {
+	const { container } = renderAdmin(
+		<Page title="Contacts">
+			<p>Rows</p>
+		</Page>,
+	)
+
+	expect(container.querySelector('.godmin-page__header')?.tagName).toBe('DIV')
+	expect(screen.queryByRole('banner')).toBeNull()
+})
+
 test('names the details as a region when given a label', () => {
 	renderAdmin(
 		<Page title="Invoice 1042" aside={<p>Details</p>} asideLabel="Invoice details">

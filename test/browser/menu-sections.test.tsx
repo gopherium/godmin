@@ -33,7 +33,7 @@ async function renderMenu(rows: readonly MenuItem[]) {
 			<RouterProvider router={sidebarAppRouter('/posts', { rows })} />
 		</AdminRoot>,
 	)
-	await screen.findByRole('main')
+	await expect.poll(() => document.querySelector('.godmin-layout__canvas')).not.toBeNull()
 }
 
 /** Returns the box of the list item holding a row link. */

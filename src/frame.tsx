@@ -12,7 +12,7 @@ import { DrawerContext, FrameContext, FrameRegistryContext, useDrawer, useFrameR
 import type { DrawerState, FrameRegistry } from './frame-state.js'
 import { NavigationStateContext, createNavigationState, takeDrawerStays } from './navigation-state.js'
 import type { NavigationState } from './navigation-state.js'
-import { ScreenTitleContext, TitleWatch, createScreenTitles } from './screen-title.js'
+import { ScreenTitleContext, TitleWatch, createScreenTitles, useDeepestTitle } from './screen-title.js'
 import { siteAddress } from './site-address.js'
 import { useMediaQuery } from './use-media-query.js'
 
@@ -374,22 +374,29 @@ function Notices({ notices, canvas }: { notices: ReactNode; canvas: CanvasMode }
 }
 
 /**
- * Renders the region showing the active screen, under a band of notices when the app gives some.
+ * Renders the region showing the active screen, named after its deepest title, under a band of notices.
  * @param props - The screen, whether it fills the canvas edge to edge, and the notices.
  * @returns The canvas element.
  */
 function Canvas({ children, canvas = 'padded', notices }: FrameCanvasProps) {
 	const color = useContext(CanvasColorContext)
+	const screenTitle = useDeepestTitle()
 	const classes =
 		canvas === 'bleed'
 			? 'godmin-layout__canvas godmin-layout__canvas--bleed'
 			: 'godmin-layout__canvas'
 	return (
 		<ThemeProvider color={color}>
-			<main className={classes} style={{ isolation: 'isolate' }}>
+			<div
+				className={classes}
+				style={{ isolation: 'isolate' }}
+				tabIndex={-1}
+				role={screenTitle === undefined ? undefined : 'region'}
+				aria-label={screenTitle}
+			>
 				<Notices notices={notices} canvas={canvas} />
 				{children}
-			</main>
+			</div>
 		</ThemeProvider>
 	)
 }
