@@ -3,6 +3,8 @@
 import { useInsertionEffect, useReducer, useRef, useState } from 'react'
 import type { RefObject } from 'react'
 
+import { arrayMove } from './array-move.js'
+
 /** The identities of a list's rows and the operations that change the list, each ignoring a key no row holds. */
 export interface RowKeys<T> {
 	/** One key per row, in row order, that a row keeps through every operation and every list still holding it. */
@@ -48,20 +50,6 @@ interface Latest<T> {
 	onChange: (rows: T[]) => void
 	min: number
 	max: number
-}
-
-/**
- * Returns the list with the item at one place moved by an offset.
- * @param list - The list to move within.
- * @param at - The place of the item to move.
- * @param offset - How far to move it.
- * @returns The reordered list.
- */
-function movedIn<T>(list: readonly T[], at: number, offset: number): T[] {
-	const moved = [...list]
-	const [item] = moved.splice(at, 1) as [T]
-	moved.splice(at + offset, 0, item)
-	return moved
 }
 
 /**
@@ -144,7 +132,7 @@ function operationsOn<T>(
 			const at = placeOf(key)
 			const held = latest.current.held
 			if (at >= 0 && at + offset >= 0 && at + offset < held.rows.length) {
-				emit({ ...held, rows: movedIn(held.rows, at, offset), keys: movedIn(held.keys, at, offset) })
+				emit({ ...held, rows: arrayMove(held.rows, at, at + offset), keys: arrayMove(held.keys, at, at + offset) })
 			}
 		},
 		remove: (key) => {
