@@ -36,7 +36,7 @@ const NARROW_INDENT = 29
 /** The labels of the fields the Team field holds, as its row shows them while it is closed. */
 const TEAM_FIELD_LABELS = 'Role, Members'
 
-/** The padding of an open part in a region under 640px wide. */
+/** The padding of an open part in a scroll box under 640px wide. */
 const NARROW_PADDING = '16px'
 
 /** The window a story opens at, for its play and its shot. */
@@ -210,7 +210,7 @@ function FieldRows({ field, rowIndex, count, openRows, onMove }: FieldRowsProps)
 	)
 }
 
-/** Renders a table of fields in the region it scrolls in, one tbody per field, in the order its arrows set. */
+/** Renders a table of fields in the scroll box it scrolls in, one tbody per field, in the order its arrows set. */
 function FieldTable({ fields, label, openRows }: { fields: Field[]; label: string; openRows: OpenRows }) {
 	const fieldOrder = useRowOrder(fields, {
 		getItemId: (field) => field.key,
@@ -219,7 +219,7 @@ function FieldTable({ fields, label, openRows }: { fields: Field[]; label: strin
 		onError: () => {},
 	})
 	return (
-		<div className="godmin-table-scroll" role="region" aria-label={label} tabIndex={0}>
+		<div className="godmin-table-scroll" role="group" aria-label={label} tabIndex={0}>
 			<table className="godmin-table">
 				<thead>
 					<tr>
@@ -302,9 +302,9 @@ function cardOf(toggle: HTMLElement): HTMLElement {
 	return partOf(toggle).querySelector('.godmin-table__detail-body') as HTMLElement
 }
 
-/** Returns the region with a name. */
-function regionOf(canvasElement: HTMLElement, name: string): HTMLElement {
-	return within(canvasElement).getByRole('region', { name })
+/** Returns the scroll box with a name. */
+function scrollBoxOf(canvasElement: HTMLElement, name: string): HTMLElement {
+	return within(canvasElement).getByRole('group', { name })
 }
 
 /** Waits until nothing on the page moves any more. */
@@ -322,18 +322,18 @@ async function rowsRead(canvasElement: HTMLElement, open: boolean, labels: strin
 	}
 }
 
-/** Checks a region draws its rows as a list that runs nothing past it, and a card sits inside the width it shows. */
-async function insideTheList(region: HTMLElement, card: HTMLElement) {
-	await expect(region.scrollWidth, 'the list scrolls nothing sideways').toBeLessThanOrEqual(region.clientWidth)
-	const shown = region.getBoundingClientRect().left + region.clientLeft
+/** Checks a scroll box draws its rows as a list that runs nothing past it, and a card sits inside its width. */
+async function insideTheList(scrollBox: HTMLElement, card: HTMLElement) {
+	await expect(scrollBox.scrollWidth, 'the list scrolls nothing sideways').toBeLessThanOrEqual(scrollBox.clientWidth)
+	const shown = scrollBox.getBoundingClientRect().left + scrollBox.clientLeft
 	const box = card.getBoundingClientRect()
 	await expect(box.left, 'the card starts inside').toBeGreaterThanOrEqual(shown - 0.5)
-	await expect(box.right, 'the card ends inside').toBeLessThanOrEqual(shown + region.clientWidth + 0.5)
+	await expect(box.right, 'the card ends inside').toBeLessThanOrEqual(shown + scrollBox.clientWidth + 0.5)
 }
 
-/** Checks each region of a list steps in from the region before it by the indent of one level. */
+/** Checks each scroll box of a list steps in from the scroll box before it by the indent of one level. */
 async function stepsIn(canvasElement: HTMLElement, names: string[], indent: number) {
-	const lefts = names.map((name) => regionOf(canvasElement, name).getBoundingClientRect().left)
+	const lefts = names.map((name) => scrollBoxOf(canvasElement, name).getBoundingClientRect().left)
 	for (const [level, left] of lefts.slice(1).entries()) {
 		await meets(left - lefts[level], indent, `level ${level + 1} steps in`)
 	}
@@ -404,11 +404,11 @@ export const OnARecordPage: Story = {
 	),
 	play: async ({ canvasElement }) => {
 		await settles()
-		const region = regionOf(canvasElement, 'Fields')
+		const scrollBox = scrollBoxOf(canvasElement, 'Fields')
 		const card = cardOf(toggleOf(canvasElement, 'Phone'))
-		await meets(region.getBoundingClientRect().width, columnsOf().main.width, 'the region fills the column')
-		await expect(getComputedStyle(card).paddingTop, 'the padding of a narrow region').toBe(NARROW_PADDING)
-		await insideTheList(region, card)
+		await meets(scrollBox.getBoundingClientRect().width, columnsOf().main.width, 'the scroll box fills the column')
+		await expect(getComputedStyle(card).paddingTop, 'the padding of a narrow scroll box').toBe(NARROW_PADDING)
+		await insideTheList(scrollBox, card)
 	},
 }
 
@@ -418,7 +418,7 @@ export const OnAPhone: Story = {
 	args: { initialOpenKeys: ['phone'] },
 	play: async ({ canvasElement }) => {
 		await settles()
-		await insideTheList(regionOf(canvasElement, 'Fields'), cardOf(toggleOf(canvasElement, 'Phone')))
+		await insideTheList(scrollBoxOf(canvasElement, 'Fields'), cardOf(toggleOf(canvasElement, 'Phone')))
 	},
 }
 
@@ -429,7 +429,7 @@ export const OnAPhoneThreeDeep: Story = {
 	play: async ({ canvasElement }) => {
 		await settles()
 		await rowsRead(canvasElement, true, ['Team', 'Members', 'Links'])
-		const regions = ['Fields', 'Sub fields of Team', 'Sub fields of Members', 'Sub fields of Links']
-		await stepsIn(canvasElement, regions, NARROW_INDENT)
+		const scrollBoxNames = ['Fields', 'Sub fields of Team', 'Sub fields of Members', 'Sub fields of Links']
+		await stepsIn(canvasElement, scrollBoxNames, NARROW_INDENT)
 	},
 }

@@ -189,7 +189,7 @@ function TallPart() {
 /** Renders a table wider than a column in its scroll box. */
 function WideCustomTable() {
 	return (
-		<div className="godmin-table-scroll" role="region" aria-label="Lines" tabIndex={0}>
+		<div className="godmin-table-scroll" role="group" aria-label="Lines" tabIndex={0}>
 			<table className="godmin-table">
 				<thead>
 					<tr>
