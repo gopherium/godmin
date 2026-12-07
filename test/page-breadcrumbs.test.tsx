@@ -202,3 +202,46 @@ test('ties every link to one list item', () => {
 	expect(items[0].querySelector('a')?.textContent).toBe('Forms')
 	expect(items[1].querySelector('a')?.textContent).toBe('Contact form')
 })
+
+test.each([
+	{ given: 'a fragment holding false', breadcrumbs: <>{false}</> },
+	{ given: 'a fragment holding null', breadcrumbs: <>{null}</> },
+	{
+		given: 'a fragment holding an empty fragment',
+		breadcrumbs: (
+			<>
+				<>{false}</>
+			</>
+		),
+	},
+])('treats breadcrumbs given as $given as none, ending its own trail with the title', ({ breadcrumbs }) => {
+	renderAdmin(
+		<Page title="Reports" breadcrumbs={breadcrumbs}>
+			body
+		</Page>,
+	)
+
+	const trail = screen.getByRole('navigation', { name: 'Breadcrumbs' })
+	expect(within(trail).getByRole('heading', { level: 1, name: 'Reports' })).not.toBeNull()
+})
+
+test('draws breadcrumbs given inside a fragment, ending them with the title', () => {
+	renderAdmin(
+		<Page
+			title="Maria Perez"
+			breadcrumbs={
+				<>
+					<PageBreadcrumbs label="Breadcrumbs">
+						<PageBreadcrumb href="/contacts">Contacts</PageBreadcrumb>
+					</PageBreadcrumbs>
+				</>
+			}
+		>
+			body
+		</Page>,
+	)
+
+	const trail = screen.getByRole('navigation', { name: 'Breadcrumbs' })
+	expect(within(trail).getByRole('link', { name: 'Contacts' })).not.toBeNull()
+	expect(within(trail).getByRole('heading', { level: 1, name: 'Maria Perez' })).not.toBeNull()
+})

@@ -2,7 +2,7 @@
    beside the type they share. */
 import { _x } from '@wordpress/i18n'
 import { Button, Notice, Stack, Text } from '@wordpress/ui'
-import { Children, createContext, isValidElement, useContext, useImperativeHandle, useRef } from 'react'
+import { Children, Fragment, createContext, isValidElement, useContext, useImperativeHandle, useRef } from 'react'
 import type { ComponentProps, HTMLAttributes, ReactNode, Ref } from 'react'
 import { createPortal } from 'react-dom'
 
@@ -232,12 +232,16 @@ function ListRegion({
 }
 
 /**
- * Tells whether a page has breadcrumbs to draw.
+ * Tells whether a page has breadcrumbs to draw, looking inside the fragments it was given.
  * @param breadcrumbs - What the page was given.
  * @returns Whether it holds anything that renders.
  */
 function hasBreadcrumbs(breadcrumbs: ReactNode): boolean {
-	return Children.toArray(breadcrumbs).length > 0
+	return Children.toArray(breadcrumbs).some((child) =>
+		isValidElement<{ children?: ReactNode }>(child) && child.type === Fragment
+			? hasBreadcrumbs(child.props.children)
+			: true,
+	)
 }
 
 /** What the trail of a page is drawn from. */
