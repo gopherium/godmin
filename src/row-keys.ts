@@ -98,49 +98,53 @@ function shownFor<T>({ shown, sent }: Lists<T>, rows: readonly T[], given: reado
 /**
  * Returns the operations that change a list by key, each building on the latest rows and handing the owner a copy.
  * @param lists - The rows last shown and last handed to the owner.
- * @param latest - The rows the next operation builds on and the props it answers to.
- * @param rendered - What renders the host again.
+ * @param latestRef - The rows the next operation builds on and the props it answers to.
+ * @param rerender - What renders the host again.
  * @returns The operations adding, replacing, moving and removing a row.
  */
 function operationsOn<T>(
 	lists: RefObject<Lists<T>>,
-	latest: RefObject<Latest<T>>,
-	rendered: () => void,
+	latestRef: RefObject<Latest<T>>,
+	rerender: () => void,
 ): Pick<RowKeys<T>, 'add' | 'update' | 'move' | 'remove'> {
-	const emit = (held: Held<T>) => {
-		lists.current = { ...lists.current, sent: held }
-		latest.current = { ...latest.current, held }
-		rendered()
-		latest.current.onChange([...held.rows])
+	const emit = (list: Held<T>) => {
+		lists.current = { ...lists.current, sent: list }
+		latestRef.current = { ...latestRef.current, held: list }
+		rerender()
+		latestRef.current.onChange([...list.rows])
 	}
-	const placeOf = (key: number) => latest.current.held.keys.indexOf(key)
+	const indexOfKey = (key: number) => latestRef.current.held.keys.indexOf(key)
 	return {
 		add: (row) => {
-			const { rows: before, keys, next } = latest.current.held
-			if (before.length < latest.current.max) {
-				emit({ rows: [...before, row], keys: [...keys, next], next: next + 1 })
+			const { rows, keys, next: nextKey } = latestRef.current.held
+			if (rows.length < latestRef.current.max) {
+				emit({ rows: [...rows, row], keys: [...keys, nextKey], next: nextKey + 1 })
 			}
 		},
 		update: (key, row) => {
-			const at = placeOf(key)
-			const held = latest.current.held
-			if (at >= 0) {
-				emit({ ...held, rows: held.rows.map((kept, place) => (place === at ? row : kept)) })
+			const rowIndex = indexOfKey(key)
+			const list = latestRef.current.held
+			if (rowIndex >= 0) {
+				emit({ ...list, rows: list.rows.map((oldRow, index) => (index === rowIndex ? row : oldRow)) })
 			}
 		},
 		move: (key, offset) => {
-			const at = placeOf(key)
-			const held = latest.current.held
-			if (at >= 0 && at + offset >= 0 && at + offset < held.rows.length) {
-				emit({ ...held, rows: arrayMove(held.rows, at, at + offset), keys: arrayMove(held.keys, at, at + offset) })
+			const rowIndex = indexOfKey(key)
+			const list = latestRef.current.held
+			if (rowIndex >= 0 && rowIndex + offset >= 0 && rowIndex + offset < list.rows.length) {
+				emit({
+					...list,
+					rows: arrayMove(list.rows, rowIndex, rowIndex + offset),
+					keys: arrayMove(list.keys, rowIndex, rowIndex + offset),
+				})
 			}
 		},
 		remove: (key) => {
-			const at = placeOf(key)
-			const held = latest.current.held
-			if (at >= 0 && held.rows.length > latest.current.min) {
-				const kept = (_: unknown, place: number) => place !== at
-				emit({ ...held, rows: held.rows.filter(kept), keys: held.keys.filter(kept) })
+			const rowIndex = indexOfKey(key)
+			const list = latestRef.current.held
+			if (rowIndex >= 0 && list.rows.length > latestRef.current.min) {
+				const isOtherRow = (_: unknown, index: number) => index !== rowIndex
+				emit({ ...list, rows: list.rows.filter(isOtherRow), keys: list.keys.filter(isOtherRow) })
 			}
 		},
 	}
