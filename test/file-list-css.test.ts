@@ -1,11 +1,25 @@
 // SPDX-License-Identifier: Apache-2.0
 
+import { readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
+import { resolve } from 'node:path'
+
 import { expect, test } from 'vitest'
 
 import { blocksOf, ruleOf, unlayered } from './css-rules.js'
 
 /** The media query the tile grows at, the one godmin writes for Jetpack's medium break plus one pixel. */
 const ABOVE_MEDIUM_QUERY = '@media (width > 782px)'
+
+/** The stylesheet of design tokens the installed design system ships, with the pixels of each size token. */
+const tokenSheet = readFileSync(createRequire(import.meta.url).resolve('@wordpress/theme/design-tokens.css'), 'utf8')
+
+/** The FileRowList section of the screens page, its spaces made single, empty when the page has none. */
+const fileRowListSection = (
+	readFileSync(resolve(import.meta.dirname, '../docs/screens.md'), 'utf8')
+		.split('\n## ')
+		.find((section) => section.startsWith('FileRowList\n')) ?? ''
+).replace(/\s+/g, ' ')
 
 /** The rules of the file list and its rows, each by the selector that opens it. */
 const FILE_ROW_SELECTORS = [
@@ -28,6 +42,23 @@ function tileGrowthBlock(): string {
 	expect(growthBlocks, 'one block grows the tile above 782px').toHaveLength(1)
 
 	return growthBlocks[0]
+}
+
+/** Returns the inline size a rule sets, as written. */
+function inlineSizeOf(rule: string): string {
+	return /(?:^|\s)inline-size:\s*([^;]+);/.exec(rule)?.[1] ?? 'no inline size'
+}
+
+/** Returns the design token a size reads, such as --wpds-dimension-size-md. */
+function designTokenOf(size: string): string {
+	return /^var\((--wpds-[\w-]+)\)$/.exec(size)?.[1] ?? `no design token in ${size}`
+}
+
+/** Returns the pixels a size comes to, such as 32px for var(--wpds-dimension-size-md). */
+function sizeInPixels(size: string): string {
+	return size.endsWith('px')
+		? size
+		: (new RegExp(`${designTokenOf(size)}:\\s*(\\d+px);`).exec(tokenSheet)?.[1] ?? `no pixels for ${size}`)
 }
 
 test('stacks the rows of a file list 12px apart with no markers, margin or padding', () => {
@@ -125,4 +156,26 @@ test('sets every file row rule inside the godmin layer', () => {
 		expect(unlayered(selector), selector).toBe(false)
 	}
 	expect(blocksOf('@layer godmin').some((layer) => layer.includes(growthBlock))).toBe(true)
+})
+
+test('the screens page gives the tile sizes, the icon sizes and the 783px width as the stylesheet sets them', () => {
+	const growthBlock = tileGrowthBlock()
+	const [smallTileSize, largeTileSize] = [
+		ruleOf('.godmin-file-row__tile'),
+		ruleOf('.godmin-file-row__tile', growthBlock),
+	].map(inlineSizeOf)
+	const [smallIconSize, largeIconSize] = [
+		ruleOf('.godmin-file-row__icon'),
+		ruleOf('.godmin-file-row__icon', growthBlock),
+	].map(inlineSizeOf)
+	const mediumBreak = Number(/(\d+)px/.exec(ABOVE_MEDIUM_QUERY)?.[1])
+	const phrases = [
+		`The tile is ${sizeInPixels(smallTileSize)} (\`${designTokenOf(smallTileSize)}\`)`,
+		`${sizeInPixels(smallIconSize)} icon`,
+		`up to ${mediumBreak}px wide`,
+		`From ${mediumBreak + 1}px it is ${sizeInPixels(largeTileSize)} (\`${designTokenOf(largeTileSize)}\`)`,
+		`${sizeInPixels(largeIconSize)} icon`,
+	]
+
+	expect(phrases.filter((phrase) => !fileRowListSection.includes(phrase))).toEqual([])
 })

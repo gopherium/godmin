@@ -46,6 +46,7 @@ preset.
 | --- | --- |
 | An `InitialsAvatar`, and the picture inside it | A circle, `50%` |
 | The DataViews media box around an avatar | A circle, `50%` |
+| The type tile of a `FileRow` | A circle, `50%` |
 | A `MenuCount` | Half its height. That makes the count a pill, a box with fully round ends |
 | The navigation drawer | Square, `0` |
 | The thumb of the sidebar scrollbar, the part you drag | 8px |

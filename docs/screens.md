@@ -358,6 +358,52 @@ which item it acts on, as the example does.
 The list holds no state. Which item is being edited or waiting for a
 confirmation is yours to track, and so is focus.
 
+## FileRowList
+
+`FileRowList` shows files one under the other, such as the files of a
+message. Each `FileRow` has a round tile with an icon for the type of
+the file, the file name, a line with its size and type, and a
+Download link at the end:
+
+```tsx
+<h3 id="files-heading">Files</h3>
+<FileRowList aria-labelledby="files-heading">
+	{files.map((file) => (
+		<FileRow
+			key={file.id}
+			name={file.name}
+			fileSize={file.sizeLabel}
+			mimeType={file.mimeType}
+			downloadUrl={file.url}
+		/>
+	))}
+</FileRowList>
+```
+
+- `mimeType` picks the icon the way WordPress does, from a type in
+  lower case such as `image/png`: an image, a video, a sound, or a
+  plain file for anything else.
+- `fileSize` is the size as your reader reads it, such as "694 B".
+  godmin adds the extension of the name in capitals, so the line
+  reads "694 B, PDF". A name with no extension, or one that ends in a
+  dot, shows the size alone.
+- The Download link saves the file under its name. Give it an
+  address on your own site. A browser ignores the save on an address
+  of another site and opens the file instead.
+- Pass `unavailableReason` in place of `downloadUrl` for a file you
+  no longer have. The row shows your words in bold grey and no link.
+- `previewUrl` makes the name a link that opens in a new tab.
+- `actions` takes your own controls, drawn after the Download link.
+
+The tile is 32px (`--wpds-dimension-size-md`) with an 18px icon,
+8px below the top of the row, up to 782px wide. From 783px it is
+40px (`--wpds-dimension-size-lg`) with a 24px icon, level with the
+top. It is painted `--wpds-color-background-surface-neutral-weak`
+(#f4f4f4). Rows sit 12px apart (`--wpds-dimension-gap-md`).
+
+A long name with no spaces wraps, so the Download link always stays
+in the row.
+
 ## CopyButton
 
 `CopyButton` puts a text on the clipboard, such as an email address
