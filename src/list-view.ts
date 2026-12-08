@@ -342,26 +342,30 @@ function useShapes(list: string): [Record<ListSide, ListShape>, Dispatch<SetStat
  * @returns The view beside the controls DataViews takes.
  */
 export function useListView<V extends ListViewShape>(defaults: ListDefaults): ListView<V> {
-	const raw = useSearch({ strict: false }) as Record<string, unknown>
+	const addressSearch = useSearch({ strict: false }) as Record<string, unknown>
 	const navigate = useNavigate()
-	const phone = useMediaQuery(PHONE_QUERY)
-	const side: ListSide = phone ? 'phone' : 'wide'
+	const isPhone = useMediaQuery(PHONE_QUERY)
+	const side: ListSide = isPhone ? 'phone' : 'wide'
 	const layout = (defaults.layouts ?? TABLE_AND_LIST)[side]
-	const list = useMatch({ strict: false, select: (match) => match.pathname })
-	const [shapes, setShapes] = useShapes(list)
-	const selection = useSelection(phone, list)
+	const listPath = useMatch({ strict: false, select: (match) => match.pathname })
+	const [shapes, setShapes] = useShapes(listPath)
+	const selection = useSelection(isPhone, listPath)
 	return {
-		view: viewOf(listSearch(raw), defaults, shapes[side], side, layout) as V,
+		view: viewOf(listSearch(addressSearch), defaults, shapes[side], side, layout) as V,
 		onChangeView: (view) => {
-			setShapes((held) => ({ ...held, [side]: shapeOf(view) }))
+			setShapes((shapesBySide) => ({ ...shapesBySide, [side]: shapeOf(view) }))
 			void navigate({
 				to: '.',
-				search: (held: Record<string, unknown>) => ({ ...besideList(held), ...searchOf(view, defaults) }),
+				search: (currentSearch: Record<string, unknown>) => ({
+					...besideList(currentSearch),
+					...searchOf(view, defaults),
+				}),
 				replace: true,
+				viewTransition: false,
 			})
 		},
 		defaultLayouts: { [layout]: settingsOf(defaults, layout) },
-		phone,
+		phone: isPhone,
 		...selection,
 	}
 }
