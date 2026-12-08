@@ -53,7 +53,7 @@ those two lines do for you.
 
 | Entry point | Contents |
 | --- | --- |
-| `@gopherium/godmin` | `AdminRoot`, `Frame`, `Page`, `PageTitle`, `PageTabs`, `PageTab`, `PageBreadcrumbs`, `PageBreadcrumb`, `SectionTitle`, `InitialsAvatar`, `NavigationScreen`, `MenuCount`, `ErrorNotice`, `LoadMore`, `LogList`, `LogItem`, `LogTime`, `MoreItemsSeparator`, `FileRowList`, `FileRow`, `LoadingScreen`, `Toaster`, `useToaster`, `useNoticeDismissal`, `wpdsNoticeIntent`, `RepeatRows`, `RowControls`, `useRowKeys`, `useRowOrder`, `keyFromLabel`, `defaultDomainCatalogFor`, `DEFAULT_TEXT_DOMAIN`, `ListEmpty`, `ListNoResults`, `ConfirmDialog`, `FormDialog`, `RenameDialog`, `FileButton`, `CopyButton`, `useServerPaging`, `pageWindow`, `paginationOf`, `runEach`, `bulkNotes`, `useListRun`, `useBulkRun`, `useDialogRun`, `focusInDialog`, `useFocusBack`, `focusedTrigger`, `openOnTap`, `useUnsavedText`, `markLatest`, `useRejectedField`, `viewNarrows`, `offeredView`, `offeredSize`, `sizedView`, `useMediaQuery`, `useTokenDocument`, the breakpoints `HUGE_BREAKPOINT`, `EDGE_BREAKPOINT`, `DENSE_BREAKPOINT`, `SHEET_BREAKPOINT`, `TITLE_BREAKPOINT` and `SMALL_VIEWPORT`, `SUPPORTED_WPDS` |
+| `@gopherium/godmin` | `AdminRoot`, `Frame`, `Page`, `PageTitle`, `PageTabs`, `PageTab`, `PageBreadcrumbs`, `PageBreadcrumb`, `SectionTitle`, `InitialsAvatar`, `NavigationScreen`, `MenuCount`, `ErrorNotice`, `LoadMore`, `LogList`, `LogItem`, `LogTime`, `MoreItemsSeparator`, `FileRowList`, `FileRow`, `LoadingScreen`, `RouteNotFound`, `Toaster`, `useToaster`, `useNoticeDismissal`, `wpdsNoticeIntent`, `RepeatRows`, `RowControls`, `useRowKeys`, `useRowOrder`, `keyFromLabel`, `defaultDomainCatalogFor`, `DEFAULT_TEXT_DOMAIN`, `ListEmpty`, `ListNoResults`, `ConfirmDialog`, `FormDialog`, `RenameDialog`, `FileButton`, `CopyButton`, `useServerPaging`, `pageWindow`, `paginationOf`, `runEach`, `bulkNotes`, `useListRun`, `useBulkRun`, `useDialogRun`, `focusInDialog`, `useFocusBack`, `focusedTrigger`, `openOnTap`, `useUnsavedText`, `markLatest`, `useRejectedField`, `viewNarrows`, `offeredView`, `offeredSize`, `sizedView`, `useMediaQuery`, `useTokenDocument`, the breakpoints `HUGE_BREAKPOINT`, `EDGE_BREAKPOINT`, `DENSE_BREAKPOINT`, `SHEET_BREAKPOINT`, `TITLE_BREAKPOINT` and `SMALL_VIEWPORT`, `SUPPORTED_WPDS` |
 | `@gopherium/godmin/base.css` | Cascade layer order, design tokens, host rules, frame and screen styles |
 | `@gopherium/godmin/dates` | `startDates`, `listDate`, `bylineDate`, the only entry that loads `@wordpress/date` and `moment` |
 | `@gopherium/godmin/router` | `Navigation`, `NavigationList`, `NavigationItem`, `DrilldownItem`, `useCanAccess` and the `MenuItem` type with its optional `count` and `group`, the `MenuGroup` type, `useListView`, `listSearch`, `openOnTap`, `useCanvas`, `useFrameLocation`, `useShownPath`, `routerDefaults` and its not found screen, `UnsavedChangesDialog`, `ConditionNoticeView`, the `canvas`, `Sidebar` and `capability` route static data |
@@ -72,9 +72,9 @@ the Notifications panel. Breadcrumbs names the trail of each page title, and
 Content, Design and Manage label the menu sections. Then comes "No results
 found" with the line under it, which `ListNoResults` shows. It also gives
 the words of the tab title, the screen title then the app name as
-`%1$s ‹ %2$s`, and of the not found screen `routerDefaults` gives, "Route
-not found" with the line "The page you're looking for does not exist". A
-dialog whose write ran past its time limit says WordPress's words, "Could not
+`%1$s ‹ %2$s`, and of `RouteNotFound`, the not found screen `routerDefaults`
+gives, "Route not found" with the line "The page you're looking for does not
+exist". A dialog whose write ran past its time limit says WordPress's words, "Could not
 get a valid response from the server.", or "Unable to connect. Please check
 your Internet connection." while the browser is offline. `CopyButton` is
 named "Copy". After a copy, a screen reader hears "Copied to clipboard", or
