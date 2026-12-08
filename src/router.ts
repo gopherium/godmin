@@ -1,4 +1,5 @@
 import { useRouterState } from '@tanstack/react-router'
+import type { ParsedLocation } from '@tanstack/react-router'
 import type { ComponentType, ReactNode } from 'react'
 
 import type { CanvasMode } from './frame.js'
@@ -67,10 +68,50 @@ export function useShownPath(): string | undefined {
 	return useRouterState({ select: (state) => state.resolvedLocation?.pathname })
 }
 
+/** The media query of a reader who asks for less motion. */
+const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)'
+
+/** What the router tells of a move: where it comes from, undefined on the first load, and whether its path changes. */
+interface LocationChange {
+	fromLocation?: ParsedLocation
+	pathChanged: boolean
+}
+
+/** The options routerDefaults gives a router. */
+interface RouterDefaults {
+	defaultPreload: 'intent'
+	defaultNotFoundComponent: () => ReactNode
+	defaultViewTransition: { types: (change: LocationChange) => string[] | false }
+}
+
+/**
+ * Tells whether the reader asks for less motion.
+ * @returns Whether the reduced motion media query matches.
+ */
+function isMotionReduced(): boolean {
+	return window.matchMedia(REDUCED_MOTION_QUERY).matches
+}
+
+/**
+ * Returns the view transition types of a move, none on the first load, on a search or hash move, or for less motion.
+ * @param change - Where the move comes from and whether its path changes.
+ * @returns The types of the crossfade, or false for none.
+ */
+function viewTransitionTypesOf(change: LocationChange): string[] | false {
+	if (change.fromLocation === undefined || !change.pathChanged || isMotionReduced()) {
+		return false
+	}
+	return ['navigate']
+}
+
 /**
  * Returns the options a router spreads into createRouter, as WordPress's new admin sets them.
- * @returns Preload on intent and the Route not found screen, and no pending screen.
+ * @returns Preload on intent, the Route not found screen, the crossfade between screens, and no pending screen.
  */
-export function routerDefaults(): { defaultPreload: 'intent'; defaultNotFoundComponent: () => ReactNode } {
-	return { defaultPreload: 'intent', defaultNotFoundComponent: RouteNotFound }
+export function routerDefaults(): RouterDefaults {
+	return {
+		defaultPreload: 'intent',
+		defaultNotFoundComponent: RouteNotFound,
+		defaultViewTransition: { types: viewTransitionTypesOf },
+	}
 }

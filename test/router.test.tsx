@@ -10,6 +10,7 @@ import {
 	createRouter,
 	lazyRouteComponent,
 } from '@tanstack/react-router'
+import type { ParsedLocation } from '@tanstack/react-router'
 import { act, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { resetLocaleData, setLocaleData } from '@wordpress/i18n'
@@ -19,7 +20,7 @@ import { afterEach, expect, test, vi } from 'vitest'
 
 import spanish from '../src/list-chrome/es-ES.js'
 import { routerDefaults, useCanvas, useFrameLocation, useShownPath } from '../src/router.js'
-import { installTestEnvironment, renderAdmin } from '../src/testing.js'
+import { installTestEnvironment, renderAdmin, setViewport } from '../src/testing.js'
 
 installTestEnvironment()
 
@@ -104,8 +105,48 @@ test('follows a move that changes only the search, so the drawer closes on it', 
 	expect(screen.getByTestId('location').textContent).toBe('/threads?status=trash')
 })
 
-test('routerDefaults asks for preload on intent and the not found screen, and no pending screen', () => {
-	expect(routerDefaults()).toStrictEqual({ defaultPreload: 'intent', defaultNotFoundComponent: expect.any(Function) })
+test('routerDefaults asks for preload on intent, the not found screen and the crossfade, and no pending screen', () => {
+	expect(routerDefaults()).toStrictEqual({
+		defaultPreload: 'intent',
+		defaultNotFoundComponent: expect.any(Function),
+		defaultViewTransition: { types: expect.any(Function) },
+	})
+})
+
+/**
+ * Returns a location the router parses, at a path.
+ * @param pathname - The path of the location.
+ * @returns The location, with the path alone set.
+ */
+function locationAt(pathname: string): ParsedLocation {
+	return { pathname } as ParsedLocation
+}
+
+/**
+ * Returns the view transition types the router defaults give a move.
+ * @param move - Where the move comes from, undefined on the first load, and whether its path changes.
+ * @returns The types of the crossfade, or false for none.
+ */
+function crossfadeTypesOf(move: { fromLocation?: ParsedLocation; pathChanged: boolean }): string[] | false {
+	return routerDefaults().defaultViewTransition.types(move)
+}
+
+test('plays no crossfade on the first load', () => {
+	expect(crossfadeTypesOf({ fromLocation: undefined, pathChanged: true })).toBe(false)
+})
+
+test('plays no crossfade on a move that changes only the search or the hash', () => {
+	expect(crossfadeTypesOf({ fromLocation: locationAt('/posts'), pathChanged: false })).toBe(false)
+})
+
+test('plays no crossfade for a reader who asks for less motion', () => {
+	setViewport({ matches: true })
+
+	expect(crossfadeTypesOf({ fromLocation: locationAt('/posts'), pathChanged: true })).toBe(false)
+})
+
+test('crossfades a move to another path', () => {
+	expect(crossfadeTypesOf({ fromLocation: locationAt('/posts'), pathChanged: true })).toEqual(['navigate'])
 })
 
 /** The module a held code chunk of the slow route hands over. */

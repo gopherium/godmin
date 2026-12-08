@@ -305,12 +305,14 @@ body {
 		border-radius: 0;
 		background: var(--wpds-color-background-surface-neutral-weak);
 		box-shadow: 2px 0 8px rgba(0, 0, 0, 0.2);
+		view-transition-name: godmin-drawer;
 	}
 
 	[role='presentation']:has(+ * > .godmin-layout__drawer) {
 		--backdrop-opacity: 0.5;
 		background-color: #000;
 		cursor: var(--wpds-cursor-control);
+		view-transition-name: godmin-drawer-backdrop;
 	}
 
 	@media not (prefers-reduced-motion) {
@@ -335,6 +337,22 @@ body {
 
 	.godmin-layout__drawer:dir(rtl) {
 		box-shadow: -2px 0 8px rgba(0, 0, 0, 0.2);
+	}
+
+	::view-transition-group(godmin-drawer),
+	::view-transition-group(godmin-drawer-backdrop) {
+		z-index: 1;
+		animation: none;
+	}
+
+	::view-transition-old(godmin-drawer),
+	::view-transition-old(godmin-drawer-backdrop) {
+		display: none;
+	}
+
+	::view-transition-new(godmin-drawer),
+	::view-transition-new(godmin-drawer-backdrop) {
+		animation: none;
 	}
 
 	.godmin-sidebar__identity {
@@ -448,6 +466,12 @@ body {
 
 		:where(.godmin-layout--menu-moving) .godmin-layout__canvas {
 			transition: margin-inline-start var(--wpds-motion-duration-md) var(--wpds-motion-easing-balanced);
+		}
+	}
+
+	@media not (prefers-reduced-motion) {
+		.godmin-layout__canvas {
+			view-transition-name: godmin-canvas;
 		}
 	}
 
@@ -1786,6 +1810,12 @@ body {
 
 		.godmin-navigation__screen-wrapper {
 			animation-duration: 0s;
+		}
+
+		::view-transition-group(*),
+		::view-transition-old(*),
+		::view-transition-new(*) {
+			animation: none;
 		}
 	}
 
