@@ -28,6 +28,14 @@ const PageLevelContext = createContext<PageLevel>(1)
 const PageDepthContext = createContext(0)
 
 /**
+ * Returns how many Pages hold a part.
+ * @returns The count, 0 outside any Page.
+ */
+export function usePageDepth(): number {
+	return useContext(PageDepthContext)
+}
+
+/**
  * Returns the heading element of a level.
  * @param level - The heading level, 1 to 4.
  * @returns The element name.
