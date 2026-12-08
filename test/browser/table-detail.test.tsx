@@ -104,7 +104,7 @@ const FIELDS: Field[] = [
 type Keep = 'unmount' | 'findable' | 'mounted'
 
 /** The panel props of each way to keep a closed row. */
-const KEPT: Record<Keep, { hiddenUntilFound?: true; keepMounted?: true }> = {
+const CLOSED_ROW_PANEL_PROPS: Record<Keep, { hiddenUntilFound?: true; keepMounted?: true }> = {
 	unmount: {},
 	findable: { hiddenUntilFound: true },
 	mounted: { keepMounted: true },
@@ -144,8 +144,8 @@ function focusToggleFrom(part: HTMLDivElement | null, toggle: HTMLButtonElement 
 	}
 }
 
-/** Returns the words of the controls of a field's row. */
-function wordsOf(field: Field) {
+/** Returns the labels of the controls of a field's row. */
+function rowLabelsOf(field: Field) {
 	return { moveUp: `Move ${field.label} up`, moveDown: `Move ${field.label} down`, remove: `Remove ${field.label}` }
 }
 
@@ -190,21 +190,21 @@ function FieldSettings({ field, rows, onClose }: { field: Field; rows: Rows; onC
 }
 
 /** Renders one field as its own tbody: its row, then the row that opens under it. */
-function FieldRows({ field, at, count, rows }: { field: Field; at: number; count: number; rows: Rows }) {
-	const toggle = useRef<HTMLButtonElement>(null)
-	const part = useRef<HTMLDivElement>(null)
-	const change = (next: boolean) => {
-		if (!next) {
-			focusToggleFrom(part.current, toggle.current)
+function FieldRows({ field, rowIndex, count, rows }: { field: Field; rowIndex: number; count: number; rows: Rows }) {
+	const toggleRef = useRef<HTMLButtonElement>(null)
+	const detailBodyRef = useRef<HTMLDivElement>(null)
+	const setRowOpen = (isOpen: boolean) => {
+		if (!isOpen) {
+			focusToggleFrom(detailBodyRef.current, toggleRef.current)
 		}
-		rows.onOpen(field.key, next)
+		rows.onOpen(field.key, isOpen)
 	}
 	return (
-		<Collapsible.Root render={<tbody />} open={rows.opened.has(field.key)} onOpenChange={change}>
+		<Collapsible.Root render={<tbody />} open={rows.opened.has(field.key)} onOpenChange={setRowOpen}>
 			<tr>
 				<td className="godmin-table__title">
 					<div className="godmin-table__cell">
-						<Collapsible.Trigger ref={toggle} className="godmin-table__toggle">
+						<Collapsible.Trigger ref={toggleRef} className="godmin-table__toggle">
 							<Icon icon={chevronDown} className="godmin-table__toggle-icon" />
 							{field.label}
 						</Collapsible.Trigger>
@@ -222,16 +222,16 @@ function FieldRows({ field, at, count, rows }: { field: Field; at: number; count
 				</td>
 				<td className="godmin-table__actions">
 					<div className="godmin-table__cell">
-						<RowControls at={at} count={count} labels={wordsOf(field)} onMove={() => {}} onRemove={() => {}} />
+						<RowControls at={rowIndex} count={count} labels={rowLabelsOf(field)} onMove={() => {}} onRemove={() => {}} />
 					</div>
 				</td>
 			</tr>
-			<Collapsible.Panel render={<tr />} className="godmin-table__detail" {...KEPT[rows.keep]}>
+			<Collapsible.Panel render={<tr />} className="godmin-table__detail" {...CLOSED_ROW_PANEL_PROPS[rows.keep]}>
 				<td colSpan={4}>
 					<div className="godmin-table__detail-motion">
 						<div>
-							<div ref={part} className="godmin-table__detail-body">
-								<FieldSettings field={field} rows={rows} onClose={() => change(false)} />
+							<div ref={detailBodyRef} className="godmin-table__detail-body">
+								<FieldSettings field={field} rows={rows} onClose={() => setRowOpen(false)} />
 							</div>
 						</div>
 					</div>
@@ -256,8 +256,8 @@ function FieldTable({ fields, label, rows }: { fields: Field[]; label: string; r
 						</th>
 					</tr>
 				</thead>
-				{fields.map((field, at) => (
-					<FieldRows key={field.key} field={field} at={at} count={fields.length} rows={rows} />
+				{fields.map((field, rowIndex) => (
+					<FieldRows key={field.key} field={field} rowIndex={rowIndex} count={fields.length} rows={rows} />
 				))}
 			</table>
 		</div>

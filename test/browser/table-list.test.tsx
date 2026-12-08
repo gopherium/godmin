@@ -55,11 +55,11 @@ const LONG_NAME = 'billing_contact_phone_number_for_invoices_and_receipts'
 /** A label long enough to wrap onto a second line in a narrow region. */
 const LONG_LABEL = 'Billing contact phone number for invoices and receipts'
 
-/** The words of the controls of a row. */
-const WORDS = { moveUp: 'Move up', moveDown: 'Move down', remove: 'Remove' }
+/** The labels of the controls of a row. */
+const ROW_CONTROL_LABELS = { moveUp: 'Move up', moveDown: 'Move down', remove: 'Remove' }
 
-/** The buttons of a row that holds more than its first line has room for. */
-const MANY = ['Move up', 'Move down', 'Deactivate', 'Delete', 'Fields']
+/** The labels of the buttons of a row that holds more than its first line has room for. */
+const MANY_BUTTON_LABELS = ['Move up', 'Move down', 'Deactivate', 'Delete', 'Fields']
 
 /** One row of the table: its label, its kind and API name if any, its buttons, and what its open part holds. */
 interface Field {
@@ -67,20 +67,20 @@ interface Field {
 	name: string
 	kind?: string | null
 	note?: string
-	many?: boolean
+	hasManyButtons?: boolean
 	nested?: ReactNode
 }
 
 /** Renders the buttons of a row: the row controls, or a row of many buttons that does not wrap of itself. */
-function Buttons({ many }: { many?: boolean }) {
-	if (!many) {
-		return <RowControls at={1} count={3} labels={WORDS} onMove={() => {}} onRemove={() => {}} />
+function Buttons({ hasManyButtons }: { hasManyButtons?: boolean }) {
+	if (!hasManyButtons) {
+		return <RowControls at={1} count={3} labels={ROW_CONTROL_LABELS} onMove={() => {}} onRemove={() => {}} />
 	}
 	return (
 		<Stack direction="row" gap="xs">
-			{MANY.map((word) => (
-				<Button key={word} variant="outline" size="compact">
-					{word}
+			{MANY_BUTTON_LABELS.map((buttonLabel) => (
+				<Button key={buttonLabel} variant="outline" size="compact">
+					{buttonLabel}
 				</Button>
 			))}
 		</Stack>
@@ -111,7 +111,7 @@ function FieldRows({ field }: { field: Field }) {
 				</td>
 				<td className="godmin-table__actions">
 					<div className="godmin-table__cell">
-						<Buttons many={field.many} />
+						<Buttons hasManyButtons={field.hasManyButtons} />
 					</div>
 				</td>
 			</tr>
@@ -320,21 +320,23 @@ test.each(['ltr', 'rtl'])(
 		await draw(
 			<div dir={dir}>
 				<ListPage>
-					<FieldTable name="Fields" fields={[{ label: 'Phone', name: LONG_NAME, many: true }]} />
+					<FieldTable name="Fields" fields={[{ label: 'Phone', name: LONG_NAME, hasManyButtons: true }]} />
 				</ListPage>
 			</div>,
 		)
 		const region = regionOf('Fields')
-		const last = [...region.querySelectorAll('.godmin-table__actions button')].at(-1) as HTMLElement
+		const lastButton = [...region.querySelectorAll('.godmin-table__actions button')].at(-1) as HTMLElement
 
 		expect(region.clientWidth, 'the region holds a table').toBeGreaterThanOrEqual(640)
 		expect(region.scrollWidth, 'the row needs more room than the region').toBeGreaterThan(region.clientWidth)
 		await scrollTo(region, true)
-		const shown = region.getBoundingClientRect().left + region.clientLeft
-		const box = last.getBoundingClientRect()
-		expect(box.left, 'the last button starts inside at the scroll end').toBeGreaterThanOrEqual(shown - SLACK)
-		expect(box.right, 'the last button ends inside at the scroll end').toBeLessThanOrEqual(
-			shown + region.clientWidth + SLACK,
+		const visibleLeft = region.getBoundingClientRect().left + region.clientLeft
+		const lastButtonBox = lastButton.getBoundingClientRect()
+		expect(lastButtonBox.left, 'the last button starts inside at the scroll end').toBeGreaterThanOrEqual(
+			visibleLeft - SLACK,
+		)
+		expect(lastButtonBox.right, 'the last button ends inside at the scroll end').toBeLessThanOrEqual(
+			visibleLeft + region.clientWidth + SLACK,
 		)
 		expect(document.documentElement.scrollWidth, 'the page scrolls nothing sideways').toBeLessThanOrEqual(LAPTOP)
 	},
@@ -367,7 +369,9 @@ test.each([
 	{ width: 1280, how: 'in a narrow column on a desktop' },
 ])('runs nothing past a narrow region $how', async ({ width }) => {
 	await page.viewport(width, 800)
-	await draw(<FieldTable name="Fields" width={NARROW} fields={[{ label: LONG_LABEL, name: LONG_NAME, many: true }]} />)
+	await draw(
+		<FieldTable name="Fields" width={NARROW} fields={[{ label: LONG_LABEL, name: LONG_NAME, hasManyButtons: true }]} />,
+	)
 	const region = regionOf('Fields')
 
 	expect(region.scrollWidth, 'the region scrolls nothing sideways').toBeLessThanOrEqual(region.clientWidth)
@@ -377,8 +381,8 @@ test.each([
 })
 
 test('puts buttons that do not fit beside the label on a line of their own, wrapping inside the item', async () => {
-	const crowded = [{ label: 'Phone', name: 'billing_phone', many: true }]
-	await draw(<FieldTable name="Fields" width={NARROW} fields={crowded} />)
+	const fieldsWithManyButtons = [{ label: 'Phone', name: 'billing_phone', hasManyButtons: true }]
+	await draw(<FieldTable name="Fields" width={NARROW} fields={fieldsWithManyButtons} />)
 	const region = regionOf('Fields').getBoundingClientRect()
 	const { toggle, actions, kind } = partsOf('Phone')
 
