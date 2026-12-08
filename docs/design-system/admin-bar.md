@@ -14,7 +14,8 @@ differs from WordPress on purpose. Other pages keep the rest:
 
 - [Which token paints each part](./color.md#which-token-paints-each-part): the colors.
 - [Accessibility](./accessibility.md): the rings and the landmarks.
-- [Frame](./frame.md): the menu and the drawer.
+- [Frame](./frame.md): the menu, the drawer, the crossfade between
+  screens and the not found screen.
 - [The heading outline](./typography.md#the-heading-outline): the headings.
 - [Radius and elevation](./radius-and-elevation.md): the corners.
 - [godmin's own words](../framing-an-application.md#godmins-own-words): the words the bar says.
@@ -146,6 +147,8 @@ Below 782px both stay in the page header, as
   the box.
 - A `PageTitle` outside any `Page` names the box when no `Page` does.
   It then draws nothing where it stands.
+- The not found screen claims no box, so the box stays empty there,
+  as [the not found screen](./frame.md#the-not-found-screen) says.
 - While a record loads, the box shows the title its `Page` has by
   then, such as the kind of record. A `PageTitle` takes
   `isRecordLoading` for the same case. The box shows its text at once,
