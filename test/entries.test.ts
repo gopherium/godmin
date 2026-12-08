@@ -210,6 +210,20 @@ test('the router entry hands out the hook that reads the path the router has sho
 	expect(typeof router.useShownPath).toBe('function')
 })
 
+test('the router entry hands out the hook raising the toasts the address names, the main entry does not', async () => {
+	const router = (await import(join(source, 'router.ts'))) as Record<string, unknown>
+
+	expect(typeof router.useAddressNotices).toBe('function')
+	expect(MainEntry).not.toHaveProperty('useAddressNotices')
+})
+
+test('the router entry hands out the shape of a notice, a search key and its message', () => {
+	expectTypeOf<RouterEntry.AddressNotice>().toEqualTypeOf<{ searchKey: string; message: string }>()
+	expectTypeOf<Parameters<typeof RouterEntry.useAddressNotices>>().toEqualTypeOf<
+		[notices: readonly RouterEntry.AddressNotice[]]
+	>()
+})
+
 test.each(['frame.tsx', 'frame-bar.tsx', 'title-box.tsx', 'screen-title.ts', 'route-not-found.tsx'])(
 	'%s reaches no router, so the main entry speaks without one',
 	(file) => {

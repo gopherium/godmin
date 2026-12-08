@@ -24,6 +24,7 @@ minor releases may break. Releases are tagged `vX.Y.Z` and publish from CI.
 - `--godmin-bar-height`, `--godmin-bar-box-width` and `--godmin-nav-drawer-width` size the bar, its title box and the phone drawer.
 - Menu, New and Notifications show their names in a tooltip painted in the frame's chrome colours.
 - The Spanish and French catalogues translate "Admin", "Menu" and the three section labels.
+- `useAddressNotices` shows the toast a flag in the address names, once, then drops the flag, for a change only a new page load can show.
 - `docs/build-and-versioning.md` lists every change an app upgrading from 0.34.0 makes.
 
 ### Changed
