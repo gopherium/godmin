@@ -8,6 +8,7 @@ import type { FormEvent } from 'react'
 import { expect, waitFor, within } from 'storybook/test'
 
 import { Page, SectionTitle } from '../src/page.js'
+import { useRowOrder } from '../src/row-order.js'
 import { RowControls } from '../src/rows.js'
 import { Admin, RecordPage, onlyAt } from './frames.js'
 import { columnsOf, meets } from './measure.js'
@@ -24,6 +25,9 @@ interface Field {
 
 /** How long a story waits for its rows to come to rest. */
 const WAIT = 3_000
+
+/** How long the sample save of a new field order takes to answer, in milliseconds. */
+const SAVE_DURATION = 400
 
 /** How far each level of a nested table steps in on a desktop and on a phone, the frame of the card around it. */
 const INDENT = 37
@@ -88,10 +92,10 @@ const FIELDS: Field[] = [
 	},
 ]
 
-/** What every row of a table shares: the open rows, and how to open or close one. */
-interface Rows {
-	opened: ReadonlySet<string>
-	onOpen: (key: string, open: boolean) => void
+/** What every row of a table shares: the keys of the open rows, and how to open or close one. */
+interface OpenRows {
+	openKeys: ReadonlySet<string>
+	onOpenChange: (key: string, isOpen: boolean) => void
 }
 
 /** Puts the focus on a row's toggle when its open part is about to close while it holds the focus. */
@@ -106,19 +110,26 @@ function keepPage(event: FormEvent<HTMLFormElement>): void {
 	event.preventDefault()
 }
 
+/** Answers a save of the fields in a new order once the sample save time has passed. */
+function saveFieldOrder(): Promise<void> {
+	return new Promise((resolve) => setTimeout(resolve, SAVE_DURATION))
+}
+
 /** Returns the labels of the controls of a field's row, each naming the field. */
 function rowLabelsOf(field: Field) {
 	return { moveUp: `Move ${field.label} up`, moveDown: `Move ${field.label} down`, remove: `Remove ${field.label}` }
 }
 
 /** Renders the settings an open row holds, the fields it holds in a table of their own, then its close button. */
-function FieldSettings({ field, rows, onClose }: { field: Field; rows: Rows; onClose: () => void }) {
+function FieldSettings({ field, openRows, onClose }: { field: Field; openRows: OpenRows; onClose: () => void }) {
 	return (
 		<Stack direction="column" gap="md">
 			<form className="godmin-form" onSubmit={keepPage}>
 				<InputControl label="Help text" defaultValue={field.help} />
 			</form>
-			{field.fields ? <FieldTable fields={field.fields} label={`Sub fields of ${field.label}`} rows={rows} /> : null}
+			{field.fields ? (
+				<FieldTable fields={field.fields} label={`Sub fields of ${field.label}`} openRows={openRows} />
+			) : null}
 			<div>
 				<Button variant="outline" size="compact" onClick={onClose}>
 					Close field
@@ -128,18 +139,27 @@ function FieldSettings({ field, rows, onClose }: { field: Field; rows: Rows; onC
 	)
 }
 
+/** The props of one field's rows: the field, its place and the length of its list, the open rows, and its move. */
+interface FieldRowsProps {
+	field: Field
+	rowIndex: number
+	count: number
+	openRows: OpenRows
+	onMove: (offset: number) => void
+}
+
 /** Renders one field as its own tbody: its row, then the row that opens under it. */
-function FieldRows({ field, rowIndex, count, rows }: { field: Field; rowIndex: number; count: number; rows: Rows }) {
+function FieldRows({ field, rowIndex, count, openRows, onMove }: FieldRowsProps) {
 	const toggleRef = useRef<HTMLButtonElement>(null)
 	const detailBodyRef = useRef<HTMLDivElement>(null)
 	const setRowOpen = (isOpen: boolean) => {
 		if (!isOpen) {
 			focusToggleFrom(detailBodyRef.current, toggleRef.current)
 		}
-		rows.onOpen(field.key, isOpen)
+		openRows.onOpenChange(field.key, isOpen)
 	}
 	return (
-		<Collapsible.Root render={<tbody />} open={rows.opened.has(field.key)} onOpenChange={setRowOpen}>
+		<Collapsible.Root render={<tbody />} open={openRows.openKeys.has(field.key)} onOpenChange={setRowOpen}>
 			<tr>
 				<td className="godmin-table__title">
 					<div className="godmin-table__cell">
@@ -161,7 +181,7 @@ function FieldRows({ field, rowIndex, count, rows }: { field: Field; rowIndex: n
 				</td>
 				<td className="godmin-table__actions">
 					<div className="godmin-table__cell">
-						<RowControls at={rowIndex} count={count} labels={rowLabelsOf(field)} onMove={() => {}} onRemove={() => {}} />
+						<RowControls at={rowIndex} count={count} labels={rowLabelsOf(field)} onMove={onMove} onRemove={() => {}} />
 					</div>
 				</td>
 			</tr>
@@ -170,7 +190,7 @@ function FieldRows({ field, rowIndex, count, rows }: { field: Field; rowIndex: n
 					<div className="godmin-table__detail-motion">
 						<div>
 							<div ref={detailBodyRef} className="godmin-table__detail-body">
-								<FieldSettings field={field} rows={rows} onClose={() => setRowOpen(false)} />
+								<FieldSettings field={field} openRows={openRows} onClose={() => setRowOpen(false)} />
 							</div>
 						</div>
 					</div>
@@ -180,8 +200,14 @@ function FieldRows({ field, rowIndex, count, rows }: { field: Field; rowIndex: n
 	)
 }
 
-/** Renders a table of fields in the region it scrolls in, one tbody per field. */
-function FieldTable({ fields, label, rows }: { fields: Field[]; label: string; rows: Rows }) {
+/** Renders a table of fields in the region it scrolls in, one tbody per field, in the order its arrows set. */
+function FieldTable({ fields, label, openRows }: { fields: Field[]; label: string; openRows: OpenRows }) {
+	const fieldOrder = useRowOrder(fields, {
+		getItemId: (field) => field.key,
+		saveOrder: saveFieldOrder,
+		onSuccess: () => {},
+		onError: () => {},
+	})
 	return (
 		<div className="godmin-table-scroll" role="region" aria-label={label} tabIndex={0}>
 			<table className="godmin-table">
@@ -195,36 +221,43 @@ function FieldTable({ fields, label, rows }: { fields: Field[]; label: string; r
 						</th>
 					</tr>
 				</thead>
-				{fields.map((field, rowIndex) => (
-					<FieldRows key={field.key} field={field} rowIndex={rowIndex} count={fields.length} rows={rows} />
+				{fieldOrder.rows.map((field, rowIndex) => (
+					<FieldRows
+						key={field.key}
+						field={field}
+						rowIndex={rowIndex}
+						count={fieldOrder.rows.length}
+						openRows={openRows}
+						onMove={(offset) => fieldOrder.move(field.key, offset)}
+					/>
 				))}
 			</table>
 		</div>
 	)
 }
 
-/** Renders the fields table with its open rows kept in page state, the rows it is given open at first. */
-function Fields({ open }: { open: string[] }) {
-	const [opened, setOpened] = useState<ReadonlySet<string>>(() => new Set(open))
-	const onOpen = (key: string, next: boolean) =>
-		setOpened((before) => {
-			const after = new Set(before)
-			if (next) {
-				after.add(key)
+/** Renders the fields table with its open rows kept in page state, the rows whose keys it is given open at first. */
+function Fields({ initialOpenKeys }: { initialOpenKeys: string[] }) {
+	const [openKeys, setOpenKeys] = useState<ReadonlySet<string>>(() => new Set(initialOpenKeys))
+	const onOpenChange = (key: string, isOpen: boolean) =>
+		setOpenKeys((previousKeys) => {
+			const nextKeys = new Set(previousKeys)
+			if (isOpen) {
+				nextKeys.add(key)
 			} else {
-				after.delete(key)
+				nextKeys.delete(key)
 			}
-			return after
+			return nextKeys
 		})
-	return <FieldTable fields={FIELDS} label="Fields" rows={{ opened, onOpen }} />
+	return <FieldTable fields={FIELDS} label="Fields" openRows={{ openKeys, onOpenChange }} />
 }
 
-/** Renders the contact fields on a page of the admin frame, the rows it is given open. */
-function ContactFields({ open }: { open: string[] }) {
+/** Renders the contact fields on a page of the admin frame, the rows whose keys it is given open at first. */
+function ContactFields({ initialOpenKeys }: { initialOpenKeys: string[] }) {
 	return (
 		<Admin>
 			<Page title="Contact fields">
-				<Fields open={open} />
+				<Fields initialOpenKeys={initialOpenKeys} />
 			</Page>
 		</Admin>
 	)
@@ -300,7 +333,7 @@ const meta = {
 	title: 'Components/Tables',
 	id: 'components-tables',
 	component: ContactFields,
-	args: { open: [] },
+	args: { initialOpenKeys: [] },
 	parameters: { layout: 'fullscreen', argos: { fitToContent: false } },
 } satisfies Meta<typeof ContactFields>
 
@@ -334,7 +367,7 @@ export const OneRowOpen: Story = {
 export const ManyRowsOpen: Story = {
 	name: 'Many rows open, nested two deep',
 	globals: DESKTOP,
-	args: { open: ['team', 'team.members', 'phone'] },
+	args: { initialOpenKeys: ['team', 'team.members', 'phone'] },
 	play: async ({ canvasElement }) => {
 		await settles()
 		await rowsRead(canvasElement, true, ['Team', 'Members', 'Phone'])
@@ -346,15 +379,15 @@ export const ManyRowsOpen: Story = {
 export const OnARecordPage: Story = {
 	name: 'On a record page',
 	globals: DESKTOP,
-	args: { open: ['phone'] },
-	render: ({ open }) => (
+	args: { initialOpenKeys: ['phone'] },
+	render: ({ initialOpenKeys }) => (
 		<RecordPage
 			title="Contact fields"
 			crumb={{ label: 'Field groups', href: '#field-groups' }}
 			asideLabel="Field group details"
 			aside={<GroupDetails />}
 		>
-			<Fields open={open} />
+			<Fields initialOpenKeys={initialOpenKeys} />
 		</RecordPage>
 	),
 	play: async ({ canvasElement }) => {
@@ -370,7 +403,7 @@ export const OnARecordPage: Story = {
 export const OnAPhone: Story = {
 	name: 'On a phone',
 	...onlyAt('phone'),
-	args: { open: ['phone'] },
+	args: { initialOpenKeys: ['phone'] },
 	play: async ({ canvasElement }) => {
 		await settles()
 		await insideTheList(regionOf(canvasElement, 'Fields'), cardOf(toggleOf(canvasElement, 'Phone')))
@@ -380,7 +413,7 @@ export const OnAPhone: Story = {
 export const OnAPhoneThreeDeep: Story = {
 	name: 'On a phone, nested three deep',
 	...onlyAt('phone'),
-	args: { open: ['team', 'team.members', 'team.members.links'] },
+	args: { initialOpenKeys: ['team', 'team.members', 'team.members.links'] },
 	play: async ({ canvasElement }) => {
 		await settles()
 		await rowsRead(canvasElement, true, ['Team', 'Members', 'Links'])
