@@ -45,7 +45,9 @@ and godmin never redistributes them. From 0.13.0 that includes
 `RowControls`. From 0.25.0 it also includes `@wordpress/i18n`, which
 translates the few words godmin draws itself, such as Back in the
 sidebar. From 0.35.0 it also includes `@wordpress/compose`, whose
-`useCopyToClipboard` copies the text of `CopyButton`.
+`useCopyToClipboard` copies the text of `CopyButton`, and
+`@wordpress/is-shallow-equal`, which `useRowOrder` compares two orders
+with.
 
 ## Setup
 

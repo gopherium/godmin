@@ -95,13 +95,16 @@ import { SUPPORTED_WPDS } from '@gopherium/godmin'
 
 `SUPPORTED_WPDS` names the `@wordpress/ui` and `@wordpress/theme`
 windows only. The other design system peers, `@wordpress/icons`,
-`@wordpress/a11y`, `@wordpress/compose` and `@wordpress/style-runtime`,
-have their windows in the peer ranges of godmin's `package.json`.
+`@wordpress/a11y`, `@wordpress/compose`, `@wordpress/is-shallow-equal`
+and `@wordpress/style-runtime`, have their windows in the peer ranges
+of godmin's `package.json`.
 
 `@wordpress/i18n` is a required peer, because the main entry
 translates godmin's own words. `@wordpress/compose` is a required peer
 too, because `CopyButton` copies through its `useCopyToClipboard`.
-Every app already installs it through `@wordpress/ui`.
+`@wordpress/is-shallow-equal` is a required peer, in the window
+`>=6.1.0 <7.0.0`, because `useRowOrder` compares two orders with it.
+Every app already installs both through `@wordpress/ui`.
 `@wordpress/date` is an optional peer, needed only by
 `@gopherium/godmin/dates`. Install it next to godmin when you use
 that entry. Its window is in the same peer ranges.
@@ -131,6 +134,9 @@ need. Change your code in these places:
   release. `CopyButton` copies through its `useCopyToClipboard`. Your
   app already installs it through `@wordpress/ui`, so nothing new
   lands in your bundle.
+- List `@wordpress/is-shallow-equal` next to godmin, in the window
+  `>=6.1.0 <7.0.0`. `useRowOrder` compares two orders with it. Your app
+  already installs it through `@wordpress/compose`.
 
 ## Upgrading from godmin 0.33.0
 

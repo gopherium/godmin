@@ -23,6 +23,7 @@ minor releases may break. Releases are tagged `vX.Y.Z` and publish from CI.
 - `godminDedupe` lists `moment`.
 - **Breaking.** The dates entry imports `moment`, so an app that imports `@gopherium/godmin/dates` installs `moment` next to `@wordpress/date`.
 - **Breaking.** `@wordpress/compose` is a required peer, since `CopyButton` copies through its `useCopyToClipboard`.
+- **Breaking.** `@wordpress/is-shallow-equal` is a new required peer, in the window `>=6.1.0 <7.0.0`. Add it next to godmin.
 
 ### Fixed
 
