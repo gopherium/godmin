@@ -121,9 +121,10 @@ behaves:
   looks and moves, what happens while its write runs, where a failure
   shows, and what a keyboard or a screen reader meets.
 - [Frame](./frame.md): the menu, how the frame changes as the reader
-  moves between screens, the sidebar slide, the drawer, what a screen
-  reader hears, the sidebar marks, the frame on a phone, and why there
-  is no full canvas.
+  moves between screens, the sidebar slide, the drawer, the crossfade
+  between screens, what a screen reader hears, the sidebar marks, the
+  not found screen, the frame on a phone, and why there is no full
+  canvas.
 - [Admin bar](./admin-bar.md): the strip across the top, Menu and
   hiding the menu, the title box, the places, the canvas under the bar
   and the bar on a phone.

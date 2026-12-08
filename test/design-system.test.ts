@@ -135,10 +135,10 @@ const FROZEN_CELLS = ':is(.dataviews-view-table__checkbox-column, .dataviews-vie
 /** The box godmin sets the title and description of a list row in. */
 const PRIMARY = '.godmin-page__list .dataviews-view-table tbody .dataviews-view-table__primary-column-content'
 
-/** The ring a list region draws while it holds a keyboard focus. */
+/** The WordPress region ring a named list draws while it holds a keyboard focus. */
 const REGION_RING = '.godmin-page__list:focus-visible::after'
 
-/** The list region itself while it holds a keyboard focus. */
+/** The named list itself while it holds a keyboard focus. */
 const REGION_FOCUS = '.godmin-page__list:focus-visible'
 
 /** The module of the installed DataViews that waits before the spinner of a first load. */
@@ -246,10 +246,10 @@ const LIST_CARD = `${LIST_OPEN_ROW} > td > .godmin-table__detail-motion > * > ${
 const OUTER_ROW_FILTER = ':where(:not(.godmin-table__detail, .godmin-table__detail *))'
 const LIST_FIRST_CELL = `.godmin-page > .godmin-page__list .godmin-table tr${OUTER_ROW_FILTER} > :first-child`
 
-/** The rule that pads the open part in a narrow region, from the container query that opens it. */
+/** The rule that pads the open part in a narrow scroll box, from the container query that opens it. */
 const NARROW_DETAIL = `@container godmin-table (max-width: ${breakpoints.DENSE_BREAKPOINT - 1}px) {\n\t\t${DETAIL_BODY}`
 
-/** A row of a table in a region under 640px wide, drawn as an item of the DataViews list, and that item held. */
+/** A row of a table in a scroll box under 640px wide, drawn as an item of the DataViews list, and that item held. */
 const LIST_ITEM = '.godmin-table > tbody > tr:not(.godmin-table__detail)'
 const LIST_HELD = `${LIST_ITEM}:is(:hover, :has(:focus-visible))`
 
@@ -343,7 +343,7 @@ const LISTS: ValueTable = { page: 'lists.md', values: valuesOf([
 	[DETAIL_BODY, 'overflow', 'Tables that stay custom', 'Like the card it clips'],
 	[DETAIL_BODY, 'overflow-wrap', 'Tables that stay custom', 'Like the card it clips'],
 	[DETAIL_BODY, 'text-align', 'Tables that stay custom', 'Like the card it clips'],
-	[NARROW_DETAIL, 'padding', 'Tables that stay custom', 'In a region under'],
+	[NARROW_DETAIL, 'padding', 'Tables that stay custom', 'In a box under'],
 	[DETAIL_BODY, 'position', 'Tables that stay custom', 'stays inside the width'],
 	[DETAIL_BODY, 'inset-inline-start', 'Tables that stay custom', 'stays inside the width'],
 	[DETAIL_BODY, 'max-inline-size', 'Tables that stay custom', 'stays inside the width'],
@@ -414,6 +414,11 @@ const FRAME: ValueTable = { page: 'frame.md', values: valuesOf([
 	['.godmin-layout__drawer[data-ending-style]', 'transition-duration', 'The drawer', 'lets go'],
 	[BACKDROP_SWIPING, 'transition-duration', 'The drawer', 'drags'],
 	['.godmin-layout', 'height', 'The frame on a phone', 'the browser leaves'],
+	['.godmin-not-found__header', 'padding', 'The not found screen', 'The band is padded'],
+	['.godmin-not-found__header', 'border-block-end', 'The not found screen', 'A line runs under the band'],
+	['.godmin-not-found__header', 'background-color', 'The not found screen', 'Behind the band'],
+	['.godmin-not-found__head', 'min-block-size', 'The not found screen', 'The row of the title'],
+	['.godmin-not-found__content', 'padding', 'The not found screen', 'Under the band'],
 ]) }
 
 /** The rule that times the sidebar while a press of Menu hides or shows it. */
@@ -480,6 +485,7 @@ const SPOKEN = 'What a screen reader hears when the screen changes'
 const FRAME_LOOKS = [
 	['motion.md', 'The sidebar slide'],
 	['motion.md', 'The phone drawer'],
+	['motion.md', 'Between screens'],
 	['motion.md', 'Reduced motion'],
 	['layout.md', 'The frame'],
 	['layout.md', 'Breakpoints'],
@@ -1010,8 +1016,8 @@ test('the pages name the breakpoint an open part pads less below, as the stylesh
 	const custom = (sections.get('lists.md')?.get('Tables that stay custom') ?? '').replace(/\s+/g, ' ')
 	const row = (pages.get('layout.md') ?? '').split('\n').find((line) => line.startsWith(`| \`${edge}\` |`))
 
-	expect(edge, `no breakpoint is ${below + 1}, the narrowest region an open part pads in full`).toBeDefined()
-	expect(custom).toContain(`In a region under \`${edge}\``)
+	expect(edge, `no breakpoint is ${below + 1}, the narrowest box an open part pads in full`).toBeDefined()
+	expect(custom).toContain(`In a box under \`${edge}\``)
 	expect(row).toContain('(./lists.md#tables-that-stay-custom)')
 })
 
@@ -1449,6 +1455,17 @@ test('the motion page names a row that opens among what the stylesheet animates 
 	const still = sections.get('motion.md')?.get('Reduced motion') ?? ''
 
 	expect([opening, still].filter((text) => !text.includes('](#rows-that-open)'))).toEqual([])
+})
+
+/** The link the motion page gives to the frame page's section on the crossfade between screens. */
+const CROSSFADE_LINK = '](./frame.md#the-crossfade-between-screens)'
+
+test('the motion page names the crossfade between screens among what it times and what reduced motion stills', () => {
+	const page = pages.get('motion.md') ?? ''
+	const opening = page.slice(0, page.indexOf('\n## '))
+	const still = sections.get('motion.md')?.get('Reduced motion') ?? ''
+
+	expect([opening, still].filter((text) => !text.includes(CROSSFADE_LINK))).toEqual([])
 })
 
 /** A sentence that has the APG or the disclosure pattern ask for something, in either order. */

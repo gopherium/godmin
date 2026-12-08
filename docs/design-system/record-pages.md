@@ -90,8 +90,8 @@ trail and the actions sit in
   `sticky`, as
   [tables that stay custom](./lists.md#tables-that-stay-custom) gives.
 - A `godmin-list` in a column stays inside it, so a row and its focus
-  ring stay whole. DataViews keeps its own padding, as a list region
-  in the main work does.
+  ring stay whole. DataViews keeps its own padding, as a list in the
+  main work does.
 
 ## When both do not fit
 
@@ -219,9 +219,13 @@ trail and the actions sit in
 - A part that loads on its own shows its `LoadingScreen` in its
   column, at the top and centred across that column.
 - Show one `LoadingScreen` at a time, since each one speaks.
-- A record that could not load shows an `ErrorNotice` under the
-  title, with no `aside`. Breadcrumbs stay, and the title still names
-  the kind of record.
+- A record that could not load shows the not found screen where the
+  record would be, inside the frame, as
+  [the not found screen](./frame.md#the-not-found-screen) says. It has
+  no breadcrumbs and no `aside`.
+- A create that failed shows the same screen with its own heading,
+  such as "Add Contact", the reason in an `ErrorNotice` and a link
+  back to the list.
 
 ## What a screen reader hears
 

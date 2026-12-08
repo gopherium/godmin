@@ -128,7 +128,9 @@ the main column. [Lists with DataViews](./lists.md) shows it in full.
 </Page>
 ```
 
-`listLabel` names the list region, so a screen reader announces it.
+`listLabel` names the list group, so a screen reader that names
+groups says that name as the focus enters the list. A group is no
+landmark.
 `listRef` hands your code the list, so it can move the focus there.
 With either one, the list can take the focus but stays out of the
 Tab order.
@@ -363,7 +365,7 @@ the content.
   of the title row.
 - `footer` stays at the bottom of the screen while the rest scrolls.
 
-A region you leave out renders nothing, not even empty spacing. The
+A part you leave out renders nothing, not even empty spacing. The
 title row stays at the top while the screen scrolls.
 
 The title takes no focus when the screen opens. `Navigation` moves
@@ -378,8 +380,11 @@ reader came from after Back.
 
 It renders the design system's error notice and announces the
 message to screen readers. Use it wherever you would otherwise
-render a bare error string, such as a screen that failed to load. A
-write that fails goes in a toast instead, as
+render a bare error string, such as a list or a part of a screen
+that failed to load, and show it where the content would be. A
+record screen that fails to load shows `RouteNotFound` instead, as
+[routes and the frame](./framing-an-application.md#routes-and-the-frame)
+shows. A write that fails goes in a toast, as
 [what goes in a toast](./loading-and-feedback.md#what-goes-in-a-toast)
 explains. A dialog that stays open draws its own notice, as
 [a failed write](./design-system/dialogs.md#a-failed-write) says.
@@ -618,7 +623,7 @@ runs into:
 | `godmin-table__detail-motion` | The box around the open part, with a plain `div` inside it, that grows and shrinks it as the row opens and closes |
 | `godmin-table-scroll` | The box a table sits in, which scrolls a wider table sideways and draws its rows as a list when it is narrower than `DENSE_BREAKPOINT` |
 | `godmin-list` | The box around a DataViews list inside a page section, lining its search and cells up with the text around it |
-| `godmin-list-overlay` | An element laid over a list region, such as a drop zone, set after the list |
+| `godmin-list-overlay` | An element laid over a list, such as a drop zone, set after the list |
 | `godmin-rows__line` | A repeated row's inputs and its `RowControls` on one line, the controls at the end, dropping under the inputs on a narrow row |
 | `godmin-rows__inputs` | The inputs of that line, taking the room the controls leave |
 
@@ -654,7 +659,7 @@ end of its rows. Wrapped like this, the table stays in its own box
 instead:
 
 ```tsx
-<div className="godmin-table-scroll" role="region" aria-label="Reports" tabIndex={0}>
+<div className="godmin-table-scroll" role="group" aria-label="Reports" tabIndex={0}>
 	<table className="godmin-table">…</table>
 </div>
 ```
@@ -671,7 +676,7 @@ gives the values. In a wider box the table keeps its columns, and it
 scrolls sideways inside the box when it does not fit, as a DataViews
 table does.
 The box measures its own width, so set it in a block or a parent that
-stretches it, as [where the region sits](#rows-that-open-under-a-row)
+stretches it, as [where the box sits](#rows-that-open-under-a-row)
 says.
 Otherwise the wrapper only draws a focus ring when a keyboard user
 reaches it, so you can mark up every table this way.
@@ -683,11 +688,14 @@ edge, so they stay put when the column widens. A body cell sits at the
 top of its row, and its first line goes in a `godmin-table__cell` box,
 as [lists that stay custom](./lists.md#lists-that-stay-custom) shows.
 
-Two details in that snippet matter:
+Three details in that snippet matter:
 
 - `tabIndex={0}` makes the box focusable, so a keyboard user can
   scroll to the columns that are out of view. Without it they
   cannot reach them at all.
+- `role="group"` and `aria-label` make the box a group with a name,
+  which a screen reader says when Tab stops on it. A group is no
+  landmark, so the box stays out of the landmark list.
 - The rule gives the box `position: relative`. Without that,
   absolutely positioned content inside the table escapes the box
   and widens the page, which is the exact bug the wrapper prevents.
@@ -860,7 +868,7 @@ function FieldTable({ fields, onMove, onRemove }: FieldTableProps) {
 			return after
 		})
 	return (
-		<div className="godmin-table-scroll" role="region" aria-label="Fields" tabIndex={0}>
+		<div className="godmin-table-scroll" role="group" aria-label="Fields" tabIndex={0}>
 			<table className="godmin-table">
 				<thead>
 					<tr>
@@ -890,22 +898,21 @@ function FieldTable({ fields, onMove, onRemove }: FieldTableProps) {
 }
 ```
 
-Where the region sits, and what it holds:
+Where the box sits, and what it holds:
 
 - A table nested in an open part goes in its own `godmin-table-scroll`
-  region with its own name, such as "Sub fields of Team", so a
-  keyboard reader can scroll it. Each level steps in by the frame of
-  the card around it and needs no class of its own.
-- Put a table whose rows open in its `godmin-table-scroll` region.
-  Without one the open part measures against a wider box, such as the
-  window, and runs past the page on a phone.
-- A region measures its rows and its open parts against its own
-  width. Set it in a block or a parent that stretches it, such as a
-  page section, a record page column or a WPDS column `Stack` with no
-  `align`. In a
-  parent that sizes it to its content, such as an inline block, a
-  `max-content` box, a WPDS row `Stack` or a WPDS `Dialog` of size
-  `auto`, the region shrinks to almost nothing.
+  box with its own name, such as "Sub fields of Team", so a keyboard
+  reader can scroll it. Each level steps in by the frame of the card
+  around it and needs no class of its own.
+- Put a table whose rows open in its `godmin-table-scroll` box.
+  Without one the open part measures against something wider, such as
+  the window, and runs past the page on a phone.
+- A box measures its rows and its open parts against its own width.
+  Set it in a block or a parent that stretches it, such as a page
+  section, a record page column or a WPDS column `Stack` with no
+  `align`. In a parent that sizes it to its content, such as an inline
+  block, a `max-content` box, a WPDS row `Stack` or a WPDS `Dialog` of
+  size `auto`, the box shrinks to almost nothing.
 - godmin hides a closed row with a plain rule in its layer, as
   WordPress does. A rule of your own that sets how the rows of a
   `godmin-table` display wins over it when it sits outside a layer, or

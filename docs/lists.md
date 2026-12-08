@@ -276,9 +276,9 @@ explains.
 ## A drop zone over a list
 
 Give an element the `godmin-list-overlay` class and put it after the
-list. It then covers the whole list region, toolbar and footer
-included, without the margin a notice takes. A WordPress `DropZone`
-is the usual one:
+list. It then covers the whole list, toolbar and footer included,
+without the margin a notice takes. A WordPress `DropZone` is the
+usual one:
 
 ```tsx
 <Page title="Media" isList>
@@ -287,7 +287,7 @@ is the usual one:
 </Page>
 ```
 
-The list stays the first child of its region, so its footer stays on
+DataViews stays the first child of the list, so its footer stays on
 the canvas bottom. The class works the same in the main column of a
 page with an `aside`, and inside a `godmin-list`.
 
@@ -661,14 +661,14 @@ calls the same `callback` from a row's actions menu, its primary
 action button and the bulk bar.
 
 `useListRun` keeps track of the runs on the list. Once a run moved a
-row, the list region takes the focus, so a keyboard reader is not
-left on a button that went away with its row while the list reloads.
-The screen does not scroll as the region takes the focus, so a reader
-who ran an action near the bottom of a long list, from a row or from
-a confirm, still sees the rows they were on. While the list reloads,
-the next Tab from the region goes to the first control of the list,
-such as its search field. After a run started from the keyboard, the
-region then draws the ring WordPress draws on a region it focuses, as
+row, the list takes the focus, so a keyboard reader is not left on a
+button that went away with its row while the list reloads. The screen
+does not scroll as the list takes the focus, so a reader who ran an
+action near the bottom of a long list, from a row or from a confirm,
+still sees the rows they were on. While the list reloads, the next Tab
+from the list goes to its first control, such as its search field.
+After a run started from the keyboard, the list then draws the ring
+WordPress draws on a region it focuses, as
 [after a write of your own](./design-system/lists.md#after-a-write-of-your-own)
 shows. When two runs overlap, only the latest one moves the focus.
 The list holds no failure. A run shows how it went in its toast.
@@ -683,15 +683,15 @@ reload as WordPress does
 DataViews then makes the table, the bulk bar and the footer inert. A
 focus in any of them, such as on a row or the busy bulk button, would
 fall to the page, as it does in WordPress, where no control holds it
-and no ring shows. So once DataViews drew the list inert, the list
-region takes that focus in the same render, before the browser drops
-it, and here too the screen does not scroll. A focus anywhere else,
-such as in the search field or outside the list, stays where it is
-while the calls run.
+and no ring shows. So once DataViews drew those parts inert, the list
+takes that focus in the same render, before the browser drops it, and
+here too the screen does not scroll. A focus anywhere else, such as in
+the search field or outside the list, stays where it is while the
+calls run.
 Pass `refreshing` to DataViews in the render that reads it, never
-through an effect, so the region can take the focus in time.
+through an effect, so the list can take the focus in time.
 
-Once the list reloaded, while the region still holds the focus,
+Once the list reloaded, while it still holds the focus,
 `useListRun` puts the focus back where the reader was:
 
 - on the control they pressed, when it is still there and takes the
@@ -710,7 +710,7 @@ Once the list reloaded, while the region still holds the focus,
   list, or the last row's when fewer rows came back. In a grid, or in
   the list layout on a phone, it is the first control of the card or
   item in that place,
-- else on the region still, such as when no row came back, when the
+- else on the list still, such as when no row came back, when the
   pressed button sat in the bulk bar and the bar went with the ticked
   rows, or when the first control of the row is a primary action from
   `actions`.
@@ -728,7 +728,7 @@ button takes the focus when it comes first, since Enter there only
 opens a menu. A primary action from `actions`, such as a Trash with
 `isPrimary`, does not take it, whether or not the action opens a
 confirm. Its button says the action and not the row, so a second
-Enter there would act on a row the reader never picked. So the region
+Enter there would act on a row the reader never picked. So the list
 keeps the focus, a second Enter writes nothing, and the next Tab goes
 to the first control of the list, such as its search field. A button
 that a field's `render` draws takes the focus as any first control
@@ -738,9 +738,9 @@ For a run from a confirm, the control they pressed is the one that
 opened the confirm, such as the bulk action button or the row's
 actions menu. For an action in a row's actions menu, it is the menu
 button, which the menu gives the focus back to as it closes. After a
-run started from the keyboard, while the region shows its ring, the
+run started from the keyboard, while the list shows its ring, the
 rows scroll to that control when it is out of view. After a mouse
-click the region shows no ring and the rows stay where the reader left
+click the list shows no ring and the rows stay where the reader left
 them. A checkbox, a `Button`, a title or a grid card's media button
 still draws WordPress's own focus style, which it draws on any focus,
 a mouse click included. An item of the list layout shows only its row
@@ -755,14 +755,14 @@ the view to another page, such as one page back once the last row of
 the last page left, keeps the same rule when it ends after the rows
 of that page show, so the row in that place on the page now on show
 takes the focus as above. When your app moves the page only once the
-reload ended with no rows, the focus stays on the region. A run that
+reload ended with no rows, the focus stays on the list. A run that
 started with the focus on the page, such as a click that left no
 focus on the button, has nothing to put back, so the focus stays on
-the region.
+the list.
 
 WordPress drops the focus to the page there. No control holds it and
 nothing shows. godmin goes further and keeps the focus on a control,
-or on the region when no control is safe to land on, so the reader
+or on the list when no control is safe to land on, so the reader
 keeps their place and a keyboard reader sees where they are.
 End the reload only once the list holds its new rows, as an awaited
 reload does, so the focus goes back among the new rows.
@@ -862,10 +862,13 @@ ends, then closes as the toast shows. `onConfirm` gets the dialog's
 signal, so hand it to each call, as `deleteOrder` takes it. A call
 that stops on it fails, and the run reports it in the toast.
 
-`listLabel` and `listRef` make the list a region with a name, which
-a screen reader announces, and give the focus its target. The region
-stays out of the Tab order. Pass both. A list with a ref and no label
-still takes the focus, but a screen reader has no name to announce.
+`listLabel` and `listRef` make the list a group with a name and give
+the focus its target. A screen reader that names groups says that name
+as the focus enters the list. The group is no landmark and stays out
+of the Tab order. Pass both. A list with a ref and no label still
+takes the focus, but a screen reader has no name to say. The ref
+`useListRun` hands out is called `region`, and it points at that
+group.
 
 A button outside the list, such as the screen's main action, can
 share the same run. From `EDGE_BREAKPOINT` up, in a frame with a bar,
@@ -875,9 +878,9 @@ function once the write ends, with whether a row moved, and show how
 it went in a toast. Then call `run.onRefresh()` and reload the list.
 It answers a function that ends the reload. Call it once the reload
 ends, whether it worked or not, as
-[a list that loads](#a-list-that-loads) shows. The list region
-then takes a focus from a control in the parts DataViews makes inert,
-as in a run, and gives it back the same way once the list reloaded.
+[a list that loads](#a-list-that-loads) shows. The list then takes a
+focus from a control in the parts DataViews makes inert, as in a run,
+and gives it back the same way once the list reloaded.
 A `ListRun` you build yourself needs an `onRefresh` too.
 
 Such a run starts outside every dialog. So when it ends, the list
@@ -1229,24 +1232,23 @@ menu. It finds the grid card, the phone list row or the table row
 that holds the item now and focuses the same trigger there. When that
 layout has no such trigger, such as a title in the phone list, it
 focuses the row's actions menu. When the item left the list, or its
-row has no actions menu, the list region takes the focus.
+row has no actions menu, the list takes the focus.
 
 An action chosen in the bulk bar reads `bulk` from `focusedTrigger()`
 at every width. At `EDGE_BREAKPOINT` and below, DataViews puts the
 bulk actions in one Actions menu, and an action picked there reads
 `bulk` too. While the bar still shows, the dialog gives the focus back
 to the button that opened it, such as that Actions menu button. The
-bar goes away once the selection clears, so the list region takes the
-focus.
+bar goes away once the selection clears, so the list takes the focus.
 
 The hook only moves a focus the page lost. When WordPress already put
 the focus back, or the reader moved it, it stays where it is. While
 the first argument is `true`, for example while the list reads its
 rows again, the hook waits, since a busy list is out of reach of the
-focus. Pass the same `region` you hand `Page` as `listRef`. The hook
-looks for the region when the focus is asked back. When the list is
-busy then, it looks once the wait ends. A screen that draws no region
-at that point gets no focus moved, even when it draws one later.
+focus. Pass the same `region` ref you hand `Page` as `listRef`. The
+hook looks for the list when the focus is asked back. When the list is
+busy then, it looks once the wait ends. A screen that draws no list at
+that point gets no focus moved, even when it draws one later.
 
 A list can draw the row again just after the focus went back to it.
 The grid does this as it measures how many cards fit side by side,
@@ -1254,10 +1256,10 @@ since a card that moves to another row of cards is drawn anew. The
 focus then falls to the page. The hook watches the list for this and
 puts the focus on the same trigger of that row again, each time the
 list draws it anew. When the item leaves the list instead, the list
-region takes the focus and the hook stops watching. It also stops
-once the reader moves the focus or presses somewhere else, the focus
-is asked back again or the screen goes away, so a control the reader
-moved to keeps the focus. This needs godmin 0.27.0 or later.
+takes the focus and the hook stops watching. It also stops once the
+reader moves the focus or presses somewhere else, the focus is asked
+back again or the screen goes away, so a control the reader moved to
+keeps the focus. This needs godmin 0.27.0 or later.
 
 ## A failure from a dialog
 

@@ -238,9 +238,11 @@ shows how to raise one from a dialog.
 raises it for you after a run over a list.
 
 Keep an [`ErrorNotice`](./screens.md#errornotice) for a failure
-that has to stay on the screen until the user acts, such as a screen
-or a list that failed to load. Show the notice where the content
-would be.
+that has to stay on the screen until the user acts, such as a list
+or a part of a screen that failed to load. Show the notice where the
+content would be. A record screen that fails to load shows
+[`RouteNotFound`](./framing-an-application.md#routes-and-the-frame)
+instead.
 
 Skip the toast in three more cases:
 
