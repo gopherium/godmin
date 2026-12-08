@@ -1479,6 +1479,28 @@ body {
 			min-block-size: var(--wpds-dimension-size-sm);
 		}
 
+		/* Sets a note after the box of a value on a line of its own after the values, its cell as wide as its box. */
+		.godmin-table > tbody > tr:not(.godmin-table__detail)
+			> :not(:first-child, .godmin-table__actions, [hidden]):has(> .godmin-table__cell:first-child ~ *) {
+			display: contents;
+		}
+
+		.godmin-table > tbody > tr:not(.godmin-table__detail)
+			> :not(:first-child, .godmin-table__actions, [hidden])
+			> .godmin-table__cell:first-child:has(~ *) {
+			order: 2;
+			max-inline-size: 100%;
+			margin-block-start: var(--wpds-dimension-gap-xs);
+		}
+
+		.godmin-table > tbody > tr:not(.godmin-table__detail)
+			> :not(:first-child, .godmin-table__actions, [hidden])
+			> .godmin-table__cell:first-child ~ * {
+			flex-basis: 100%;
+			order: 3;
+			margin-block-start: var(--wpds-dimension-gap-xs);
+		}
+
 		.godmin-table > tbody > tr:not(.godmin-table__detail)
 			> :not(:first-child, .godmin-table__actions):is(:empty, :has(> .godmin-table__cell:only-child:empty)) {
 			display: none;

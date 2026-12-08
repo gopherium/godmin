@@ -29,6 +29,9 @@ const ITEM_BLOCK = 16
 const ITEM_INLINE = 24
 const LINE_GAP = 4
 
+/** The room across between two values of a list item, as the DataViews list sets its fields apart. */
+const VALUE_GAP = 12
+
 /** The size and colour of the values under the first line, as the DataViews list draws its fields. */
 const VALUE_SIZE = '12px'
 const VALUE_COLOUR = 'rgb(112, 112, 112)'
@@ -54,6 +57,9 @@ const LONG_NAME = 'billing_contact_phone_number_for_invoices_and_receipts'
 
 /** A label long enough to wrap onto a second line in a narrow region. */
 const LONG_LABEL = 'Billing contact phone number for invoices and receipts'
+
+/** A container field whose Kind cell holds a note after its badge, the labels of the fields it holds. */
+const CONTAINER_WITH_NOTE = { label: 'Team', name: 'team_members', kind: 'Repeater', note: 'Role, Members and Links' }
 
 /** The labels of the controls of a row. */
 const ROW_CONTROL_LABELS = { moveUp: 'Move up', moveDown: 'Move down', remove: 'Remove' }
@@ -242,6 +248,22 @@ test('keeps a value cell whose box is empty but holds a note after the box, as t
 	expect(note.getBoundingClientRect().height, 'the note shows').toBeGreaterThan(0)
 })
 
+test('sets a note after the box of a value on its own line under the values, its cell as wide as its box', async () => {
+	await draw(<FieldTable name="Fields" width={NARROW} fields={[CONTAINER_WITH_NOTE]} />)
+	const region = regionOf('Fields').getBoundingClientRect()
+	const { row, badge, name, nameCell } = partsOf('Team')
+	const kindBox = (row.querySelector('td:nth-child(2) > .godmin-table__cell') as HTMLElement).getBoundingClientRect()
+	const nameCellBox = nameCell.getBoundingClientRect()
+	const valuesBottom = Math.max(kindBox.bottom, nameCellBox.bottom)
+	const note = find('[data-note]').getBoundingClientRect()
+
+	near(kindBox.top, nameCellBox.top, 'the box sits level with the next value')
+	near(name.left, badge.right + VALUE_GAP, 'the API name sits one value gap after the badge')
+	near(note.left, region.left + ITEM_INLINE, 'the note starts at the item padding')
+	near(note.right, region.right - ITEM_INLINE, 'the note ends at the item padding')
+	near(note.top, valuesBottom + LINE_GAP, 'the note sits one list gap under the values')
+})
+
 test('keeps a hidden body, row and cell hidden in a narrow region', async () => {
 	const fields = [
 		{ label: 'Phone', name: 'billing_phone' },
@@ -258,6 +280,16 @@ test('keeps a hidden body, row and cell hidden in a narrow region', async () => 
 	}
 
 	expect([body, row, cell].map((part) => getComputedStyle(part).display)).toEqual(['none', 'none', 'none'])
+})
+
+test('keeps a hidden value that holds a note hidden, its note too', async () => {
+	await draw(<FieldTable name="Fields" width={NARROW} fields={[CONTAINER_WITH_NOTE]} />)
+	const kindCell = find('tr[data-field="Team"] > td:nth-child(2)')
+
+	kindCell.hidden = true
+
+	expect(getComputedStyle(kindCell).display, 'the cell').toBe('none')
+	expect(find('[data-note]').getBoundingClientRect().height, 'the note').toBe(0)
 })
 
 test('starts a list item at the start edge in a right to left page', async () => {

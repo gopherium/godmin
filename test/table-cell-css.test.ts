@@ -20,6 +20,12 @@ const ITEM = '.godmin-table > tbody > tr:not(.godmin-table__detail)'
 const FIRST = `${ITEM} > :first-child`
 const FIRST_BOX = `${FIRST} > ${BOX}`
 
+/** A value cell of a list item that is not hidden, one that holds a note after its box, that box, and the note. */
+const VALUE_CELL = `${ITEM}\n\t\t\t> :not(:first-child, .godmin-table__actions, [hidden])`
+const NOTE_CELL = `${VALUE_CELL}:has(> ${BOX}:first-child ~ *)`
+const BOX_BEFORE_NOTE = `${VALUE_CELL}\n\t\t\t> ${BOX}:first-child:has(~ *)`
+const NOTE = `${VALUE_CELL}\n\t\t\t> ${BOX}:first-child ~ *`
+
 /** Returns the one block of rules that draws the rows of a narrow region as a list. */
 function listBlock(): string {
 	const found = blocksOf('@container godmin-table (max-width: 639px)').filter((body) => body.includes(`${ITEM} {`))
@@ -98,6 +104,24 @@ test('puts the first cell and the actions of a list item on its first line, and 
 	expect(ruleOf(`${ITEM}::after`, block)).toMatch(/flex-basis:\s*100%/)
 	expect(ruleOf(`${ITEM} > *`, block)).toMatch(/order:\s*2/)
 })
+
+test(
+	'lets a note after the box of a list value take a line of its own after the values, its cell as wide as the box',
+	() => {
+		const block = listBlock()
+		const box = ruleOf(BOX_BEFORE_NOTE, block)
+		const note = ruleOf(NOTE, block)
+		const gap = /margin-block-start:\s*var\(--wpds-dimension-gap-xs\)/
+
+		expect(ruleOf(NOTE_CELL, block)).toMatch(/display:\s*contents/)
+		expect(box).toMatch(/order:\s*2/)
+		expect(box).toMatch(/max-inline-size:\s*100%/)
+		expect(box).toMatch(gap)
+		expect(note).toMatch(/flex-basis:\s*100%/)
+		expect(note).toMatch(/order:\s*3/)
+		expect(note).toMatch(gap)
+	},
+)
 
 test('hides the column headers of a list from sight alone, so screen readers still name each value', () => {
 	const head = ruleOf('.godmin-table > thead', listBlock())
