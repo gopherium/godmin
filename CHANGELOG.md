@@ -15,6 +15,7 @@ minor releases may break. Releases are tagged `vX.Y.Z` and publish from CI.
 - `FileRowList` and `FileRow` show files one under the other, each with a round type tile, its name, its size and type, and a Download link or the reason there is none.
 - The Spanish and French catalogues translate "Download" and "Download “%s”".
 - `MoreItemsSeparator` draws a button between two thin rules that stands for the items a page leaves out, such as the older messages of a thread.
+- `useRowOrder` moves a row of a list at once and saves the whole order one save at a time, putting the rows back in the order before a save that fails.
 - `docs/build-and-versioning.md` lists every change an app upgrading from 0.34.0 makes.
 
 ### Changed
