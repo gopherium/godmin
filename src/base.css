@@ -1250,6 +1250,39 @@ body {
 		padding-inline: calc(var(--wpds-dimension-padding-2xl) - var(--godmin-canvas-gutter, 0px));
 	}
 
+	.godmin-not-found {
+		margin-inline: calc(-1 * var(--godmin-canvas-gutter, 0px));
+		margin-block-start: calc(-1 * var(--godmin-canvas-gutter-block, 0px));
+	}
+
+	:where(.godmin-layout__notices) + .godmin-not-found {
+		margin-block-start: 0;
+	}
+
+	.godmin-not-found__header {
+		padding: var(--wpds-dimension-padding-lg) var(--wpds-dimension-padding-2xl);
+		border-block-end: var(--wpds-border-width-xs) solid var(--wpds-color-stroke-surface-neutral-weak);
+		background-color: var(--wpds-color-background-surface-neutral-strong);
+		position: sticky;
+		inset-block-start: 0;
+		z-index: 1;
+	}
+
+	.godmin-not-found__head {
+		min-block-size: var(--wpds-dimension-size-md);
+	}
+
+	.godmin-not-found__title {
+		min-inline-size: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.godmin-not-found__content {
+		padding: var(--wpds-dimension-padding-lg) var(--wpds-dimension-padding-2xl);
+	}
+
 	.godmin-form {
 		display: flex;
 		flex-direction: column;

@@ -218,11 +218,13 @@ function renderUnknownAddress(notFound?: () => ReactNode) {
 	return renderAdmin(<RouterProvider router={router} />)
 }
 
-test('a router spread with the defaults draws Route not found for an address no route serves', async () => {
+test('a router spread with the defaults draws Route not found as an h1 in its band at an unknown address', async () => {
 	renderUnknownAddress()
 
-	expect(await screen.findByRole('heading', { level: 2, name: 'Route not found' })).not.toBeNull()
-	expect(screen.getByText("The page you're looking for does not exist")).not.toBeNull()
+	const heading = await screen.findByRole('heading', { level: 1, name: 'Route not found' })
+	expect(heading.closest('.godmin-not-found__header')).not.toBeNull()
+	expect(screen.getByText("The page you're looking for does not exist").tagName).toBe('P')
+	expect(screen.queryByRole('banner')).toBeNull()
 	expect(screen.queryByText('Not Found')).toBeNull()
 })
 

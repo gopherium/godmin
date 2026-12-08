@@ -17,7 +17,8 @@ import { expect, waitFor, within } from 'storybook/test'
 import { Frame } from '../src/frame.js'
 import type { MenuItem } from '../src/menu-item.js'
 import { NavigationScreen } from '../src/navigation-screen.js'
-import { Page } from '../src/page.js'
+import { ErrorNotice, Page } from '../src/page.js'
+import { RouteNotFound as NotFoundScreen } from '../src/route-not-found.js'
 import {
 	Navigation,
 	NavigationItem,
@@ -27,7 +28,7 @@ import {
 	useShownPath,
 } from '../src/router.js'
 import { AdminBar, onlyAt } from './frames.js'
-import { find } from './measure.js'
+import { find, meets } from './measure.js'
 
 /** How long a story waits for its screen to show. */
 const WAIT = 3_000
@@ -115,8 +116,18 @@ function adminRouter(path: string) {
 		loader: () => new Promise<void>(() => {}),
 		component: () => <TextPage title="Tools" line="The tools of this site." />,
 	})
+	const newPostRoute = createRoute({
+		getParentRoute: () => rootRoute,
+		path: '/posts/new',
+		component: () => (
+			<NotFoundScreen title="Add Post" backLink={<Link to="/posts">View Posts</Link>}>
+				<ErrorNotice>The draft could not be created.</ErrorNotice>
+			</NotFoundScreen>
+		),
+	})
 	return createRouter({
 		routeTree: rootRoute.addChildren([
+			newPostRoute,
 			textRoute('/posts', 'Posts'),
 			textRoute('/pages', 'Pages'),
 			settingsRoute.addChildren([
@@ -285,15 +296,44 @@ export const PhoneDrawer: Story = {
 	},
 }
 
+/** Waits for the not found screen with a title to show, its title the h1 in its band and the bar's middle empty. */
+async function waitForNotFoundTitle(canvasElement: HTMLElement, title: string) {
+	const heading = await within(canvasElement).findByRole('heading', { level: 1, name: title }, { timeout: WAIT })
+	await expect(heading.closest('.godmin-not-found__header'), 'the title in the band').not.toBeNull()
+	await expect(find('.godmin-bar__middle').childElementCount, 'no box in the bar').toBe(0)
+	await waitForNoAnimations()
+}
+
+/** Checks the band of the not found screen runs from one inner edge of the canvas to the other. */
+async function expectBandAcrossCanvas() {
+	const canvas = find('.godmin-layout__canvas')
+	const canvasBox = canvas.getBoundingClientRect()
+	const bandBox = find('.godmin-not-found__header').getBoundingClientRect()
+	await meets(bandBox.left, canvasBox.left + canvas.clientLeft, 'the band starts at the canvas edge')
+	await meets(bandBox.right, canvasBox.left + canvas.clientLeft + canvas.clientWidth, 'the band ends at the canvas edge')
+}
+
 export const RouteNotFound: Story = {
 	name: 'Route not found',
 	globals: DESKTOP,
 	args: { path: '/missing' },
 	play: async ({ canvasElement }) => {
-		await waitForPageTitle(canvasElement, 'Route not found')
-		await waitForNoAnimations()
-		const titleBox = within(find('.godmin-bar__box'))
-		await expect(titleBox.getByRole('heading', { level: 1, name: 'Route not found' })).toBeInTheDocument()
-		await expect(within(find('.godmin-page')).getByText("The page you're looking for does not exist")).toBeInTheDocument()
+		await waitForNotFoundTitle(canvasElement, 'Route not found')
+		const content = within(find('.godmin-not-found__content'))
+		await expect(content.getByText("The page you're looking for does not exist")).toBeInTheDocument()
+		await expectBandAcrossCanvas()
+	},
+}
+
+export const CreateThatFailed: Story = {
+	name: 'Create that failed',
+	globals: DESKTOP,
+	args: { path: '/posts/new' },
+	play: async ({ canvasElement }) => {
+		await waitForNotFoundTitle(canvasElement, 'Add Post')
+		const content = within(find('.godmin-not-found__content'))
+		await expect(content.getByRole('alert')).toHaveTextContent('The draft could not be created.')
+		await expect(content.getByRole('link', { name: 'View Posts' })).toBeInTheDocument()
+		await expectBandAcrossCanvas()
 	},
 }
