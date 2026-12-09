@@ -125,7 +125,8 @@ another release gets a peer warning when it installs godmin.
 ## Upgrading from godmin 0.34.0
 
 godmin 0.35.0 asks for packages next to godmin that 0.34.0 did not
-need. Change your code in these places:
+need, and lines up the fields of a form row at their top. Change your
+code in these places:
 
 - If you import `@gopherium/godmin/dates`, install `moment` next to
   `@wordpress/date`, 2.31.0 or newer, the version `@wordpress/date`
@@ -137,6 +138,9 @@ need. Change your code in these places:
 - List `@wordpress/is-shallow-equal` next to godmin, in the window
   `>=6.1.0 <7.0.0`. `useRowOrder` compares two orders with it. Your app
   already installs it through `@wordpress/compose`.
+- If a `godmin-form__row` holds a submit beside labelled fields, move
+  the submit after the row. A button beside fields that hide their
+  label can stay.
 
 ## Upgrading from godmin 0.33.0
 
