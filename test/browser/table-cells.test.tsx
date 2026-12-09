@@ -193,6 +193,21 @@ function expectLevel(middles: number[], at: number, what: string) {
 	}
 }
 
+/** Returns the colour a design token paints text with beside the table. */
+function tokenColourOf(token: string): string {
+	const probe = document.createElement('span')
+	probe.style.color = `var(${token})`
+	find('.godmin-table').after(probe)
+	const colour = getComputedStyle(probe).color
+	probe.remove()
+	return colour
+}
+
+/** Returns the colour the element a selector finds draws its text in. */
+function textColourOf(selector: string): string {
+	return getComputedStyle(find(selector)).color
+}
+
 test('centres the first line of every cell of a one line row down the middle of the row', async () => {
 	await draw()
 
@@ -223,4 +238,16 @@ test.each([
 
 	expect(head.height, 'a header cell holds two lines').toBeGreaterThan(BAND)
 	expectLevel([middleDown(find(`[data-head="${table}"]`).getBoundingClientRect())], middleDown(head), table)
+})
+
+test('draws a value in the weak content colour, its header and its title in the content colour', async () => {
+	await draw()
+	const weakColour = tokenColourOf('--wpds-color-foreground-content-neutral-weak')
+	const contentColour = tokenColourOf('--wpds-color-foreground-content-neutral')
+
+	expect(weakColour, 'the weak colour differs from the content colour').not.toBe(contentColour)
+	expect(textColourOf('tr[data-row="short"] code'), 'the value').toBe(weakColour)
+	expect(textColourOf('tr[data-row="short"] > th [data-line]'), 'the row header').toBe(weakColour)
+	expect(textColourOf('[data-head="outer"]'), 'the header').toBe(contentColour)
+	expect(textColourOf('tr[data-row="short"] > .godmin-table__title'), 'the title').toBe(contentColour)
 })

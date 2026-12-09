@@ -942,6 +942,10 @@ test('sets a table in 13px text on 20px lines, as the DataViews table is', () =>
 	expect(table).toMatch(/line-height:\s*var\(--wpds-typography-line-height-sm\)/)
 })
 
+test('draws the body cells of a table in the weak content colour, as the DataViews table does', () => {
+	expect(ruleOf('.godmin-table')).toMatch(/(?:^|\s)color:\s*var\(--wpds-color-foreground-content-neutral-weak\);/)
+})
+
 test('keeps the title cell of a table on a list page at the emphasis weight, bold as the list titles there are', () => {
 	expect(base).not.toMatch(/\.godmin-page__list \.godmin-table__title\s*\{/)
 	expect(ruleOf('.godmin-table__title')).toMatch(/font-weight:\s*var\(--wpds-typography-font-weight-emphasis\)/)

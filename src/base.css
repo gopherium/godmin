@@ -1107,6 +1107,7 @@ body {
 		border-collapse: collapse;
 		font-size: var(--wpds-typography-font-size-md);
 		line-height: var(--wpds-typography-line-height-sm);
+		color: var(--wpds-color-foreground-content-neutral-weak);
 		text-align: left;
 		overflow-wrap: normal;
 	}
