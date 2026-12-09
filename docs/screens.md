@@ -765,22 +765,25 @@ the canvas gutter and the sidebar width.
 [Custom properties](./design-system/custom-properties.md) lists them
 and says which ones your app may read or change.
 
-A form row puts short fields and a button on one line:
+A form row puts short fields on one line, and its submit goes under
+it:
 
 ```tsx
 <form className="godmin-form godmin-form--inline">
 	<div className="godmin-form__row">
 		<InputControl className="godmin-form__grow" label="Title" />
 		<InputControl label="Due date" type="date" />
-		<Button type="submit">Add</Button>
 	</div>
+	<Button type="submit">Add</Button>
 </form>
 ```
 
-Each field takes a share of the line. The button keeps its own width.
-When the line is too narrow, the fields wrap onto the next line, and
-a button left alone sits at the end of its line. A form that is only
-one row takes `godmin-form--inline`, so it fills its column instead
+Each field takes a share of the line. When the line is too narrow,
+the fields wrap onto the next line. The fields line up at their top,
+so a message under one field moves no other field. A button stays in
+a row only beside fields that hide their label, such as a search box,
+and then keeps its own width at the end of its line. A form that is
+only one row takes `godmin-form--inline`, so it fills its column instead
 of stopping at its width. In a stacked form, a button keeps its own
 width instead of stretching across the form.
 [Forms on a page](./design-system/record-pages.md#forms-on-a-page)
