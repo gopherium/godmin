@@ -22,6 +22,7 @@ minor releases may break. Releases are tagged `vX.Y.Z` and publish from CI.
 
 - `startListDates` also hands `@wordpress/date` the relative time words and the date format of the loaded catalogue, and sets the language moment speaks, as WordPress does.
 - `godminDedupe` lists `moment`.
+- A list item of a narrow `godmin-table` has a 24px first line and 24px buttons, 85px with one line of values, as a DataViews list item, with the small WPDS button size.
 - **Breaking.** The dates entry imports `moment`, so an app that imports `@gopherium/godmin/dates` installs `moment` next to `@wordpress/date`.
 - **Breaking.** `@wordpress/compose` is a required peer, since `CopyButton` copies through its `useCopyToClipboard`.
 - **Breaking.** `@wordpress/is-shallow-equal` is a new required peer, in the window `>=6.1.0 <7.0.0`. Add it next to godmin.
