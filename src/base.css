@@ -1467,10 +1467,23 @@ body {
 			flex-wrap: wrap;
 		}
 
+		/* Draws the first line of a list item and its buttons a small control tall, as the DataViews list. */
 		.godmin-table > tbody > tr:not(.godmin-table__detail) > :first-child > .godmin-table__cell {
-			box-sizing: border-box;
 			align-content: start;
-			padding-block-start: calc((var(--wpds-dimension-size-md) - var(--wpds-typography-line-height-md)) / 2);
+			min-block-size: var(--wpds-dimension-size-sm);
+		}
+
+		.godmin-table > tbody > tr:not(.godmin-table__detail) > .godmin-table__actions > .godmin-table__cell {
+			min-block-size: var(--wpds-dimension-size-sm);
+		}
+
+		.godmin-table > tbody > tr:not(.godmin-table__detail) > .godmin-table__actions button {
+			--wp-ui-button-height: var(--wpds-dimension-size-sm);
+			--wp-ui-button-padding-block: 0px;
+		}
+
+		.godmin-table > tbody > tr:not(.godmin-table__detail) > .godmin-table__actions button:not([aria-label]) {
+			--wp-ui-button-padding-inline: var(--wpds-dimension-padding-sm);
 		}
 
 		.godmin-table > tbody > tr:not(.godmin-table__detail)

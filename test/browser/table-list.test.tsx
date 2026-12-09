@@ -36,9 +36,17 @@ const VALUE_GAP = 12
 const VALUE_SIZE = '12px'
 const VALUE_COLOUR = 'rgb(112, 112, 112)'
 
-/** The height of the first line of a list item, a medium control, and of its top line. */
-const FIRST_LINE = 32
+/** The height of the first line of a list item, a small control, as the DataViews list draws its title and actions. */
+const FIRST_LINE = 24
+
+/** The height of the top line of a list item. */
 const ROW_LINE = 1
+
+/** The height of a line of values of a list item, a small control. */
+const VALUE_LINE = 24
+
+/** The side padding of a small WPDS text button. */
+const SMALL_BUTTON_PADDING_INLINE = 8
 
 /** The colour a background holds when nothing paints it. */
 const TRANSPARENT = 'rgba(0, 0, 0, 0)'
@@ -61,6 +69,9 @@ const LONG_LABEL = 'Billing contact phone number for invoices and receipts'
 /** A container field whose Kind cell holds a note after its badge, the labels of the fields it holds. */
 const CONTAINER_WITH_NOTE = { label: 'Team', name: 'team_members', kind: 'Repeater', note: 'Role, Members and Links' }
 
+/** A field whose row draws a text button before its row controls. */
+const FIELD_WITH_TEXT_BUTTON = { label: 'Phone', name: 'billing_phone', hasTextButton: true }
+
 /** The labels of the controls of a row. */
 const ROW_CONTROL_LABELS = { moveUp: 'Move up', moveDown: 'Move down', remove: 'Remove' }
 
@@ -74,13 +85,25 @@ interface Field {
 	kind?: string | null
 	note?: string
 	hasManyButtons?: boolean
+	hasTextButton?: boolean
 	nested?: ReactNode
 }
 
-/** Renders the buttons of a row: the row controls, or a row of many buttons that does not wrap of itself. */
-function Buttons({ hasManyButtons }: { hasManyButtons?: boolean }) {
+/** Renders a row's buttons: the row controls, a text button before them, or many buttons with no wrap of their own. */
+function Buttons({ hasManyButtons, hasTextButton }: Pick<Field, 'hasManyButtons' | 'hasTextButton'>) {
+	const rowControls = <RowControls at={1} count={3} labels={ROW_CONTROL_LABELS} onMove={() => {}} onRemove={() => {}} />
+	if (hasTextButton) {
+		return (
+			<Stack direction="row" gap="xs">
+				<Button variant="outline" size="compact">
+					Fields
+				</Button>
+				{rowControls}
+			</Stack>
+		)
+	}
 	if (!hasManyButtons) {
-		return <RowControls at={1} count={3} labels={ROW_CONTROL_LABELS} onMove={() => {}} onRemove={() => {}} />
+		return rowControls
 	}
 	return (
 		<Stack direction="row" gap="xs">
@@ -117,7 +140,7 @@ function FieldRows({ field }: { field: Field }) {
 				</td>
 				<td className="godmin-table__actions">
 					<div className="godmin-table__cell">
-						<Buttons hasManyButtons={field.hasManyButtons} />
+						<Buttons hasManyButtons={field.hasManyButtons} hasTextButton={field.hasTextButton} />
 					</div>
 				</td>
 			</tr>
@@ -224,7 +247,7 @@ test('draws each row of a narrow region as a list item, label and buttons on one
 	near(toggle.left, region.left + ITEM_INLINE, 'the label starts at the item padding')
 	near(actions.right, region.right - ITEM_INLINE, 'the buttons end at the item padding')
 	near(actions.top, item.top + ROW_LINE + ITEM_BLOCK, 'the first line starts at the item padding')
-	near(actions.height, FIRST_LINE, 'the first line is a medium control tall')
+	near(actions.height, FIRST_LINE, 'the first line is a small control tall')
 	near(kind.top, actions.bottom + LINE_GAP, 'the values sit one list gap under the first line')
 	near(badge.left, region.left + ITEM_INLINE, 'the values start at the item padding')
 	expect(name.right, 'the API name stays inside the item').toBeLessThanOrEqual(region.right - ITEM_INLINE + SLACK)
@@ -237,6 +260,51 @@ test('ends a list item with no values at its padding under the first line, its e
 
 	expect(values.map((cell) => getComputedStyle(cell).display)).toEqual(['none', 'none'])
 	near(row.getBoundingClientRect().height, ROW_LINE + ITEM_BLOCK + FIRST_LINE + ITEM_BLOCK, 'the item')
+})
+
+test('draws a list item with one line of values as tall as a DataViews list item', async () => {
+	await draw(<FieldTable name="Fields" width={NARROW} fields={[{ label: 'Phone', name: 'billing_phone' }]} />)
+	const itemHeight = ROW_LINE + ITEM_BLOCK + FIRST_LINE + LINE_GAP + VALUE_LINE + ITEM_BLOCK
+
+	near(partsOf('Phone').row.getBoundingClientRect().height, itemHeight, 'the item')
+})
+
+test('draws the buttons of a list item a small control tall, as the DataViews list', async () => {
+	await draw(<FieldTable name="Fields" width={NARROW} fields={[FIELD_WITH_TEXT_BUTTON]} />)
+	const buttons = [...partsOf('Phone').row.querySelectorAll<HTMLElement>('.godmin-table__actions button')]
+	const iconButtons = buttons.filter((button) => button.hasAttribute('aria-label'))
+
+	expect(buttons.length - iconButtons.length, 'the row holds a text button').toBe(1)
+	for (const button of buttons) {
+		near(button.getBoundingClientRect().height, FIRST_LINE, `the ${button.ariaLabel ?? button.textContent} button`)
+	}
+	for (const iconButton of iconButtons) {
+		near(iconButton.getBoundingClientRect().width, FIRST_LINE, `the ${iconButton.ariaLabel} button is square`)
+	}
+})
+
+test('draws a text button of a list item with 8px sides and an icon button 24px wide, as WPDS small', async () => {
+	await draw(<FieldTable name="Fields" width={NARROW} fields={[FIELD_WITH_TEXT_BUTTON]} />)
+	const { row } = partsOf('Phone')
+	const textButton = row.querySelector('.godmin-table__actions button:not([aria-label])') as HTMLElement
+	const iconButton = row.querySelector('.godmin-table__actions button[aria-label]') as HTMLElement
+	const labelRange = document.createRange()
+	labelRange.selectNodeContents(textButton)
+	const labelBox = labelRange.getBoundingClientRect()
+	const buttonBox = textButton.getBoundingClientRect()
+	const textButtonStyle = getComputedStyle(textButton)
+
+	near(
+		labelBox.left - buttonBox.left - parseFloat(textButtonStyle.borderLeftWidth),
+		SMALL_BUTTON_PADDING_INLINE,
+		'the start side',
+	)
+	near(
+		buttonBox.right - labelBox.right - parseFloat(textButtonStyle.borderRightWidth),
+		SMALL_BUTTON_PADDING_INLINE,
+		'the end side',
+	)
+	near(iconButton.getBoundingClientRect().width, FIRST_LINE, 'the icon button')
 })
 
 test('keeps a value cell whose box is empty but holds a note after the box, as the docs allow', async () => {

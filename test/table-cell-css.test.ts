@@ -10,7 +10,7 @@ const CELLS = '.godmin-table th,\n\t.godmin-table td'
 const BODY_CELLS = '.godmin-table > tbody > tr > th,\n\t.godmin-table > tbody > tr > td'
 
 /** A rule that sets how a cell of a table or what it holds lines up down its row, with its selector caught. */
-const ALIGNING = /([^{}]*godmin-table[^{}]*)\{[^}]*\b(?:vertical-align|align-content)\s*:/g
+const ALIGNMENT_RULE = /([^{}]*godmin-table[^{}]*)\{[^}]*\b(?:vertical-align|align-content)\s*:/g
 
 /** The box inside a body cell that holds what the cell shows. */
 const BOX = '.godmin-table__cell'
@@ -19,6 +19,11 @@ const BOX = '.godmin-table__cell'
 const ITEM = '.godmin-table > tbody > tr:not(.godmin-table__detail)'
 const FIRST = `${ITEM} > :first-child`
 const FIRST_BOX = `${FIRST} > ${BOX}`
+
+/** The box of the actions cell of a list item, a button in it, and a text button there, one with no aria-label. */
+const ACTIONS_BOX = `${ITEM} > .godmin-table__actions > ${BOX}`
+const ACTIONS_BUTTON = `${ITEM} > .godmin-table__actions button`
+const ACTIONS_TEXT_BUTTON = `${ACTIONS_BUTTON}:not([aria-label])`
 
 /** A value cell of a list item that is not hidden, one that holds a note after its box, that box, and the note. */
 const VALUE_CELL = `${ITEM}\n\t\t\t> :not(:first-child, .godmin-table__actions, [hidden])`
@@ -52,11 +57,11 @@ test('centres what a body cell holds down a box at least a medium control tall, 
 })
 
 test('lines up the cells of a table the same at every width but the first line of a list', () => {
-	const bodies = atRuleBodies(['media', 'container'])
-	const aligning = bodies.flatMap((body) => [...body.matchAll(ALIGNING)].map((found) => found[1].trim()))
+	const bodies = atRuleBodies(['media', 'container']).map((body) => body.replace(/\/\*[\s\S]*?\*\//g, ''))
+	const alignmentSelectors = bodies.flatMap((body) => [...body.matchAll(ALIGNMENT_RULE)].map((match) => match[1].trim()))
 
 	expect(bodies.length, 'the collector found no at-rule to inspect').toBeGreaterThan(0)
-	expect(aligning).toEqual([FIRST_BOX])
+	expect(alignmentSelectors).toEqual([FIRST_BOX])
 })
 
 test('turns every table region into a size container named for the table, so only its rows measure its width', () => {
@@ -103,6 +108,27 @@ test('puts the first cell and the actions of a list item on its first line, and 
 	expect(ruleOf(`${ITEM} > .godmin-table__actions`, block)).toMatch(/order:\s*1/)
 	expect(ruleOf(`${ITEM}::after`, block)).toMatch(/flex-basis:\s*100%/)
 	expect(ruleOf(`${ITEM} > *`, block)).toMatch(/order:\s*2/)
+})
+
+test('draws the first line of a list item and its buttons a small control tall, as the DataViews list', () => {
+	const block = listBlock()
+	const firstBoxRule = ruleOf(FIRST_BOX, block)
+	const buttonRule = ruleOf(ACTIONS_BUTTON, block)
+	const smallControlHeight = /min-block-size:\s*var\(--wpds-dimension-size-sm\)/
+
+	expect(firstBoxRule).toMatch(smallControlHeight)
+	expect(firstBoxRule).not.toMatch(/padding-block-start/)
+	expect(ruleOf(ACTIONS_BOX, block)).toMatch(smallControlHeight)
+	expect(buttonRule).toMatch(/--wp-ui-button-height:\s*var\(--wpds-dimension-size-sm\)/)
+	expect(buttonRule).toMatch(/--wp-ui-button-padding-block:\s*0px/)
+})
+
+test('gives a text button of a list item the small side padding of WPDS, an icon button keeping its own', () => {
+	const block = listBlock()
+	const smallSidePadding = /--wp-ui-button-padding-inline:\s*var\(--wpds-dimension-padding-sm\)/
+
+	expect(ruleOf(ACTIONS_TEXT_BUTTON, block)).toMatch(smallSidePadding)
+	expect(ruleOf(ACTIONS_BUTTON, block)).not.toMatch(/--wp-ui-button-padding-inline/)
 })
 
 test(
