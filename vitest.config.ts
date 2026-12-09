@@ -99,6 +99,7 @@ const ENGINE_TESTS = [
 	'test/browser/menu-head.test.tsx',
 	'test/browser/menu-rows.test.tsx',
 	'test/browser/menu-sections.test.tsx',
+	'test/browser/not-found-band.test.tsx',
 	'test/browser/title-box.test.tsx',
 ]
 

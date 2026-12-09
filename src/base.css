@@ -1288,7 +1288,7 @@ body {
 		border-block-end: var(--wpds-border-width-xs) solid var(--wpds-color-stroke-surface-neutral-weak);
 		background-color: var(--wpds-color-background-surface-neutral-strong);
 		position: sticky;
-		inset-block-start: 0;
+		inset-block-start: calc(-1 * var(--godmin-canvas-gutter-block, 0px));
 		z-index: 1;
 	}
 

@@ -304,11 +304,12 @@ async function waitForNotFoundTitle(canvasElement: HTMLElement, title: string) {
 	await waitForNoAnimations()
 }
 
-/** Checks the band of the not found screen runs from one inner edge of the canvas to the other. */
-async function expectBandAcrossCanvas() {
+/** Checks the band of the not found screen runs across the top of the canvas, from one inner edge to the other. */
+async function expectBandAcrossCanvasTop() {
 	const canvas = find('.godmin-layout__canvas')
 	const canvasBox = canvas.getBoundingClientRect()
 	const bandBox = find('.godmin-not-found__header').getBoundingClientRect()
+	await meets(bandBox.top, canvasBox.top + canvas.clientTop, 'the band starts at the canvas top')
 	await meets(bandBox.left, canvasBox.left + canvas.clientLeft, 'the band starts at the canvas edge')
 	await meets(bandBox.right, canvasBox.left + canvas.clientLeft + canvas.clientWidth, 'the band ends at the canvas edge')
 }
@@ -321,7 +322,7 @@ export const RouteNotFound: Story = {
 		await waitForNotFoundTitle(canvasElement, 'Route not found')
 		const content = within(find('.godmin-not-found__content'))
 		await expect(content.getByText("The page you're looking for does not exist")).toBeInTheDocument()
-		await expectBandAcrossCanvas()
+		await expectBandAcrossCanvasTop()
 	},
 }
 
@@ -334,6 +335,6 @@ export const CreateThatFailed: Story = {
 		const content = within(find('.godmin-not-found__content'))
 		await expect(content.getByRole('alert')).toHaveTextContent('The draft could not be created.')
 		await expect(content.getByRole('link', { name: 'View Posts' })).toBeInTheDocument()
-		await expectBandAcrossCanvas()
+		await expectBandAcrossCanvasTop()
 	},
 }
