@@ -79,19 +79,19 @@ export function itemAt(control: Element): FocusBack | null {
 
 /**
  * Returns the card or the row holding an item inside the list, found through the mark on its cells.
- * @param list - The list region.
+ * @param list - The list.
  * @param id - The id DataViews keys the item by.
  * @returns The card or the row, none once the item left the list or its mark sits outside every card and row.
  */
 function holderOf(list: HTMLElement, id: string): Element | null {
-	const marked = [...list.querySelectorAll<HTMLElement>(MARKED)].find((cell) => cell.dataset.itemId === id)
-	return marked?.closest(HOLDERS) ?? null
+	const markedCell = [...list.querySelectorAll<HTMLElement>(MARKED)].find((cell) => cell.dataset.itemId === id)
+	return markedCell?.closest(HOLDERS) ?? null
 }
 
 /**
  * Returns a trigger on an item, found wherever its card or row now sits.
- * @param list - The list region.
- * @param asked - The item and the trigger.
+ * @param list - The list.
+ * @param focusRequest - The item and the trigger.
  * @returns The trigger, else the item's actions menu, none for a bulk action or an item with neither in the list.
  */
 export function triggerOnItem(list: HTMLElement, { id, trigger }: FocusBack): HTMLElement | null {
@@ -103,16 +103,16 @@ export function triggerOnItem(list: HTMLElement, { id, trigger }: FocusBack): HT
 }
 
 /**
- * Returns the trigger a dialog on an item opened from, found wherever its card or row now sits.
- * @param list - The list region.
- * @param asked - The item and the trigger.
+ * Returns the trigger a dialog on an item opened from, found wherever its card or row now sits, else the list.
+ * @param list - The list.
+ * @param focusRequest - The item and the trigger.
  * @returns The trigger, else the item's actions menu, else the list, which a bulk action always gets.
  */
-function triggerOf(list: HTMLElement, asked: FocusBack): HTMLElement {
-	return triggerOnItem(list, asked) ?? list
+function triggerOrList(list: HTMLElement, focusRequest: FocusBack): HTMLElement {
+	return triggerOnItem(list, focusRequest) ?? list
 }
 
-/** Stops nothing, for a focus put on the list region, which no layout of the list takes off the page. */
+/** Stops nothing, for a focus put on the list, which no layout of the list takes off the page. */
 function stopNothing(): void {}
 
 /**
@@ -121,74 +121,74 @@ function stopNothing(): void {}
  * @param element - The element.
  * @returns Whether a change removed the element or a node holding it.
  */
-function tookOff(records: MutationRecord[], element: Element): boolean {
+function isElementRemoved(records: MutationRecord[], element: Element): boolean {
 	return records.some((record) => [...record.removedNodes].some((node) => node.contains(element)))
 }
 
 /**
  * Puts the focus on the trigger a dialog on an item opened from, again on each redraw, on the list once the item left.
- * @param list - The list region.
- * @param asked - The item and the trigger.
+ * @param list - The list.
+ * @param focusRequest - The item and the trigger.
  * @returns What stops it, which also stops once the reader moves the focus or presses elsewhere, or the list takes it.
  */
-function keepFocusOn(list: HTMLElement, asked: FocusBack): () => void {
-	let held = triggerOf(list, asked)
-	held.focus()
-	if (held === list) {
+function keepFocusOn(list: HTMLElement, focusRequest: FocusBack): () => void {
+	let focusTarget = triggerOrList(list, focusRequest)
+	focusTarget.focus()
+	if (focusTarget === list) {
 		return stopNothing
 	}
-	const redrawn = new MutationObserver((records) => {
-		if (!tookOff(records, held)) {
+	const redrawObserver = new MutationObserver((records) => {
+		if (!isElementRemoved(records, focusTarget)) {
 			return
 		}
-		held = triggerOf(list, asked)
-		held.focus()
-		if (held === list) {
+		focusTarget = triggerOrList(list, focusRequest)
+		focusTarget.focus()
+		if (focusTarget === list) {
 			stop()
 		}
 	})
-	const moved = (event: Event) => {
-		if (!held.contains(event.target as Node)) {
+	const stopIfOutside = (event: Event) => {
+		if (!focusTarget.contains(event.target as Node)) {
 			stop()
 		}
 	}
 	const stop = () => {
-		redrawn.disconnect()
-		document.removeEventListener('focusin', moved, true)
-		document.removeEventListener('pointerdown', moved, true)
+		redrawObserver.disconnect()
+		document.removeEventListener('focusin', stopIfOutside, true)
+		document.removeEventListener('pointerdown', stopIfOutside, true)
 	}
-	redrawn.observe(list, { childList: true, subtree: true })
-	document.addEventListener('focusin', moved, true)
-	document.addEventListener('pointerdown', moved, true)
+	redrawObserver.observe(list, { childList: true, subtree: true })
+	document.addEventListener('focusin', stopIfOutside, true)
+	document.addEventListener('pointerdown', stopIfOutside, true)
 	return stop
 }
 
 /**
  * Returns the handler putting a focus the page lost back on the trigger a list dialog opened from, once drawn again.
- * @param busy - Whether the list reads its items again, its cards and rows then out of reach of the focus.
- * @param region - The list region, whose cells carry the `data-item-id` mark, none while the screen draws no list.
+ * @param isLoading - Whether the list reads its items again, its cards and rows then out of reach of the focus.
+ * @param listRef - The ref to the list, whose cells carry the `data-item-id` mark, none while the screen draws no list.
  * @returns The handler, given the id of the item and the trigger the dialog opened from.
  */
 export function useFocusBack(
-	busy: boolean,
-	region: RefObject<HTMLElement | null>,
+	isLoading: boolean,
+	listRef: RefObject<HTMLElement | null>,
 ): (id: string, trigger: Trigger) => void {
-	const [asked, setAsked] = useState<FocusBack>()
-	const handled = useRef<FocusBack>(undefined)
-	const keeping = useRef(stopNothing)
-	useEffect(() => () => keeping.current(), [])
+	const [focusRequest, setFocusRequest] = useState<FocusBack>()
+	const handledRequest = useRef<FocusBack>(undefined)
+	const stopKeepingFocus = useRef(stopNothing)
+	useEffect(() => () => stopKeepingFocus.current(), [])
 	useEffect(() => {
-		if (busy || asked === handled.current) {
+		if (isLoading || focusRequest === handledRequest.current) {
 			return
 		}
-		handled.current = asked
-		const list = region.current
+		handledRequest.current = focusRequest
+		const list = listRef.current
 		if (list !== null && document.activeElement === document.body) {
-			keeping.current = keepFocusOn(list, asked as FocusBack)
+			stopKeepingFocus.current = keepFocusOn(list, focusRequest as FocusBack)
 		}
-	}, [asked, busy, region])
+	}, [focusRequest, isLoading, listRef])
 	return useCallback((id: string, trigger: Trigger) => {
-		keeping.current()
-		setAsked({ id, trigger })
+		stopKeepingFocus.current()
+		setFocusRequest({ id, trigger })
 	}, [])
 }
