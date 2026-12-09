@@ -2,7 +2,7 @@
 
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { chevronDown } from '@wordpress/icons'
-import { Badge, Button, Collapsible, Icon, InputControl, Stack, VisuallyHidden } from '@wordpress/ui'
+import { Badge, Button, Collapsible, Icon, InputControl, Stack, Text, VisuallyHidden } from '@wordpress/ui'
 import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { expect, waitFor, within } from 'storybook/test'
@@ -32,6 +32,9 @@ const SAVE_DURATION = 400
 /** How far each level of a nested table steps in on a desktop and on a phone, the frame of the card around it. */
 const INDENT = 37
 const NARROW_INDENT = 29
+
+/** The labels of the fields the Team field holds, as its row shows them while it is closed. */
+const TEAM_FIELD_LABELS = 'Role, Members'
 
 /** The padding of an open part in a region under 640px wide. */
 const NARROW_PADDING = '16px'
@@ -115,6 +118,11 @@ function saveFieldOrder(): Promise<void> {
 	return new Promise((resolve) => setTimeout(resolve, SAVE_DURATION))
 }
 
+/** Returns the labels of the fields a container holds, joined by commas. */
+function fieldLabelsOf(fields: Field[]): string {
+	return fields.map((field) => field.label).join(', ')
+}
+
 /** Returns the labels of the controls of a field's row, each naming the field. */
 function rowLabelsOf(field: Field) {
 	return { moveUp: `Move ${field.label} up`, moveDown: `Move ${field.label} down`, remove: `Remove ${field.label}` }
@@ -148,10 +156,11 @@ interface FieldRowsProps {
 	onMove: (offset: number) => void
 }
 
-/** Renders one field as its own tbody: its row, then the row that opens under it. */
+/** Renders one field as its own tbody: its row, which names the fields it holds while closed, then its open part. */
 function FieldRows({ field, rowIndex, count, openRows, onMove }: FieldRowsProps) {
 	const toggleRef = useRef<HTMLButtonElement>(null)
 	const detailBodyRef = useRef<HTMLDivElement>(null)
+	const isRowOpen = openRows.openKeys.has(field.key)
 	const setRowOpen = (isOpen: boolean) => {
 		if (!isOpen) {
 			focusToggleFrom(detailBodyRef.current, toggleRef.current)
@@ -159,7 +168,7 @@ function FieldRows({ field, rowIndex, count, openRows, onMove }: FieldRowsProps)
 		openRows.onOpenChange(field.key, isOpen)
 	}
 	return (
-		<Collapsible.Root render={<tbody />} open={openRows.openKeys.has(field.key)} onOpenChange={setRowOpen}>
+		<Collapsible.Root render={<tbody />} open={isRowOpen} onOpenChange={setRowOpen}>
 			<tr>
 				<td className="godmin-table__title">
 					<div className="godmin-table__cell">
@@ -173,6 +182,7 @@ function FieldRows({ field, rowIndex, count, openRows, onMove }: FieldRowsProps)
 					<div className="godmin-table__cell">
 						<Badge intent="stable">{field.kind}</Badge>
 					</div>
+					{!isRowOpen && field.fields ? <Text variant="body-sm">{fieldLabelsOf(field.fields)}</Text> : null}
 				</td>
 				<td>
 					<div className="godmin-table__cell">
@@ -346,6 +356,7 @@ export const ClosedRows: Story = {
 	globals: DESKTOP,
 	play: async ({ canvasElement }) => {
 		await rowsRead(canvasElement, false, ['Phone', 'Team', 'Email'])
+		await expect(within(canvasElement).getByText(TEAM_FIELD_LABELS), 'the closed Team row names its fields').toBeVisible()
 	},
 }
 
@@ -372,6 +383,7 @@ export const ManyRowsOpen: Story = {
 		await settles()
 		await rowsRead(canvasElement, true, ['Team', 'Members', 'Phone'])
 		await rowsRead(canvasElement, false, ['Email', 'Role', 'Links'])
+		await expect(within(canvasElement).queryByText(TEAM_FIELD_LABELS), 'the open Team row names no fields').toBeNull()
 		await stepsIn(canvasElement, ['Fields', 'Sub fields of Team', 'Sub fields of Members'], INDENT)
 	},
 }
