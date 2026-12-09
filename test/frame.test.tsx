@@ -61,6 +61,14 @@ function renderFrame(props: { location?: string; canvas?: 'padded' | 'bleed' } =
 	)
 }
 
+/**
+ * Returns the canvas element of the frame the test drew.
+ * @returns The element Frame.Canvas draws.
+ */
+function canvasElement(): HTMLElement {
+	return document.querySelector('.godmin-layout__canvas') as HTMLElement
+}
+
 test('shows the sidebar beside the canvas on a wide viewport', () => {
 	renderFrame()
 
@@ -178,7 +186,7 @@ test('portals the drawer inside the layout that raises it', async () => {
 test('isolates the canvas so its stacking stays under the drawer', () => {
 	renderFrame()
 
-	expect(screen.getByRole('main').getAttribute('style')).toContain('isolation: isolate')
+	expect(canvasElement().getAttribute('style')).toContain('isolation: isolate')
 })
 
 test('closes the drawer when the location changes', async () => {
@@ -301,18 +309,18 @@ test('heads the drawer with the same identity block, after its hidden title and 
 test('marks a full bleed canvas so it can fill its region', () => {
 	renderFrame({ canvas: 'bleed' })
 
-	expect(screen.getByRole('main').className).toContain('godmin-layout__canvas--bleed')
+	expect(canvasElement().className).toContain('godmin-layout__canvas--bleed')
 })
 
 test('leaves a padded canvas unmarked', () => {
 	renderFrame()
 
-	expect(screen.getByRole('main').className).not.toContain('--bleed')
+	expect(canvasElement().className).not.toContain('--bleed')
 })
 
 test('paints the canvas from the default WordPress palette when no colour is given, its greys as wp-admin', () => {
 	renderFrame()
-	const canvas = screen.getByRole('main')
+	const canvas = canvasElement()
 
 	expect(tokenAround(canvas, '--wpds-color-background-surface-neutral')).toBe('#fcfcfc')
 	expect(tokenAround(canvas, '--wpds-color-stroke-surface-neutral-weak')).toBe('#f0f0f0')
@@ -337,7 +345,7 @@ test('keeps the canvas on the default WordPress palette when only the chrome col
 		</Frame.Root>,
 	)
 
-	expect(tokenAround(screen.getByRole('main'), '--wpds-color-stroke-surface-neutral-weak')).toBe('#f0f0f0')
+	expect(tokenAround(canvasElement(), '--wpds-color-stroke-surface-neutral-weak')).toBe('#f0f0f0')
 })
 
 test('paints the chrome and the canvas from the colours an application gives', () => {
@@ -351,7 +359,7 @@ test('paints the chrome and the canvas from the colours an application gives', (
 	const token = '--wpds-color-background-surface-neutral-weak'
 
 	expect(tokenAround(document.querySelector('.godmin-layout') as Element, token)).toBe('#171717')
-	expect(tokenAround(screen.getByRole('main'), '--wpds-color-stroke-surface-neutral-weak')).toBe('#f3f3f3')
+	expect(tokenAround(canvasElement(), '--wpds-color-stroke-surface-neutral-weak')).toBe('#f3f3f3')
 })
 
 /**
@@ -372,7 +380,7 @@ function renderCanvas(props: { notices?: ReactNode; canvas?: CanvasMode }) {
 test('draws the notices in a band of their own above the screen, inside the canvas', () => {
 	renderCanvas({ notices: <p>An update is available.</p> })
 
-	const band = screen.getByRole('main').firstElementChild as Element
+	const band = canvasElement().firstElementChild as Element
 	expect(band.className).toBe('godmin-layout__notices')
 	expect(band.textContent).toBe('An update is available.')
 	expect(band.nextElementSibling?.textContent).toBe('Canvas content')
@@ -382,7 +390,7 @@ test('draws no band when the app gives no notices', () => {
 	renderCanvas({})
 
 	expect(document.querySelector('.godmin-layout__notices')).toBeNull()
-	expect(screen.getByRole('main').firstElementChild?.textContent).toBe('Canvas content')
+	expect(canvasElement().firstElementChild?.textContent).toBe('Canvas content')
 })
 
 test.each([
@@ -401,8 +409,8 @@ test.each<CanvasMode>(['padded', 'bleed'])('keeps the band inside a %s canvas', 
 	renderCanvas({ notices: <p>An update is available.</p>, canvas })
 
 	const band = document.querySelector('.godmin-layout__notices') as Element
-	expect(band.closest('main')).toBe(screen.getByRole('main'))
-	expect(band.closest('main')?.className.includes('--bleed')).toBe(canvas === 'bleed')
+	expect(band.closest('.godmin-layout__canvas')).toBe(canvasElement())
+	expect(band.closest('.godmin-layout__canvas')?.className.includes('--bleed')).toBe(canvas === 'bleed')
 })
 
 test('draws every notice given in the one band, in order', () => {
@@ -483,7 +491,7 @@ test('keeps the notices of a padded canvas on the corners of the frame', () => {
 	renderCanvas({ notices: <p>An update is available.</p> })
 
 	const band = document.querySelector('.godmin-layout__notices') as Element
-	expect(band.closest('[data-wpds-corner-radius]')).toBe(screen.getByRole('main').closest('[data-wpds-corner-radius]'))
+	expect(band.closest('[data-wpds-corner-radius]')).toBe(canvasElement().closest('[data-wpds-corner-radius]'))
 })
 
 /**
@@ -859,6 +867,6 @@ test('collapses the sidebar region when a screen renders none', () => {
 		</Frame.Root>,
 	)
 
-	expect(screen.getByRole('main')).not.toBeNull()
+	expect(canvasElement()).not.toBeNull()
 	expect(screen.queryByRole('button')).toBeNull()
 })

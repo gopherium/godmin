@@ -305,12 +305,14 @@ body {
 		border-radius: 0;
 		background: var(--wpds-color-background-surface-neutral-weak);
 		box-shadow: 2px 0 8px rgba(0, 0, 0, 0.2);
+		view-transition-name: godmin-drawer;
 	}
 
 	[role='presentation']:has(+ * > .godmin-layout__drawer) {
 		--backdrop-opacity: 0.5;
 		background-color: #000;
 		cursor: var(--wpds-cursor-control);
+		view-transition-name: godmin-drawer-backdrop;
 	}
 
 	@media not (prefers-reduced-motion) {
@@ -335,6 +337,22 @@ body {
 
 	.godmin-layout__drawer:dir(rtl) {
 		box-shadow: -2px 0 8px rgba(0, 0, 0, 0.2);
+	}
+
+	::view-transition-group(godmin-drawer),
+	::view-transition-group(godmin-drawer-backdrop) {
+		z-index: 1;
+		animation: none;
+	}
+
+	::view-transition-old(godmin-drawer),
+	::view-transition-old(godmin-drawer-backdrop) {
+		display: none;
+	}
+
+	::view-transition-new(godmin-drawer),
+	::view-transition-new(godmin-drawer-backdrop) {
+		animation: none;
 	}
 
 	.godmin-sidebar__identity {
@@ -448,6 +466,12 @@ body {
 
 		:where(.godmin-layout--menu-moving) .godmin-layout__canvas {
 			transition: margin-inline-start var(--wpds-motion-duration-md) var(--wpds-motion-easing-balanced);
+		}
+	}
+
+	@media not (prefers-reduced-motion) {
+		.godmin-layout__canvas {
+			view-transition-name: godmin-canvas;
 		}
 	}
 
@@ -1071,7 +1095,7 @@ body {
 		margin: 0;
 	}
 
-	/* Draws the WordPress region focus ring in place of the browser's inside a list region that holds the keyboard focus. */
+	/* Draws the WordPress region focus ring in place of the browser's inside a list that holds the keyboard focus. */
 	.godmin-page__list[tabindex] {
 		position: relative;
 	}
@@ -1250,6 +1274,39 @@ body {
 		padding-inline: calc(var(--wpds-dimension-padding-2xl) - var(--godmin-canvas-gutter, 0px));
 	}
 
+	.godmin-not-found {
+		margin-inline: calc(-1 * var(--godmin-canvas-gutter, 0px));
+		margin-block-start: calc(-1 * var(--godmin-canvas-gutter-block, 0px));
+	}
+
+	:where(.godmin-layout__notices) + .godmin-not-found {
+		margin-block-start: 0;
+	}
+
+	.godmin-not-found__header {
+		padding: var(--wpds-dimension-padding-lg) var(--wpds-dimension-padding-2xl);
+		border-block-end: var(--wpds-border-width-xs) solid var(--wpds-color-stroke-surface-neutral-weak);
+		background-color: var(--wpds-color-background-surface-neutral-strong);
+		position: sticky;
+		inset-block-start: calc(-1 * var(--godmin-canvas-gutter-block, 0px));
+		z-index: 1;
+	}
+
+	.godmin-not-found__head {
+		min-block-size: var(--wpds-dimension-size-md);
+	}
+
+	.godmin-not-found__title {
+		min-inline-size: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.godmin-not-found__content {
+		padding: var(--wpds-dimension-padding-lg) var(--wpds-dimension-padding-2xl);
+	}
+
 	.godmin-form {
 		display: flex;
 		flex-direction: column;
@@ -1413,7 +1470,7 @@ body {
 		outline-offset: 2px;
 	}
 
-	/* Scrolls a wider table sideways inside its region, the width its rows and open parts measure against. */
+	/* Scrolls a wider table sideways inside its scroll box, the width its rows and open parts measure against. */
 	.godmin-table-scroll {
 		container: godmin-table / inline-size;
 		position: relative;
@@ -1480,7 +1537,7 @@ body {
 		padding: 0 var(--wpds-dimension-padding-md) var(--wpds-dimension-padding-md);
 	}
 
-	/* Draws the open part as the WPDS card, held inside the width its region shows. */
+	/* Draws the open part as the WPDS card, held inside the width its scroll box shows. */
 	.godmin-table__detail-body {
 		box-sizing: border-box;
 		position: sticky;
@@ -1496,7 +1553,7 @@ body {
 		overflow-wrap: anywhere;
 	}
 
-	/* Pads the open part with the large padding in a region under 640px wide. */
+	/* Pads the open part with the large padding in a scroll box under 640px wide. */
 	@container godmin-table (max-width: 639px) {
 		.godmin-table__detail-body {
 			padding: var(--wpds-dimension-padding-lg);
@@ -1550,7 +1607,7 @@ body {
 		max-inline-size: calc(100cqi - 2 * var(--wpds-dimension-padding-2xl));
 	}
 
-	/* Frames those open parts by 12px, as on every page, in a region under 640px wide. */
+	/* Frames those open parts by 12px, as on every page, in a scroll box under 640px wide. */
 	@container godmin-table (max-width: 639px) {
 		.godmin-page > .godmin-page__list tr.godmin-table__detail:where(:not(.godmin-table__detail *)) > td > .godmin-table__detail-motion > * > .godmin-table__detail-body {
 			inset-inline-start: var(--wpds-dimension-padding-md);
@@ -1591,7 +1648,7 @@ body {
 		}
 	}
 
-	/* Draws each row of a table in a region under 640px wide as an item of the DataViews list. */
+	/* Draws each row of a table in a scroll box under 640px wide as an item of the DataViews list. */
 	@container godmin-table (max-width: 639px) {
 		.godmin-table,
 		.godmin-table > tbody,
@@ -1753,6 +1810,12 @@ body {
 
 		.godmin-navigation__screen-wrapper {
 			animation-duration: 0s;
+		}
+
+		::view-transition-group(*),
+		::view-transition-old(*),
+		::view-transition-new(*) {
+			animation: none;
 		}
 	}
 

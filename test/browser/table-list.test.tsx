@@ -16,7 +16,7 @@ import { find, middleDown } from '../../stories/measure.js'
 /** A write time limit in milliseconds no test here runs into. */
 const LONG_WRITE_TIMEOUT = 60_000
 
-/** The width of a region that draws a list, of one that draws a table, and of one that holds a nested list. */
+/** The width of a scroll box that draws a list, of one that draws a table, and of one that holds a nested list. */
 const NARROW = 358
 const WIDE = 720
 const HOLDS_NESTED = 660
@@ -49,10 +49,10 @@ const LAPTOP = 1024
 /** The frame of the card of an open row inside its cell. */
 const CARD_FRAME = 12
 
-/** An API name longer than any phone, which must wrap inside its region. */
+/** An API name longer than any phone, which must wrap inside its scrollBox. */
 const LONG_NAME = 'billing_contact_phone_number_for_invoices_and_receipts'
 
-/** A label long enough to wrap onto a second line in a narrow region. */
+/** A label long enough to wrap onto a second line in a narrow scrollBox. */
 const LONG_LABEL = 'Billing contact phone number for invoices and receipts'
 
 /** The words of the controls of a row. */
@@ -128,7 +128,7 @@ function FieldRows({ field }: { field: Field }) {
 	)
 }
 
-/** Renders a table of fields with no region around it. */
+/** Renders a table of fields with no scroll box around it. */
 function BareTable({ fields }: { fields: Field[] }) {
 	return (
 		<table className="godmin-table">
@@ -149,10 +149,10 @@ function BareTable({ fields }: { fields: Field[] }) {
 	)
 }
 
-/** Renders a table of fields in the region it sits in, at a set width. */
+/** Renders a table of fields in the scroll box it sits in, at a set width. */
 function FieldTable({ name, width, fields }: { name: string; width?: number; fields: Field[] }) {
 	return (
-		<div className="godmin-table-scroll" role="region" aria-label={name} tabIndex={0} style={{ inlineSize: width }}>
+		<div className="godmin-table-scroll" role="group" aria-label={name} tabIndex={0} style={{ inlineSize: width }}>
 			<BareTable fields={fields} />
 		</div>
 	)
@@ -168,10 +168,10 @@ function colourOf(token: string, property: 'background-color' | 'color'): string
 	return colour
 }
 
-/** Scrolls a region sideways to its start or its end, in either text direction, and waits a frame. */
-async function scrollTo(region: HTMLElement, end: boolean) {
-	const reach = region.scrollWidth - region.clientWidth
-	region.scrollLeft = end ? reach * (getComputedStyle(region).direction === 'rtl' ? -1 : 1) : 0
+/** Scrolls a box sideways to its start or its end, in either text direction, and waits a frame. */
+async function scrollTo(scrollBox: HTMLElement, end: boolean) {
+	const reach = scrollBox.scrollWidth - scrollBox.clientWidth
+	scrollBox.scrollLeft = end ? reach * (getComputedStyle(scrollBox).direction === 'rtl' ? -1 : 1) : 0
 	await new Promise((done) => requestAnimationFrame(done))
 }
 
@@ -181,9 +181,9 @@ async function draw(table: ReactNode) {
 	await document.fonts.ready
 }
 
-/** Returns the region of a table by its name. */
-function regionOf(name: string): HTMLElement {
-	return find(`[role="region"][aria-label="${name}"]`)
+/** Returns the scroll box of a table by its name. */
+function scrollBoxOf(name: string): HTMLElement {
+	return find(`[role="group"][aria-label="${name}"]`)
 }
 
 /** Returns the row of a field and the box of its label, its first button, its badge and its API name. */
@@ -208,20 +208,20 @@ function near(actual: number, expected: number, what: string) {
 	expect(Math.abs(actual - expected), `${what}: ${actual} and not ${expected}`).toBeLessThanOrEqual(SLACK)
 }
 
-test('draws each row of a narrow region as a list item, label and buttons on one line, values under them', async () => {
+test('draws each row of a narrow scroll box as an item, label and buttons on one line, values under them', async () => {
 	await draw(<FieldTable name="Fields" width={NARROW} fields={[{ label: 'Phone', name: LONG_NAME }]} />)
-	const region = regionOf('Fields').getBoundingClientRect()
+	const scrollBoxRect = scrollBoxOf('Fields').getBoundingClientRect()
 	const { row, toggle, button, actions, kind, badge, name } = partsOf('Phone')
 	const item = row.getBoundingClientRect()
 
 	near(middleDown(toggle), middleDown(button), 'the label and the buttons share the first line')
-	near(toggle.left, region.left + ITEM_INLINE, 'the label starts at the item padding')
-	near(actions.right, region.right - ITEM_INLINE, 'the buttons end at the item padding')
+	near(toggle.left, scrollBoxRect.left + ITEM_INLINE, 'the label starts at the item padding')
+	near(actions.right, scrollBoxRect.right - ITEM_INLINE, 'the buttons end at the item padding')
 	near(actions.top, item.top + ROW_LINE + ITEM_BLOCK, 'the first line starts at the item padding')
 	near(actions.height, FIRST_LINE, 'the first line is a medium control tall')
 	near(kind.top, actions.bottom + LINE_GAP, 'the values sit one list gap under the first line')
-	near(badge.left, region.left + ITEM_INLINE, 'the values start at the item padding')
-	expect(name.right, 'the API name stays inside the item').toBeLessThanOrEqual(region.right - ITEM_INLINE + SLACK)
+	near(badge.left, scrollBoxRect.left + ITEM_INLINE, 'the values start at the item padding')
+	expect(name.right, 'the API name stays inside the item').toBeLessThanOrEqual(scrollBoxRect.right - ITEM_INLINE + SLACK)
 })
 
 test('ends a list item with no values at its padding under the first line, its empty values hidden', async () => {
@@ -242,7 +242,7 @@ test('keeps a value cell whose box is empty but holds a note after the box, as t
 	expect(note.getBoundingClientRect().height, 'the note shows').toBeGreaterThan(0)
 })
 
-test('keeps a hidden body, row and cell hidden in a narrow region', async () => {
+test('keeps a hidden body, row and cell hidden in a narrow scroll box', async () => {
 	const fields = [
 		{ label: 'Phone', name: 'billing_phone' },
 		{ label: 'Email', name: 'invoice_email' },
@@ -266,12 +266,12 @@ test('starts a list item at the start edge in a right to left page', async () =>
 			<FieldTable name="Fields" width={NARROW} fields={[{ label: 'Phone', name: 'billing_phone' }]} />
 		</div>,
 	)
-	const region = regionOf('Fields').getBoundingClientRect()
+	const scrollBoxRect = scrollBoxOf('Fields').getBoundingClientRect()
 	const { toggle, actions, badge } = partsOf('Phone')
 
-	near(toggle.right, region.right - ITEM_INLINE, 'the label starts at the start edge')
-	near(actions.left, region.left + ITEM_INLINE, 'the buttons end at the end edge')
-	near(badge.right, region.right - ITEM_INLINE, 'the values start at the start edge')
+	near(toggle.right, scrollBoxRect.right - ITEM_INLINE, 'the label starts at the start edge')
+	near(actions.left, scrollBoxRect.left + ITEM_INLINE, 'the buttons end at the end edge')
+	near(badge.right, scrollBoxRect.right - ITEM_INLINE, 'the values start at the start edge')
 })
 
 test('keeps a table with no godmin-table-scroll box a table, whatever size container holds it', async () => {
@@ -297,24 +297,24 @@ test.each(['ltr', 'rtl'])(
 				</RecordPage>
 			</div>,
 		)
-		const region = regionOf('Fields')
+		const scrollBox = scrollBoxOf('Fields')
 		const card = find('.godmin-table__detail-body')
 
-		expect(region.clientWidth, 'the column holds a table').toBeGreaterThanOrEqual(640)
-		expect(region.scrollWidth, 'the table scrolls sideways').toBeGreaterThan(region.clientWidth)
+		expect(scrollBox.clientWidth, 'the column holds a table').toBeGreaterThanOrEqual(640)
+		expect(scrollBox.scrollWidth, 'the table scrolls sideways').toBeGreaterThan(scrollBox.clientWidth)
 		for (const end of [false, true]) {
-			await scrollTo(region, end)
-			const shown = region.getBoundingClientRect().left + region.clientLeft
+			await scrollTo(scrollBox, end)
+			const shown = scrollBox.getBoundingClientRect().left + scrollBox.clientLeft
 			const box = card.getBoundingClientRect()
 			const at = end ? 'at the scroll end' : 'at the scroll start'
 			expect(box.left, `the card starts inside ${at}`).toBeGreaterThanOrEqual(shown - SLACK)
-			expect(box.right, `the card ends inside ${at}`).toBeLessThanOrEqual(shown + region.clientWidth + SLACK)
+			expect(box.right, `the card ends inside ${at}`).toBeLessThanOrEqual(shown + scrollBox.clientWidth + SLACK)
 		}
 	},
 )
 
 test.each(['ltr', 'rtl'])(
-	'scrolls a table too wide for its region on a list page 640px or wider, so its last button can be reached, %s',
+	'scrolls a table too wide for its scroll box on a list page 640px or wider, so its last button can be reached, %s',
 	async (dir) => {
 		await page.viewport(LAPTOP, 768)
 		await draw(
@@ -324,17 +324,17 @@ test.each(['ltr', 'rtl'])(
 				</ListPage>
 			</div>,
 		)
-		const region = regionOf('Fields')
-		const last = [...region.querySelectorAll('.godmin-table__actions button')].at(-1) as HTMLElement
+		const scrollBox = scrollBoxOf('Fields')
+		const last = [...scrollBox.querySelectorAll('.godmin-table__actions button')].at(-1) as HTMLElement
 
-		expect(region.clientWidth, 'the region holds a table').toBeGreaterThanOrEqual(640)
-		expect(region.scrollWidth, 'the row needs more room than the region').toBeGreaterThan(region.clientWidth)
-		await scrollTo(region, true)
-		const shown = region.getBoundingClientRect().left + region.clientLeft
+		expect(scrollBox.clientWidth, 'the scroll box holds a table').toBeGreaterThanOrEqual(640)
+		expect(scrollBox.scrollWidth, 'the row needs more room than the scroll box').toBeGreaterThan(scrollBox.clientWidth)
+		await scrollTo(scrollBox, true)
+		const shown = scrollBox.getBoundingClientRect().left + scrollBox.clientLeft
 		const box = last.getBoundingClientRect()
 		expect(box.left, 'the last button starts inside at the scroll end').toBeGreaterThanOrEqual(shown - SLACK)
 		expect(box.right, 'the last button ends inside at the scroll end').toBeLessThanOrEqual(
-			shown + region.clientWidth + SLACK,
+			shown + scrollBox.clientWidth + SLACK,
 		)
 		expect(document.documentElement.scrollWidth, 'the page scrolls nothing sideways').toBeLessThanOrEqual(LAPTOP)
 	},
@@ -347,11 +347,11 @@ test('pads a list item on a list page at its own sides alone, not again at its f
 			<FieldTable name="Fields" fields={[{ label: 'Phone', name: 'billing_phone' }]} />
 		</Page>,
 	)
-	const region = regionOf('Fields').getBoundingClientRect()
+	const scrollBoxRect = scrollBoxOf('Fields').getBoundingClientRect()
 	const { toggle, actions } = partsOf('Phone')
 
-	near(toggle.left, region.left + ITEM_INLINE, 'the label starts at the item padding')
-	near(actions.right, region.right - ITEM_INLINE, 'the buttons end at the item padding')
+	near(toggle.left, scrollBoxRect.left + ITEM_INLINE, 'the label starts at the item padding')
+	near(actions.right, scrollBoxRect.right - ITEM_INLINE, 'the buttons end at the item padding')
 })
 
 test('sets the values under the first line in the small weak text of the DataViews list', async () => {
@@ -365,13 +365,13 @@ test('sets the values under the first line in the small weak text of the DataVie
 test.each([
 	{ width: 390, how: 'on a phone' },
 	{ width: 1280, how: 'in a narrow column on a desktop' },
-])('runs nothing past a narrow region $how', async ({ width }) => {
+])('runs nothing past a narrow scroll box $how', async ({ width }) => {
 	await page.viewport(width, 800)
 	await draw(<FieldTable name="Fields" width={NARROW} fields={[{ label: LONG_LABEL, name: LONG_NAME, many: true }]} />)
-	const region = regionOf('Fields')
+	const scrollBox = scrollBoxOf('Fields')
 
-	expect(region.scrollWidth, 'the region scrolls nothing sideways').toBeLessThanOrEqual(region.clientWidth)
-	for (const cell of region.querySelectorAll<HTMLElement>('tbody td')) {
+	expect(scrollBox.scrollWidth, 'the scroll box scrolls nothing sideways').toBeLessThanOrEqual(scrollBox.clientWidth)
+	for (const cell of scrollBox.querySelectorAll<HTMLElement>('tbody td')) {
 		expect(cell.scrollWidth, 'a cell cuts nothing').toBeLessThanOrEqual(cell.clientWidth)
 	}
 })
@@ -379,26 +379,28 @@ test.each([
 test('puts buttons that do not fit beside the label on a line of their own, wrapping inside the item', async () => {
 	const crowded = [{ label: 'Phone', name: 'billing_phone', many: true }]
 	await draw(<FieldTable name="Fields" width={NARROW} fields={crowded} />)
-	const region = regionOf('Fields').getBoundingClientRect()
+	const scrollBoxRect = scrollBoxOf('Fields').getBoundingClientRect()
 	const { toggle, actions, kind } = partsOf('Phone')
 
 	expect(actions.top, 'the buttons sit under the label').toBeGreaterThanOrEqual(toggle.bottom)
-	expect(actions.right, 'the buttons stay inside the item').toBeLessThanOrEqual(region.right - ITEM_INLINE + SLACK)
+	expect(actions.right, 'the buttons stay inside the item').toBeLessThanOrEqual(
+		scrollBoxRect.right - ITEM_INLINE + SLACK,
+	)
 	near(kind.top, actions.bottom + LINE_GAP, 'the values sit one list gap under the buttons')
 })
 
-test('hides the column headers from sight in a narrow region and keeps them for screen readers', async () => {
+test('hides the column headers from sight in a narrow scroll box and keeps them for screen readers', async () => {
 	await draw(<FieldTable name="Fields" width={NARROW} fields={[{ label: 'Phone', name: 'billing_phone' }]} />)
-	const head = regionOf('Fields').querySelector('thead') as HTMLElement
+	const head = scrollBoxOf('Fields').querySelector('thead') as HTMLElement
 
 	expect(getComputedStyle(head).display, 'the headers stay in the table').not.toBe('none')
 	expect(head.getBoundingClientRect().height, 'the headers take no room').toBeLessThanOrEqual(1)
 	expect(head.querySelectorAll('th[scope="col"]')).toHaveLength(4)
 })
 
-test('keeps a region 640px wide or wider a table, each row on one line under its headers', async () => {
+test('keeps a scroll box 640px wide or wider a table, each row on one line under its headers', async () => {
 	await draw(<FieldTable name="Fields" width={WIDE} fields={[{ label: 'Phone', name: 'billing_phone' }]} />)
-	const head = regionOf('Fields').querySelector('thead') as HTMLElement
+	const head = scrollBoxOf('Fields').querySelector('thead') as HTMLElement
 	const { toggle, button, badge, name } = partsOf('Phone')
 
 	expect(head.getBoundingClientRect().height, 'the headers show').toBeGreaterThan(20)
@@ -407,26 +409,26 @@ test('keeps a region 640px wide or wider a table, each row on one line under its
 	}
 })
 
-test('draws the open part of a row in a narrow region as a block the width of the region under its row', async () => {
+test('draws the open part of a row in a narrow scroll box as a block as wide as the box under its row', async () => {
 	const nested = <p>Shown on the edit screen.</p>
 	await draw(<FieldTable name="Fields" width={NARROW} fields={[{ label: 'Phone', name: 'billing_phone', nested }]} />)
-	const region = regionOf('Fields').getBoundingClientRect()
+	const scrollBoxRect = scrollBoxOf('Fields').getBoundingClientRect()
 	const card = find('.godmin-table__detail-body').getBoundingClientRect()
 	const { row } = partsOf('Phone')
 
 	expect(card.top, 'the open part sits under its row').toBeGreaterThanOrEqual(row.getBoundingClientRect().bottom)
-	near(card.left, region.left + CARD_FRAME, 'the open part starts inside its frame')
-	near(card.right, region.right - CARD_FRAME, 'the open part ends inside its frame')
+	near(card.left, scrollBoxRect.left + CARD_FRAME, 'the open part starts inside its frame')
+	near(card.right, scrollBoxRect.right - CARD_FRAME, 'the open part ends inside its frame')
 })
 
-test('draws a table nested in an open part as a list in a narrow region, the outer table staying a table', async () => {
+test('draws a table nested in an open part as a list in a narrow scroll box, the outer one a table', async () => {
 	const nested = <FieldTable name="Sub fields" fields={[{ label: 'Role', name: 'role' }]} />
 	const team = [{ label: 'Team', name: 'team_members', nested }]
 	await draw(<FieldTable name="Fields" width={HOLDS_NESTED} fields={team} />)
 	const outer = partsOf('Team')
-	const inner = partsOf('Role', regionOf('Sub fields'))
+	const inner = partsOf('Role', scrollBoxOf('Sub fields'))
 
-	expect(regionOf('Sub fields').clientWidth, 'the nested region is narrow').toBeLessThan(640)
+	expect(scrollBoxOf('Sub fields').clientWidth, 'the nested scroll box is narrow').toBeLessThan(640)
 	near(middleDown(outer.name), middleDown(outer.toggle), 'the outer row keeps its API name on its line')
 	expect(inner.name.top, 'the nested row puts its API name under its label').toBeGreaterThanOrEqual(inner.toggle.bottom)
 })
@@ -435,7 +437,7 @@ test('keeps the buttons of a list nested one level deep on a phone beside its la
 	await page.viewport(390, 844)
 	const nested = <FieldTable name="Sub fields" fields={[{ label: 'Role', name: 'role' }]} />
 	await draw(<FieldTable name="Fields" width={NARROW} fields={[{ label: 'Team', name: 'team_members', nested }]} />)
-	const inner = partsOf('Role', regionOf('Sub fields'))
+	const inner = partsOf('Role', scrollBoxOf('Sub fields'))
 
 	near(middleDown(inner.button), middleDown(inner.toggle), 'the buttons share the line of the label')
 })

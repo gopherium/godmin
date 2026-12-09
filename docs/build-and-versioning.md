@@ -115,7 +115,7 @@ another release gets a peer warning when it installs godmin.
 
 ## Upgrading from godmin 0.34.0
 
-godmin 0.35.0 adds the admin bar of WordPress's new admin, folds the
+This release adds the admin bar of WordPress's new admin, folds the
 menu into the drawer at 782px and gives the menu WordPress's rows and
 sections, headed by your app's name. Change your code in these places:
 
@@ -164,8 +164,16 @@ sections, headed by your app's name. Change your code in these places:
 - In a frame with a bar, the screen's title is the `h1` at every width
   and its sections start at `h2`. Neither `headingLevel` nor a
   `PageTitle`'s `level` changes that, and a `PageTitle` inside a `Page`
-  is an `h2`. The not found screen that `routerDefaults()` gives is a
-  `Page` too, so a test finds "Route not found" at level 1 there.
+  is an `h2`.
+- `RouteNotFound`, the not found screen that `routerDefaults()` gives,
+  is no `Page`. Its title is an `h1` in a header band in every frame,
+  so a test that found "Route not found" at level 2 finds it at
+  level 1. It claims no title box, so the bar's title box stays empty
+  there and no "Breadcrumbs" navigation shows. The main entry exports
+  it, and it takes `title`, `children` and `backLink`. Draw it for a
+  record that is missing or failed to load, and for a create that
+  failed, as [the not found screen](./design-system/frame.md#the-not-found-screen)
+  shows.
 - Menu rows lose about 7.9px above and below and sit 4px apart. The
   `godmin-navigation-item--with-suffix` class is gone. The current row
   has no fill, so a test reads its weight and `aria-current`.
@@ -183,6 +191,17 @@ sections, headed by your app's name. Change your code in these places:
   gone, so a test or a style that read the title beside the trail
   reads `.godmin-page__title` inside the trail's last item,
   `.godmin-page__current`.
+- The frame draws no `main`. `Frame.Canvas` is a `region` named after
+  the screen's title, and has no role on a screen with no title. A test
+  that found `main` finds the canvas by its class,
+  `.godmin-layout__canvas`, or the region by the screen's title. The
+  `Page` header is a `div`, so a test or a style that read its `header`
+  element reads `.godmin-page__header`.
+- A list named by `listLabel` is a `group`, no longer a `region`, so a
+  test that found it by the region role looks for a group of that name.
+  The ref `useListRun` hands out keeps its name, `region`, and points
+  at that group. Name a `godmin-table-scroll` box of your own as a
+  `group` too, as the examples now do.
 - In a frame with a bar, from 782px, a `Page` draws no header. Its
   title, its trail and its `actions` show in the bar's title box, and
   its `subtitle` becomes the first line of the page. Pass
@@ -233,6 +252,12 @@ sections, headed by your app's name. Change your code in these places:
   Hiding the menu gives the canvas its width back, so the table takes
   its columns as the menu hides. A test that reads a table's columns
   opens a wider window.
+- `routerDefaults()` crossfades the page between screens, as
+  [the crossfade between screens](./design-system/frame.md#the-crossfade-between-screens)
+  says. A press made while it plays, 250ms in current browsers, lands
+  on the page root, the `html` element, and reaches no control. A
+  browser test that presses right after a move waits for the crossfade
+  to end, for example until `document.getAnimations()` is empty.
 
 TypeScript points at `SIDEBAR_BREAKPOINT`, `footer`, `footerNote`,
 `brand`, `Navigation`'s `title`, `Page`'s `list` and `FileButton`'s

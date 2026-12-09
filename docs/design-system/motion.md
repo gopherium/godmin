@@ -1,13 +1,16 @@
 ---
 title: Motion
-description: The sidebar slide, the phone drawer, hiding the menu, the toast motion, the fade of a loading screen and a table row that opens in a godmin admin, the design tokens that time them, and what changes when a reader asks for less motion.
+description: The sidebar slide, the phone drawer, hiding the menu, the crossfade between screens, the toast motion, the fade of a loading screen and a table row that opens in a godmin admin, the design tokens that time them, and what changes when a reader asks for less motion.
 ---
 
 godmin's own motion is short and small. The sidebar slides a new
 menu screen in, and the drawer on a small screen slides in and out.
 On a wide window, the Menu button of the admin bar slides the sidebar
-out of sight and back. Toasts grow in and fade, and the toasts around
-them slide along. A loading screen that fills the canvas or stands
+out of sight and back. A move to another screen crossfades the page.
+`routerDefaults()` starts that fade, not the stylesheet, as
+[the crossfade between screens](./frame.md#the-crossfade-between-screens)
+gives. Toasts grow in and fade, and the toasts around them slide
+along. A loading screen that fills the canvas or stands
 outside the frame waits a moment, then fades in. A row that opens
 under a table row grows and fades, and the chevron of its label turns,
 as [rows that open](#rows-that-open) gives. godmin's stylesheet
@@ -43,7 +46,9 @@ design tokens:
 Some values have no token: the sidebar slide, the curve of the
 drawer, the curve of the menu's fade as it hides, the wait and the
 fade of a loading screen, the motion of a row that opens, and the rest
-of the toast motion. The sections below cover them.
+of the toast motion. The sections below cover them. The crossfade
+between screens runs for the browser's default length, which godmin
+does not set.
 
 ## The sidebar slide
 
@@ -76,6 +81,15 @@ canvas moves with it.
 [Hiding the menu](./admin-bar.md#hiding-the-menu) on the admin bar
 page gives how far it moves, how long it takes, its curves and when
 it plays.
+
+## Between screens
+
+A move to another screen fades the old page out as the new one fades
+in. Nothing fades on the first load, on a move that changes only the
+search or the hash, such as a search in a list, or for a reader who
+asks for less motion.
+[The crossfade between screens](./frame.md#the-crossfade-between-screens)
+on the frame page says what fades and when.
 
 ## Toasts
 
@@ -124,7 +138,7 @@ gone.
 
 A reader can ask their system for less motion. The browser then
 reports `prefers-reduced-motion: reduce` to CSS, and godmin changes
-seven things:
+eight things:
 
 - A loading screen that fills the canvas or stands outside the frame
   shows at once when its wait ends, with no fade. Its wait stays, so
@@ -137,6 +151,9 @@ seven things:
   when you set your own slide duration. It does not play, and the new
   screen shows at once in its place.
 - The phone drawer and its backdrop open and close at once.
+- No crossfade plays between screens, as
+  [the crossfade between screens](./frame.md#the-crossfade-between-screens)
+  says. The new screen shows at once.
 - The shade and the focus ring of a page tab show at once.
 - A row that opens under a table row opens and closes at once, and the
   chevron of its label turns at once, as

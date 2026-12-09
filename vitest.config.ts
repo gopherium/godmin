@@ -85,6 +85,7 @@ const SHOT_STYLE = [
 	'[data-wp-compat-overlay-slot] * { transition: none }',
 	'[role="alertdialog"] button svg path, [role="dialog"] button svg path { animation: none }',
 	'.godmin-table__toggle-icon, .godmin-table__detail, .godmin-table__detail-motion { transition: none; }',
+	'::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none; }',
 	'* { pointer-events: none !important; }',
 ].join(' ')
 
@@ -92,11 +93,13 @@ const SHOT_STYLE = [
 const ENGINE_TESTS = [
 	'test/browser/bar-places.test.tsx',
 	'test/browser/frame-bar.test.tsx',
+	'test/browser/frame-crossfade.test.tsx',
 	'test/browser/frame-menu.test.tsx',
 	'test/browser/menu.test.tsx',
 	'test/browser/menu-head.test.tsx',
 	'test/browser/menu-rows.test.tsx',
 	'test/browser/menu-sections.test.tsx',
+	'test/browser/not-found-band.test.tsx',
 	'test/browser/title-box.test.tsx',
 ]
 

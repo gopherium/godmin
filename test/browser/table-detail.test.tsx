@@ -241,10 +241,10 @@ function FieldRows({ field, at, count, rows }: { field: Field; at: number; count
 	)
 }
 
-/** Renders a table of fields in the region it scrolls in, one tbody per field. */
+/** Renders a table of fields in the scroll box it scrolls in, one tbody per field. */
 function FieldTable({ fields, label, rows }: { fields: Field[]; label: string; rows: Rows }) {
 	return (
-		<div className="godmin-table-scroll" role="region" aria-label={label} tabIndex={0}>
+		<div className="godmin-table-scroll" role="group" aria-label={label} tabIndex={0}>
 			<table className="godmin-table">
 				<thead>
 					<tr>
@@ -419,9 +419,9 @@ const TEAM = new FieldRow('Team')
 const EMAIL = new FieldRow('Email')
 const MEMBERS = new FieldRow('Members')
 
-/** Returns the region with a name. */
-function regionOf(name: string): HTMLElement {
-	return screen.getByRole('region', { name })
+/** Returns the scroll box with a name. */
+function scrollBoxOf(name: string): HTMLElement {
+	return screen.getByRole('group', { name })
 }
 
 /** Waits for each row to come to rest open or closed. */
@@ -457,27 +457,27 @@ function near(actual: number, expected: number, what: string) {
 	expect(Math.abs(actual - expected), what).toBeLessThan(0.5)
 }
 
-/** Checks an element sits inside the width its region shows, inside the region's border. */
-function expectInside(element: Element, region: HTMLElement, what: string) {
-	const shown = region.getBoundingClientRect().left + region.clientLeft
+/** Checks an element sits inside the width its scroll box shows, inside the scroll box's border. */
+function expectInside(element: Element, scrollBox: HTMLElement, what: string) {
+	const shown = scrollBox.getBoundingClientRect().left + scrollBox.clientLeft
 	const box = element.getBoundingClientRect()
 
 	expect(box.left, `${what} starts inside`).toBeGreaterThanOrEqual(shown - 0.5)
-	expect(box.right, `${what} ends inside`).toBeLessThanOrEqual(shown + region.clientWidth + 0.5)
+	expect(box.right, `${what} ends inside`).toBeLessThanOrEqual(shown + scrollBox.clientWidth + 0.5)
 }
 
-/** Checks a region scrolls nothing sideways, as its rows draw as a list under 640px wide. */
-function expectUnscrolled(region: HTMLElement) {
-	expect(region.scrollWidth, `${region.getAttribute('aria-label')} scrolls nothing sideways`).toBeLessThanOrEqual(
-		region.clientWidth,
+/** Checks a scroll box scrolls nothing sideways, as its rows draw as a list under 640px wide. */
+function expectUnscrolled(scrollBox: HTMLElement) {
+	expect(scrollBox.scrollWidth, `${scrollBox.getAttribute('aria-label')} scrolls nothing sideways`).toBeLessThanOrEqual(
+		scrollBox.clientWidth,
 	)
 }
 
-/** Checks the card and the Close field button of an open row sit inside a region that scrolls nothing sideways. */
-function insideUnscrolled(row: FieldRow, region: HTMLElement) {
-	expectUnscrolled(region)
-	expectInside(row.card, region, 'the card')
-	expectInside(row.close, region, 'Close field')
+/** Checks the card and the Close field button of an open row sit inside a scroll box that scrolls nothing sideways. */
+function insideUnscrolled(row: FieldRow, scrollBox: HTMLElement) {
+	expectUnscrolled(scrollBox)
+	expectInside(row.card, scrollBox, 'the card')
+	expectInside(row.close, scrollBox, 'Close field')
 }
 
 /** Returns the box round the words of an element, every line of them. */
@@ -514,7 +514,7 @@ function afterTrash(row: FieldRow, next: FieldRow): HTMLElement {
 
 /** Returns the width of each header cell of the outer table. */
 function columnWidths(): number[] {
-	return [...regionOf('Fields').querySelectorAll(':scope > table > thead th')].map(
+	return [...scrollBoxOf('Fields').querySelectorAll(':scope > table > thead th')].map(
 		(cell) => cell.getBoundingClientRect().width,
 	)
 }
@@ -540,9 +540,9 @@ async function closedAndSkipped(row: FieldRow, next: FieldRow) {
 	expect(document.activeElement, `the Tab key after the ${row.label} trash`).toBe(next.toggle)
 }
 
-/** Returns how the table in a region draws its header row under the pointer, with the line above its second field. */
-async function nestedHeaderLook(region: HTMLElement) {
-	const table = region.querySelector('table') as HTMLTableElement
+/** Returns how the table in a scroll box draws its header row under the pointer, and the line over its second field. */
+async function nestedHeaderLook(scrollBox: HTMLElement) {
+	const table = scrollBox.querySelector('table') as HTMLTableElement
 	const head = table.tHead?.rows[0] as HTMLTableRowElement
 	const cells = [...head.cells]
 	await userEvent.hover(cells[0])
@@ -636,24 +636,24 @@ test.each([1280, 390])('keeps the column widths at %i as rows open and close', a
 })
 
 test.each<Direction>(['ltr', 'rtl'])(
-	'keeps the open part inside the region on a phone with its gutter, the region scrolling nothing sideways, %s',
+	'keeps the open part inside the scroll box on a phone with its gutter, the scroll box scrolling nothing sideways, %s',
 	async (dir) => {
 		await page.viewport(390, 844)
 		await draw(pageOf(<Fields open={['phone']} />, dir), [PHONE])
-		const region = regionOf('Fields')
+		const scrollBox = scrollBoxOf('Fields')
 
-		near(region.getBoundingClientRect().left, GUTTER, 'the region starts at the gutter')
-		near(region.getBoundingClientRect().width, PHONE_PAGE_WIDTH, 'the region fills the page')
-		insideUnscrolled(PHONE, region)
+		near(scrollBox.getBoundingClientRect().left, GUTTER, 'the scroll box starts at the gutter')
+		near(scrollBox.getBoundingClientRect().width, PHONE_PAGE_WIDTH, 'the scroll box fills the page')
+		insideUnscrolled(PHONE, scrollBox)
 	},
 )
 
 test.each<Direction>(['ltr', 'rtl'])(
-	'keeps a nested open part inside both regions on a phone, neither region scrolling sideways, %s',
+	'keeps a nested open part inside both scroll boxes on a phone, neither scroll box scrolling sideways, %s',
 	async (dir) => {
 		await page.viewport(390, 844)
 		await draw(pageOf(<Fields open={['team', 'team.members']} />, dir), [TEAM, MEMBERS])
-		const [outer, inner] = [regionOf('Fields'), regionOf('Sub fields of Team')]
+		const [outer, inner] = [scrollBoxOf('Fields'), scrollBoxOf('Sub fields of Team')]
 
 		expectUnscrolled(outer)
 		expectUnscrolled(inner)
@@ -663,16 +663,21 @@ test.each<Direction>(['ltr', 'rtl'])(
 	},
 )
 
-test('keeps the open part inside the region in a record page column, nothing scrolling sideways', async () => {
+test('keeps the open part inside the scroll box in a record page column, nothing scrolling sideways', async () => {
 	await draw(recordPageOf(<Fields open={['phone']} />), [PHONE])
 
-	insideUnscrolled(PHONE, regionOf('Fields'))
+	insideUnscrolled(PHONE, scrollBoxOf('Fields'))
 })
 
 test.each([
 	{ where: 'on a page at 1280', width: 1280, frame: pageOf, padding: '24px' },
 	{ where: 'on a page at 390', width: 390, frame: pageOf, padding: '16px' },
-	{ where: 'in a record page column at 1280, a region under 640px', width: 1280, frame: recordPageOf, padding: '16px' },
+	{
+		where: 'in a record page column at 1280, a scroll box under 640px',
+		width: 1280,
+		frame: recordPageOf,
+		padding: '16px',
+	},
 ])('pads the open part $padding $where', async ({ width, frame, padding }) => {
 	await page.viewport(width, 844)
 	await draw(frame(<Fields open={['phone']} />), [PHONE])
@@ -680,23 +685,23 @@ test.each([
 	expect(PHONE.padding).toEqual([padding, padding, padding, padding])
 })
 
-/** Returns how far a row's card stands in from the sides of a region, the start side first. */
-function cardInsetsOf(row: FieldRow, region: HTMLElement): [number, number] {
+/** Returns how far a row's card stands in from the sides of a scroll box, the start side first. */
+function cardInsetsOf(row: FieldRow, scrollBox: HTMLElement): [number, number] {
 	const cardBox = row.card.getBoundingClientRect()
-	const regionBox = region.getBoundingClientRect()
-	return [cardBox.left - regionBox.left, regionBox.right - cardBox.right]
+	const scrollBoxRect = scrollBox.getBoundingClientRect()
+	return [cardBox.left - scrollBoxRect.left, scrollBoxRect.right - cardBox.right]
 }
 
 test.each([
 	{ width: 1280, inset: '24px', how: 'in line with the 24px edge of its rows' },
-	{ width: 390, inset: '12px', how: 'as on every page in a region under 640px' },
+	{ width: 390, inset: '12px', how: 'as on every page in a scroll box under 640px' },
 ])(
 	'frames the open part $inset at its sides on a list page at $width, $how',
 	async ({ width, inset }) => {
 		await page.viewport(width, 844)
 		await draw(listPageOf(<Fields open={['phone']} />), [PHONE])
 
-		const [startInset, endInset] = cardInsetsOf(PHONE, regionOf('Fields'))
+		const [startInset, endInset] = cardInsetsOf(PHONE, scrollBoxOf('Fields'))
 
 		near(startInset, parseFloat(inset), 'the start side')
 		near(endInset, parseFloat(inset), 'the end side')
@@ -715,10 +720,10 @@ test.each([
 		await page.viewport(width, 844)
 		await draw(frame(<Fields open={['team', 'team.members']} />), [TEAM, MEMBERS])
 
-		const nestedRegion = regionOf('Sub fields of Team')
-		const firstRow = nestedRegion.querySelector(':scope > table > tbody > tr:not(.godmin-table__detail)')
+		const nestedScrollBox = scrollBoxOf('Sub fields of Team')
+		const firstRow = nestedScrollBox.querySelector(':scope > table > tbody > tr:not(.godmin-table__detail)')
 		const firstRowCells = [...(firstRow?.children ?? [])]
-		const [startInset, endInset] = cardInsetsOf(MEMBERS, nestedRegion)
+		const [startInset, endInset] = cardInsetsOf(MEMBERS, nestedScrollBox)
 
 		expect(firstRowCells.length, 'the nested table has a row').toBeGreaterThan(0)
 		expect([
@@ -852,7 +857,7 @@ test('draws the header rows of tables two deep with no line and no tint', async 
 	await draw(pageOf(<Fields open={['team', 'team.members']} />), [TEAM, MEMBERS])
 
 	for (const name of ['Sub fields of Team', 'Sub fields of Members']) {
-		expect(await nestedHeaderLook(regionOf(name)), name).toEqual({
+		expect(await nestedHeaderLook(scrollBoxOf(name)), name).toEqual({
 			line: '0px',
 			rowLine: '1px',
 			cells: [TRANSPARENT, TRANSPARENT, TRANSPARENT],
@@ -868,13 +873,13 @@ test.each([
 		pageWidth: () => PAGE_WIDTH,
 	},
 	{ parent: 'a record page column', frame: recordPageOf, pageWidth: () => columnsOf().main.width },
-])('keeps the width of a region whose rows open in $parent', async ({ frame, pageWidth }) => {
+])('keeps the width of a scroll box whose rows open in $parent', async ({ frame, pageWidth }) => {
 	await draw(frame(<Fields keep="findable" />))
-	const regionWidth = () => regionOf('Fields').getBoundingClientRect().width
+	const scrollBoxWidth = () => scrollBoxOf('Fields').getBoundingClientRect().width
 
-	near(regionWidth(), pageWidth(), 'every row closed')
+	near(scrollBoxWidth(), pageWidth(), 'every row closed')
 	await press('open', [PHONE])
-	near(regionWidth(), pageWidth(), 'a row open')
+	near(scrollBoxWidth(), pageWidth(), 'a row open')
 })
 
 test.each([1280, 390])('aligns the open part to the start edge in a right to left page at %i', async (width) => {
@@ -910,19 +915,19 @@ test.each(KEEPS)('grows and fades a row over 150ms and closes it after the fade,
 })
 
 test.each<Direction>(['ltr', 'rtl'])(
-	'keeps the visible card at the foot of its row and inside the region while the row moves on a phone, %s',
+	'keeps the visible card at the foot of its row and inside the scroll box while the row moves on a phone, %s',
 	async (dir) => {
 		await page.viewport(390, 844)
 		await draw(pageOf(<Fields />, dir))
-		const region = regionOf('Fields')
-		expectUnscrolled(region)
+		const scrollBox = scrollBoxOf('Fields')
+		expectUnscrolled(scrollBox)
 
 		for (const rest of ['open', 'closed'] as const) {
 			const motion = await motionOf(PHONE)
 			expect(motion.all, 'the fade, the growth and the turn').toHaveLength(3)
 			await freezeAt(motion.all, MIDWAY)
 			expect(PHONE.band, `the room under the card midway to ${rest}`).toBeLessThanOrEqual(CARD_FOOT + 0.5)
-			expectInside(PHONE.card, region, `the card midway to ${rest}`)
+			expectInside(PHONE.card, scrollBox, `the card midway to ${rest}`)
 			finish(motion.all)
 			await restAt(rest, [PHONE])
 		}

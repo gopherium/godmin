@@ -1,9 +1,12 @@
-import { useRouterState } from '@tanstack/react-router'
+import { useNavigate, useRouterState } from '@tanstack/react-router'
+import type { ParsedLocation } from '@tanstack/react-router'
+import { useEffect, useRef } from 'react'
 import type { ComponentType, ReactNode } from 'react'
 
 import type { CanvasMode } from './frame.js'
 import { locationAddress } from './path-matching.js'
 import { RouteNotFound } from './route-not-found.js'
+import { useToaster } from './toaster.js'
 
 export { DrilldownItem } from './drilldown-item.js'
 export type { DrilldownItemProps } from './drilldown-item.js'
@@ -67,10 +70,101 @@ export function useShownPath(): string | undefined {
 	return useRouterState({ select: (state) => state.resolvedLocation?.pathname })
 }
 
+/** A flag an app may put in the address, and the toast it raises. */
+export interface AddressNotice {
+	/** The search key the flag sits under, such as `updated`. */
+	searchKey: string
+	/** The toast the flag raises, in the reader's language. */
+	message: string
+}
+
+/**
+ * Returns a search without the given keys.
+ * @param search - The search the address holds.
+ * @param keysToDrop - The keys to leave out.
+ * @returns The search with every other key.
+ */
+function searchWithout(search: Record<string, unknown>, keysToDrop: ReadonlySet<string>): Record<string, unknown> {
+	return Object.fromEntries(Object.entries(search).filter(([key]) => !keysToDrop.has(key)))
+}
+
+/**
+ * Raises through the Toaster above one toast per flag the address holds on the first draw, then drops those flags.
+ * @param notices - The flags an app may put in the address and their toasts, in the order the toasts show.
+ */
+export function useAddressNotices(notices: readonly AddressNotice[]): void {
+	const addressSearch = useRouterState({ select: (state) => state.location.search })
+	const navigate = useNavigate()
+	const toaster = useToaster()
+	const hasReadAddress = useRef(false)
+	useEffect(() => {
+		if (hasReadAddress.current) {
+			return
+		}
+		hasReadAddress.current = true
+		const noticesInAddress = notices.filter((notice) => Object.hasOwn(addressSearch, notice.searchKey))
+		if (noticesInAddress.length === 0) {
+			return
+		}
+		for (const notice of noticesInAddress) {
+			toaster.show(notice.message)
+		}
+		const keysToDrop = new Set(noticesInAddress.map((notice) => notice.searchKey))
+		void navigate({
+			to: '.',
+			search: (currentSearch: Record<string, unknown>) => searchWithout(currentSearch, keysToDrop),
+			hash: true,
+			replace: true,
+			resetScroll: false,
+			viewTransition: false,
+		})
+	}, [addressSearch, navigate, notices, toaster])
+}
+
+/** The media query of a reader who asks for less motion. */
+const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)'
+
+/** What the router tells of a move: where it comes from, undefined on the first load, and whether its path changes. */
+interface LocationChange {
+	fromLocation?: ParsedLocation
+	pathChanged: boolean
+}
+
+/** The options routerDefaults gives a router. */
+interface RouterDefaults {
+	defaultPreload: 'intent'
+	defaultNotFoundComponent: () => ReactNode
+	defaultViewTransition: { types: (change: LocationChange) => string[] | false }
+}
+
+/**
+ * Tells whether the reader asks for less motion.
+ * @returns Whether the reduced motion media query matches.
+ */
+function isMotionReduced(): boolean {
+	return window.matchMedia(REDUCED_MOTION_QUERY).matches
+}
+
+/**
+ * Returns the view transition types of a move, none on the first load, on a search or hash move, or for less motion.
+ * @param change - Where the move comes from and whether its path changes.
+ * @returns The types of the crossfade, or false for none.
+ */
+function viewTransitionTypesOf(change: LocationChange): string[] | false {
+	if (change.fromLocation === undefined || !change.pathChanged || isMotionReduced()) {
+		return false
+	}
+	return ['navigate']
+}
+
 /**
  * Returns the options a router spreads into createRouter, as WordPress's new admin sets them.
- * @returns Preload on intent and the Route not found screen, and no pending screen.
+ * @returns Preload on intent, the Route not found screen, the crossfade between screens, and no pending screen.
  */
-export function routerDefaults(): { defaultPreload: 'intent'; defaultNotFoundComponent: () => ReactNode } {
-	return { defaultPreload: 'intent', defaultNotFoundComponent: RouteNotFound }
+export function routerDefaults(): RouterDefaults {
+	return {
+		defaultPreload: 'intent',
+		defaultNotFoundComponent: RouteNotFound,
+		defaultViewTransition: { types: viewTransitionTypesOf },
+	}
 }

@@ -377,6 +377,17 @@ test('leaves an aside that renders nothing empty, so the stylesheet hides it', (
 	expect(container.querySelector('.godmin-page__aside:empty')).not.toBeNull()
 })
 
+test('draws the page header as a div, so a Page draws no banner', () => {
+	const { container } = renderAdmin(
+		<Page title="Contacts">
+			<p>Rows</p>
+		</Page>,
+	)
+
+	expect(container.querySelector('.godmin-page__header')?.tagName).toBe('DIV')
+	expect(screen.queryByRole('banner')).toBeNull()
+})
+
 test('names the details as a region when given a label', () => {
 	renderAdmin(
 		<Page title="Invoice 1042" aside={<p>Details</p>} asideLabel="Invoice details">
@@ -419,7 +430,7 @@ test('renders one column when a screen gives no aside', () => {
 	expect(screen.getByText('body')).not.toBeNull()
 })
 
-test('sets a list body in the list region, a direct child of the page the stylesheet takes to the canvas edges', () => {
+test('sets a list body in the list wrapper, a child of the page the stylesheet takes to the canvas edges', () => {
 	const { container } = renderAdmin(
 		<Page title="Users" isList>
 			<p>rows</p>
@@ -429,13 +440,13 @@ test('sets a list body in the list region, a direct child of the page the styles
 	expect(container.querySelector('.godmin-page > .godmin-page__list')?.textContent).toBe('rows')
 })
 
-test('sets no list region around a body that is not a list', () => {
+test('sets no list wrapper around a body that is not a list', () => {
 	const { container } = renderAdmin(<Page title="Reports">body</Page>)
 
 	expect(container.querySelector('.godmin-page__list')).toBeNull()
 })
 
-test('names the list region with the label given, keeps it out of the tab order and lets code focus it', () => {
+test('names the list group with the label given, keeps it out of the tab order and lets code focus it', () => {
 	const listRef = createRef<HTMLDivElement>()
 	renderAdmin(
 		<Page title="Posts" isList listLabel="Posts" listRef={listRef}>
@@ -443,15 +454,28 @@ test('names the list region with the label given, keeps it out of the tab order 
 		</Page>,
 	)
 
-	const region = screen.getByRole('region', { name: 'Posts' })
-	expect(region.classList.contains('godmin-page__list')).toBe(true)
-	expect(region.tabIndex).toBe(-1)
-	expect(region.getAttribute('tabindex')).toBe('-1')
+	const listGroup = screen.getByRole('group', { name: 'Posts' })
+	expect(listGroup.classList.contains('godmin-page__list')).toBe(true)
+	expect(listGroup.tabIndex).toBe(-1)
+	expect(listGroup.getAttribute('tabindex')).toBe('-1')
+	expect(screen.queryByRole('region', { name: 'Posts' })).toBeNull()
 	listRef.current?.focus()
-	expect(document.activeElement).toBe(region)
+	expect(document.activeElement).toBe(listGroup)
 })
 
-test('draws a list given no label and no ref as a plain wrapper, with no region role and no tab index', () => {
+test('names the list a group and the details column a region on one page', () => {
+	renderAdmin(
+		<Page title="Invoice 1042" isList listLabel="Lines" aside={<p>Details</p>} asideLabel="Invoice details">
+			<p>rows</p>
+		</Page>,
+	)
+
+	expect(screen.getByRole('group', { name: 'Lines' }).classList.contains('godmin-page__list')).toBe(true)
+	expect(screen.getByRole('region', { name: 'Invoice details' }).classList.contains('godmin-page__aside')).toBe(true)
+	expect(screen.queryByRole('region', { name: 'Lines' })).toBeNull()
+})
+
+test('draws a list given no label and no ref as a plain wrapper, with no group role and no tab index', () => {
 	const { container } = renderAdmin(
 		<Page title="Users" isList>
 			<p>rows</p>
@@ -464,7 +488,7 @@ test('draws a list given no label and no ref as a plain wrapper, with no region 
 	expect(list.hasAttribute('tabindex')).toBe(false)
 })
 
-test('lets code focus a list given a ref and no label, still with no region role', () => {
+test('lets code focus a list given a ref and no label, still with no group role', () => {
 	const listRef = createRef<HTMLDivElement>()
 	const { container } = renderAdmin(
 		<Page title="Users" isList listRef={listRef}>
@@ -481,7 +505,7 @@ test('lets code focus a list given a ref and no label, still with no region role
 	expect(list.getAttribute('tabindex')).toBe('-1')
 })
 
-test('sets no region around a body that is not a list, even given a label', () => {
+test('sets no group around a body that is not a list, even given a label', () => {
 	const listRef = createRef<HTMLDivElement>()
 	const { container } = renderAdmin(
 		<Page title="Reports" listLabel="Reports" listRef={listRef}>
@@ -489,12 +513,12 @@ test('sets no region around a body that is not a list, even given a label', () =
 		</Page>,
 	)
 
-	expect(screen.queryByRole('region')).toBeNull()
+	expect(screen.queryByRole('group')).toBeNull()
 	expect(container.querySelector('.godmin-page__list')).toBeNull()
 	expect(listRef.current).toBeNull()
 })
 
-test('marks the list region wide while its table is wider than its space, and drops the mark as it fits', async () => {
+test('marks the list wrapper wide while its table is wider than its space, and drops the mark as it fits', async () => {
 	const layout = { shown: 964, full: 1980 }
 	measureScrollBox(layout)
 	const { container, rerender } = renderAdmin(
@@ -502,9 +526,9 @@ test('marks the list region wide while its table is wider than its space, and dr
 			<table className="dataviews-view-table" />
 		</ReportsPage>,
 	)
-	const region = container.querySelector('.godmin-page > .godmin-page__list') as HTMLElement
+	const list = container.querySelector('.godmin-page > .godmin-page__list') as HTMLElement
 
-	expect(region.className).toBe('godmin-page__list godmin-page__list--wide')
+	expect(list.className).toBe('godmin-page__list godmin-page__list--wide')
 
 	layout.full = 964
 	rerender(
@@ -513,33 +537,33 @@ test('marks the list region wide while its table is wider than its space, and dr
 		</ReportsPage>,
 	)
 
-	await waitFor(() => expect(region.className).toBe('godmin-page__list'))
+	await waitFor(() => expect(list.className).toBe('godmin-page__list'))
 })
 
-test('hands the list region to a ref object and to a ref function alike', () => {
-	const object = createRef<HTMLDivElement>()
-	const handed = vi.fn()
+test('hands the list wrapper to a ref object and to a ref function alike', () => {
+	const refObject = createRef<HTMLDivElement>()
+	const refFunction = vi.fn()
 	const { container } = renderAdmin(
 		<>
-			<Page title="Reports" isList listRef={object}>
+			<Page title="Reports" isList listRef={refObject}>
 				<p>rows</p>
 			</Page>
-			<Page title="Users" isList listRef={handed}>
+			<Page title="Users" isList listRef={refFunction}>
 				<p>rows</p>
 			</Page>
 		</>,
 	)
 
-	const [reports, users] = container.querySelectorAll('.godmin-page__list')
-	expect(object.current).toBe(reports)
-	expect(handed).toHaveBeenLastCalledWith(users)
+	const [reportsList, usersList] = container.querySelectorAll('.godmin-page__list')
+	expect(refObject.current).toBe(reportsList)
+	expect(refFunction).toHaveBeenLastCalledWith(usersList)
 })
 
-test('runs the cleanup a ref function returns as the list region leaves, in place of handing it null', () => {
+test('runs the cleanup a ref function returns as the list wrapper leaves, in place of handing it null', () => {
 	const cleanup = vi.fn()
-	const handed = vi.fn(() => cleanup)
+	const refFunction = vi.fn(() => cleanup)
 	const { unmount } = renderAdmin(
-		<Page title="Users" isList listRef={handed}>
+		<Page title="Users" isList listRef={refFunction}>
 			<p>rows</p>
 		</Page>,
 	)
@@ -549,18 +573,18 @@ test('runs the cleanup a ref function returns as the list region leaves, in plac
 	unmount()
 
 	expect(cleanup).toHaveBeenCalledOnce()
-	expect(handed).toHaveBeenCalledOnce()
+	expect(refFunction).toHaveBeenCalledOnce()
 })
 
-test('hands null to a ref function with no cleanup and to a ref object as the list region leaves', () => {
-	const object = createRef<HTMLDivElement>()
-	const handed = vi.fn()
+test('hands null to a ref function with no cleanup and to a ref object as the list wrapper leaves', () => {
+	const refObject = createRef<HTMLDivElement>()
+	const refFunction = vi.fn()
 	const { unmount } = renderAdmin(
 		<>
-			<Page title="Reports" isList listRef={object}>
+			<Page title="Reports" isList listRef={refObject}>
 				<p>rows</p>
 			</Page>
-			<Page title="Users" isList listRef={handed}>
+			<Page title="Users" isList listRef={refFunction}>
 				<p>rows</p>
 			</Page>
 		</>,
@@ -568,28 +592,28 @@ test('hands null to a ref function with no cleanup and to a ref object as the li
 
 	unmount()
 
-	expect(object.current).toBeNull()
-	expect(handed).toHaveBeenLastCalledWith(null)
+	expect(refObject.current).toBeNull()
+	expect(refFunction).toHaveBeenLastCalledWith(null)
 })
 
-test('moves the list region to a new ref, running the cleanup of the old one', () => {
+test('moves the list wrapper to a new ref, running the cleanup of the old one', () => {
 	const cleanup = vi.fn()
-	const first = vi.fn(() => cleanup)
-	const second = vi.fn()
+	const firstRefFunction = vi.fn(() => cleanup)
+	const secondRefFunction = vi.fn()
 	const { container, rerender } = renderAdmin(
-		<Page title="Users" isList listRef={first}>
+		<Page title="Users" isList listRef={firstRefFunction}>
 			<p>rows</p>
 		</Page>,
 	)
 
 	rerender(
-		<Page title="Users" isList listRef={second}>
+		<Page title="Users" isList listRef={secondRefFunction}>
 			<p>rows</p>
 		</Page>,
 	)
 
 	expect(cleanup).toHaveBeenCalledOnce()
-	expect(second).toHaveBeenCalledWith(container.querySelector('.godmin-page__list'))
+	expect(secondRefFunction).toHaveBeenCalledWith(container.querySelector('.godmin-page__list'))
 })
 
 test('keeps a list inside the main column beside an aside', () => {

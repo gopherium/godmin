@@ -27,17 +27,17 @@ import { sampleFocus } from './sample-focus.js'
 const DOUBLE_CLICK_GAP = 60
 
 /** How many times a held key repeats, long enough for a dialog asked by the first press to take the focus. */
-const HELD_REPEATS = 20
+const KEY_REPEAT_COUNT = 20
 
 /** How long a held key waits between its repeats, in milliseconds. */
-const HELD_GAP = 33
+const KEY_REPEAT_GAP = 33
 
-/** What a bench draws: the action of its confirm, what it asks on arrival, and the place of Row A. */
-interface Drawn {
+/** What a bench draws: the action of its confirm and whether it asks the confirm on arrival. */
+interface BenchOptions {
 	/** The action of the confirm. */
 	onConfirm?: () => void | DialogAnswer | Promise<unknown>
-	/** Whether the confirm is asked on the first render, with the focus on the page. */
-	askedOnArrival?: boolean
+	/** Whether the confirm is open on the first render, with the focus on the page. */
+	isConfirmOpenOnArrival?: boolean
 }
 
 /** A report of the list bench. */
@@ -69,29 +69,29 @@ const WORDS: BulkWords<Report> = {
 }
 
 /** What the test ends by hand: each report's call, then the reload, with the reports it drops. */
-interface Writes {
-	ended: Map<string, () => void>
+interface PendingWrites {
+	callEndsById: Map<string, () => void>
 	call: (report: Report) => Promise<void>
 	refresh: () => Promise<void>
-	reloaded: (gone: string[]) => void
-	leave: (gone: string[]) => void
+	endReload: (removedIds: string[]) => void
+	removeRows: (removedIds: string[]) => void
 }
 
 /** Returns calls the test ends one report at a time and a reload it ends last. */
-function heldWrites(): Writes {
-	const writes: Writes = {
-		ended: new Map(),
-		reloaded: () => {},
-		leave: () => {},
+function pendingWrites(): PendingWrites {
+	const writes: PendingWrites = {
+		callEndsById: new Map(),
+		endReload: () => {},
+		removeRows: () => {},
 		call: async (report) =>
-			new Promise<void>((done) => {
-				writes.ended.set(report.id, done)
+			new Promise<void>((resolve) => {
+				writes.callEndsById.set(report.id, resolve)
 			}),
 		refresh: async () =>
-			new Promise<void>((done) => {
-				writes.reloaded = (gone) => {
-					writes.leave(gone)
-					done()
+			new Promise<void>((resolve) => {
+				writes.endReload = (removedIds) => {
+					writes.removeRows(removedIds)
+					resolve()
 				}
 			}),
 	}
@@ -99,34 +99,35 @@ function heldWrites(): Writes {
 }
 
 /** The reports a row confirm is asked over, and the control it was asked from. */
-interface Asked {
+interface ConfirmRequest {
 	items: Report[]
 	trigger: Trigger
 }
 
 /** Renders a list with a page button and row actions that each ask a confirm, and a button that draws the rows anew. */
-function ListBench({ writes }: { writes: Writes }) {
+function ListBench({ writes }: { writes: PendingWrites }) {
 	const [rows, setRows] = useState(REPORTS)
 	const [selection, setSelection] = useState(['1', '2'])
-	const [asked, setAsked] = useState<Asked>()
-	const [renaming, setRenaming] = useState<Report[]>()
-	const [adding, setAdding] = useState(false)
-	const [drawing, setDrawing] = useState(0)
-	const { run, region, refreshing } = useListRun('reports', setSelection)
-	const bulk = useBulkRun<Report>(run, writes.refresh)
-	const write = useDialogRun<Report>(run, writes.refresh)
-	const focusBack = useFocusBack(refreshing, region)
+	const [confirmRequest, setConfirmRequest] = useState<ConfirmRequest>()
+	const [reportsToRename, setReportsToRename] = useState<Report[]>()
+	const [isAddConfirmOpen, setIsAddConfirmOpen] = useState(false)
+	const [drawCount, setDrawCount] = useState(0)
+	const { run, region: listRef, refreshing: isRefreshing } = useListRun('reports', setSelection)
+	const runBulk = useBulkRun<Report>(run, writes.refresh)
+	const runDialogWrite = useDialogRun<Report>(run, writes.refresh)
+	const focusBack = useFocusBack(isRefreshing, listRef)
 	const words: BulkWords<Report> = {
 		...WORDS,
-		undo: (done) => ({ label: 'Undo', onAct: () => void bulk(done, writes.call, WORDS) }),
+		undo: (movedReports) => ({ label: 'Undo', onAct: () => void runBulk(movedReports, writes.call, WORDS) }),
 	}
-	writes.leave = (gone) => setRows((now) => now.filter((row) => !gone.includes(row.id)))
+	writes.removeRows = (removedIds) =>
+		setRows((currentRows) => currentRows.filter((row) => !removedIds.includes(row.id)))
 	const actions = useMemo<Action<Report>[]>(() => {
-		const ask = (items: Report[]) => setAsked({ items, trigger: focusedTrigger() })
+		const openConfirm = (items: Report[]) => setConfirmRequest({ items, trigger: focusedTrigger() })
 		return [
-			{ id: 'restore', label: 'Restore', isPrimary: true, callback: ask },
-			{ id: 'delete', label: 'Delete', supportsBulk: true, callback: ask },
-			{ id: 'rename', label: 'Rename', callback: setRenaming },
+			{ id: 'restore', label: 'Restore', isPrimary: true, callback: openConfirm },
+			{ id: 'delete', label: 'Delete', supportsBulk: true, callback: openConfirm },
+			{ id: 'rename', label: 'Rename', callback: setReportsToRename },
 		]
 	}, [])
 	return (
@@ -134,18 +135,18 @@ function ListBench({ writes }: { writes: Writes }) {
 			title="Reports"
 			isList
 			listLabel="Reports"
-			listRef={region}
+			listRef={listRef}
 			actions={
-				<button type="button" onClick={() => setAdding(true)}>
+				<button type="button" onClick={() => setIsAddConfirmOpen(true)}>
 					Add report
 				</button>
 			}
 		>
-			<button type="button" onClick={() => setDrawing((times) => times + 1)}>
+			<button type="button" onClick={() => setDrawCount((count) => count + 1)}>
 				Draw rows anew
 			</button>
 			<DataViews
-				key={drawing}
+				key={drawCount}
 				data={rows}
 				fields={FIELDS}
 				view={VIEW}
@@ -155,38 +156,38 @@ function ListBench({ writes }: { writes: Writes }) {
 				actions={actions}
 				selection={selection}
 				onChangeSelection={setSelection}
-				isLoading={refreshing}
+				isLoading={isRefreshing}
 			/>
-			{asked ? (
+			{confirmRequest ? (
 				<ConfirmDialog
 					title="Change these reports?"
 					confirmLabel="Change them"
 					cancelLabel="Cancel"
-					onConfirm={async () => bulk(asked.items, writes.call, words)}
+					onConfirm={async () => runBulk(confirmRequest.items, writes.call, words)}
 					onClose={() => {
-						setAsked(undefined)
-						focusBack(asked.items[0].id, asked.trigger)
+						setConfirmRequest(undefined)
+						focusBack(confirmRequest.items[0].id, confirmRequest.trigger)
 					}}
 				/>
 			) : null}
-			{renaming ? (
+			{reportsToRename ? (
 				<FormDialog
 					title="Rename report"
 					submitLabel="Save"
 					cancelLabel="Cancel"
-					onSubmit={async (signal) => write(renaming, writes.call, WORDS, signal)}
-					onClose={() => setRenaming(undefined)}
+					onSubmit={async (signal) => runDialogWrite(reportsToRename, writes.call, WORDS, signal)}
+					onClose={() => setReportsToRename(undefined)}
 				>
 					<InputControl label="Name" />
 				</FormDialog>
 			) : null}
-			{adding ? (
+			{isAddConfirmOpen ? (
 				<ConfirmDialog
 					title="Add a report?"
 					confirmLabel="Add"
 					cancelLabel="Cancel"
 					onConfirm={() => undefined}
-					onClose={() => setAdding(false)}
+					onClose={() => setIsAddConfirmOpen(false)}
 				/>
 			) : null}
 		</Page>
@@ -194,8 +195,8 @@ function ListBench({ writes }: { writes: Writes }) {
 }
 
 /** Draws the list bench under a toaster and returns what the test ends by hand. */
-function renderList(): Writes {
-	const writes = heldWrites()
+function renderList(): PendingWrites {
+	const writes = pendingWrites()
 	render(
 		<Toaster>
 			<ListBench writes={writes} />
@@ -211,7 +212,7 @@ function rowControl(title: string, role: 'button' | 'checkbox', name: string): H
 }
 
 /** A window width below the medium breakpoint, where DataViews draws the bulk actions as one Actions menu. */
-const NARROW = 700
+const NARROW_WIDTH = 700
 
 /** Returns a button of the bar DataViews draws the actions on the ticked rows in. */
 function bulkControl(name: string): HTMLElement {
@@ -261,36 +262,36 @@ async function askByKey(control: HTMLElement): Promise<void> {
 }
 
 /** Reports whether the rows of the list are out of reach while it reloads. */
-function rowsInert(): boolean {
+function areRowsInert(): boolean {
 	return document.querySelector('.dataviews-view-table')?.hasAttribute('inert') === true
 }
 
-/** Renders a link, two rows that each ask a confirm, a region and a button that drops Row B. */
-function Bench({ onConfirm = () => undefined, askedOnArrival = false }: Drawn) {
-	const [asking, setAsking] = useState(askedOnArrival)
-	const [rowB, setRowB] = useState(true)
+/** Renders a link, two rows that each ask a confirm, a list group and a button that drops Row B. */
+function Bench({ onConfirm = () => undefined, isConfirmOpenOnArrival = false }: BenchOptions) {
+	const [isConfirmOpen, setIsConfirmOpen] = useState(isConfirmOpenOnArrival)
+	const [hasRowB, setHasRowB] = useState(true)
 	return (
 		<>
 			<a href="#top">First link</a>
-			<button type="button" onClick={() => setAsking(true)}>
+			<button type="button" onClick={() => setIsConfirmOpen(true)}>
 				Row A
 			</button>
-			{rowB ? (
-				<button type="button" onClick={() => setAsking(true)}>
+			{hasRowB ? (
+				<button type="button" onClick={() => setIsConfirmOpen(true)}>
 					Row B
 				</button>
 			) : null}
-			<div role="region" aria-label="Posts" tabIndex={-1} />
-			<button type="button" onClick={() => setRowB(false)}>
+			<div role="group" aria-label="Posts" tabIndex={-1} />
+			<button type="button" onClick={() => setHasRowB(false)}>
 				Drop Row B
 			</button>
-			{asking ? (
+			{isConfirmOpen ? (
 				<ConfirmDialog
 					title="Empty the trash?"
 					confirmLabel="Empty trash"
 					cancelLabel="Cancel"
 					onConfirm={onConfirm}
-					onClose={() => setAsking(false)}
+					onClose={() => setIsConfirmOpen(false)}
 				/>
 			) : null}
 		</>
@@ -302,9 +303,9 @@ function pageControl(name: string): HTMLElement {
 	return screen.getByRole('button', { name, hidden: true })
 }
 
-/** Returns the region of the page, whether or not the dialog hides it. */
-function region(): HTMLElement {
-	return screen.getByRole('region', { name: 'Posts', hidden: true })
+/** Returns the list group of the page, whether or not the dialog hides it. */
+function listGroup(): HTMLElement {
+	return screen.getByRole('group', { name: 'Posts', hidden: true })
 }
 
 /** Returns the dimmed layer behind the dialog. */
@@ -313,9 +314,9 @@ function backdropOf(): Element {
 }
 
 /** Waits for the browser to draw the given number of frames. */
-async function frames(count: number): Promise<void> {
-	for (let drawn = 0; drawn < count; drawn += 1) {
-		await new Promise((done) => requestAnimationFrame(done))
+async function waitForFrames(count: number): Promise<void> {
+	for (let frameIndex = 0; frameIndex < count; frameIndex += 1) {
+		await new Promise((resolve) => requestAnimationFrame(resolve))
 	}
 }
 
@@ -335,9 +336,9 @@ async function askFrom(name: string) {
 }
 
 /** Waits for the dialog to leave, and for the frames in which the focus settles. */
-async function left(popup: HTMLElement): Promise<void> {
+async function waitForDialogExit(popup: HTMLElement): Promise<void> {
 	await expect.poll(() => popup.isConnected).toBe(false)
-	await frames(3)
+	await waitForFrames(3)
 }
 
 /** Waits for the card to end its entry and returns the middle of a control, in the page's own terms. */
@@ -360,15 +361,15 @@ test('wraps Tab inside the dialog, and Shift Tab back', async () => {
 	const { cancel, confirm } = await askFrom('Row A')
 
 	await userEvent.keyboard('{Tab}')
-	await frames(3)
+	await waitForFrames(3)
 	expect(document.activeElement).toBe(confirm)
 
 	await userEvent.keyboard('{Tab}')
-	await frames(3)
+	await waitForFrames(3)
 	expect(document.activeElement).toBe(cancel)
 
 	await userEvent.keyboard('{Shift>}{Tab}{/Shift}')
-	await frames(3)
+	await waitForFrames(3)
 	expect(document.activeElement).toBe(confirm)
 })
 
@@ -376,30 +377,30 @@ test('keeps the focus in the popup through the exit, then lands on the control t
 	render(<Bench />)
 	const { popup, cancel } = await askFrom('Row A')
 	await Promise.all(popup.getAnimations().map(async (transition) => transition.finished))
-	const focus = sampleFocus()
+	const focusSampler = sampleFocus()
 
 	await userEvent.keyboard('{Enter}')
 
 	await expect.poll(() => popup.getAnimations().length).toBeGreaterThan(0)
 	await Promise.all(popup.getAnimations().map(async (transition) => transition.finished))
-	focus.stop()
-	expect([...focus.seen]).toEqual([cancel])
-	await left(popup)
+	focusSampler.stop()
+	expect([...focusSampler.seen]).toEqual([cancel])
+	await waitForDialogExit(popup)
 	expect(document.activeElement).toBe(pageControl('Row A'))
 })
 
 test('leaves the focus on the page once the control that asked left, never on a control used earlier', async () => {
 	render(<Bench />)
-	const first = await askFrom('Row A')
+	const firstDialog = await askFrom('Row A')
 	await userEvent.keyboard('{Escape}')
-	await left(first.popup)
+	await waitForDialogExit(firstDialog.popup)
 	expect(document.activeElement).toBe(pageControl('Row A'))
 
 	const { popup } = await askFrom('Row B')
 	pageControl('Drop Row B').click()
 	await expect.poll(() => screen.queryByRole('button', { name: 'Row B', hidden: true })).toBeNull()
 	await userEvent.keyboard('{Escape}')
-	await left(popup)
+	await waitForDialogExit(popup)
 
 	expect(document.activeElement).toBe(document.body)
 })
@@ -408,7 +409,7 @@ test('keeps the focus where a handler that ended well moved it', async () => {
 	render(
 		<Bench
 			onConfirm={async () => {
-				region().focus()
+				listGroup().focus()
 			}}
 		/>,
 	)
@@ -416,17 +417,17 @@ test('keeps the focus where a handler that ended well moved it', async () => {
 	confirm.focus()
 
 	await userEvent.keyboard('{Enter}')
-	await left(popup)
+	await waitForDialogExit(popup)
 
-	expect(document.activeElement).toBe(region())
+	expect(document.activeElement).toBe(listGroup())
 })
 
 test('leaves the focus on the page for a dialog asked from the page, never on the first link', async () => {
-	render(<Bench askedOnArrival />)
+	render(<Bench isConfirmOpenOnArrival />)
 	const { popup } = await dialogInFocus()
 
 	await userEvent.keyboard('{Escape}')
-	await left(popup)
+	await waitForDialogExit(popup)
 
 	expect(document.activeElement).toBe(document.body)
 })
@@ -435,102 +436,105 @@ test.each([
 	{
 		route: 'a row button',
 		ask: async () => askByKey(rowControl('Report 3', 'button', 'Restore')),
-		pressed: () => rowControl('Report 3', 'button', 'Restore'),
+		pressedControl: () => rowControl('Report 3', 'button', 'Restore'),
 		ids: ['3'],
-		landing: () => rowControl('Report 4', 'checkbox', 'Report 4'),
+		landingControl: () => rowControl('Report 4', 'checkbox', 'Report 4'),
 	},
 	{
 		route: 'a row menu by key',
 		ask: askFromMenuByKey,
-		pressed: () => rowControl('Report 3', 'button', 'Actions'),
+		pressedControl: () => rowControl('Report 3', 'button', 'Actions'),
 		ids: ['3'],
-		landing: () => rowControl('Report 4', 'checkbox', 'Report 4'),
+		landingControl: () => rowControl('Report 4', 'checkbox', 'Report 4'),
 	},
 	{
 		route: 'a row menu by mouse',
 		ask: askFromMenuByMouse,
-		pressed: () => rowControl('Report 3', 'button', 'Actions'),
+		pressedControl: () => rowControl('Report 3', 'button', 'Actions'),
 		ids: ['3'],
-		landing: () => rowControl('Report 4', 'checkbox', 'Report 4'),
+		landingControl: () => rowControl('Report 4', 'checkbox', 'Report 4'),
 	},
 	{
 		route: 'the bulk bar',
 		ask: async () => askByKey(bulkButton()),
-		pressed: bulkButton,
+		pressedControl: bulkButton,
 		ids: ['1', '2'],
-		landing: bulkButton,
+		landingControl: bulkButton,
 	},
-])('puts the focus back on the control that asked from $route, then lands it once the run reloaded', async (shape) => {
-	const writes = renderList()
-	await shape.ask()
-	const cancelled = await dialogInFocus('Change them')
-	await userEvent.keyboard('{Escape}')
-	await left(cancelled.popup)
-	expect(document.activeElement, 'the focus after Escape').toBe(shape.pressed())
+])(
+	'puts the focus back on the control that asked from $route, then lands it once the run reloaded',
+	async (testCase) => {
+		const writes = renderList()
+		await testCase.ask()
+		const cancelledDialog = await dialogInFocus('Change them')
+		await userEvent.keyboard('{Escape}')
+		await waitForDialogExit(cancelledDialog.popup)
+		expect(document.activeElement, 'the focus after Escape').toBe(testCase.pressedControl())
 
-	await shape.ask()
-	const { popup, confirm } = await dialogInFocus('Change them')
-	confirm.focus()
-	await userEvent.keyboard('{Enter}')
-	await expect.poll(() => writes.ended.size).toBe(shape.ids.length)
-	writes.ended.forEach((end) => end())
-	await left(popup)
-	expect(document.activeElement, 'the focus while the list reloads').toBe(
-		screen.getByRole('region', { name: 'Reports' }),
-	)
+		await testCase.ask()
+		const { popup, confirm } = await dialogInFocus('Change them')
+		confirm.focus()
+		await userEvent.keyboard('{Enter}')
+		await expect.poll(() => writes.callEndsById.size).toBe(testCase.ids.length)
+		writes.callEndsById.forEach((end) => end())
+		await waitForDialogExit(popup)
+		expect(document.activeElement, 'the focus while the list reloads').toBe(
+			screen.getByRole('group', { name: 'Reports' }),
+		)
 
-	writes.reloaded([shape.ids[0]])
-	await expect.poll(rowsInert).toBe(false)
-	await frames(3)
-	expect(document.activeElement, 'the focus once the list reloaded').toBe(shape.landing())
-})
+		writes.endReload([testCase.ids[0]])
+		await expect.poll(areRowsInert).toBe(false)
+		await waitForFrames(3)
+		expect(document.activeElement, 'the focus once the list reloaded').toBe(testCase.landingControl())
+	},
+)
 
 test.each([
 	{ way: 'key', ask: askFromBulkMenuByKey },
 	{ way: 'mouse', ask: askFromBulkMenuByMouse },
-])('puts the focus on the list region after a bulk confirm at 700 by $way, the rows drawn anew', async (shape) => {
-	await page.viewport(NARROW, 800)
+])('puts the focus on the list group after a bulk confirm at 700 by $way, the rows drawn anew', async (testCase) => {
+	await page.viewport(NARROW_WIDTH, 800)
 	onTestFinished(async () => page.viewport(1280, 800))
 	renderList()
 	const opener = bulkControl('Actions')
-	await shape.ask()
+	await testCase.ask()
 	const { popup } = await dialogInFocus('Change them')
 	pageControl('Draw rows anew').click()
 	await expect.poll(() => opener.isConnected).toBe(false)
 
 	await userEvent.keyboard('{Escape}')
-	await left(popup)
+	await waitForDialogExit(popup)
 
-	expect(document.activeElement, 'the focus once the dialog left').toBe(screen.getByRole('region', { name: 'Reports' }))
+	expect(document.activeElement, 'the focus once the dialog left').toBe(screen.getByRole('group', { name: 'Reports' }))
 })
 
 test.each([
 	{ way: 'key', ask: askFromBulkMenuByKey },
 	{ way: 'mouse', ask: askFromBulkMenuByMouse },
-])('puts the focus back on the bulk Actions button at 700 by $way while a row stays ticked', async (shape) => {
-	await page.viewport(NARROW, 800)
+])('puts the focus back on the bulk Actions button at 700 by $way while a row stays ticked', async (testCase) => {
+	await page.viewport(NARROW_WIDTH, 800)
 	onTestFinished(async () => page.viewport(1280, 800))
 	const writes = renderList()
-	await shape.ask()
-	const cancelled = await dialogInFocus('Change them')
+	await testCase.ask()
+	const cancelledDialog = await dialogInFocus('Change them')
 	await userEvent.keyboard('{Escape}')
-	await left(cancelled.popup)
+	await waitForDialogExit(cancelledDialog.popup)
 	expect(document.activeElement, 'the focus after Escape').toBe(bulkControl('Actions'))
 
-	await shape.ask()
+	await testCase.ask()
 	const { popup, confirm } = await dialogInFocus('Change them')
 	confirm.focus()
 	await userEvent.keyboard('{Enter}')
-	await expect.poll(() => writes.ended.size).toBe(2)
-	writes.ended.forEach((end) => end())
-	await left(popup)
+	await expect.poll(() => writes.callEndsById.size).toBe(2)
+	writes.callEndsById.forEach((end) => end())
+	await waitForDialogExit(popup)
 	expect(document.activeElement, 'the focus while the list reloads').toBe(
-		screen.getByRole('region', { name: 'Reports' }),
+		screen.getByRole('group', { name: 'Reports' }),
 	)
 
-	writes.reloaded(['1'])
-	await expect.poll(rowsInert).toBe(false)
-	await frames(3)
+	writes.endReload(['1'])
+	await expect.poll(areRowsInert).toBe(false)
+	await waitForFrames(3)
 	expect(document.activeElement, 'the focus once the list reloaded').toBe(bulkControl('Actions'))
 })
 
@@ -548,26 +552,26 @@ test('lands the focus on the row as a row form leaves, once a reload that ended 
 	await Promise.all(popup.getAnimations().map(async (transition) => transition.finished))
 
 	await userEvent.keyboard('{Enter}')
-	await expect.poll(() => writes.ended.size).toBe(1)
-	writes.ended.forEach((end) => end())
+	await expect.poll(() => writes.callEndsById.size).toBe(1)
+	writes.callEndsById.forEach((end) => end())
 	await expect.poll(() => popup.getAnimations().length).toBeGreaterThan(0)
 	popup.getAnimations().forEach((transition) => transition.pause())
-	writes.reloaded([])
-	await expect.poll(rowsInert).toBe(false)
-	await frames(3)
+	writes.endReload([])
+	await expect.poll(areRowsInert).toBe(false)
+	await waitForFrames(3)
 	expect(document.activeElement, 'the focus once the list reloaded, the card still leaving').toBe(opener)
 
 	popup.getAnimations().forEach((transition) => transition.finish())
-	await left(popup)
+	await waitForDialogExit(popup)
 	expect(document.activeElement, 'the focus once the card left').toBe(opener)
 })
 
 test('leaves the focus on the page once the rows were drawn anew, and the list lands it on the same item', async () => {
 	renderList()
 	await askByKey(pageControl('Add report'))
-	const added = await dialogInFocus('Add')
+	const addDialog = await dialogInFocus('Add')
 	await userEvent.keyboard('{Escape}')
-	await left(added.popup)
+	await waitForDialogExit(addDialog.popup)
 	expect(document.activeElement, 'the focus after the page button asked').toBe(pageControl('Add report'))
 
 	const opener = rowControl('Report 3', 'button', 'Actions')
@@ -576,31 +580,31 @@ test('leaves the focus on the page once the rows were drawn anew, and the list l
 	pageControl('Draw rows anew').click()
 	await expect.poll(() => opener.isConnected).toBe(false)
 	await userEvent.keyboard('{Escape}')
-	await left(popup)
+	await waitForDialogExit(popup)
 
 	expect(document.activeElement, 'the focus once the dialog left').toBe(rowControl('Report 3', 'button', 'Actions'))
 })
 
-test('puts the focus on the list region once Undo from a toast ran', async () => {
+test('puts the focus on the list group once Undo from a toast ran', async () => {
 	const writes = renderList()
 	await askByKey(rowControl('Report 3', 'button', 'Restore'))
 	const { popup, confirm } = await dialogInFocus('Change them')
 	confirm.focus()
 	await userEvent.keyboard('{Enter}')
-	await expect.poll(() => writes.ended.size).toBe(1)
-	writes.ended.forEach((end) => end())
-	writes.ended.clear()
-	await left(popup)
-	writes.reloaded(['3'])
-	await expect.poll(rowsInert).toBe(false)
+	await expect.poll(() => writes.callEndsById.size).toBe(1)
+	writes.callEndsById.forEach((end) => end())
+	writes.callEndsById.clear()
+	await waitForDialogExit(popup)
+	writes.endReload(['3'])
+	await expect.poll(areRowsInert).toBe(false)
 
 	const undo = await screen.findByRole('button', { name: 'Undo' })
 	undo.focus()
 	await userEvent.keyboard('{Enter}')
-	await expect.poll(() => writes.ended.size).toBe(1)
-	writes.ended.forEach((end) => end())
+	await expect.poll(() => writes.callEndsById.size).toBe(1)
+	writes.callEndsById.forEach((end) => end())
 
-	await expect.poll(() => document.activeElement).toBe(screen.getByRole('region', { name: 'Reports' }))
+	await expect.poll(() => document.activeElement).toBe(screen.getByRole('group', { name: 'Reports' }))
 })
 
 test('sends once on a double click on the confirm button of a dialog that stays, then on Enter and Space', async () => {
@@ -610,26 +614,26 @@ test('sends once on a double click on the confirm button of a dialog that stays,
 
 	const [x, y] = await middleOf(confirm, popup)
 	await commands.doubleClickAt(x, y, DOUBLE_CLICK_GAP)
-	await frames(3)
+	await waitForFrames(3)
 	expect(onConfirm).toHaveBeenCalledOnce()
 
 	confirm.focus()
 	await userEvent.keyboard('{Enter}')
-	await frames(3)
+	await waitForFrames(3)
 	expect(onConfirm).toHaveBeenCalledTimes(2)
 
 	await userEvent.keyboard('[Space]')
-	await frames(3)
+	await waitForFrames(3)
 	expect(onConfirm).toHaveBeenCalledTimes(3)
 })
 
 test('confirms nothing on a double click on a control that sits under the confirm button', async () => {
 	const onConfirm = vi.fn()
 	render(<Bench onConfirm={onConfirm} />)
-	const measured = await askFrom('Row A')
-	const [x, y] = await middleOf(measured.confirm, measured.popup)
+	const firstDialog = await askFrom('Row A')
+	const [x, y] = await middleOf(firstDialog.confirm, firstDialog.popup)
 	await userEvent.keyboard('{Escape}')
-	await left(measured.popup)
+	await waitForDialogExit(firstDialog.popup)
 	const opener = pageControl('Row A')
 	Object.assign(opener.style, {
 		position: 'fixed',
@@ -641,7 +645,7 @@ test('confirms nothing on a double click on a control that sits under the confir
 
 	await commands.doubleClickAt(x, y, DOUBLE_CLICK_GAP)
 	const popup = await screen.findByRole('alertdialog')
-	await frames(3)
+	await waitForFrames(3)
 
 	expect(popup.isConnected).toBe(true)
 	expect(onConfirm).not.toHaveBeenCalled()
@@ -653,8 +657,8 @@ test('sends once on a held Enter on the confirm button of a dialog that stays', 
 	const { confirm } = await askFrom('Row A')
 	confirm.focus()
 
-	await commands.holdKey('Enter', HELD_REPEATS, HELD_GAP)
-	await frames(3)
+	await commands.holdKey('Enter', KEY_REPEAT_COUNT, KEY_REPEAT_GAP)
+	await waitForFrames(3)
 
 	expect(onConfirm).toHaveBeenCalledOnce()
 })
@@ -664,51 +668,51 @@ test('stays open on an Enter held from the control that asked it', async () => {
 	render(<Bench onConfirm={onConfirm} />)
 	pageControl('Row A').focus()
 
-	await commands.holdKey('Enter', HELD_REPEATS, HELD_GAP)
+	await commands.holdKey('Enter', KEY_REPEAT_COUNT, KEY_REPEAT_GAP)
 	const { popup } = await dialogInFocus()
-	await frames(3)
+	await waitForFrames(3)
 
 	expect(popup.isConnected).toBe(true)
 	expect(onConfirm).not.toHaveBeenCalled()
 })
 
 /** What the form bench changes on its dialog: the send, the send gate, and whether its first field is needed. */
-interface FormDrawn {
+interface FormBenchOptions {
 	/** Sends the form. */
 	onSubmit?: FormDialogProps['onSubmit']
 	/** Whether the form may be sent now. */
 	canSubmit?: boolean
 	/** Whether the first field must be filled before a send. */
-	titleRequired?: boolean
+	isTitleRequired?: boolean
 }
 
 /** Renders two buttons that open a form dialog with two fields, and a button that drops the second. */
-function FormBench({ onSubmit = () => undefined, canSubmit, titleRequired = false }: FormDrawn) {
-	const [asking, setAsking] = useState(false)
-	const [second, setSecond] = useState(true)
+function FormBench({ onSubmit = () => undefined, canSubmit, isTitleRequired = false }: FormBenchOptions) {
+	const [isFormOpen, setIsFormOpen] = useState(false)
+	const [hasAddPost, setHasAddPost] = useState(true)
 	return (
 		<>
-			<button type="button" onClick={() => setAsking(true)}>
+			<button type="button" onClick={() => setIsFormOpen(true)}>
 				Add Page
 			</button>
-			{second ? (
-				<button type="button" onClick={() => setAsking(true)}>
+			{hasAddPost ? (
+				<button type="button" onClick={() => setIsFormOpen(true)}>
 					Add Post
 				</button>
 			) : null}
-			<button type="button" onClick={() => setSecond(false)}>
+			<button type="button" onClick={() => setHasAddPost(false)}>
 				Drop Add Post
 			</button>
-			{asking ? (
+			{isFormOpen ? (
 				<FormDialog
 					title="Add Page"
 					submitLabel="Add"
 					cancelLabel="Cancel"
 					canSubmit={canSubmit}
 					onSubmit={onSubmit}
-					onClose={() => setAsking(false)}
+					onClose={() => setIsFormOpen(false)}
 				>
-					<InputControl label="Title" required={titleRequired} />
+					<InputControl label="Title" required={isTitleRequired} />
 					<InputControl label="Summary" />
 				</FormDialog>
 			) : null}
@@ -739,16 +743,16 @@ test('wraps Tab inside a form dialog, and Shift Tab back', async () => {
 	render(<FormBench />)
 	const { title, summary, close, cancel, save } = await formInFocus()
 
-	const reached: (Element | null)[] = []
-	for (let press = 0; press < 5; press += 1) {
+	const reachedControls: (Element | null)[] = []
+	for (let pressIndex = 0; pressIndex < 5; pressIndex += 1) {
 		await userEvent.keyboard('{Tab}')
-		await frames(3)
-		reached.push(document.activeElement)
+		await waitForFrames(3)
+		reachedControls.push(document.activeElement)
 	}
-	expect(reached).toEqual([summary, cancel, save, close, title])
+	expect(reachedControls).toEqual([summary, cancel, save, close, title])
 
 	await userEvent.keyboard('{Shift>}{Tab}{/Shift}')
-	await frames(3)
+	await waitForFrames(3)
 	expect(document.activeElement).toBe(close)
 })
 
@@ -758,12 +762,12 @@ test('sends a form once on each Enter in either field, through its footer button
 	const { summary } = await formInFocus()
 
 	await userEvent.keyboard('{Enter}')
-	await frames(3)
+	await waitForFrames(3)
 	expect(onSubmit).toHaveBeenCalledOnce()
 
 	summary.focus()
 	await userEvent.keyboard('{Enter}')
-	await frames(3)
+	await waitForFrames(3)
 	expect(onSubmit).toHaveBeenCalledTimes(2)
 })
 
@@ -773,34 +777,34 @@ test('sends nothing on Enter in a field while Save is greyed', async () => {
 	await formInFocus()
 
 	await userEvent.keyboard('{Enter}')
-	await frames(3)
+	await waitForFrames(3)
 
 	expect(onSubmit).not.toHaveBeenCalled()
 })
 
 test('sends nothing on Enter in a blank field the form needs', async () => {
 	const onSubmit = vi.fn()
-	render(<FormBench onSubmit={onSubmit} titleRequired />)
+	render(<FormBench onSubmit={onSubmit} isTitleRequired />)
 	await formInFocus()
 
 	await userEvent.keyboard('{Enter}')
-	await frames(3)
+	await waitForFrames(3)
 
 	expect(onSubmit).not.toHaveBeenCalled()
 })
 
 test('leaves the focus on the page once the button that opened a form left, never on one used earlier', async () => {
 	render(<FormBench />)
-	const first = await formInFocus()
+	const firstForm = await formInFocus()
 	await userEvent.keyboard('{Escape}')
-	await left(first.popup)
+	await waitForDialogExit(firstForm.popup)
 	expect(document.activeElement).toBe(pageControl('Add Page'))
 
 	const { popup } = await formInFocus('Add Post')
 	pageControl('Drop Add Post').click()
 	await expect.poll(() => screen.queryByRole('button', { name: 'Add Post', hidden: true })).toBeNull()
 	await userEvent.keyboard('{Escape}')
-	await left(popup)
+	await waitForDialogExit(popup)
 
 	expect(document.activeElement).toBe(document.body)
 })
@@ -813,64 +817,64 @@ test('closes a form dialog on Escape with the focus on a Save greyed while a fie
 
 	await userEvent.keyboard('{Escape}')
 
-	await left(popup)
+	await waitForDialogExit(popup)
 	expect(document.activeElement).toBe(pageControl('Add Page'))
 })
 
 /** Returns a write the test ends by hand, and what ends it. */
-function heldForm(): { write: () => Promise<void>; end: () => void } {
-	let end = () => {}
+function pendingFormWrite(): { write: () => Promise<void>; end: () => void } {
+	let resolveWrite = () => {}
 	return {
 		write: async () =>
-			new Promise<void>((done) => {
-				end = done
+			new Promise<void>((resolve) => {
+				resolveWrite = resolve
 			}),
-		end: () => end(),
+		end: () => resolveWrite(),
 	}
 }
 
 test.each(['Add', 'Cancel'])('keeps a form dialog open on Escape from %s greyed while it writes', async (name) => {
-	const held = heldForm()
-	render(<FormBench onSubmit={held.write} />)
+	const formWrite = pendingFormWrite()
+	render(<FormBench onSubmit={formWrite.write} />)
 	const { popup, save } = await formInFocus()
 	await userEvent.keyboard('{Enter}')
 	await expect.poll(() => save.getAttribute('aria-disabled')).toBe('true')
-	const greyed = within(popup).getByRole('button', { name })
-	greyed.focus()
-	await expect.poll(() => document.activeElement).toBe(greyed)
+	const greyedButton = within(popup).getByRole('button', { name })
+	greyedButton.focus()
+	await expect.poll(() => document.activeElement).toBe(greyedButton)
 
 	await userEvent.keyboard('{Escape}')
-	await frames(3)
+	await waitForFrames(3)
 
 	expect(popup.isConnected).toBe(true)
 	expect(popup.hasAttribute('data-ending-style')).toBe(false)
-	held.end()
-	await left(popup)
+	formWrite.end()
+	await waitForDialogExit(popup)
 })
 
 test('sends a form once on a double click on Save over a write that stays, then on Enter and Space', async () => {
 	const onSubmit = vi.fn(async (): Promise<DialogAnswer> => {
-		await new Promise((done) => setTimeout(done, 20))
+		await new Promise((resolve) => setTimeout(resolve, 20))
 		return { close: false }
 	})
 	render(<FormBench onSubmit={onSubmit} />)
 	const { popup, save } = await formInFocus()
-	const idle = async () => expect.poll(() => save.getAttribute('aria-disabled')).not.toBe('true')
+	const waitUntilSaveEnabled = async () => expect.poll(() => save.getAttribute('aria-disabled')).not.toBe('true')
 
 	const [x, y] = await middleOf(save, popup)
 	await commands.doubleClickAt(x, y, DOUBLE_CLICK_GAP)
-	await idle()
-	await frames(3)
+	await waitUntilSaveEnabled()
+	await waitForFrames(3)
 	expect(onSubmit).toHaveBeenCalledOnce()
 
 	save.focus()
 	await userEvent.keyboard('{Enter}')
 	await expect.poll(() => onSubmit.mock.calls.length).toBe(2)
-	await idle()
+	await waitUntilSaveEnabled()
 
 	await userEvent.keyboard('[Space]')
 	await expect.poll(() => onSubmit.mock.calls.length).toBe(3)
-	await idle()
+	await waitUntilSaveEnabled()
 })
 
 test.each([
@@ -889,11 +893,11 @@ test.each([
 	await userEvent.click(save, { force: true })
 	title.focus()
 	await userEvent.keyboard('{Enter}')
-	await frames(3)
+	await waitForFrames(3)
 
 	expect(onSubmit).not.toHaveBeenCalled()
 	popup.getAnimations().forEach((transition) => transition.finish())
-	await left(popup)
+	await waitForDialogExit(popup)
 })
 
 test('sends nothing on Enter in a rename field that holds only spaces, and sends a real name once', async () => {
@@ -914,7 +918,7 @@ test('sends nothing on Enter in a rename field that holds only spaces, and sends
 	await expect.poll(() => document.activeElement).toBe(name)
 
 	await userEvent.keyboard('{Enter}')
-	await frames(3)
+	await waitForFrames(3)
 	expect(onSubmit).not.toHaveBeenCalled()
 
 	await userEvent.fill(name, 'Report 5')

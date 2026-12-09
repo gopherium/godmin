@@ -9,9 +9,9 @@ import {
 } from '@tanstack/react-router'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import type { Filter, SupportedLayouts, View } from '@wordpress/dataviews'
-import { expect, test, vi } from 'vitest'
+import { expect, onTestFinished, test, vi } from 'vitest'
 
-import { listSearch, openOnTap, useListView } from '../src/router.js'
+import { listSearch, openOnTap, routerDefaults, useListView } from '../src/router.js'
 import type { ListDefaults, ListSearch, ListView } from '../src/router.js'
 import { installTestEnvironment, setViewport } from '../src/testing.js'
 
@@ -246,6 +246,40 @@ test('a changed view replaces the address, so Back leaves the list', async () =>
 
 	await screen.findByText(/maria/)
 	expect(router.history.length).toBe(1)
+})
+
+test('a changed view starts no crossfade, even in a browser with view transitions and no types', async () => {
+	const startViewTransition = vi.fn((update: () => unknown) => {
+		void update()
+		return { finished: Promise.resolve(), ready: Promise.resolve(), updateCallbackDone: Promise.resolve() }
+	})
+	Object.defineProperty(document, 'startViewTransition', { value: startViewTransition, configurable: true })
+	onTestFinished(() => {
+		Reflect.deleteProperty(document, 'startViewTransition')
+	})
+	const rootRoute = createRootRoute()
+	const peopleRoute = createRoute({
+		getParentRoute: () => rootRoute,
+		path: '/people',
+		validateSearch: listSearch,
+		component: () => <Probe next={(view) => ({ ...view, search: 'maria' })} opening={defaults} />,
+	})
+	render(
+		<RouterProvider
+			router={createRouter({
+				routeTree: rootRoute.addChildren([peopleRoute]),
+				history: createMemoryHistory({ initialEntries: ['/people'] }),
+				...routerDefaults(),
+			})}
+		/>,
+	)
+	await screen.findByRole('button', { name: 'Change' })
+	startViewTransition.mockClear()
+
+	fireEvent.click(screen.getByRole('button', { name: 'Change' }))
+
+	await screen.findByText(/maria/)
+	expect(startViewTransition).not.toHaveBeenCalled()
 })
 
 test('a list keeps the columns and density a reader picked while it stays open, out of the address', async () => {

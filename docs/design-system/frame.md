@@ -1,15 +1,16 @@
 ---
 title: Frame
-description: The menu, and how the frame changes as the reader moves between screens, with the sidebar slide, the drawer, what a screen reader hears, the frame on a phone, and why there is no full canvas.
+description: The menu, and how the frame changes as the reader moves between screens, with the sidebar slide, the drawer, the crossfade between screens, what a screen reader hears, the not found screen, the frame on a phone, and why there is no full canvas.
 ---
 
 The frame is the outer layout of a godmin admin: the bar across the
 top, the sidebar and the canvas. [Layout](./layout.md#the-frame) gives
 its areas and their sizes. [Admin bar](./admin-bar.md) gives every
 value of the bar. [Framing an application](../framing-an-application.md)
-shows how to set it all up. This page gives every value of the menu
-and of how the frame changes as the reader moves between screens, and
-where godmin differs from WordPress on purpose.
+shows how to set it all up. This page gives every value of the menu,
+of how the frame changes as the reader moves between screens and of
+the not found screen, and where godmin differs from WordPress on
+purpose.
 
 ## The menu
 
@@ -95,10 +96,13 @@ Editor uses for its own sidebar slide. The Site Editor also holds
 still at exactly 782px, since its script tests `max-width: 782px`.
 godmin follows WordPress's stylesheets, which count 782px as wide.
 
-The slide plays only after a drilldown row or Back. It does not play
-on the first load, after a row that keeps the same screen, after a
-link elsewhere on the page, or after the browser's Back and Forward
-buttons. A sub menu whose code loads late slides in once that code
+The slide plays only after a drilldown row or Back in the menu. It
+does not play on the first load, after a row that keeps the same
+screen, after a link elsewhere on the page, or after the browser's
+Back and Forward buttons. Those buttons still
+[crossfade](#the-crossfade-between-screens) the page. A drilldown row
+or Back changes the page too, so the slide plays inside the
+crossfade. A sub menu whose code loads late slides in once that code
 has arrived.
 
 A drilldown row whose address sends the reader on to another one,
@@ -163,16 +167,45 @@ These are the times and the curve of the phone sidebar in WordPress's
 new admin. That sidebar has no swipe. The swipe comes from the
 `@wordpress/ui` drawer godmin draws.
 
+## The crossfade between screens
+
+When the reader moves to another screen, the old screen fades out as
+the new one fades in. This is the crossfade. `routerDefaults()` turns
+it on through view transitions, the browser's own way to fade from one
+picture of the page to the next, as WordPress's new admin does.
+[Routes and the frame](../framing-an-application.md#routes-and-the-frame)
+shows how to pass it.
+
+- The page fades as one picture, the bar and the menu included. The
+  canvas fades as a picture of its own.
+- It plays on every move to another path, after the browser's Back
+  and Forward buttons too.
+- Nothing plays on the first load, or on a move that keeps the same
+  path, such as one that changes only the search or the hash. So a
+  search, a filter, a sort or another page of a list never fades.
+- Nothing plays when the reader asks for less motion, as
+  [reduced motion](#reduced-motion) says, or in a browser without view
+  transitions. The new screen then shows at once.
+- godmin sets no length and no curve, so the browser's default runs.
+  That is 250ms in current browsers.
+- The phone drawer and its backdrop take pictures of their own that
+  never fade. So a page picked in the drawer shows the drawer sliding
+  out over the fading page.
+- A press made while the crossfade plays lands on the page root, the
+  `html` element, and reaches no control, as in WordPress's new admin.
+
 ## Reduced motion
 
 A reader can ask their system for less motion, as
 [reduced motion](./motion.md#reduced-motion) explains. The frame then
-changes two things:
+changes three things:
 
 - The sidebar slide lasts 0s, as in the WordPress Site Editor, even
   when you set your own slide duration. The new screen shows at once
   in its place.
 - The drawer and its backdrop open and close at once.
+- No [crossfade](#the-crossfade-between-screens) plays between
+  screens. The new screen shows at once.
 
 ## What a screen reader hears when the screen changes
 
@@ -188,8 +221,13 @@ shows how.
   `PageTitle` drawn outside any `Page`. When one `Page` holds
   another, the inner one wins. The path is the part of the address
   before any `?` or `#`, such as `/contacts`.
-- From 782px in a frame with a bar, the same title names the bar's
-  title box, as [the title box](./admin-bar.md#the-title-box) says.
+- The same title names the canvas, a region a screen reader lists
+  among the landmarks, as
+  [landmarks and names](./accessibility.md#landmarks-and-names) says.
+  That name changes at once, so while a record loads it is the kind of
+  record. From 782px in a frame with a bar, the title also names the
+  bar's title box, as [the title box](./admin-bar.md#the-title-box)
+  says.
 - It is spoken assertively, so it breaks in at once. It comes two
   animation frames after the new screen shows. An animation frame is
   one turn of the browser's drawing. The wait lets a toast from the
@@ -224,8 +262,10 @@ shows how.
   `Page` shows. A bare `LoadingScreen` has no title to give, so a
   screen that loads draws its `Page` with the `LoadingScreen` as its
   own child, as above.
-- The not found screen that `routerDefaults()` gives says "Route not
-  found".
+- The [not found screen](#the-not-found-screen) says its title. That
+  is "Route not found" at an address no route serves and for a record
+  that is missing or failed to load. A create that failed says its own
+  title, such as "Add Post".
 - Two screens that show less than two animation frames apart, such as
   after two fast presses of the browser's Back button, say only the
   second. Two screens further apart are each spoken, in order.
@@ -275,6 +315,41 @@ WordPress's new admin marks its current row the same way.
 - Back draws its focus ring for the keyboard only, as
   [the focus ring](./accessibility.md#the-focus-ring) says. A mouse
   click draws none.
+
+## The not found screen
+
+`RouteNotFound` draws the not found screen of WordPress's new admin.
+`routerDefaults()` shows it at an address no route serves. Your app
+draws it too, for a record that is missing or failed to load and for
+a create that failed.
+[Routes and the frame](../framing-an-application.md#routes-and-the-frame)
+shows how.
+
+- It shows in the canvas, with the bar and the menu around it. For a
+  record, the menu row of its list stays current, as
+  [the sidebar marks](#the-sidebar-marks) says.
+- It claims no title box, so the bar's title box stays empty, and it
+  draws no trail.
+- Its title heads a band across the top of the canvas. The band
+  reaches both sides of the canvas and stays at the top as the screen
+  scrolls. When the canvas shows
+  [notices](../framing-an-application.md#notices-for-the-whole-application),
+  the band starts below them.
+- The band is padded `--wpds-dimension-padding-lg` (16px) above and
+  below and `--wpds-dimension-padding-2xl` (24px) at each side.
+- The row of the title is at least `--wpds-dimension-size-md` (32px)
+  tall. The title is the screen's `h1`, in the `heading-lg` style that
+  [the type scale](./typography.md#the-type-scale) gives. It stays on
+  one line and ends in an ellipsis when it does not fit.
+- A line runs under the band, `--wpds-border-width-xs` (1px) of
+  `--wpds-color-stroke-surface-neutral-weak`.
+- Behind the band is `--wpds-color-background-surface-neutral-strong`.
+- Under the band, the content is padded `--wpds-dimension-padding-lg`
+  (16px) above and below and `--wpds-dimension-padding-2xl` (24px) at
+  each side. It holds the line "The page you're looking for does not
+  exist", or the `children` your app passes, then the `backLink` as a
+  line of `body-md` text, the body style
+  [the type scale](./typography.md#the-type-scale) gives.
 
 ## The frame on a phone
 
@@ -351,11 +426,22 @@ from them on purpose in these places:
   speaks a trail, such as "Index ‹ Template". WordPress's new admin
   speaks the title alone, and a godmin record page already names its
   kind in its breadcrumbs.
-- The not found screen says "Route not found". WordPress's new admin
-  draws the same screen but speaks nothing there, or the last
-  screen's title, since it speaks only a title its route loader gives.
-  The Site Editor speaks an error at an address it does not know, and
-  godmin is closer to that.
+- The not found screen says its title, also for a record that is
+  missing or failed to load. WordPress's new admin draws the same
+  screen but speaks nothing there, or the last screen's title, since
+  it speaks only a title its route loader gives. The Site Editor
+  speaks an error at an address it does not know, and godmin is
+  closer to that.
+- The frame keeps its bar and its menu around the not found screen
+  and around a create that failed, which shows a heading, the reason
+  and a link back. WordPress's new admin drops its whole frame when a
+  record fails to load. When a create fails, it shows the router's
+  bare error screen in place of the whole admin.
+- Under reduced motion no crossfade plays. WordPress's new admin still
+  crossfades its screens then.
+- A move that changes only the search or the hash never fades.
+  WordPress's new admin fades on every change of the address after
+  the first load.
 - A record holds its title for 1 second at most. The Site Editor and
   WordPress's new admin wait as long as the record takes, so a request
   that hangs leaves the reader in silence, or with the last screen's

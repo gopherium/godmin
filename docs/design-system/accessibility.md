@@ -40,8 +40,8 @@ there. [Menu](./admin-bar.md#menu) and
 [the places](./admin-bar.md#the-places) on the admin bar page say
 where each button sits.
 
-Except on a toast and a list region, every ring godmin draws is the
-same line,
+Except on a toast and on the list a run focuses, every ring godmin
+draws is the same line,
 `outline: var(--wpds-border-width-focus) solid var(--wpds-color-stroke-focus)`.
 
 - `--wpds-border-width-focus` (2px) sets the width. On a high density
@@ -58,13 +58,13 @@ same line,
 | The title link of a `godmin-table`, the label that opens one of its rows, a `godmin-table-scroll` box and a row of `RepeatRows` | 2px outside the part |
 | A page tab | Around its label, not around the whole height of the tab |
 | A toast | Its own rings, as [keyboard](./toasts.md#keyboard) on the toasts page shows. A plain toast keeps the browser's ring too |
-| A list region a run focuses | Inside its edge, twice as wide, the ring WordPress draws on a region it focuses, as [after a write of your own](./lists.md#after-a-write-of-your-own) shows. The browser's ring is off, as in wp-admin |
+| The list a run focuses | Inside its edge, twice as wide, the ring WordPress draws on a region it focuses, as [after a write of your own](./lists.md#after-a-write-of-your-own) shows. The browser's ring is off, as in wp-admin |
 
 godmin turns the browser's own ring off in four places only. A page
 tab draws its own ring around the label instead. Back draws none on a
 mouse focus. The toast region draws none. Tab never stops on it, and
 only a toast that leaves or a click on a toast focuses it. A list
-region draws the WordPress region ring instead, as wp-admin turns the
+draws the WordPress region ring instead, as wp-admin turns the
 browser's ring off on every `div`. Draw a ring of your own with the
 same line, on `:focus-visible`, so it matches. That rule is for the
 controls of your screens. The bar follows `@wordpress/ui` instead, as
@@ -95,8 +95,8 @@ page shows how Menu hides the menu, and
 sit.
 
 The title of a sidebar screen never takes focus. A move to another
-screen moves no focus either. A screen reader hears the new screen's
-title instead, as
+screen moves no focus either, the not found screen included. A screen
+reader hears the new screen's title instead, as
 [what a screen reader hears when the screen changes](./frame.md#what-a-screen-reader-hears-when-the-screen-changes)
 says.
 
@@ -106,26 +106,26 @@ place:
 
 - A toast that leaves, as [keyboard](./toasts.md#keyboard) on the
   toasts page says.
-- A list row that a run moved. The list region takes the focus and
-  the screen does not scroll, as
+- A list row that a run moved. The list takes the focus and the
+  screen does not scroll, as
   [running an action over the picked rows](../lists.md#running-an-action-over-the-picked-rows)
   says.
 - The table, the bulk bar or the footer of a list, with its rows and
   the busy bulk action button, which turn inert as a run reloads the
-  list. The list region takes the focus at once, where WordPress drops
-  it to the page, and the screen does not scroll either, as
+  list. The list takes the focus at once, where WordPress drops it to
+  the page, and the screen does not scroll either, as
   [after a write of your own](./lists.md#after-a-write-of-your-own)
-  says. While the list reloads, the next Tab from the list region
-  goes to the first control of the list, such as its search field.
+  says. While the list reloads, the next Tab from the list goes to its
+  first control, such as its search field.
 - A row of `RepeatRows` that the reader removed, as
   [RepeatRows](../screens.md#repeatrows) says.
 
-Once a list reloaded after a run, while its region still holds the
-focus, the focus goes back to the control the reader pressed, or to
+Once a list reloaded after a run, while it still holds the focus, the
+focus goes back to the control the reader pressed, or to
 the one that opened the confirm or the row's actions menu. When that
 control left with its row, the focus goes to the first control of the
 row now in its place, its checkbox in a list with bulk actions. It
-stays on the region when no such control is left, or when that control
+stays on the list when no such control is left, or when that control
 is a primary action from `actions`. DataViews names that checkbox after
 the view's `titleField`, so a screen reader says the title of the row
 now in that place, then checkbox and its state, checked or not
@@ -140,7 +140,7 @@ title of that row. The row's actions menu button takes it when that
 comes first, since Enter there only opens a menu. The button of a
 primary action, such as a Trash, says the action and not the row,
 so a screen reader would say "Trash, button", and a second Enter
-would act on a row the reader never picked. So the region keeps the
+would act on a row the reader never picked. So the list keeps the
 focus there. The focus does not move, so a screen reader has no new
 name to say. A second Enter writes nothing, and the next Tab goes to
 the first control of the list, such as its search field.
@@ -148,7 +148,7 @@ the first control of the list, such as its search field.
 WordPress leaves the focus on the page, where nothing shows and no
 control is named. godmin goes beyond it so a keyboard reader sees
 where they are and a screen reader has a control to name, or stays on
-the region when that control is a primary action.
+the list when that control is a primary action.
 
 Dialogs move focus as they open and close, as
 [keyboard and focus](./dialogs.md#keyboard-and-focus) on the dialogs
@@ -176,18 +176,17 @@ button the Tab key reaches.
 
 ## Landmarks and names
 
-A landmark is a part of the page with a role, such as `main`, and
-often a name. A screen reader lists the landmarks, so its user can
+A landmark is a part of the page with a role, such as `navigation`,
+and often a name. A screen reader lists the landmarks, so its user can
 jump straight to one.
 
 | Part | Role | Name |
 | --- | --- | --- |
 | The bar `Frame.Bar` draws | `banner` | None, as the page's one banner |
-| The canvas | `main` | None |
+| The screen, in `Frame.Canvas` | `region` | The screen's title, at every width. With no title, the canvas has no role and no name |
 | The sidebar on a wide screen | `navigation` | "Admin", or the `label` of `Frame.Sidebar` |
 | The drawer on a small screen | `dialog` | "Admin", or the `label` of `Frame.Sidebar` |
 | The tabs of a page | `navigation` | The `label` of [`PageTabs`](../screens.md#pagetabs) |
-| The list of a list page | `region` | The `listLabel` of [`Page`](../screens.md#page), when given |
 | The details of a record page | `region` | The `asideLabel` of [`Page`](../screens.md#page), when given |
 | The trail of a page, which ends in its title | `navigation` | The `label` of [`PageBreadcrumbs`](../screens.md#pagebreadcrumbs), or "Breadcrumbs" when the screen passes none |
 
@@ -196,15 +195,33 @@ no region. So a screen reader meets the sidebar under one name only.
 [The sidebar](../framing-an-application.md#the-sidebar) shows how to
 pass `label`.
 
+`Page` draws the list its `listLabel` names as a group, not a
+landmark. A named group has the role `group` and a name. A screen
+reader never lists it with the landmarks, but one that names groups
+says the list's name as the focus enters it. Mark up a `godmin-table-scroll`
+box as a named group too, as
+[stylesheet helpers](../screens.md#stylesheet-helpers) shows, so a
+screen reader hears its name when Tab stops on it. The notices band
+and the toasts are no landmarks either.
+
 Every `Page` draws a trail, even with no breadcrumbs. From
 `EDGE_BREAKPOINT` (782px) in a frame with a bar, the trail of the
 screen sits in the title box, inside the bar's banner. Below that
-width, or in a frame with no bar, it sits in the page header. When one
-`Page` sits inside another, each draws its own trail. So a screen
-reader meets two trails, both named Breadcrumbs when neither `Page`
-is given breadcrumbs.
+width, or in a frame with no bar, it sits in the page header, inside
+the screen region. When one `Page` sits inside another, each draws its
+own trail. So a screen reader meets two trails, both named Breadcrumbs
+when neither `Page` is given breadcrumbs.
 [The title box](./admin-bar.md#the-title-box) on the admin bar page
 shows what the box holds.
+
+The not found screen is no `Page`. It claims no title box and draws
+no trail, so a screen reader meets the screen region with no
+Breadcrumbs nav. A create that failed draws the same screen, as
+[the not found screen](./frame.md#the-not-found-screen) says.
+
+godmin draws no skip link and no `main`. Classic wp-admin and the
+block editor put each screen in an unnamed `main`. godmin follows
+WordPress's new admin, which has none.
 
 Every control godmin draws is named in words. A glyph, a small
 picture such as an icon, is never the name:
@@ -258,7 +275,8 @@ aloud when it changes.
 | A toast | Its message, politely. Never its action | [What a screen reader hears](./toasts.md#what-a-screen-reader-hears) |
 | A loading screen | The `label` sentence, from a visually hidden status. The spinner is hidden | [What a screen reader hears](./loading.md#what-a-screen-reader-hears) |
 | A list that loads | Nothing on its first load, as in WordPress. A table or a grid is marked busy on a later load | [What a screen reader hears](./loading.md#what-a-screen-reader-hears) |
-| A list after a run | The control the focus went back to. After the pressed row left, the checkbox of the row now in its place, by that row's title. With no checkbox, that row's title or actions menu button, and nothing new when the region keeps the focus | [Where focus goes](#where-focus-goes) |
+| A named list | A group. A screen reader that names groups says its `listLabel` as the focus enters it | [Page](../screens.md#page) |
+| A list after a run | The control the focus went back to. After the pressed row left, the checkbox of the row now in its place, by that row's title. With no checkbox, that row's title or actions menu button, and nothing new when the list keeps the focus | [Where focus goes](#where-focus-goes) |
 | A count beside a row | The `label` sentence, in place of the bare number | [A count beside a row](../framing-an-application.md#a-count-beside-a-row) |
 | An `ErrorNotice` | Its message, at once, as an alert | [ErrorNotice](../screens.md#errornotice) |
 | A server message under a field | The server's words, at once, as the focus moves to the first field that fails | [A server message under a field](../screens.md#a-server-message-under-a-field) |
@@ -285,6 +303,10 @@ changes.
 A reader can ask the system for less motion. Every animation in the
 godmin stylesheet then gets shorter or stops.
 [Reduced motion](./motion.md#reduced-motion) says what each one does.
+The crossfade between screens that `routerDefaults()` starts does not
+play at all, as
+[the crossfade between screens](./frame.md#the-crossfade-between-screens)
+says.
 
 ## Text length and language
 

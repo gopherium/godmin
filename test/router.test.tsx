@@ -10,6 +10,7 @@ import {
 	createRouter,
 	lazyRouteComponent,
 } from '@tanstack/react-router'
+import type { ParsedLocation } from '@tanstack/react-router'
 import { act, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { resetLocaleData, setLocaleData } from '@wordpress/i18n'
@@ -18,8 +19,10 @@ import type { ReactNode } from 'react'
 import { afterEach, expect, test, vi } from 'vitest'
 
 import spanish from '../src/list-chrome/es-ES.js'
-import { routerDefaults, useCanvas, useFrameLocation, useShownPath } from '../src/router.js'
-import { installTestEnvironment, renderAdmin } from '../src/testing.js'
+import { routerDefaults, useAddressNotices, useCanvas, useFrameLocation, useShownPath } from '../src/router.js'
+import type { AddressNotice } from '../src/router.js'
+import { installTestEnvironment, renderAdmin, setViewport } from '../src/testing.js'
+import { Toaster } from '../src/toaster.js'
 
 installTestEnvironment()
 
@@ -104,8 +107,48 @@ test('follows a move that changes only the search, so the drawer closes on it', 
 	expect(screen.getByTestId('location').textContent).toBe('/threads?status=trash')
 })
 
-test('routerDefaults asks for preload on intent and the not found screen, and no pending screen', () => {
-	expect(routerDefaults()).toStrictEqual({ defaultPreload: 'intent', defaultNotFoundComponent: expect.any(Function) })
+test('routerDefaults asks for preload on intent, the not found screen and the crossfade, and no pending screen', () => {
+	expect(routerDefaults()).toStrictEqual({
+		defaultPreload: 'intent',
+		defaultNotFoundComponent: expect.any(Function),
+		defaultViewTransition: { types: expect.any(Function) },
+	})
+})
+
+/**
+ * Returns a location the router parses, at a path.
+ * @param pathname - The path of the location.
+ * @returns The location, with the path alone set.
+ */
+function locationAt(pathname: string): ParsedLocation {
+	return { pathname } as ParsedLocation
+}
+
+/**
+ * Returns the view transition types the router defaults give a move.
+ * @param move - Where the move comes from, undefined on the first load, and whether its path changes.
+ * @returns The types of the crossfade, or false for none.
+ */
+function crossfadeTypesOf(move: { fromLocation?: ParsedLocation; pathChanged: boolean }): string[] | false {
+	return routerDefaults().defaultViewTransition.types(move)
+}
+
+test('plays no crossfade on the first load', () => {
+	expect(crossfadeTypesOf({ fromLocation: undefined, pathChanged: true })).toBe(false)
+})
+
+test('plays no crossfade on a move that changes only the search or the hash', () => {
+	expect(crossfadeTypesOf({ fromLocation: locationAt('/posts'), pathChanged: false })).toBe(false)
+})
+
+test('plays no crossfade for a reader who asks for less motion', () => {
+	setViewport({ matches: true })
+
+	expect(crossfadeTypesOf({ fromLocation: locationAt('/posts'), pathChanged: true })).toBe(false)
+})
+
+test('crossfades a move to another path', () => {
+	expect(crossfadeTypesOf({ fromLocation: locationAt('/posts'), pathChanged: true })).toEqual(['navigate'])
 })
 
 /** The module a held code chunk of the slow route hands over. */
@@ -115,22 +158,22 @@ interface Chunk {
 
 /** What the shown path probe saw after one commit: the path, the path the frame location names, and the slow page. */
 interface ShownReading {
-	shown: string | undefined
+	shownPath: string | undefined
 	location: string
-	slowDrawn: boolean
+	isSlowPageShown: boolean
 }
 
 /** Returns a router whose root records the shown path after each commit, beside a route a loader or chunk holds. */
 function routerWithSlowRoute(slow: { loader?: () => Promise<void>; chunk?: Promise<Chunk> }, readings: ShownReading[]) {
 	function Shell() {
-		const shown = useShownPath()
+		const shownPath = useShownPath()
 		const location = useFrameLocation()
 		useEffect(() => {
-			readings.push({ shown, location, slowDrawn: screen.queryByText('Slow page') !== null })
+			readings.push({ shownPath, location, isSlowPageShown: screen.queryByText('Slow page') !== null })
 		})
 		return (
 			<>
-				<span data-testid="shown">{shown}</span>
+				<span data-testid="shown">{shownPath}</span>
 				<Outlet />
 			</>
 		)
@@ -151,12 +194,12 @@ function routerWithSlowRoute(slow: { loader?: () => Promise<void>; chunk?: Promi
 }
 
 /** Returns a promise and the function that settles it. */
-function held<T>(): { promise: Promise<T>; release: (value: T) => void } {
-	let release: (value: T) => void = () => {}
-	const promise = new Promise<T>((done) => {
-		release = done
+function promiseWithResolver<T>(): { promise: Promise<T>; resolve: (value: T) => void } {
+	let resolve: (value: T) => void = () => {}
+	const promise = new Promise<T>((resolvePromise) => {
+		resolve = resolvePromise
 	})
-	return { promise, release }
+	return { promise, resolve }
 }
 
 test('reports the first path once the router has shown it', async () => {
@@ -168,8 +211,8 @@ test('reports the first path once the router has shown it', async () => {
 
 test('keeps the old path while a held loader waits, as the frame location already names the new one', async () => {
 	const readings: ShownReading[] = []
-	const loaded = held<void>()
-	const router = routerWithSlowRoute({ loader: () => loaded.promise }, readings)
+	const pendingLoader = promiseWithResolver<void>()
+	const router = routerWithSlowRoute({ loader: () => pendingLoader.promise }, readings)
 	renderAdmin(<RouterProvider router={router} />)
 	await screen.findByText('Threads page')
 
@@ -178,17 +221,17 @@ test('keeps the old path while a held loader waits, as the frame location alread
 	})
 
 	expect(screen.getByText('Threads page')).not.toBeNull()
-	expect(readings.at(-1)).toEqual({ shown: '/threads', location: '/slow', slowDrawn: false })
+	expect(readings.at(-1)).toEqual({ shownPath: '/threads', location: '/slow', isSlowPageShown: false })
 	await act(async () => {
-		loaded.release()
+		pendingLoader.resolve()
 	})
 	await waitFor(() => expect(screen.getByTestId('shown').textContent).toBe('/slow'))
-	expect(readings.filter((reading) => reading.shown === '/slow' && !reading.slowDrawn)).toEqual([])
+	expect(readings.filter((reading) => reading.shownPath === '/slow' && !reading.isSlowPageShown)).toEqual([])
 })
 
 test('keeps the old path while a held code chunk loads, and moves once the new screen has drawn', async () => {
 	const readings: ShownReading[] = []
-	const chunk = held<Chunk>()
+	const chunk = promiseWithResolver<Chunk>()
 	const router = routerWithSlowRoute({ chunk: chunk.promise }, readings)
 	renderAdmin(<RouterProvider router={router} />)
 	await screen.findByText('Threads page')
@@ -198,12 +241,145 @@ test('keeps the old path while a held code chunk loads, and moves once the new s
 	})
 
 	expect(screen.getByText('Threads page')).not.toBeNull()
-	expect(readings.at(-1)).toEqual({ shown: '/threads', location: '/slow', slowDrawn: false })
+	expect(readings.at(-1)).toEqual({ shownPath: '/threads', location: '/slow', isSlowPageShown: false })
 	await act(async () => {
-		chunk.release({ default: () => <p>Slow page</p> })
+		chunk.resolve({ default: () => <p>Slow page</p> })
 	})
 	await waitFor(() => expect(screen.getByTestId('shown').textContent).toBe('/slow'))
-	expect(readings.filter((reading) => reading.shown === '/slow' && !reading.slowDrawn)).toEqual([])
+	expect(readings.filter((reading) => reading.shownPath === '/slow' && !reading.isSlowPageShown)).toEqual([])
+})
+
+/** The flag a saved profile leaves in the address, and its toast. */
+const PROFILE_NOTICE: AddressNotice = { searchKey: 'updated', message: 'Profile updated.' }
+
+/** The flag saved settings leave in the address, and their toast. */
+const SETTINGS_NOTICE: AddressNotice = { searchKey: 'settings-updated', message: 'Settings saved.' }
+
+/**
+ * Returns a router whose Profile and Language screens raise the toasts of both notices the address holds.
+ * @param address - The address the router starts at.
+ * @param basepath - The prefix the app is served under.
+ * @returns The router, spread with the defaults.
+ */
+function routerWithNoticeScreens(address: string, basepath = '/') {
+	function NoticeScreen() {
+		useAddressNotices([PROFILE_NOTICE, SETTINGS_NOTICE])
+		return <p>Notice screen</p>
+	}
+	const rootRoute = createRootRoute({ component: () => <Outlet /> })
+	const profile = createRoute({ getParentRoute: () => rootRoute, path: '/profile', component: NoticeScreen })
+	const language = createRoute({ getParentRoute: () => rootRoute, path: '/language', component: NoticeScreen })
+	return createRouter({
+		routeTree: rootRoute.addChildren([profile, language]),
+		history: createMemoryHistory({ initialEntries: [address] }),
+		basepath,
+		...routerDefaults(),
+	})
+}
+
+/**
+ * Draws a router under a Toaster in StrictMode, which runs each effect twice, and waits for its screen.
+ * @param router - The router to draw.
+ */
+async function renderNoticeScreen(router: ReturnType<typeof routerWithNoticeScreens>): Promise<void> {
+	renderAdmin(
+		<Toaster>
+			<RouterProvider router={router} />
+		</Toaster>,
+		{ reactStrictMode: true },
+	)
+	await screen.findByText('Notice screen')
+}
+
+/** Returns the message of each toast on screen, oldest first. */
+function toastMessages(): string[] {
+	return [...document.querySelectorAll('.godmin-toast')].map((toast) => toast.textContent ?? '')
+}
+
+test('raises one toast per flag the address holds, in the order given, once under StrictMode', async () => {
+	await renderNoticeScreen(routerWithNoticeScreens('/profile?updated=1&settings-updated=true'))
+
+	await waitFor(() => expect(toastMessages()).toEqual(['Profile updated.', 'Settings saved.']))
+})
+
+test('raises the toasts in the order given, whatever order the address holds the flags in', async () => {
+	await renderNoticeScreen(routerWithNoticeScreens('/profile?settings-updated=true&updated=1'))
+
+	await waitFor(() => expect(toastMessages()).toEqual(['Profile updated.', 'Settings saved.']))
+})
+
+test('counts a flag that is present whatever its value, as WordPress checks isset', async () => {
+	await renderNoticeScreen(routerWithNoticeScreens('/profile?updated=0'))
+
+	await waitFor(() => expect(toastMessages()).toEqual(['Profile updated.']))
+})
+
+test('drops the flags it raised from the address by replace, and the router location follows', async () => {
+	const router = routerWithNoticeScreens('/profile?updated=1&settings-updated=true')
+
+	await renderNoticeScreen(router)
+
+	await waitFor(() => expect(router.history.location.href).toBe('/profile'))
+	expect(router.history.length).toBe(1)
+	expect(router.state.location.search).toEqual({})
+})
+
+test('drops the flags with no crossfade and no scroll to the top', async () => {
+	const router = routerWithNoticeScreens('/profile?updated=1')
+	const navigate = vi.spyOn(router, 'navigate')
+
+	await renderNoticeScreen(router)
+
+	await waitFor(() => expect(router.history.location.href).toBe('/profile'))
+	expect(navigate).toHaveBeenCalledOnce()
+	expect(navigate).toHaveBeenCalledWith(expect.objectContaining({ resetScroll: false, viewTransition: false }))
+})
+
+test('leaves a flag it was not given in the address', async () => {
+	const router = routerWithNoticeScreens('/profile?updated=1&tab=email')
+
+	await renderNoticeScreen(router)
+
+	await waitFor(() => expect(router.history.location.href).toBe('/profile?tab=email'))
+	expect(toastMessages()).toEqual(['Profile updated.'])
+})
+
+test('raises nothing and moves nowhere when the address holds none of its flags', async () => {
+	const router = routerWithNoticeScreens('/profile?tab=email')
+	const navigate = vi.spyOn(router, 'navigate')
+
+	await renderNoticeScreen(router)
+
+	expect(toastMessages()).toEqual([])
+	expect(navigate).not.toHaveBeenCalled()
+	expect(router.history.location.href).toBe('/profile?tab=email')
+})
+
+test('keeps the hash when it drops the flags, as WordPress replaces the address', async () => {
+	const router = routerWithNoticeScreens('/profile?updated=1#email')
+
+	await renderNoticeScreen(router)
+
+	await waitFor(() => expect(router.history.location.href).toBe('/profile#email'))
+})
+
+test('keeps the base path when it drops the flags, for an app served under a prefix', async () => {
+	const router = routerWithNoticeScreens('/admin/language?updated=1', '/admin')
+
+	await renderNoticeScreen(router)
+
+	await waitFor(() => expect(router.history.location.href).toBe('/admin/language'))
+	expect(toastMessages()).toEqual(['Profile updated.'])
+})
+
+test('reads the address on its first draw only, so a later move that adds a flag raises nothing', async () => {
+	const router = routerWithNoticeScreens('/profile')
+	await renderNoticeScreen(router)
+
+	await act(() => router.navigate({ to: '/profile', search: { updated: 1 } }))
+
+	expect(router.history.location.href).toBe('/profile?updated=1')
+	expect(toastMessages()).toEqual([])
 })
 
 /** Draws a router spread with the defaults at an address no route serves, the root's own not found screen if any. */
@@ -218,11 +394,13 @@ function renderUnknownAddress(notFound?: () => ReactNode) {
 	return renderAdmin(<RouterProvider router={router} />)
 }
 
-test('a router spread with the defaults draws Route not found for an address no route serves', async () => {
+test('a router spread with the defaults draws Route not found as an h1 in its band at an unknown address', async () => {
 	renderUnknownAddress()
 
-	expect(await screen.findByRole('heading', { level: 2, name: 'Route not found' })).not.toBeNull()
-	expect(screen.getByText("The page you're looking for does not exist")).not.toBeNull()
+	const heading = await screen.findByRole('heading', { level: 1, name: 'Route not found' })
+	expect(heading.closest('.godmin-not-found__header')).not.toBeNull()
+	expect(screen.getByText("The page you're looking for does not exist").tagName).toBe('P')
+	expect(screen.queryByRole('banner')).toBeNull()
 	expect(screen.queryByText('Not Found')).toBeNull()
 })
 

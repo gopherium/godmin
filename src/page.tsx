@@ -28,6 +28,14 @@ const PageLevelContext = createContext<PageLevel>(1)
 const PageDepthContext = createContext(0)
 
 /**
+ * Returns how many Pages hold a part.
+ * @returns The count, 0 outside any Page.
+ */
+export function usePageDepth(): number {
+	return useContext(PageDepthContext)
+}
+
+/**
  * Returns the heading element of a level.
  * @param level - The heading level, 1 to 4.
  * @returns The element name.
@@ -173,9 +181,9 @@ export interface PageProps {
 	/** The links back to what a record belongs to, one PageBreadcrumbs whose list the title ends. */
 	breadcrumbs?: ReactNode
 	isList?: boolean
-	/** The name of the list region. */
+	/** The name of the list group. */
 	listLabel?: string
-	/** The ref to the list region. */
+	/** The ref to the list. */
 	listRef?: Ref<HTMLDivElement>
 	className?: string
 	/** The page title's level in a frame with no bar or outside any frame, 1 when absent, 2 beside the sidebar. */
@@ -184,31 +192,32 @@ export interface PageProps {
 }
 
 /**
- * Returns the role and the name of a region given a label.
- * @param label - The name of the region.
- * @returns The role and the name, or nothing with no label.
+ * Returns the role and the name of the details column given a label.
+ * @param label - The name of the details column.
+ * @returns The region role and the name, or nothing with no label.
  */
 function namedRegion(label: string | undefined): HTMLAttributes<HTMLDivElement> {
 	return label === undefined ? {} : { role: 'region', 'aria-label': label }
 }
 
 /**
- * Returns the props that let code focus a list with a name or a ref, and name a list region given a label.
- * @param label - The name of the list region.
- * @param reached - Whether code holds a ref to the list.
- * @returns A tab index that keeps the list out of the tab order, and the role and the name of a named one.
+ * Returns the props that let code focus a list with a name or a ref, and name a list group given a label.
+ * @param label - The name of the list group.
+ * @param hasRef - Whether code holds a ref to the list.
+ * @returns A tab index that keeps the list out of the tab order, and the group role and the name of a named one.
  */
-function regionOf(label: string | undefined, reached: boolean): HTMLAttributes<HTMLDivElement> {
-	const focus = label === undefined && !reached ? {} : { tabIndex: -1 }
-	return { ...focus, ...namedRegion(label) }
+function listAttributes(label: string | undefined, hasRef: boolean): HTMLAttributes<HTMLDivElement> {
+	const focusAttributes = label === undefined && !hasRef ? {} : { tabIndex: -1 }
+	const groupAttributes = label === undefined ? {} : { role: 'group', 'aria-label': label }
+	return { ...focusAttributes, ...groupAttributes }
 }
 
 /**
- * Renders the list region of a page, marked wide while its DataViews table is wider than its space.
- * @param props - The name of the region, the ref code holds to it, and the list.
- * @returns The list region element.
+ * Renders the list of a page, marked wide while its DataViews table is wider than its space.
+ * @param props - The name of the list group, the ref code holds to it, and the list.
+ * @returns The list element.
  */
-function ListRegion({
+function PageList({
 	label,
 	listRef,
 	children,
@@ -217,14 +226,14 @@ function ListRegion({
 	listRef?: Ref<HTMLDivElement>
 	children: ReactNode
 }) {
-	const own = useRef<HTMLDivElement>(null)
-	const wide = useWideList(own)
-	useImperativeHandle(listRef, () => own.current as HTMLDivElement, [])
+	const listElement = useRef<HTMLDivElement>(null)
+	const isWide = useWideList(listElement)
+	useImperativeHandle(listRef, () => listElement.current as HTMLDivElement, [])
 	return (
 		<div
-			className={wide ? 'godmin-page__list godmin-page__list--wide' : 'godmin-page__list'}
-			ref={own}
-			{...regionOf(label, listRef !== undefined)}
+			className={isWide ? 'godmin-page__list godmin-page__list--wide' : 'godmin-page__list'}
+			ref={listElement}
+			{...listAttributes(label, listRef !== undefined)}
 		>
 			{children}
 		</div>
@@ -311,7 +320,7 @@ function PageHeader({ place, title, level, breadcrumbs, actions, subtitle }: Pag
 		)
 	}
 	return (
-		<Stack direction="column" render={<header />} className="godmin-page__header">
+		<Stack direction="column" className="godmin-page__header">
 			<Stack direction="row" wrap="wrap" gap="md" align="center" justify="space-between" className="godmin-page__head">
 				{trail}
 				{actions !== undefined && (
@@ -381,9 +390,9 @@ export function Page({
 					{tabs !== undefined && <div className="godmin-page__tabs">{tabs}</div>}
 					<PageBody aside={aside} asideLabel={asideLabel}>
 						{isList ? (
-							<ListRegion label={listLabel} listRef={listRef}>
+							<PageList label={listLabel} listRef={listRef}>
 								{children}
-							</ListRegion>
+							</PageList>
 						) : (
 							children
 						)}
