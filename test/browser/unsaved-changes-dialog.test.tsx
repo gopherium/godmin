@@ -20,18 +20,37 @@ import { UnsavedChangesDialog } from '../../src/router.js'
 /** How long a double press waits between its presses, in milliseconds. */
 const DOUBLE_PRESS_GAP = 80
 
+/** How long a test waits for a move that must not happen, in milliseconds. */
+const MOVE_WAIT = 200
+
 /** The address of the record the tests open. */
 const RECORD = '/contacts/42'
 
-/** Renders a record with a phone field and its guard, and a link back to its list. */
+/** The phone the record holds before any edit. */
+const STORED_PHONE = '184467235'
+
+/** Renders a record with a phone field and its guard, a link back to its list, and a Save whose save never ends. */
 function RecordScreen() {
-	const [phone, setPhone] = useState('184467235')
+	const [storedPhone, setStoredPhone] = useState(STORED_PHONE)
+	const [phone, setPhone] = useState(STORED_PHONE)
+	const [isSaving, setIsSaving] = useState(false)
 	return (
 		<>
 			<Link to="/contacts">Contacts</Link>
 			<InputControl label="Phone" value={phone} onChange={(event) => setPhone(event.target.value)} />
+			<button
+				type="button"
+				disabled={isSaving}
+				onClick={() => {
+					setStoredPhone(phone)
+					setIsSaving(true)
+				}}
+			>
+				Save
+			</button>
 			<UnsavedChangesDialog
-				when={phone !== '184467235'}
+				when={phone !== storedPhone}
+				isSaving={isSaving}
 				title="Discard changes?"
 				description="Your changes to Maria Perez are not saved."
 				discardLabel="Discard"
@@ -53,22 +72,29 @@ function Shell() {
 
 /**
  * Renders the record and its list on a hash history that starts at the given address, and counts the moves.
- * @param start - The address the history starts at.
+ * @param startPath - The address the history starts at.
  * @returns The router and the paths each move reached in order, the first load included.
  */
-function renderOnHistory(start: string) {
-	const before = window.location.href
-	window.history.replaceState(null, '', `#${start}`)
-	onTestFinished(() => window.history.replaceState(null, '', before))
+function renderOnHistory(startPath: string) {
+	const hrefBeforeTest = window.location.href
+	window.history.replaceState(null, '', `#${startPath}`)
+	onTestFinished(() => window.history.replaceState(null, '', hrefBeforeTest))
 	const rootRoute = createRootRoute({ component: Shell })
-	const list = createRoute({
+	const listRoute = createRoute({
 		getParentRoute: () => rootRoute,
 		path: '/contacts',
 		component: () => <Link to={RECORD}>Maria Perez</Link>,
 	})
-	const tasks = createRoute({ getParentRoute: () => rootRoute, path: '/tasks', component: () => <p>Tasks list</p> })
-	const record = createRoute({ getParentRoute: () => rootRoute, path: '/contacts/$id', component: RecordScreen })
-	const router = createRouter({ routeTree: rootRoute.addChildren([list, tasks, record]), history: createHashHistory() })
+	const tasksRoute = createRoute({
+		getParentRoute: () => rootRoute,
+		path: '/tasks',
+		component: () => <p>Tasks list</p>,
+	})
+	const recordRoute = createRoute({ getParentRoute: () => rootRoute, path: '/contacts/$id', component: RecordScreen })
+	const router = createRouter({
+		routeTree: rootRoute.addChildren([listRoute, tasksRoute, recordRoute]),
+		history: createHashHistory(),
+	})
 	const moves: string[] = []
 	onTestFinished(router.subscribe('onResolved', (event) => event.pathChanged && moves.push(event.toLocation.pathname)))
 	render(<RouterProvider router={router} />)
@@ -152,4 +178,30 @@ test('lets the browser ask before the tab leaves a record with unsaved work, and
 	window.dispatchEvent(edited)
 
 	expect([clean.defaultPrevented, edited.defaultPrevented]).toEqual([false, true])
+})
+
+test('lets the browser ask before the tab leaves while a save runs, with nothing unsaved', async () => {
+	renderOnHistory(RECORD)
+	await editRecord()
+	const saveButton = screen.getByRole<HTMLButtonElement>('button', { name: 'Save' })
+	await userEvent.click(saveButton)
+	await expect.poll(() => saveButton.disabled).toBe(true)
+
+	const beforeUnloadEvent = new Event('beforeunload', { cancelable: true })
+	window.dispatchEvent(beforeUnloadEvent)
+
+	expect(beforeUnloadEvent.defaultPrevented).toBe(true)
+})
+
+test('waits for a running save before a link leaves a record with nothing unsaved', async () => {
+	const { moves } = renderOnHistory(RECORD)
+	await editRecord()
+	const saveButton = screen.getByRole<HTMLButtonElement>('button', { name: 'Save' })
+	await userEvent.click(saveButton)
+	await expect.poll(() => saveButton.disabled).toBe(true)
+
+	await userEvent.click(screen.getByRole('link', { name: 'Contacts' }))
+	await new Promise((done) => setTimeout(done, MOVE_WAIT))
+
+	expect([window.location.hash, moves, screen.queryByRole('alertdialog')]).toEqual([`#${RECORD}`, [RECORD], null])
 })

@@ -9,6 +9,8 @@ import { ConfirmDialog } from './confirm-dialog.js'
 export interface UnsavedChangesDialogProps {
 	/** Whether the page holds unsaved work, so a move away asks first. */
 	when: boolean
+	/** Whether a save runs, during which a move away waits for it, false when left out. */
+	isSaving?: boolean
 	/** The question, such as "Discard changes?". */
 	title: string
 	/** What the reader loses, such as "Your changes are not saved.". */
@@ -38,18 +40,25 @@ function leavesPage({ current, next }: Move): boolean {
 
 /**
  * Renders an irreversible confirm while a move away from a page holding unsaved work waits on the reader.
- * @param props - When to ask, and the words of the question and its buttons.
+ * @param props - When to ask, whether a save runs, and the words of the question and its buttons.
  * @returns The confirm while a move waits on the reader, otherwise nothing.
  */
-export function UnsavedChangesDialog({ when, title, description, discardLabel, keepLabel }: UnsavedChangesDialogProps) {
+export function UnsavedChangesDialog({
+	when,
+	isSaving = false,
+	title,
+	description,
+	discardLabel,
+	keepLabel,
+}: UnsavedChangesDialogProps) {
 	const isDiscardingRef = useRef(false)
-	const blocker = useBlocker({ shouldBlockFn: leavesPage, disabled: !when, withResolver: true })
+	const blocker = useBlocker({ shouldBlockFn: leavesPage, disabled: !when && !isSaving, withResolver: true })
 	useEffect(() => {
-		if (blocker.status === 'blocked' && !when) {
+		if (blocker.status === 'blocked' && !isSaving && !when) {
 			blocker.proceed()
 		}
-	}, [blocker, when])
-	if (blocker.status !== 'blocked' || !when) {
+	}, [blocker, isSaving, when])
+	if (blocker.status !== 'blocked' || isSaving || !when) {
 		return null
 	}
 	const { proceed, reset } = blocker
