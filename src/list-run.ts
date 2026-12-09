@@ -25,7 +25,7 @@ const CONTROLS = 'a[href], button, input, select, textarea, [tabindex]'
 const ACTION_BUTTON = '.dataviews-item-actions button:not(.dataviews-all-actions-button)'
 
 /** Settles a run on its list, focusing the list with no scroll once an item moved while the reader is still on it. */
-export type RunSettled = (moved: boolean) => void
+export type RunSettled = (hasItemMoved: boolean) => void
 
 /** What a list does around a run over its items. */
 export interface ListRun {
@@ -46,7 +46,7 @@ export interface ListRunState {
 }
 
 /** The control outside every dialog that opened each dialog, noted once per dialog. */
-type OpenedBy = WeakMap<Element, EventTarget | null>
+type DialogOpeners = WeakMap<Element, EventTarget | null>
 
 /** Where the reader stood in the list as it took the focus: the control and its card or row. */
 interface Place {
@@ -71,31 +71,31 @@ interface Reloads {
  * @returns Whether a reload is open, how many ended, and how to start one or drop them all.
  */
 function useReloads(): [boolean, number, Reloads] {
-	const [open, setOpen] = useState(0)
-	const [finished, setFinished] = useState(0)
+	const [openReloadCount, setOpenReloadCount] = useState(0)
+	const [endedReloadCount, setEndedReloadCount] = useState(0)
 	const [reloads] = useState<Reloads>(() => {
-		let generation = 0
+		let dropCount = 0
 		return {
 			start: () => {
-				const startedIn = generation
-				let ended = false
-				setOpen((count) => count + 1)
+				const dropCountAtStart = dropCount
+				let isEnded = false
+				setOpenReloadCount((count) => count + 1)
 				return () => {
-					if (ended || startedIn !== generation) {
+					if (isEnded || dropCountAtStart !== dropCount) {
 						return
 					}
-					ended = true
-					setOpen((count) => count - 1)
-					setFinished((count) => count + 1)
+					isEnded = true
+					setOpenReloadCount((count) => count - 1)
+					setEndedReloadCount((count) => count + 1)
 				}
 			},
 			drop: () => {
-				generation += 1
-				setOpen(0)
+				dropCount += 1
+				setOpenReloadCount(0)
 			},
 		}
 	})
-	return [open !== 0, finished, reloads]
+	return [openReloadCount !== 0, endedReloadCount, reloads]
 }
 
 /**
@@ -108,72 +108,72 @@ export function focusInDialog(): boolean {
 
 /**
  * Reports whether the dialog a run started in has left the page while the focus sits on the control that opened it.
- * @param startedIn - The dialog that held the focus as the run started, none for a run started outside every dialog.
- * @param openedBy - The control that opened each dialog.
+ * @param dialogAtStart - The dialog holding the focus as the run started, none for a run started outside every dialog.
+ * @param dialogOpeners - The control that opened each dialog.
  * @returns Whether that dialog has gone and the focus sits on that control.
  */
-function stillWhereDialogLeftIt(startedIn: Element | null, openedBy: OpenedBy): boolean {
-	return startedIn?.isConnected === false && document.activeElement === openedBy.get(startedIn)
+function isFocusBackOnOpener(dialogAtStart: Element | null, dialogOpeners: DialogOpeners): boolean {
+	return dialogAtStart?.isConnected === false && document.activeElement === dialogOpeners.get(dialogAtStart)
 }
 
 /**
- * Moves the focus to the list region, scrolling nothing, when it sits in a part of that list that turned inert.
- * @param list - The list region, none while the screen draws no list.
+ * Moves the focus to the list, scrolling nothing, when it sits in a part of that list that turned inert.
+ * @param list - The list, none while the screen draws no list.
  */
-function keepOnList(list: HTMLElement | null): void {
+function moveFocusFromInertPartToList(list: HTMLElement | null): void {
 	if (list?.querySelector(INERT_IN_FOCUS)) {
 		list.focus({ preventScroll: true })
 	}
 }
 
 /**
- * Returns where a control stands in the list, its card or row, none for the region or outside it.
- * @param list - The list region, none while the screen draws no list.
- * @param focused - The element that holds the focus or just lost it.
- * @returns The place, none when the element is the list region itself or sits outside it.
+ * Returns where a control stands in the list, its card or row, none for the list itself or outside it.
+ * @param list - The list, none while the screen draws no list.
+ * @param element - The element that holds the focus or just lost it.
+ * @returns The place, none when the element is the list itself or sits outside it.
  */
-function placeOf(list: HTMLElement | null, focused: EventTarget | null): Place | null {
-	if (focused === list || !list?.contains(focused as Node | null)) {
+function placeOf(list: HTMLElement | null, element: EventTarget | null): Place | null {
+	if (element === list || !list?.contains(element as Node | null)) {
 		return null
 	}
-	const control = focused as HTMLElement
+	const control = element as HTMLElement
 	const row = [...list.querySelectorAll(HOLDERS)].indexOf(control.closest(HOLDERS) as Element)
 	return { control, row, item: itemAt(control) }
 }
 
 /**
  * Returns the trigger on the item the reader stood on, found wherever its card or row now sits.
- * @param list - The list region.
+ * @param list - The list.
  * @param place - Where the reader stood.
  * @returns The trigger, none once the item left the list or when the app marks no item there.
  */
-function onSameItem(list: HTMLElement, { item }: Place): HTMLElement | null {
+function triggerOnSameItem(list: HTMLElement, { item }: Place): HTMLElement | null {
 	return item === null ? null : triggerOnItem(list, item)
 }
 
 /**
  * Returns the first control of the card or row that now sits where the place's sat, the last one when fewer came back.
- * @param list - The list region.
+ * @param list - The list.
  * @param place - Where the reader stood.
  * @returns The control, its box in a list with bulk actions, none for an action button or with no row in that place.
  */
-function firstInPlace(list: HTMLElement, { row }: Place): HTMLElement | null | undefined {
+function firstControlAtSamePosition(list: HTMLElement, { row }: Place): HTMLElement | null | undefined {
 	const rows = list.querySelectorAll(HOLDERS)
-	const first = rows.item(Math.min(row, rows.length - 1))?.querySelector<HTMLElement>(CONTROLS)
-	return first?.matches(ACTION_BUTTON) ? null : first
+	const control = rows.item(Math.min(row, rows.length - 1))?.querySelector<HTMLElement>(CONTROLS)
+	return control?.matches(ACTION_BUTTON) ? null : control
 }
 
 /**
- * Gives the focus back from the list region to the pressed control, else the same item, else the row in its place.
- * @param list - The list region, none while the screen draws no list.
+ * Gives the focus back from the list to the pressed control, else the same item, else the row in its place.
+ * @param list - The list, none while the screen draws no list.
  * @param place - Where the reader stood as the list took the focus, none when they stood nowhere in it.
  */
-function putBack(list: HTMLElement | null, place: Place | null): void {
+function giveFocusBack(list: HTMLElement | null, place: Place | null): void {
 	if (list === null || place === null) {
 		return
 	}
 	const preventScroll = !list.matches(':focus-visible')
-	for (const control of [place.control, onSameItem(list, place), firstInPlace(list, place)]) {
+	for (const control of [place.control, triggerOnSameItem(list, place), firstControlAtSamePosition(list, place)]) {
 		if (document.activeElement === list) {
 			control?.focus({ preventScroll })
 		}
@@ -182,102 +182,111 @@ function putBack(list: HTMLElement | null, place: Place | null): void {
 
 /**
  * Notes what the focus leaves for a dialog: the control that opened it, and its place when it stands in the list.
- * @param region - The list region, none while the screen draws no list.
- * @param opener - Where the place goes, none once the focus leaves the list for anything but a dialog.
- * @param openedBy - Where the control goes, the first one only for each dialog.
+ * @param listRef - The ref to the list, none while the screen draws no list.
+ * @param openerPlace - Where the place goes, none once the focus leaves the list for anything but a dialog.
+ * @param dialogOpeners - Where the control goes, the first one only for each dialog.
  * @returns What stops noting.
  */
 function noteOpener(
-	region: RefObject<HTMLElement | null>,
-	opener: { current: Place | null },
-	openedBy: OpenedBy,
+	listRef: RefObject<HTMLElement | null>,
+	openerPlace: { current: Place | null },
+	dialogOpeners: DialogOpeners,
 ): () => void {
-	const note = (event: FocusEvent) => {
-		const list = region.current
+	const noteFocusOut = (event: FocusEvent) => {
+		const list = listRef.current
 		const dialog = (event.relatedTarget as Element | null)?.closest(DIALOG)
 		if (list?.contains(event.target as Node)) {
-			opener.current = dialog ? placeOf(list, event.target) : null
+			openerPlace.current = dialog ? placeOf(list, event.target) : null
 		}
 		if (dialog && !(event.target as Element).closest(DIALOG)) {
-			openedBy.set(dialog, openedBy.get(dialog) ?? event.target)
+			dialogOpeners.set(dialog, dialogOpeners.get(dialog) ?? event.target)
 		}
 	}
-	document.addEventListener('focusout', note, true)
-	return () => document.removeEventListener('focusout', note, true)
+	document.addEventListener('focusout', noteFocusOut, true)
+	return () => document.removeEventListener('focusout', noteFocusOut, true)
 }
 
 /**
  * Reports whether the focus sits on the page, the toast region, the list, the dialog that ran, or where it left it.
- * @param list - The list region, none while the screen draws no list.
- * @param startedIn - The dialog that held the focus as the run started, none for a run started outside every dialog.
- * @param openedBy - The control that opened each dialog.
+ * @param list - The list, none while the screen draws no list.
+ * @param dialogAtStart - The dialog holding the focus as the run started, none for a run started outside every dialog.
+ * @param dialogOpeners - The control that opened each dialog.
  * @returns Whether a finished run may move the focus to the list.
  */
-function readerOnList(list: HTMLElement | null, startedIn: Element | null, openedBy: OpenedBy): boolean {
-	const active = document.activeElement
-	const holds = [list, startedIn].some((holder) => holder !== null && holder.contains(active))
-	const leftByToast = active?.matches(TOAST_REGION) === true
-	return active === document.body || leftByToast || holds || stillWhereDialogLeftIt(startedIn, openedBy)
+function canMoveFocusToList(
+	list: HTMLElement | null,
+	dialogAtStart: Element | null,
+	dialogOpeners: DialogOpeners,
+): boolean {
+	const activeElement = document.activeElement
+	const isInListOrDialog = [list, dialogAtStart].some((element) => element !== null && element.contains(activeElement))
+	const isOnToastRegion = activeElement?.matches(TOAST_REGION) === true
+	return (
+		activeElement === document.body ||
+		isOnToastRegion ||
+		isInListOrDialog ||
+		isFocusBackOnOpener(dialogAtStart, dialogOpeners)
+	)
 }
 
 /**
- * Holds the region a run focuses, gives its focus back once the list reloaded, and drops old runs on a list change.
+ * Holds the list a run focuses, gives its focus back once the list reloaded, and drops old runs on a list change.
  * @param scope - Names the list on show.
  * @param onChangeSelection - Replaces the ticked rows, emptied when the list changes.
- * @returns The run, the region and whether the list reloads.
+ * @returns The run, the ref to the list and whether the list reloads.
  */
 export function useListRun(scope: string, onChangeSelection: (selection: string[]) => void): ListRunState {
-	const region = useRef<HTMLDivElement>(null)
-	const latest = useRef(0)
-	const committed = useRef(scope)
-	const place = useRef<Place | null>(null)
-	const opener = useRef<Place | null>(null)
-	const [openedBy] = useState<OpenedBy>(() => new WeakMap())
-	const [refreshing, finished, reloads] = useReloads()
-	useLayoutEffect(() => noteOpener(region, opener, openedBy), [openedBy])
+	const listRef = useRef<HTMLDivElement>(null)
+	const latestRunId = useRef(0)
+	const previousScope = useRef(scope)
+	const focusBackPlace = useRef<Place | null>(null)
+	const openerPlace = useRef<Place | null>(null)
+	const [dialogOpeners] = useState<DialogOpeners>(() => new WeakMap())
+	const [isRefreshing, endedReloadCount, reloads] = useReloads()
+	useLayoutEffect(() => noteOpener(listRef, openerPlace, dialogOpeners), [dialogOpeners])
 	useLayoutEffect(() => {
-		latest.current += 1
+		latestRunId.current += 1
 	}, [scope])
 	useLayoutEffect(() => {
-		if (committed.current !== scope) {
-			committed.current = scope
-			place.current = null
+		if (previousScope.current !== scope) {
+			previousScope.current = scope
+			focusBackPlace.current = null
 			reloads.drop()
 			onChangeSelection([])
 		}
 	}, [scope, onChangeSelection, reloads])
 	useLayoutEffect(() => {
-		if (refreshing) {
-			keepOnList(region.current)
+		if (isRefreshing) {
+			moveFocusFromInertPartToList(listRef.current)
 			return
 		}
-		putBack(region.current, place.current)
-		place.current = null
-	}, [refreshing, finished])
+		giveFocusBack(listRef.current, focusBackPlace.current)
+		focusBackPlace.current = null
+	}, [isRefreshing, endedReloadCount])
 	const [run] = useState<ListRun>(() => ({
 		onStart: () => {
-			latest.current += 1
-			const id = latest.current
-			const startedIn = document.querySelector(DIALOG_IN_FOCUS)
-			place.current = startedIn === null ? null : opener.current
-			return (moved) => {
-				if (latest.current !== id) {
+			latestRunId.current += 1
+			const runId = latestRunId.current
+			const dialogAtStart = document.querySelector(DIALOG_IN_FOCUS)
+			focusBackPlace.current = dialogAtStart === null ? null : openerPlace.current
+			return (hasItemMoved) => {
+				if (latestRunId.current !== runId) {
 					return
 				}
-				if (!moved) {
-					place.current = null
+				if (!hasItemMoved) {
+					focusBackPlace.current = null
 					return
 				}
-				if (readerOnList(region.current, startedIn, openedBy)) {
-					place.current ??= placeOf(region.current, document.activeElement)
-					region.current?.focus({ preventScroll: true })
+				if (canMoveFocusToList(listRef.current, dialogAtStart, dialogOpeners)) {
+					focusBackPlace.current ??= placeOf(listRef.current, document.activeElement)
+					listRef.current?.focus({ preventScroll: true })
 				}
 			}
 		},
 		onRefresh: () => {
-			place.current = placeOf(region.current, document.activeElement) ?? place.current
+			focusBackPlace.current = placeOf(listRef.current, document.activeElement) ?? focusBackPlace.current
 			return reloads.start()
 		},
 	}))
-	return { run, region, refreshing }
+	return { run, region: listRef, refreshing: isRefreshing }
 }

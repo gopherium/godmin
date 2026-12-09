@@ -1095,7 +1095,7 @@ body {
 		margin: 0;
 	}
 
-	/* Draws the WordPress region focus ring in place of the browser's inside a list region that holds the keyboard focus. */
+	/* Draws the WordPress region focus ring in place of the browser's inside a list that holds the keyboard focus. */
 	.godmin-page__list[tabindex] {
 		position: relative;
 	}
@@ -1470,7 +1470,7 @@ body {
 		outline-offset: 2px;
 	}
 
-	/* Scrolls a wider table sideways inside its region, the width its rows and open parts measure against. */
+	/* Scrolls a wider table sideways inside its scroll box, the width its rows and open parts measure against. */
 	.godmin-table-scroll {
 		container: godmin-table / inline-size;
 		position: relative;
@@ -1537,7 +1537,7 @@ body {
 		padding: 0 var(--wpds-dimension-padding-md) var(--wpds-dimension-padding-md);
 	}
 
-	/* Draws the open part as the WPDS card, held inside the width its region shows. */
+	/* Draws the open part as the WPDS card, held inside the width its scroll box shows. */
 	.godmin-table__detail-body {
 		box-sizing: border-box;
 		position: sticky;
@@ -1553,7 +1553,7 @@ body {
 		overflow-wrap: anywhere;
 	}
 
-	/* Pads the open part with the large padding in a region under 640px wide. */
+	/* Pads the open part with the large padding in a scroll box under 640px wide. */
 	@container godmin-table (max-width: 639px) {
 		.godmin-table__detail-body {
 			padding: var(--wpds-dimension-padding-lg);
@@ -1607,7 +1607,7 @@ body {
 		max-inline-size: calc(100cqi - 2 * var(--wpds-dimension-padding-2xl));
 	}
 
-	/* Frames those open parts by 12px, as on every page, in a region under 640px wide. */
+	/* Frames those open parts by 12px, as on every page, in a scroll box under 640px wide. */
 	@container godmin-table (max-width: 639px) {
 		.godmin-page > .godmin-page__list tr.godmin-table__detail:where(:not(.godmin-table__detail *)) > td > .godmin-table__detail-motion > * > .godmin-table__detail-body {
 			inset-inline-start: var(--wpds-dimension-padding-md);
@@ -1648,7 +1648,7 @@ body {
 		}
 	}
 
-	/* Draws each row of a table in a region under 640px wide as an item of the DataViews list. */
+	/* Draws each row of a table in a scroll box under 640px wide as an item of the DataViews list. */
 	@container godmin-table (max-width: 639px) {
 		.godmin-table,
 		.godmin-table > tbody,
