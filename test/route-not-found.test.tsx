@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import { screen, within } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
+import { Text } from '@wordpress/ui'
 import { expect, test } from 'vitest'
 
 import { Frame } from '../src/frame.js'
@@ -30,6 +31,17 @@ function notFoundContent(): HTMLElement {
 	return document.querySelector('.godmin-not-found__content') as HTMLElement
 }
 
+/**
+ * Returns the classes WPDS Text gives its body text.
+ * @returns The class names of the element it draws.
+ */
+function bodyTextClasses(): string[] {
+	const { container, unmount } = render(<Text variant="body-md" />)
+	const classes = [...(container.firstElementChild as Element).classList]
+	unmount()
+	return classes
+}
+
 test('draws a header band holding the h1 Route not found, then the line as a paragraph under it', () => {
 	renderAdmin(<RouteNotFound />)
 
@@ -51,16 +63,21 @@ test('draws the title it is given as the h1 and the content it is given in place
 	expect(screen.queryByText(NOT_FOUND_LINE)).toBeNull()
 })
 
-test('draws the link back it is given after its content, and none when given none', () => {
+test('draws the link back it is given in a paragraph of body text after its content, and none when given none', () => {
+	const bodyClasses = bodyTextClasses()
 	const renderResult = renderAdmin(<RouteNotFound backLink={<a href="#posts">View Posts</a>} />)
 	const link = within(notFoundContent()).getByRole('link', { name: 'View Posts' })
 	const line = within(notFoundContent()).getByText(NOT_FOUND_LINE)
+	const linkParagraph = link.parentElement as HTMLElement
 
 	expect(line.compareDocumentPosition(link) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+	expect(linkParagraph.tagName).toBe('P')
+	expect([...linkParagraph.classList]).toEqual(bodyClasses)
 
 	renderResult.rerender(<RouteNotFound />)
 
 	expect(screen.queryByRole('link')).toBeNull()
+	expect(notFoundContent().querySelectorAll('p')).toHaveLength(1)
 })
 
 test('reports its title one level under the Page around it, drawing no box and leaving that Page its header', () => {

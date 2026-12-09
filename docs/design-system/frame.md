@@ -347,7 +347,9 @@ shows how.
 - Under the band, the content is padded `--wpds-dimension-padding-lg`
   (16px) above and below and `--wpds-dimension-padding-2xl` (24px) at
   each side. It holds the line "The page you're looking for does not
-  exist", or the `children` your app passes, then the `backLink`.
+  exist", or the `children` your app passes, then the `backLink` as a
+  line of `body-md` text, the body style
+  [the type scale](./typography.md#the-type-scale) gives.
 
 ## The frame on a phone
 
