@@ -384,6 +384,8 @@ const RECORDS: ValueTable = { page: 'record-pages.md', values: valuesOf([
 	['.godmin-form', 'max-width', 'Forms on a page', 'stops at'],
 	['.godmin-form', 'gap', 'Forms on a page', 'stops at'],
 	['.godmin-form__row > *', 'flex', 'Forms on a page', 'starts from'],
+	['.godmin-form__row', 'align-items', 'Forms on a page', 'line up at their top'],
+	['.godmin-form__row', 'gap', 'Forms on a page', 'line up at their top'],
 ]) }
 
 /** The rule that times the phone drawer while the reader allows motion, from the guard that opens it. */

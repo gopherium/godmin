@@ -156,6 +156,15 @@ every value of how it looks.
 - In a `godmin-form__row` each field starts from two thirds of
   `--wpds-dimension-surface-width-xs` (240px), which is 160px, and
   the fields share the rest of the line.
+- The fields of a `godmin-form__row` sit `--wpds-dimension-gap-lg`
+  (16px) apart and line up at their top (`flex-start`), as the
+  DataForm row does with `alignment: 'start'`. A message or a
+  description under one field grows only that field, and the other
+  boxes stay level.
+- A submit button goes after a row of labelled fields, under it, as
+  WordPress puts the submit of an add form under its fields. A button
+  stays in a row only beside fields that hide their label, such as a
+  search box.
 
 ## Saving
 
