@@ -2,7 +2,7 @@
 
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import {
-	Link,
+	Link as RouterLink,
 	Outlet,
 	RouterProvider,
 	createMemoryHistory,
@@ -11,6 +11,7 @@ import {
 	createRouter,
 } from '@tanstack/react-router'
 import { page, post, settings, tool } from '@wordpress/icons'
+import { Link } from '@wordpress/ui'
 import { useState } from 'react'
 import { expect, waitFor, within } from 'storybook/test'
 
@@ -80,7 +81,7 @@ function Layout() {
 		<Frame.Root shownPath={useShownPath()} location={useFrameLocation()} appName="Admin">
 			<AdminBar />
 			<Frame.Sidebar>
-				<Navigation items={ROWS} home={<Link to="/posts" />} />
+				<Navigation items={ROWS} home={<RouterLink to="/posts" />} />
 			</Frame.Sidebar>
 			<Frame.Canvas>
 				<Outlet />
@@ -120,7 +121,7 @@ function adminRouter(path: string) {
 		getParentRoute: () => rootRoute,
 		path: '/posts/new',
 		component: () => (
-			<NotFoundScreen title="Add Post" backLink={<Link to="/posts">View Posts</Link>}>
+			<NotFoundScreen title="Add Post" backLink={<Link render={<RouterLink to="/posts" />}>View Posts</Link>}>
 				<ErrorNotice>The draft could not be created.</ErrorNotice>
 			</NotFoundScreen>
 		),
