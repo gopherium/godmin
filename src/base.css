@@ -1075,7 +1075,7 @@ body {
 	.godmin-form__row {
 		display: flex;
 		flex-wrap: wrap;
-		align-items: flex-end;
+		align-items: flex-start;
 		gap: var(--wpds-dimension-gap-md);
 	}
 

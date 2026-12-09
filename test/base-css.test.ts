@@ -604,12 +604,12 @@ test('keeps a form a column with the medium gap', () => {
 	expect(form).toMatch(/gap:\s*var\(--wpds-dimension-gap-md\)/)
 })
 
-test('lays a form row out side by side and wraps it on a narrow form', () => {
+test('lays a form row out side by side, its fields lined up at their top, and wraps it on a narrow form', () => {
 	const row = ruleOf('.godmin-form__row')
 
 	expect(row).toMatch(/display:\s*flex/)
 	expect(row).toMatch(/flex-wrap:\s*wrap/)
-	expect(row).toMatch(/align-items:\s*flex-end/)
+	expect(row).toMatch(/align-items:\s*flex-start/)
 	expect(row).toMatch(/gap:\s*var\(--wpds-dimension-gap-md\)/)
 })
 
