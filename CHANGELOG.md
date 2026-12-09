@@ -29,6 +29,7 @@ minor releases may break. Releases are tagged `vX.Y.Z` and publish from CI.
 ### Fixed
 
 - On a list page the open part of a `godmin-table` row lines up with the 24px outer edge of its rows in a `godmin-table-scroll` box 640px or wider, and a table nested in it keeps its own cell padding.
+- In a `godmin-table-scroll` box under 640px wide, a note after the `godmin-table__cell` box of a value takes a line of its own and no longer widens its cell.
 
 ## [0.34.0] - 2026-11-26
 
