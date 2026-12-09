@@ -25,6 +25,9 @@ const KIND_CHOICES = [
 /** How far apart two edges or middles may sit, in pixels. */
 const SLACK = 1
 
+/** The room across between two fields of a form row, in pixels. */
+const FORM_ROW_GAP = 16
+
 /** Renders an inline add field form: a row of a Label field and a Kind select, its submit under the row. */
 function AddFieldForm() {
 	const [label, setLabel] = useState('')
@@ -110,4 +113,13 @@ test('grows only the field a message shows under', async () => {
 	const kindFieldBox = rowFieldOf(kindTrigger).getBoundingClientRect()
 
 	expect(labelFieldBox.bottom, 'the Label field holds the message').toBeGreaterThan(kindFieldBox.bottom + SLACK)
+})
+
+test('sets the fields of a form row 16px apart, as the DataForm row does', () => {
+	render(<AddFieldForm />)
+	const { labelTextbox, kindTrigger } = formControls()
+	const labelFieldBox = rowFieldOf(labelTextbox).getBoundingClientRect()
+	const kindFieldBox = rowFieldOf(kindTrigger).getBoundingClientRect()
+
+	expectNear(kindFieldBox.left - labelFieldBox.right, FORM_ROW_GAP, 'the room between the Label and Kind fields')
 })
