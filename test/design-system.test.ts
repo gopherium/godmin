@@ -897,6 +897,26 @@ test('the record pages page gives the gap inside each column, as Page sets it', 
 	expect(passage).toContain('`--wpds-dimension-gap-lg`')
 })
 
+/** The phrases the Saving section of the record pages page holds, each a point of WordPress's settings pages. */
+const SAVING_PHRASES = [
+	'Save sits in the page actions on every record page',
+	'It reads "Save changes" on a record that exists',
+	'A field that fails its check never turns Save off',
+	'`loadingAnnouncement`',
+	'so the reader can keep typing',
+	'stays unsaved once the save ends',
+	'A notice at the top of the main work',
+	'waits for the save, then asks only if something is still unsaved',
+]
+
+test.each(SAVING_PHRASES)("the Saving section of the record pages page says %s, as WordPress's settings pages do", (
+	phrase,
+) => {
+	const section = (sections.get('record-pages.md')?.get('Saving') ?? '').replace(/\s+/g, ' ')
+
+	expect(section).toContain(phrase)
+})
+
 test('the lists page names the line DataViews draws beside its pinned actions, as the installed sheet sets it', () => {
 	const line = ruleOf(STUCK_LINE, dataviews)
 	const given = [
