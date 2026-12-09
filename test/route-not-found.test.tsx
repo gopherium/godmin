@@ -99,7 +99,7 @@ test.each([781, 1280])('keeps its band and its h1 in the page at %ipx in a frame
 	expect(document.querySelector('.godmin-bar__box')).toBeNull()
 })
 
-test('pads the band 16px by 24px over a 1px weak line on the strong surface, sticky at the top', () => {
+test('pads the band 16px by 24px over a 1px weak line on the strong surface, sticky at the canvas top', () => {
 	const header = ruleOf('.godmin-not-found__header')
 
 	expect(header).toContain('padding: var(--wpds-dimension-padding-lg) var(--wpds-dimension-padding-2xl);')
@@ -108,7 +108,7 @@ test('pads the band 16px by 24px over a 1px weak line on the strong surface, sti
 	)
 	expect(header).toContain('background-color: var(--wpds-color-background-surface-neutral-strong);')
 	expect(header).toContain('position: sticky;')
-	expect(header).toContain('inset-block-start: 0;')
+	expect(header).toContain('inset-block-start: calc(-1 * var(--godmin-canvas-gutter-block, 0px));')
 	expect(header).toContain('z-index: 1;')
 	expect(ruleOf('.godmin-not-found__head')).toContain('min-block-size: var(--wpds-dimension-size-md);')
 })
