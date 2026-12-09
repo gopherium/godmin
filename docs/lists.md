@@ -1536,7 +1536,9 @@ as on a phone or in a column of a record page, each row draws as an
 item of the DataViews list instead, the layout WordPress picks for a
 narrow place. Keep the name of the record in the first cell and mark the
 cell of the row's buttons `godmin-table__actions`, so both sit on the
-first line, with the other values in small text under them. In a
+first line, with the other values in small text under them. A note
+after the box of a value then takes a line of its own after the
+values, as wide as the item, so the next value keeps its place. In a
 wider box a table that does not fit scrolls sideways inside the box,
 as a DataViews table does, and the page stays put.
 
