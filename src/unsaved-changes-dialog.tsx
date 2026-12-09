@@ -42,12 +42,12 @@ function leavesPage({ current, next }: Move): boolean {
  * @returns The confirm while a move waits, otherwise nothing.
  */
 export function UnsavedChangesDialog({ when, title, description, discardLabel, keepLabel }: UnsavedChangesDialogProps) {
-	const discarding = useRef(false)
-	const leaving = useBlocker({ shouldBlockFn: leavesPage, disabled: !when, withResolver: true })
-	if (leaving.status !== 'blocked') {
+	const isDiscardingRef = useRef(false)
+	const blocker = useBlocker({ shouldBlockFn: leavesPage, disabled: !when, withResolver: true })
+	if (blocker.status !== 'blocked') {
 		return null
 	}
-	const { proceed, reset } = leaving
+	const { proceed, reset } = blocker
 	return (
 		<ConfirmDialog
 			intent="irreversible"
@@ -56,12 +56,12 @@ export function UnsavedChangesDialog({ when, title, description, discardLabel, k
 			confirmLabel={discardLabel}
 			cancelLabel={keepLabel}
 			onConfirm={() => {
-				discarding.current = true
+				isDiscardingRef.current = true
 			}}
 			onClose={() => {
-				const settle = discarding.current ? proceed : reset
-				discarding.current = false
-				settle()
+				const settleMove = isDiscardingRef.current ? proceed : reset
+				isDiscardingRef.current = false
+				settleMove()
 			}}
 		/>
 	)
