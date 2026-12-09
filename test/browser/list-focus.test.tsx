@@ -24,7 +24,10 @@ const ROWS: Report[] = [
 ]
 
 /** Forty rows, a list taller than the page, all ticked. */
-const TALL: Report[] = Array.from({ length: 40 }, (_, index) => ({ id: `${index + 1}`, title: `Report ${index + 1}` }))
+const TALL_ROWS: Report[] = Array.from({ length: 40 }, (_, index) => ({
+	id: `${index + 1}`,
+	title: `Report ${index + 1}`,
+}))
 
 /** The fields of the sample list, its title and a picture only a view with `mediaField` shows. */
 const FIELDS: Field<Report>[] = [
@@ -48,106 +51,107 @@ const GRID: View = { type: 'grid', titleField: 'title', page: 1, perPage: 40 }
 const LIST: View = { type: 'list', titleField: 'title', page: 1, perPage: 40 }
 
 /** The words a trash run toasts. */
-const WORDS: BulkWords<Report> = {
+const TRASH_WORDS: BulkWords<Report> = {
 	done: (count) => `${count} reports moved to the trash.`,
 	failed: (failures) => `${failures.length} reports could not be moved to the trash.`,
 }
 
 /** The words a restore toasts, naming the one report it restored. */
-const RESTORED: BulkWords<Report> = {
-	done: (count, only) => (only === undefined ? `${count} reports restored.` : `"${only.title}" has been restored.`),
+const RESTORE_WORDS: BulkWords<Report> = {
+	done: (count, onlyReport) =>
+		onlyReport === undefined ? `${count} reports restored.` : `"${onlyReport.title}" has been restored.`,
 	failed: (failures) => `${failures.length} reports could not be restored.`,
 }
 
 /** The words a permanent delete toasts. */
-const DELETED: BulkWords<Report> = {
+const DELETE_WORDS: BulkWords<Report> = {
 	done: (count) => `${count} reports deleted.`,
 	failed: (failures) => `${failures.length} reports could not be deleted.`,
 }
 
 /** What the test ends by hand: each row's call, worked or failed, then the reload, with the rows it drops. */
-interface Held {
+interface PendingWrites {
 	call: (report: Report) => Promise<void>
 	refresh: () => Promise<void>
-	ended: Map<string, (worked?: boolean) => void>
-	reloaded: (gone?: string[]) => void
-	leave: (gone: string[]) => void
-	sendLast: (id: string) => void
+	callEndsById: Map<string, (isSuccess?: boolean) => void>
+	endReload: (removedIds?: string[]) => void
+	removeRows: (removedIds: string[]) => void
+	moveRowToEnd: (id: string) => void
 }
 
 /** Returns calls the test ends one row at a time and a reload it ends last. */
-function held(): Held {
-	const bench: Held = {
-		ended: new Map(),
-		reloaded: () => {},
-		leave: () => {},
-		sendLast: () => {},
+function pendingWrites(): PendingWrites {
+	const writes: PendingWrites = {
+		callEndsById: new Map(),
+		endReload: () => {},
+		removeRows: () => {},
+		moveRowToEnd: () => {},
 		call: async (report) =>
-			new Promise<void>((done, failed) => {
-				bench.ended.set(report.id, (worked = true) => (worked ? done() : failed(new Error('refused'))))
+			new Promise<void>((resolve, reject) => {
+				writes.callEndsById.set(report.id, (isSuccess = true) => (isSuccess ? resolve() : reject(new Error('refused'))))
 			}),
 		refresh: async () =>
-			new Promise<void>((done) => {
-				bench.reloaded = (gone = []) => {
-					bench.leave(gone)
-					done()
+			new Promise<void>((resolve) => {
+				writes.endReload = (removedIds = []) => {
+					writes.removeRows(removedIds)
+					resolve()
 				}
 			}),
 	}
-	return bench
+	return writes
 }
 
 /** How a test draws the rows: the ones ticked, the view, the bulk runs, the row's own button, and a click. */
-interface Drawn {
-	ticked?: string[]
+interface ReportsOptions {
+	initialSelection?: string[]
 	view?: View
-	bulkActions?: boolean
-	primary?: 'restore' | 'delete' | 'none'
+	hasBulkActions?: boolean
+	primaryAction?: 'restore' | 'delete' | 'none'
 	onClickItem?: (report: Report) => void
 	fields?: Field<Report>[]
 }
 
-/** Renders the rows, all ticked unless told, with a Trash, a row Restore and a confirmed delete, on held calls. */
+/** Renders the rows, all ticked unless told, with a Trash, a row Restore and a confirmed delete, on pending writes. */
 function Reports({
-	bench,
+	writes,
 	rows = ROWS,
-	ticked,
+	initialSelection,
 	view = VIEW,
-	bulkActions = true,
-	primary = 'restore',
+	hasBulkActions = true,
+	primaryAction = 'restore',
 	onClickItem,
 	fields = FIELDS,
-}: { bench: Held; rows?: Report[] } & Drawn) {
-	const [selection, setSelection] = useState(() => ticked ?? rows.map((row) => row.id))
-	const [deleting, setDeleting] = useState<Report[]>()
-	const { run, region, refreshing } = useListRun('reports', setSelection)
-	const bulk = useBulkRun<Report>(run, bench.refresh)
+}: { writes: PendingWrites; rows?: Report[] } & ReportsOptions) {
+	const [selection, setSelection] = useState(() => initialSelection ?? rows.map((row) => row.id))
+	const [reportsToDelete, setReportsToDelete] = useState<Report[]>()
+	const { run, region: listRef, refreshing: isRefreshing } = useListRun('reports', setSelection)
+	const runBulk = useBulkRun<Report>(run, writes.refresh)
 	const actions = useMemo<Action<Report>[]>(
 		() => [
 			{
 				id: 'trash',
 				label: 'Trash',
-				supportsBulk: bulkActions,
-				callback: (items) => bulk(items, bench.call, WORDS),
+				supportsBulk: hasBulkActions,
+				callback: (items) => runBulk(items, writes.call, TRASH_WORDS),
 			},
 			{
 				id: 'restore',
 				label: 'Restore',
-				isPrimary: primary === 'restore',
-				callback: (items) => bulk(items, bench.call, RESTORED),
+				isPrimary: primaryAction === 'restore',
+				callback: (items) => runBulk(items, writes.call, RESTORE_WORDS),
 			},
 			{
 				id: 'delete',
 				label: 'Permanently delete',
-				supportsBulk: bulkActions,
-				isPrimary: primary === 'delete',
-				callback: setDeleting,
+				supportsBulk: hasBulkActions,
+				isPrimary: primaryAction === 'delete',
+				callback: setReportsToDelete,
 			},
 		],
-		[bulk, bench, bulkActions, primary],
+		[runBulk, writes, hasBulkActions, primaryAction],
 	)
 	return (
-		<Page title="Reports" isList listLabel="Reports" listRef={region}>
+		<Page title="Reports" isList listLabel="Reports" listRef={listRef}>
 			<DataViews
 				data={rows}
 				fields={fields}
@@ -159,15 +163,15 @@ function Reports({
 				selection={selection}
 				onChangeSelection={setSelection}
 				onClickItem={onClickItem}
-				isLoading={refreshing}
+				isLoading={isRefreshing}
 			/>
-			{deleting ? (
+			{reportsToDelete ? (
 				<ConfirmDialog
 					title="Delete these reports for good?"
 					confirmLabel="Delete"
 					cancelLabel="Cancel"
-					onConfirm={async () => bulk(deleting, bench.call, DELETED)}
-					onClose={() => setDeleting(undefined)}
+					onConfirm={async () => runBulk(reportsToDelete, writes.call, DELETE_WORDS)}
+					onClose={() => setReportsToDelete(undefined)}
 				/>
 			) : null}
 		</Page>
@@ -175,25 +179,25 @@ function Reports({
 }
 
 /** Waits for the browser to draw the given number of frames. */
-async function frames(count: number): Promise<void> {
-	for (let drawn = 0; drawn < count; drawn += 1) {
-		await new Promise((done) => requestAnimationFrame(done))
+async function waitForFrames(count: number): Promise<void> {
+	for (let frameIndex = 0; frameIndex < count; frameIndex += 1) {
+		await new Promise((resolve) => requestAnimationFrame(resolve))
 	}
 }
 
 /** Reports whether the table, the grid or the list layout of the list is inert. */
-function tableInert(): boolean {
+function isLayoutInert(): boolean {
 	const layout = document.querySelector('.dataviews-view-table, .dataviews-view-grid, .dataviews-view-list')
 	return layout?.hasAttribute('inert') === true
 }
 
-/** Renders the bench: forty rows and no DataViews sheet, a list shorter than its rows, guarding the focus option. */
-function renderTall(bench: Held): HTMLElement {
+/** Renders forty rows and no DataViews sheet, a list shorter than its rows, guarding the focus option. */
+function renderTallList(writes: PendingWrites): HTMLElement {
 	render(
 		<Toaster>
 			<Frame.Root location="/">
 				<Frame.Canvas>
-					<Reports bench={bench} rows={TALL} />
+					<Reports writes={writes} rows={TALL_ROWS} />
 				</Frame.Canvas>
 			</Frame.Root>
 		</Toaster>,
@@ -205,7 +209,7 @@ function renderTall(bench: Held): HTMLElement {
 async function focusAtBottom(control: HTMLElement, canvas: HTMLElement): Promise<number> {
 	control.scrollIntoView({ block: 'end' })
 	control.focus()
-	await frames(2)
+	await waitForFrames(2)
 	return canvas.scrollTop
 }
 
@@ -222,12 +226,12 @@ async function loadSheets(): Promise<void> {
 	await Promise.all(
 		SHEETS.map(
 			async (sheet) =>
-				new Promise((loaded, failed) => {
+				new Promise((resolve, reject) => {
 					const link = document.createElement('link')
 					link.rel = 'stylesheet'
 					link.href = `/node_modules/${sheet}`
-					link.onload = loaded
-					link.onerror = failed
+					link.onload = resolve
+					link.onerror = reject
 					document.head.append(link)
 					onTestFinished(() => link.remove())
 				}),
@@ -235,22 +239,24 @@ async function loadSheets(): Promise<void> {
 	)
 }
 
-/** Renders the forty rows, drawn as asked, where a reload drops the rows the test names. */
-function LiveReports({ bench, drawn }: { bench: Held; drawn: Drawn }) {
-	const [rows, setRows] = useState(TALL)
-	bench.leave = (gone) => setRows((now) => now.filter((row) => !gone.includes(row.id)))
-	bench.sendLast = (id) => setRows((now) => now.toSorted((row, next) => Number(row.id === id) - Number(next.id === id)))
-	return <Reports bench={bench} rows={rows} {...drawn} />
+/** Renders the forty rows with the options asked, where a reload drops the rows the test names. */
+function ReloadableReports({ writes, options }: { writes: PendingWrites; options: ReportsOptions }) {
+	const [rows, setRows] = useState(TALL_ROWS)
+	writes.removeRows = (removedIds) =>
+		setRows((currentRows) => currentRows.filter((row) => !removedIds.includes(row.id)))
+	writes.moveRowToEnd = (id) =>
+		setRows((currentRows) => currentRows.toSorted((row, otherRow) => Number(row.id === id) - Number(otherRow.id === id)))
+	return <Reports writes={writes} rows={rows} {...options} />
 }
 
 /** Renders the forty rows on a real page, the admin frame with the stories' stylesheets, none ticked unless told. */
-async function renderReal(bench: Held, drawn: Drawn = {}): Promise<void> {
+async function renderStyledReports(writes: PendingWrites, options: ReportsOptions = {}): Promise<void> {
 	await loadSheets()
 	render(
 		<Toaster>
 			<Frame.Root location="/">
 				<Frame.Canvas>
-					<LiveReports bench={bench} drawn={{ ticked: [], ...drawn }} />
+					<ReloadableReports writes={writes} options={{ initialSelection: [], ...options }} />
 				</Frame.Canvas>
 			</Frame.Root>
 		</Toaster>,
@@ -260,19 +266,19 @@ async function renderReal(bench: Held, drawn: Drawn = {}): Promise<void> {
 }
 
 /** Returns the row of the table, the card of the grid or the item of the list that shows a report, by its title. */
-function holderOf(title: string): HTMLElement {
-	const holders = 'tr, .dataviews-view-grid__card, .dataviews-view-list__item-wrapper'
-	return screen.getByText(title).closest(holders) as HTMLElement
+function itemElementOf(title: string): HTMLElement {
+	const itemSelector = 'tr, .dataviews-view-grid__card, .dataviews-view-list__item-wrapper'
+	return screen.getByText(title).closest(itemSelector) as HTMLElement
 }
 
 /** Returns a button of the row or the card that shows a report. */
 function rowButton(title: string, name: string): HTMLElement {
-	return within(holderOf(title)).getByRole('button', { name })
+	return within(itemElementOf(title)).getByRole('button', { name })
 }
 
 /** Returns the box of the row or the card that shows a report, named after it. */
 function rowBox(title: string): HTMLElement {
-	return within(holderOf(title)).getByRole('checkbox', { name: title })
+	return within(itemElementOf(title)).getByRole('checkbox', { name: title })
 }
 
 /** Reaches a control with the Tab key from the control before it. */
@@ -281,7 +287,7 @@ async function tabTo(control: HTMLElement): Promise<void> {
 	control.focus()
 	await userEvent.keyboard('{Shift>}{Tab}{/Shift}')
 	await userEvent.keyboard('{Tab}')
-	await frames(2)
+	await waitForFrames(2)
 }
 
 /** Reaches a control with the Tab key and presses it with Enter. */
@@ -293,51 +299,51 @@ async function pressKey(control: HTMLElement): Promise<void> {
 /** Scrolls a control into view and presses it with the mouse. */
 async function click(control: HTMLElement): Promise<void> {
 	control.scrollIntoView({ block: 'end' })
-	await frames(2)
+	await waitForFrames(2)
 	await userEvent.click(control)
 }
 
 /** Ends the one call on a report, waits for its toast, then ends the reload that drops the rows named. */
-async function endCall(bench: Held, id: string, toast: string, gone = [id]): Promise<void> {
-	await expect.poll(() => bench.ended.size).toBe(1)
-	bench.ended.get(id)?.()
-	await expect.poll(toastText).toBe(toast)
-	await frames(3)
-	bench.reloaded(gone)
-	await expect.poll(tableInert).toBe(false)
-	await frames(3)
+async function endCall(writes: PendingWrites, id: string, expectedToast: string, removedIds = [id]): Promise<void> {
+	await expect.poll(() => writes.callEndsById.size).toBe(1)
+	writes.callEndsById.get(id)?.()
+	await expect.poll(toastText).toBe(expectedToast)
+	await waitForFrames(3)
+	writes.endReload(removedIds)
+	await expect.poll(isLayoutInert).toBe(false)
+	await waitForFrames(3)
 }
 
 /** Presses Report 38's primary delete, confirms it and ends the call, which closes the confirm before the reload. */
-async function confirmReport38(bench: Held): Promise<void> {
+async function confirmReport38(writes: PendingWrites): Promise<void> {
 	await pressKey(rowButton('Report 38', 'Permanently delete'))
 	const confirm = await screen.findByRole('alertdialog')
 	within(confirm).getByRole('button', { name: 'Delete' }).focus()
 	await userEvent.keyboard('{Enter}')
-	await expect.poll(() => bench.ended.size).toBe(1)
-	bench.ended.get('38')?.()
+	await expect.poll(() => writes.callEndsById.size).toBe(1)
+	writes.callEndsById.get('38')?.()
 	await expect.poll(() => confirm.isConnected).toBe(false)
-	await frames(3)
+	await waitForFrames(3)
 }
 
 /** Trashes Report 38 from its actions menu with the mouse and ends the run with its row gone. */
-async function trashByMouse(bench: Held): Promise<void> {
+async function trashByMouse(writes: PendingWrites): Promise<void> {
 	await click(rowButton('Report 38', 'Actions'))
 	await userEvent.click(await screen.findByRole('menuitem', { name: 'Trash' }))
-	await endCall(bench, '38', '1 reports moved to the trash.')
+	await endCall(writes, '38', '1 reports moved to the trash.')
 }
 
 /** Returns what a control paints: its shadow, its outline, and the content and shadow of its two pseudo parts. */
-function painted(control: HTMLElement): string[] {
+function paintOf(control: HTMLElement): string[] {
 	const { boxShadow, outlineStyle } = getComputedStyle(control)
-	const before = getComputedStyle(control, '::before')
-	const after = getComputedStyle(control, '::after')
-	return [boxShadow, outlineStyle, before.content, before.boxShadow, after.content, after.boxShadow]
+	const beforeStyle = getComputedStyle(control, '::before')
+	const afterStyle = getComputedStyle(control, '::after')
+	return [boxShadow, outlineStyle, beforeStyle.content, beforeStyle.boxShadow, afterStyle.content, afterStyle.boxShadow]
 }
 
 /** Returns the part of the row or the card that shows a report. */
 function partOf(title: string, part: string): HTMLElement {
-	return holderOf(title).querySelector(part) as HTMLElement
+	return itemElementOf(title).querySelector(part) as HTMLElement
 }
 
 /** Returns the bar DataViews draws the actions on the ticked rows in. */
@@ -354,7 +360,7 @@ function bulkControl(name: string): HTMLElement {
 async function scrollRowsDown(): Promise<HTMLElement> {
 	const rows = document.querySelector<HTMLElement>('.dataviews-layout__container') as HTMLElement
 	rows.scrollTop = rows.scrollHeight
-	await frames(2)
+	await waitForFrames(2)
 	return rows
 }
 
@@ -363,264 +369,264 @@ async function tabInBar(control: HTMLElement): Promise<void> {
 	control.focus({ preventScroll: true })
 	await userEvent.keyboard('{Shift>}{Tab}{/Shift}')
 	await userEvent.keyboard('{Tab}')
-	await frames(2)
+	await waitForFrames(2)
 }
 
 test('keeps the focus on the list group, never on the page, while the calls of a bulk run end apart', async () => {
-	const bench = held()
+	const writes = pendingWrites()
 	render(
 		<Toaster>
-			<Reports bench={bench} />
+			<Reports writes={writes} />
 		</Toaster>,
 	)
 	const listGroup = screen.getByRole('group', { name: 'Reports' })
 	const bar = bulkBar()
-	const pressed = within(bar).getByRole('button', { name: 'Trash' })
-	pressed.focus()
-	const focus = sampleFocus()
+	const pressedButton = within(bar).getByRole('button', { name: 'Trash' })
+	pressedButton.focus()
+	const focusSampler = sampleFocus()
 	await userEvent.keyboard('{Enter}')
-	await expect.poll(() => bench.ended.size).toBe(2)
+	await expect.poll(() => writes.callEndsById.size).toBe(2)
 
-	bench.ended.get('1')?.()
-	await expect.poll(tableInert).toBe(true)
-	await frames(3)
+	writes.callEndsById.get('1')?.()
+	await expect.poll(isLayoutInert).toBe(true)
+	await waitForFrames(3)
 
 	expect(bar.closest('[inert]'), 'the bulk bar is inert').not.toBeNull()
 	expect(document.activeElement, 'the focus as the list turned inert').toBe(listGroup)
 	expect(listGroup.matches(':focus-visible'), 'the ring as the list turned inert').toBe(true)
-	bench.ended.get('2')?.()
+	writes.callEndsById.get('2')?.()
 	await expect.poll(toastText).toBe('2 reports moved to the trash.')
-	await frames(3)
+	await waitForFrames(3)
 	expect(document.activeElement, 'the focus as the run ended').toBe(listGroup)
-	bench.reloaded()
-	await expect.poll(tableInert).toBe(false)
-	focus.stop()
-	expect(document.activeElement, 'the focus once the list reloaded').toBe(pressed)
-	expect(focus.seen.has(document.body), 'the focus fell to the page').toBe(false)
+	writes.endReload()
+	await expect.poll(isLayoutInert).toBe(false)
+	focusSampler.stop()
+	expect(document.activeElement, 'the focus once the list reloaded').toBe(pressedButton)
+	expect(focusSampler.seen.has(document.body), 'the focus fell to the page').toBe(false)
 })
 
 test('moves a focus on a row of the table to the list group as the first call that works makes it inert', async () => {
-	const bench = held()
+	const writes = pendingWrites()
 	render(
 		<Toaster>
-			<Reports bench={bench} />
+			<Reports writes={writes} />
 		</Toaster>,
 	)
 	const listGroup = screen.getByRole('group', { name: 'Reports' })
 	bulkControl('Trash').focus()
 	await userEvent.keyboard('{Enter}')
-	await expect.poll(() => bench.ended.size).toBe(2)
+	await expect.poll(() => writes.callEndsById.size).toBe(2)
 	const row = screen.getByRole('checkbox', { name: 'Report 2' })
 	row.focus()
-	const focus = sampleFocus()
+	const focusSampler = sampleFocus()
 
-	bench.ended.get('1')?.()
-	await expect.poll(tableInert).toBe(true)
-	await frames(3)
+	writes.callEndsById.get('1')?.()
+	await expect.poll(isLayoutInert).toBe(true)
+	await waitForFrames(3)
 
 	expect(row.closest('table')?.hasAttribute('inert'), 'the table holding the row is inert').toBe(true)
 	expect(document.activeElement, 'the focus as the table turned inert').toBe(listGroup)
-	bench.ended.get('2')?.()
+	writes.callEndsById.get('2')?.()
 	await expect.poll(toastText).toBe('2 reports moved to the trash.')
-	bench.reloaded()
-	await expect.poll(tableInert).toBe(false)
-	focus.stop()
+	writes.endReload()
+	await expect.poll(isLayoutInert).toBe(false)
+	focusSampler.stop()
 	expect(document.activeElement, 'the focus once the list reloaded').toBe(row)
-	expect(focus.seen.has(document.body), 'the focus fell to the page').toBe(false)
+	expect(focusSampler.seen.has(document.body), 'the focus fell to the page').toBe(false)
 })
 
 test('keeps the rows where the reader left them as the list group takes the focus mid run', async () => {
-	const bench = held()
-	await renderReal(bench, { ticked: TALL.map((row) => row.id) })
+	const writes = pendingWrites()
+	await renderStyledReports(writes, { initialSelection: TALL_ROWS.map((row) => row.id) })
 	const listGroup = screen.getByRole('group', { name: 'Reports' })
 	const rows = await scrollRowsDown()
 	await tabInBar(bulkControl('Trash'))
-	const left = rows.scrollTop
+	const scrollTopBefore = rows.scrollTop
 	await userEvent.keyboard('{Enter}')
-	await expect.poll(() => bench.ended.size).toBe(TALL.length)
+	await expect.poll(() => writes.callEndsById.size).toBe(TALL_ROWS.length)
 
-	bench.ended.get('1')?.()
-	await expect.poll(tableInert).toBe(true)
-	await frames(3)
+	writes.callEndsById.get('1')?.()
+	await expect.poll(isLayoutInert).toBe(true)
+	await waitForFrames(3)
 
-	expect(left, 'the rows scrolled down').toBeGreaterThan(0)
+	expect(scrollTopBefore, 'the rows scrolled down').toBeGreaterThan(0)
 	expect(document.activeElement, 'the focus as the list turned inert').toBe(listGroup)
 	expect(listGroup.matches(':focus-visible'), 'the ring as the list turned inert').toBe(true)
-	expect(rows.scrollTop, 'the rows as the list turned inert').toBe(left)
-	for (const end of bench.ended.values()) {
+	expect(rows.scrollTop, 'the rows as the list turned inert').toBe(scrollTopBefore)
+	for (const end of writes.callEndsById.values()) {
 		end()
 	}
 	await expect.poll(toastText).toBe('40 reports moved to the trash.')
-	await frames(3)
-	expect(rows.scrollTop, 'the rows as the run ended').toBe(left)
-	bench.reloaded()
-	await expect.poll(tableInert).toBe(false)
-	expect(rows.scrollTop, 'the rows once the list reloaded').toBe(left)
+	await waitForFrames(3)
+	expect(rows.scrollTop, 'the rows as the run ended').toBe(scrollTopBefore)
+	writes.endReload()
+	await expect.poll(isLayoutInert).toBe(false)
+	expect(rows.scrollTop, 'the rows once the list reloaded').toBe(scrollTopBefore)
 })
 
 test('keeps the canvas still as a one row write from a low row ends and the list group takes the focus', async () => {
-	const bench = held()
-	const canvas = renderTall(bench)
+	const writes = pendingWrites()
+	const canvas = renderTallList(writes)
 	const listGroup = screen.getByRole('group', { name: 'Reports' })
-	const pressed = rowButton('Report 38', 'Restore')
-	const left = await focusAtBottom(pressed, canvas)
+	const pressedButton = rowButton('Report 38', 'Restore')
+	const scrollTopBefore = await focusAtBottom(pressedButton, canvas)
 	await userEvent.keyboard('{Enter}')
-	await expect.poll(() => bench.ended.size).toBe(1)
+	await expect.poll(() => writes.callEndsById.size).toBe(1)
 
-	bench.ended.get('38')?.()
+	writes.callEndsById.get('38')?.()
 	await expect.poll(toastText).toBe('"Report 38" has been restored.')
-	await expect.poll(tableInert).toBe(true)
-	await frames(3)
+	await expect.poll(isLayoutInert).toBe(true)
+	await waitForFrames(3)
 
-	expect(left, 'the canvas scrolled down to the row').toBeGreaterThan(0)
+	expect(scrollTopBefore, 'the canvas scrolled down to the row').toBeGreaterThan(0)
 	expect(document.activeElement, 'the focus as the run ended').toBe(listGroup)
-	expect(canvas.scrollTop, 'the canvas as the run ended').toBe(left)
-	bench.reloaded()
-	await expect.poll(tableInert).toBe(false)
-	expect(document.activeElement, 'the focus once the list reloaded').toBe(pressed)
-	expect(canvas.scrollTop, 'the canvas once the list reloaded').toBe(left)
+	expect(canvas.scrollTop, 'the canvas as the run ended').toBe(scrollTopBefore)
+	writes.endReload()
+	await expect.poll(isLayoutInert).toBe(false)
+	expect(document.activeElement, 'the focus once the list reloaded').toBe(pressedButton)
+	expect(canvas.scrollTop, 'the canvas once the list reloaded').toBe(scrollTopBefore)
 })
 
 test('keeps the rows still as a run from a bulk bar confirm ends and the list group takes the focus', async () => {
-	const bench = held()
-	await renderReal(bench, { ticked: TALL.map((row) => row.id) })
+	const writes = pendingWrites()
+	await renderStyledReports(writes, { initialSelection: TALL_ROWS.map((row) => row.id) })
 	const listGroup = screen.getByRole('group', { name: 'Reports' })
 	const rows = await scrollRowsDown()
 	const opener = bulkControl('Permanently delete')
 	await tabInBar(opener)
-	const left = rows.scrollTop
+	const scrollTopBefore = rows.scrollTop
 	await userEvent.keyboard('{Enter}')
 	const confirm = await screen.findByRole('alertdialog')
 	within(confirm).getByRole('button', { name: 'Delete' }).focus()
 	await userEvent.keyboard('{Enter}')
-	await expect.poll(() => bench.ended.size).toBe(TALL.length)
+	await expect.poll(() => writes.callEndsById.size).toBe(TALL_ROWS.length)
 
-	for (const end of bench.ended.values()) {
+	for (const end of writes.callEndsById.values()) {
 		end()
 	}
 	await expect.poll(toastText).toBe('40 reports deleted.')
 	await expect.poll(() => confirm.isConnected).toBe(false)
-	await frames(3)
+	await waitForFrames(3)
 
-	expect(left, 'the rows scrolled down').toBeGreaterThan(0)
-	expect(tableInert(), 'the table as the confirm closed').toBe(true)
+	expect(scrollTopBefore, 'the rows scrolled down').toBeGreaterThan(0)
+	expect(isLayoutInert(), 'the table as the confirm closed').toBe(true)
 	expect(document.activeElement, 'the focus once the confirm closed').toBe(listGroup)
-	expect(rows.scrollTop, 'the rows once the confirm closed').toBe(left)
-	bench.reloaded()
-	await expect.poll(tableInert).toBe(false)
+	expect(rows.scrollTop, 'the rows once the confirm closed').toBe(scrollTopBefore)
+	writes.endReload()
+	await expect.poll(isLayoutInert).toBe(false)
 	expect(document.activeElement, 'the focus once the list reloaded').toBe(opener)
-	expect(rows.scrollTop, 'the rows once the list reloaded').toBe(left)
+	expect(rows.scrollTop, 'the rows once the list reloaded').toBe(scrollTopBefore)
 })
 
 test('puts the focus on the box named after the row that took its place once a low Restore reloads', async () => {
-	const bench = held()
-	await renderReal(bench)
+	const writes = pendingWrites()
+	await renderStyledReports(writes)
 	const listGroup = screen.getByRole('group', { name: 'Reports' })
 	await tabTo(rowButton('Report 38', 'Restore'))
 	expect(document.activeElement, 'the focus reached by Tab').toBe(rowButton('Report 38', 'Restore'))
 	await userEvent.keyboard('{Enter}')
-	await expect.poll(() => bench.ended.size).toBe(1)
+	await expect.poll(() => writes.callEndsById.size).toBe(1)
 
-	bench.ended.get('38')?.()
+	writes.callEndsById.get('38')?.()
 	await expect.poll(toastText).toBe('"Report 38" has been restored.')
-	await frames(3)
+	await waitForFrames(3)
 	expect(document.activeElement, 'the focus while the list reloads').toBe(listGroup)
-	bench.reloaded(['38'])
-	await expect.poll(tableInert).toBe(false)
-	await frames(3)
+	writes.endReload(['38'])
+	await expect.poll(isLayoutInert).toBe(false)
+	await waitForFrames(3)
 
-	const focused = document.activeElement as HTMLElement
-	expect(focused, 'the focus once the list reloaded').toBe(rowBox('Report 39'))
-	expect(focused.matches(':focus-visible'), 'the ring once the list reloaded').toBe(true)
-	await expect.element(focused, { message: 'the role a screen reader says' }).toHaveRole('checkbox')
-	await expect.element(focused, { message: 'the name a screen reader says' }).toHaveAccessibleName('Report 39')
-	await expect.element(focused, { message: 'the state a screen reader says' }).not.toBeChecked()
+	const focusedControl = document.activeElement as HTMLElement
+	expect(focusedControl, 'the focus once the list reloaded').toBe(rowBox('Report 39'))
+	expect(focusedControl.matches(':focus-visible'), 'the ring once the list reloaded').toBe(true)
+	await expect.element(focusedControl, { message: 'the role a screen reader says' }).toHaveRole('checkbox')
+	await expect.element(focusedControl, { message: 'the name a screen reader says' }).toHaveAccessibleName('Report 39')
+	await expect.element(focusedControl, { message: 'the state a screen reader says' }).not.toBeChecked()
 	await userEvent.keyboard('{Enter}')
-	await frames(3)
-	const after = [bench.ended.size, focused.getAttribute('aria-checked')]
-	expect(after, 'the calls and the box after a second Enter').toEqual([1, 'false'])
+	await waitForFrames(3)
+	const callCountAndState = [writes.callEndsById.size, focusedControl.getAttribute('aria-checked')]
+	expect(callCountAndState, 'the calls and the box after a second Enter').toEqual([1, 'false'])
 	await userEvent.keyboard('{Tab}')
 	expect(document.activeElement, 'the next Tab').toBe(rowButton('Report 39', 'Restore'))
 })
 
 test('puts the focus back on the bulk button that stays after the reload, the next Tab going on from it', async () => {
-	const bench = held()
-	await renderReal(bench, { ticked: ['36', '37', '38'] })
+	const writes = pendingWrites()
+	await renderStyledReports(writes, { initialSelection: ['36', '37', '38'] })
 	const listGroup = screen.getByRole('group', { name: 'Reports' })
-	const pressed = bulkControl('Trash')
-	await tabTo(pressed)
+	const pressedButton = bulkControl('Trash')
+	await tabTo(pressedButton)
 	await userEvent.keyboard('{Enter}')
-	await expect.poll(() => bench.ended.size).toBe(3)
+	await expect.poll(() => writes.callEndsById.size).toBe(3)
 
-	bench.ended.get('36')?.()
-	await expect.poll(tableInert).toBe(true)
-	bench.ended.get('37')?.(false)
-	bench.ended.get('38')?.()
+	writes.callEndsById.get('36')?.()
+	await expect.poll(isLayoutInert).toBe(true)
+	writes.callEndsById.get('37')?.(false)
+	writes.callEndsById.get('38')?.()
 	await expect.poll(toastText).toBe('1 reports could not be moved to the trash.')
-	await frames(3)
+	await waitForFrames(3)
 	expect(document.activeElement, 'the focus while the list reloads').toBe(listGroup)
-	bench.reloaded(['36', '38'])
-	await expect.poll(tableInert).toBe(false)
-	await frames(3)
+	writes.endReload(['36', '38'])
+	await expect.poll(isLayoutInert).toBe(false)
+	await waitForFrames(3)
 
-	expect(document.activeElement, 'the focus once the list reloaded').toBe(pressed)
+	expect(document.activeElement, 'the focus once the list reloaded').toBe(pressedButton)
 	await userEvent.keyboard('{Tab}')
-	const next = bulkControl('Permanently delete')
-	expect(document.activeElement, 'the next Tab').toBe(next)
+	const nextControl = bulkControl('Permanently delete')
+	expect(document.activeElement, 'the next Tab').toBe(nextControl)
 })
 
 test('puts the focus back on the bulk Actions button at 700 once a Trash picked in its menu reloads', async () => {
 	await page.viewport(700, 800)
 	onTestFinished(async () => page.viewport(1280, 800))
-	const bench = held()
-	await renderReal(bench, { ticked: ['36', '37', '38'] })
+	const writes = pendingWrites()
+	await renderStyledReports(writes, { initialSelection: ['36', '37', '38'] })
 	const listGroup = screen.getByRole('group', { name: 'Reports' })
 	await tabTo(bulkControl('Actions'))
 	await userEvent.keyboard('{Enter}')
 	const item = await screen.findByRole('menuitem', { name: 'Trash' })
 	item.focus()
 	await userEvent.keyboard('{Enter}')
-	await expect.poll(() => bench.ended.size).toBe(3)
+	await expect.poll(() => writes.callEndsById.size).toBe(3)
 
-	bench.ended.get('36')?.()
-	await expect.poll(tableInert).toBe(true)
-	bench.ended.get('37')?.(false)
-	bench.ended.get('38')?.()
+	writes.callEndsById.get('36')?.()
+	await expect.poll(isLayoutInert).toBe(true)
+	writes.callEndsById.get('37')?.(false)
+	writes.callEndsById.get('38')?.()
 	await expect.poll(toastText).toBe('1 reports could not be moved to the trash.')
-	await frames(3)
+	await waitForFrames(3)
 	expect(document.activeElement, 'the focus while the list reloads').toBe(listGroup)
-	bench.reloaded(['36', '38'])
-	await expect.poll(tableInert).toBe(false)
-	await frames(3)
+	writes.endReload(['36', '38'])
+	await expect.poll(isLayoutInert).toBe(false)
+	await waitForFrames(3)
 
 	expect(document.activeElement, 'the focus once the list reloaded').toBe(bulkControl('Actions'))
 })
 
 test('puts the focus on the box of the row in its place once a run from a row menu reloads', async () => {
-	const bench = held()
-	await renderReal(bench)
+	const writes = pendingWrites()
+	await renderStyledReports(writes)
 	const listGroup = screen.getByRole('group', { name: 'Reports' })
 	await tabTo(rowButton('Report 38', 'Actions'))
 	await userEvent.keyboard('{Enter}')
 	const item = await screen.findByRole('menuitem', { name: 'Trash' })
 	item.focus()
 	await userEvent.keyboard('{Enter}')
-	await expect.poll(() => bench.ended.size).toBe(1)
+	await expect.poll(() => writes.callEndsById.size).toBe(1)
 
-	bench.ended.get('38')?.()
+	writes.callEndsById.get('38')?.()
 	await expect.poll(toastText).toBe('1 reports moved to the trash.')
-	await frames(3)
+	await waitForFrames(3)
 	expect(document.activeElement, 'the focus while the list reloads').toBe(listGroup)
-	bench.reloaded(['38'])
-	await expect.poll(tableInert).toBe(false)
-	await frames(3)
+	writes.endReload(['38'])
+	await expect.poll(isLayoutInert).toBe(false)
+	await waitForFrames(3)
 
 	expect(document.activeElement, 'the focus once the list reloaded').toBe(rowBox('Report 39'))
 })
 
 test('puts the focus on the box of the row in its place after a run confirmed from that row menu', async () => {
-	const bench = held()
-	await renderReal(bench)
+	const writes = pendingWrites()
+	await renderStyledReports(writes)
 	const listGroup = screen.getByRole('group', { name: 'Reports' })
 	await tabTo(rowButton('Report 38', 'Actions'))
 	await userEvent.keyboard('{Enter}')
@@ -630,60 +636,60 @@ test('puts the focus on the box of the row in its place after a run confirmed fr
 	const confirm = await screen.findByRole('alertdialog')
 	within(confirm).getByRole('button', { name: 'Delete' }).focus()
 	await userEvent.keyboard('{Enter}')
-	await expect.poll(() => bench.ended.size).toBe(1)
+	await expect.poll(() => writes.callEndsById.size).toBe(1)
 
-	bench.ended.get('38')?.()
+	writes.callEndsById.get('38')?.()
 	await expect.poll(() => confirm.isConnected).toBe(false)
-	await frames(3)
+	await waitForFrames(3)
 	expect(document.activeElement, 'the focus while the list reloads').toBe(listGroup)
-	bench.reloaded(['38'])
-	await expect.poll(tableInert).toBe(false)
-	await frames(3)
+	writes.endReload(['38'])
+	await expect.poll(isLayoutInert).toBe(false)
+	await waitForFrames(3)
 
 	expect(document.activeElement, 'the focus once the list reloaded').toBe(rowBox('Report 39'))
 })
 
 test('puts the focus on the box of the row in its place after a run confirmed from its menu by mouse', async () => {
-	const bench = held()
-	await renderReal(bench)
+	const writes = pendingWrites()
+	await renderStyledReports(writes)
 	const listGroup = screen.getByRole('group', { name: 'Reports' })
 	await userEvent.click(rowButton('Report 38', 'Actions'))
 	await userEvent.click(await screen.findByRole('menuitem', { name: 'Permanently delete' }))
 	const confirm = await screen.findByRole('alertdialog')
 	await userEvent.click(within(confirm).getByRole('button', { name: 'Delete' }))
-	await expect.poll(() => bench.ended.size).toBe(1)
+	await expect.poll(() => writes.callEndsById.size).toBe(1)
 
-	bench.ended.get('38')?.()
+	writes.callEndsById.get('38')?.()
 	await expect.poll(() => confirm.isConnected).toBe(false)
-	await frames(3)
+	await waitForFrames(3)
 	expect(document.activeElement, 'the focus while the list reloads').toBe(listGroup)
-	bench.reloaded(['38'])
-	await expect.poll(tableInert).toBe(false)
-	await frames(3)
+	writes.endReload(['38'])
+	await expect.poll(isLayoutInert).toBe(false)
+	await waitForFrames(3)
 
 	expect(document.activeElement, 'the focus once the list reloaded').toBe(rowBox('Report 39'))
 })
 
 test('puts the focus on the box of the row now last once the last row left after its Restore reloads', async () => {
-	const bench = held()
-	await renderReal(bench)
+	const writes = pendingWrites()
+	await renderStyledReports(writes)
 	await tabTo(rowButton('Report 40', 'Restore'))
 	await userEvent.keyboard('{Enter}')
-	await expect.poll(() => bench.ended.size).toBe(1)
+	await expect.poll(() => writes.callEndsById.size).toBe(1)
 
-	bench.ended.get('40')?.()
+	writes.callEndsById.get('40')?.()
 	await expect.poll(toastText).toBe('"Report 40" has been restored.')
-	await frames(3)
-	bench.reloaded(['40'])
-	await expect.poll(tableInert).toBe(false)
-	await frames(3)
+	await waitForFrames(3)
+	writes.endReload(['40'])
+	await expect.poll(isLayoutInert).toBe(false)
+	await waitForFrames(3)
 
 	expect(document.activeElement, 'the focus once the list reloaded').toBe(rowBox('Report 39'))
 })
 
 test('keeps the focus on the list group when the row in its place starts with a primary action', async () => {
-	const bench = held()
-	await renderReal(bench, { bulkActions: false })
+	const writes = pendingWrites()
+	await renderStyledReports(writes, { hasBulkActions: false })
 	const listGroup = screen.getByRole('group', { name: 'Reports' })
 	expect(screen.queryByRole('checkbox'), 'a box in the list').toBeNull()
 	await tabTo(rowButton('Report 38', 'Actions'))
@@ -692,18 +698,18 @@ test('keeps the focus on the list group when the row in its place starts with a 
 	item.focus()
 	await userEvent.keyboard('{Enter}')
 
-	await endCall(bench, '38', '1 reports moved to the trash.')
+	await endCall(writes, '38', '1 reports moved to the trash.')
 
 	expect(document.activeElement, 'the focus once the list reloaded').toBe(listGroup)
 })
 
 test('keeps the focus on the list group when the row now last starts with a primary action', async () => {
-	const bench = held()
-	await renderReal(bench, { bulkActions: false })
+	const writes = pendingWrites()
+	await renderStyledReports(writes, { hasBulkActions: false })
 	const listGroup = screen.getByRole('group', { name: 'Reports' })
 	await pressKey(rowButton('Report 40', 'Restore'))
 
-	await endCall(bench, '40', '"Report 40" has been restored.')
+	await endCall(writes, '40', '"Report 40" has been restored.')
 
 	expect(document.activeElement, 'the focus once the list reloaded').toBe(listGroup)
 })
@@ -712,287 +718,296 @@ test.each([
 	{ way: 'the keyboard', press: pressKey },
 	{ way: 'the mouse', press: click },
 ])('writes nothing on a second Enter and tabs to the search after a primary action from $way', async ({ press }) => {
-	const bench = held()
-	await renderReal(bench, { bulkActions: false })
+	const writes = pendingWrites()
+	await renderStyledReports(writes, { hasBulkActions: false })
 	const listGroup = screen.getByRole('group', { name: 'Reports' })
 	await press(rowButton('Report 38', 'Restore'))
 
-	await endCall(bench, '38', '"Report 38" has been restored.')
+	await endCall(writes, '38', '"Report 38" has been restored.')
 
 	expect.soft(document.activeElement, 'the focus once the list reloaded').toBe(listGroup)
 	await userEvent.keyboard('{Enter}')
-	await frames(3)
-	expect.soft([...bench.ended.keys()], 'the calls after a second Enter').toEqual(['38'])
+	await waitForFrames(3)
+	expect.soft([...writes.callEndsById.keys()], 'the calls after a second Enter').toEqual(['38'])
 	await userEvent.keyboard('{Tab}')
 	expect(document.activeElement, 'the next Tab').toBe(screen.getByRole('searchbox'))
 })
 
-test.each<{ layout: string; drawn: Drawn }>([
-	{ layout: 'a table whose rows draw only that menu', drawn: { primary: 'none' } },
-	{ layout: 'a grid with no box and no click', drawn: { view: GRID } },
-])('puts the focus on the actions menu button of the row in its place in $layout', async ({ drawn }) => {
-	const bench = held()
-	await renderReal(bench, { bulkActions: false, ...drawn })
+test.each<{ layout: string; options: ReportsOptions }>([
+	{ layout: 'a table whose rows draw only that menu', options: { primaryAction: 'none' } },
+	{ layout: 'a grid with no box and no click', options: { view: GRID } },
+])('puts the focus on the actions menu button of the row in its place in $layout', async ({ options }) => {
+	const writes = pendingWrites()
+	await renderStyledReports(writes, { hasBulkActions: false, ...options })
 	await pressKey(rowButton('Report 38', 'Actions'))
 	const item = await screen.findByRole('menuitem', { name: 'Trash' })
 	item.focus()
 	await userEvent.keyboard('{Enter}')
 
-	await endCall(bench, '38', '1 reports moved to the trash.')
+	await endCall(writes, '38', '1 reports moved to the trash.')
 
 	expect(document.activeElement, 'the focus once the list reloaded').toBe(rowButton('Report 39', 'Actions'))
 })
 
 test('puts the focus on the title of the row in its place when it opens the item beside a primary action', async () => {
-	const bench = held()
-	const opened: string[] = []
-	await renderReal(bench, { bulkActions: false, onClickItem: (report) => void opened.push(report.id) })
+	const writes = pendingWrites()
+	const openedIds: string[] = []
+	await renderStyledReports(writes, { hasBulkActions: false, onClickItem: (report) => void openedIds.push(report.id) })
 	await tabTo(rowButton('Report 38', 'Restore'))
 	await userEvent.keyboard('{Enter}')
 
-	await endCall(bench, '38', '"Report 38" has been restored.')
+	await endCall(writes, '38', '"Report 38" has been restored.')
 
-	const focused = document.activeElement as HTMLElement
-	expect(focused, 'the focus once the list reloaded').toBe(rowButton('Report 39', 'Report 39'))
+	const focusedControl = document.activeElement as HTMLElement
+	expect(focusedControl, 'the focus once the list reloaded').toBe(rowButton('Report 39', 'Report 39'))
 	await userEvent.keyboard('{Enter}')
-	expect([bench.ended.size, opened], 'the calls and the items opened by a second Enter').toEqual([1, ['39']])
+	expect([writes.callEndsById.size, openedIds], 'the calls and the items opened by a second Enter').toEqual([1, ['39']])
 })
 
 test('keeps the focus on the list group once the confirm of a primary action closed and the row left', async () => {
-	const bench = held()
-	await renderReal(bench, { bulkActions: false, primary: 'delete' })
+	const writes = pendingWrites()
+	await renderStyledReports(writes, { hasBulkActions: false, primaryAction: 'delete' })
 	const listGroup = screen.getByRole('group', { name: 'Reports' })
 
-	await confirmReport38(bench)
+	await confirmReport38(writes)
 	expect(document.activeElement, 'the focus once the confirm closed').toBe(listGroup)
-	bench.reloaded(['38'])
-	await expect.poll(tableInert).toBe(false)
-	await frames(3)
+	writes.endReload(['38'])
+	await expect.poll(isLayoutInert).toBe(false)
+	await waitForFrames(3)
 
 	expect(document.activeElement, 'the focus once the list reloaded').toBe(listGroup)
 })
 
 test('puts the focus back on the primary action that opened the confirm when its row stays', async () => {
-	const bench = held()
-	await renderReal(bench, { bulkActions: false, primary: 'delete' })
-	const pressed = rowButton('Report 38', 'Permanently delete')
+	const writes = pendingWrites()
+	await renderStyledReports(writes, { hasBulkActions: false, primaryAction: 'delete' })
+	const pressedButton = rowButton('Report 38', 'Permanently delete')
 
-	await confirmReport38(bench)
-	bench.reloaded([])
-	await expect.poll(tableInert).toBe(false)
-	await frames(3)
+	await confirmReport38(writes)
+	writes.endReload([])
+	await expect.poll(isLayoutInert).toBe(false)
+	await waitForFrames(3)
 
-	expect(document.activeElement, 'the focus once the list reloaded').toBe(pressed)
+	expect(document.activeElement, 'the focus once the list reloaded').toBe(pressedButton)
 })
 
 test('puts the focus back on the primary action pressed when its row stays with no bulk actions', async () => {
-	const bench = held()
-	await renderReal(bench, { bulkActions: false })
-	const pressed = rowButton('Report 38', 'Restore')
-	await tabTo(pressed)
+	const writes = pendingWrites()
+	await renderStyledReports(writes, { hasBulkActions: false })
+	const pressedButton = rowButton('Report 38', 'Restore')
+	await tabTo(pressedButton)
 	await userEvent.keyboard('{Enter}')
 
-	await endCall(bench, '38', '"Report 38" has been restored.', [])
+	await endCall(writes, '38', '"Report 38" has been restored.', [])
 
-	expect(document.activeElement, 'the focus once the list reloaded').toBe(pressed)
+	expect(document.activeElement, 'the focus once the list reloaded').toBe(pressedButton)
 })
 
 test('puts the focus on the box of the card in its place in a grid once a run from a card menu reloads', async () => {
-	const bench = held()
-	await renderReal(bench, { view: GRID })
+	const writes = pendingWrites()
+	await renderStyledReports(writes, { view: GRID })
 	await tabTo(rowButton('Report 38', 'Actions'))
 	expect(document.activeElement, 'the focus reached by Tab').toBe(rowButton('Report 38', 'Actions'))
 	await userEvent.keyboard('{Enter}')
 	const item = await screen.findByRole('menuitem', { name: 'Trash' })
 	item.focus()
 	await userEvent.keyboard('{Enter}')
-	await expect.poll(() => bench.ended.size).toBe(1)
+	await expect.poll(() => writes.callEndsById.size).toBe(1)
 
-	bench.ended.get('38')?.()
+	writes.callEndsById.get('38')?.()
 	await expect.poll(toastText).toBe('1 reports moved to the trash.')
-	await frames(3)
-	bench.reloaded(['38'])
-	await expect.poll(tableInert).toBe(false)
-	await frames(3)
+	await waitForFrames(3)
+	writes.endReload(['38'])
+	await expect.poll(isLayoutInert).toBe(false)
+	await waitForFrames(3)
 
-	const focused = document.activeElement as HTMLElement
-	expect(focused, 'the focus once the list reloaded').toBe(rowBox('Report 39'))
-	expect(focused.closest('.dataviews-view-grid__card'), 'the card holding the focus').toBe(holderOf('Report 39'))
-	await expect.element(focused, { message: 'the name a screen reader says' }).toHaveAccessibleName('Report 39')
+	const focusedControl = document.activeElement as HTMLElement
+	expect(focusedControl, 'the focus once the list reloaded').toBe(rowBox('Report 39'))
+	expect(focusedControl.closest('.dataviews-view-grid__card'), 'the card holding the focus').toBe(
+		itemElementOf('Report 39'),
+	)
+	await expect.element(focusedControl, { message: 'the name a screen reader says' }).toHaveAccessibleName('Report 39')
 })
 
 test('follows a card its save sent to another grid row, onto its own actions menu', async () => {
-	const bench = held()
-	await renderReal(bench, { view: GRID, fields: MARKED_FIELDS })
+	const writes = pendingWrites()
+	await renderStyledReports(writes, { view: GRID, fields: MARKED_FIELDS })
 	await tabTo(rowButton('Report 2', 'Actions'))
-	const pressed = document.activeElement as HTMLElement
+	const pressedButton = document.activeElement as HTMLElement
 	await userEvent.keyboard('{Enter}')
 	const item = await screen.findByRole('menuitem', { name: 'Trash' })
 	item.focus()
 	await userEvent.keyboard('{Enter}')
-	await expect.poll(() => bench.ended.size).toBe(1)
+	await expect.poll(() => writes.callEndsById.size).toBe(1)
 
-	bench.ended.get('2')?.()
+	writes.callEndsById.get('2')?.()
 	await expect.poll(toastText).toBe('1 reports moved to the trash.')
-	await frames(3)
-	bench.sendLast('2')
-	bench.reloaded([])
-	await expect.poll(tableInert).toBe(false)
-	await frames(3)
+	await waitForFrames(3)
+	writes.moveRowToEnd('2')
+	writes.endReload([])
+	await expect.poll(isLayoutInert).toBe(false)
+	await waitForFrames(3)
 
-	expect(pressed.isConnected, 'the grid drew the card anew').toBe(false)
+	expect(pressedButton.isConnected, 'the grid drew the card anew').toBe(false)
 	expect(document.activeElement).toBe(rowButton('Report 2', 'Actions'))
 })
 
 test('puts the focus on the media button of the card in its place in a grid whose items open on a click', async () => {
-	const bench = held()
-	const opened: string[] = []
-	await renderReal(bench, { view: GRID, onClickItem: (report) => void opened.push(report.id) })
+	const writes = pendingWrites()
+	const openedIds: string[] = []
+	await renderStyledReports(writes, { view: GRID, onClickItem: (report) => void openedIds.push(report.id) })
 	await tabTo(rowButton('Report 38', 'Actions'))
 	await userEvent.keyboard('{Enter}')
 	const item = await screen.findByRole('menuitem', { name: 'Trash' })
 	item.focus()
 	await userEvent.keyboard('{Enter}')
-	await expect.poll(() => bench.ended.size).toBe(1)
+	await expect.poll(() => writes.callEndsById.size).toBe(1)
 
-	bench.ended.get('38')?.()
+	writes.callEndsById.get('38')?.()
 	await expect.poll(toastText).toBe('1 reports moved to the trash.')
-	await frames(3)
-	bench.reloaded(['38'])
-	await expect.poll(tableInert).toBe(false)
-	await frames(3)
+	await waitForFrames(3)
+	writes.endReload(['38'])
+	await expect.poll(isLayoutInert).toBe(false)
+	await waitForFrames(3)
 
-	const focused = document.activeElement as HTMLElement
-	const media = holderOf('Report 39').querySelector('.dataviews-view-grid__media')
-	expect(focused, 'the focus once the list reloaded').toBe(media)
-	await expect.element(focused, { message: 'the role a screen reader says' }).toHaveRole('button')
-	await expect.element(focused, { message: 'the name a screen reader says' }).toHaveAccessibleName('Report 39')
+	const focusedControl = document.activeElement as HTMLElement
+	const media = itemElementOf('Report 39').querySelector('.dataviews-view-grid__media')
+	expect(focusedControl, 'the focus once the list reloaded').toBe(media)
+	await expect.element(focusedControl, { message: 'the role a screen reader says' }).toHaveRole('button')
+	await expect.element(focusedControl, { message: 'the name a screen reader says' }).toHaveAccessibleName('Report 39')
 	await userEvent.keyboard('{Enter}')
-	expect([bench.ended.size, opened], 'the calls and the items opened by a second Enter').toEqual([1, ['39']])
+	expect([writes.callEndsById.size, openedIds], 'the calls and the items opened by a second Enter').toEqual([1, ['39']])
 })
 
 test('puts the focus on the own button of the item in its place in the list layout at phone width', async () => {
 	await page.viewport(375, 800)
 	onTestFinished(async () => page.viewport(1280, 800))
-	const bench = held()
-	await renderReal(bench, { view: LIST })
+	const writes = pendingWrites()
+	await renderStyledReports(writes, { view: LIST })
 	await tabTo(rowButton('Report 38', 'Restore'))
 	expect(document.activeElement, 'the focus reached by Tab').toBe(rowButton('Report 38', 'Restore'))
 	await userEvent.keyboard('{Enter}')
-	await expect.poll(() => bench.ended.size).toBe(1)
+	await expect.poll(() => writes.callEndsById.size).toBe(1)
 
-	bench.ended.get('38')?.()
+	writes.callEndsById.get('38')?.()
 	await expect.poll(toastText).toBe('"Report 38" has been restored.')
-	await frames(3)
-	bench.reloaded(['38'])
-	await expect.poll(tableInert).toBe(false)
-	await frames(3)
+	await waitForFrames(3)
+	writes.endReload(['38'])
+	await expect.poll(isLayoutInert).toBe(false)
+	await waitForFrames(3)
 
-	const focused = document.activeElement as HTMLElement
-	expect(focused, 'the focus once the list reloaded').toBe(rowButton('Report 39', 'Report 39'))
-	await expect.element(focused, { message: 'the name a screen reader says' }).toHaveAccessibleName('Report 39')
+	const focusedControl = document.activeElement as HTMLElement
+	expect(focusedControl, 'the focus once the list reloaded').toBe(rowButton('Report 39', 'Report 39'))
+	await expect.element(focusedControl, { message: 'the name a screen reader says' }).toHaveAccessibleName('Report 39')
 	await userEvent.keyboard('{Enter}')
-	await expect.element(focused, { message: 'the item after a second Enter' }).toHaveAttribute('aria-pressed', 'true')
-	expect(bench.ended.size, 'the calls after a second Enter').toBe(1)
+	await expect
+		.element(focusedControl, { message: 'the item after a second Enter' })
+		.toHaveAttribute('aria-pressed', 'true')
+	expect(writes.callEndsById.size, 'the calls after a second Enter').toBe(1)
 })
 
 test('shows only the row tint on the own button of the item in its place after a mouse run', async () => {
 	await page.viewport(375, 800)
 	onTestFinished(async () => page.viewport(1280, 800))
-	const bench = held()
-	await renderReal(bench, { view: LIST })
-	const pressed = rowButton('Report 38', 'Restore')
-	pressed.scrollIntoView({ block: 'end' })
-	await frames(2)
-	await userEvent.hover(holderOf('Report 38'))
-	await frames(3)
-	await userEvent.click(pressed, { force: true })
+	const writes = pendingWrites()
+	await renderStyledReports(writes, { view: LIST })
+	const pressedButton = rowButton('Report 38', 'Restore')
+	pressedButton.scrollIntoView({ block: 'end' })
+	await waitForFrames(2)
+	await userEvent.hover(itemElementOf('Report 38'))
+	await waitForFrames(3)
+	await userEvent.click(pressedButton, { force: true })
 
-	await endCall(bench, '38', '"Report 38" has been restored.')
+	await endCall(writes, '38', '"Report 38" has been restored.')
 	await userEvent.hover(screen.getByRole('searchbox'))
-	await frames(3)
+	await waitForFrames(3)
 
 	const item = rowButton('Report 39', 'Report 39')
-	const tint = (title: string) => getComputedStyle(holderOf(title).closest('[role="row"]') as Element).backgroundColor
+	const tint = (title: string) =>
+		getComputedStyle(itemElementOf(title).closest('[role="row"]') as Element).backgroundColor
 	expect(document.activeElement, 'the focus once the list reloaded').toBe(item)
 	expect(item.matches(':focus-visible'), 'the keyboard state of the item').toBe(false)
-	expect(painted(item), 'what the item paints').toEqual(painted(rowButton('Report 40', 'Report 40')))
+	expect(paintOf(item), 'what the item paints').toEqual(paintOf(rowButton('Report 40', 'Report 40')))
 	expect(tint('Report 39'), 'the tint of its row').not.toBe(tint('Report 40'))
 })
 
-test.each<{ control: string; part: string; drawn: Drawn }>([
-	{ control: 'the title that opens the item', part: '.dataviews-title-field--clickable', drawn: {} },
-	{ control: 'the media button of a grid card', part: '.dataviews-view-grid__media', drawn: { view: GRID } },
-])('paints the focus style of $control in its place after a mouse run', async ({ part, drawn }) => {
-	const bench = held()
-	await renderReal(bench, { bulkActions: false, onClickItem: () => {}, ...drawn })
+test.each<{ control: string; part: string; options: ReportsOptions }>([
+	{ control: 'the title that opens the item', part: '.dataviews-title-field--clickable', options: {} },
+	{ control: 'the media button of a grid card', part: '.dataviews-view-grid__media', options: { view: GRID } },
+])('paints the focus style of $control in its place after a mouse run', async ({ part, options }) => {
+	const writes = pendingWrites()
+	await renderStyledReports(writes, { hasBulkActions: false, onClickItem: () => {}, ...options })
 
-	await trashByMouse(bench)
+	await trashByMouse(writes)
 
 	const control = partOf('Report 39', part)
 	expect(document.activeElement, 'the focus once the list reloaded').toBe(control)
 	expect(control.matches(':focus-visible'), 'the keyboard state of the control').toBe(false)
-	expect(painted(control), 'what the control paints').not.toEqual(painted(partOf('Report 40', part)))
+	expect(paintOf(control), 'what the control paints').not.toEqual(paintOf(partOf('Report 40', part)))
 })
 
 test('paints nothing on the media button of the row in its place in a table after a mouse run', async () => {
 	const part = '.dataviews-column-primary__media'
-	const bench = held()
-	await renderReal(bench, { view: { ...VIEW, mediaField: 'picture' }, bulkActions: false, onClickItem: () => {} })
+	const writes = pendingWrites()
+	await renderStyledReports(writes, {
+		view: { ...VIEW, mediaField: 'picture' },
+		hasBulkActions: false,
+		onClickItem: () => {},
+	})
 
-	await trashByMouse(bench)
+	await trashByMouse(writes)
 
 	const media = partOf('Report 39', part)
 	expect(document.activeElement, 'the focus once the list reloaded').toBe(media)
 	expect(media.matches(':focus-visible'), 'the keyboard state of the button').toBe(false)
-	expect(painted(media), 'what the button paints').toEqual(painted(partOf('Report 40', part)))
+	expect(paintOf(media), 'what the button paints').toEqual(paintOf(partOf('Report 40', part)))
 })
 
 /** Restores Report 38 and drops its row, the rows scrolled to their top while the list reloads, and returns them. */
-async function restoreScrolledAway(bench: Held): Promise<HTMLElement> {
-	await expect.poll(() => bench.ended.size).toBe(1)
-	bench.ended.get('38')?.()
+async function restoreWithRowsAtTop(writes: PendingWrites): Promise<HTMLElement> {
+	await expect.poll(() => writes.callEndsById.size).toBe(1)
+	writes.callEndsById.get('38')?.()
 	await expect.poll(toastText).toBe('"Report 38" has been restored.')
-	await frames(3)
+	await waitForFrames(3)
 	const rows = document.querySelector<HTMLElement>('.dataviews-layout__container') as HTMLElement
 	rows.scrollTop = 0
-	await frames(3)
-	bench.reloaded(['38'])
-	await expect.poll(tableInert).toBe(false)
-	await frames(3)
+	await waitForFrames(3)
+	writes.endReload(['38'])
+	await expect.poll(isLayoutInert).toBe(false)
+	await waitForFrames(3)
 	return rows
 }
 
 test('keeps the rows where a mouse reader scrolled them as the focus goes back once the list reloaded', async () => {
-	const bench = held()
-	await renderReal(bench)
+	const writes = pendingWrites()
+	await renderStyledReports(writes)
 	await click(rowButton('Report 38', 'Restore'))
 
-	const rows = await restoreScrolledAway(bench)
+	const rows = await restoreWithRowsAtTop(writes)
 
 	expect(document.activeElement, 'the focus once the list reloaded').toBe(rowBox('Report 39'))
 	expect(rows.scrollTop, 'the rows once the list reloaded').toBe(0)
 })
 
 test('paints the focus style of the box in its place after a mouse run, no region ring, rows still', async () => {
-	const bench = held()
-	await renderReal(bench)
+	const writes = pendingWrites()
+	await renderStyledReports(writes)
 	const listGroup = screen.getByRole('group', { name: 'Reports' })
 	const rows = document.querySelector<HTMLElement>('.dataviews-layout__container') as HTMLElement
 	await click(rowButton('Report 38', 'Restore'))
-	await expect.poll(() => bench.ended.size).toBe(1)
+	await expect.poll(() => writes.callEndsById.size).toBe(1)
 
-	bench.ended.get('38')?.()
+	writes.callEndsById.get('38')?.()
 	await expect.poll(toastText).toBe('"Report 38" has been restored.')
-	await frames(3)
+	await waitForFrames(3)
 	expect(document.activeElement, 'the focus while the list reloads').toBe(listGroup)
 	expect(listGroup.matches(':focus-visible'), 'the keyboard state of the list group').toBe(false)
 	expect(getComputedStyle(listGroup, '::after').outlineStyle, 'the ring of the list group').toBe('none')
 	rows.scrollTop = 0
-	await frames(3)
-	bench.reloaded(['38'])
-	await expect.poll(tableInert).toBe(false)
-	await frames(3)
+	await waitForFrames(3)
+	writes.endReload(['38'])
+	await expect.poll(isLayoutInert).toBe(false)
+	await waitForFrames(3)
 
 	const box = rowBox('Report 39')
 	expect(document.activeElement, 'the focus once the list reloaded').toBe(box)
@@ -1003,31 +1018,31 @@ test('paints the focus style of the box in its place after a mouse run, no regio
 })
 
 test('paints the outline of the primary action pressed after a mouse run when its row stays', async () => {
-	const bench = held()
-	await renderReal(bench, { bulkActions: false })
-	const pressed = rowButton('Report 38', 'Restore')
-	await click(pressed)
+	const writes = pendingWrites()
+	await renderStyledReports(writes, { hasBulkActions: false })
+	const pressedButton = rowButton('Report 38', 'Restore')
+	await click(pressedButton)
 
-	await endCall(bench, '38', '"Report 38" has been restored.', [])
+	await endCall(writes, '38', '"Report 38" has been restored.', [])
 
-	expect(document.activeElement, 'the focus once the list reloaded').toBe(pressed)
-	expect(pressed.matches(':focus-visible'), 'the keyboard state of the button').toBe(false)
-	expect(getComputedStyle(pressed).outlineStyle, 'the focus style of the button').toBe('solid')
+	expect(document.activeElement, 'the focus once the list reloaded').toBe(pressedButton)
+	expect(pressedButton.matches(':focus-visible'), 'the keyboard state of the button').toBe(false)
+	expect(getComputedStyle(pressedButton).outlineStyle, 'the focus style of the button').toBe('solid')
 	expect(getComputedStyle(rowButton('Report 39', 'Restore')).outlineStyle, 'the style of an idle button').toBe('none')
 })
 
 test('scrolls the rows to the control the focus goes back to once a run from the keyboard reloaded', async () => {
-	const bench = held()
-	await renderReal(bench)
+	const writes = pendingWrites()
+	await renderStyledReports(writes)
 	await tabTo(rowButton('Report 38', 'Restore'))
 	await userEvent.keyboard('{Enter}')
 
-	const rows = await restoreScrolledAway(bench)
+	const rows = await restoreWithRowsAtTop(writes)
 
-	const next = rowBox('Report 39')
-	expect(document.activeElement, 'the focus once the list reloaded').toBe(next)
+	const nextControl = rowBox('Report 39')
+	expect(document.activeElement, 'the focus once the list reloaded').toBe(nextControl)
 	await expect.poll(() => rows.scrollTop, { message: 'the rows once the list reloaded' }).toBeGreaterThan(0)
-	expect(next.getBoundingClientRect().bottom, 'the control within the rows').toBeLessThanOrEqual(
+	expect(nextControl.getBoundingClientRect().bottom, 'the control within the rows').toBeLessThanOrEqual(
 		rows.getBoundingClientRect().bottom,
 	)
 })

@@ -11,7 +11,7 @@ import { installTestEnvironment, renderAdmin } from '../src/testing.js'
 installTestEnvironment()
 
 /** What a test reads back from the list screen. */
-interface Seen {
+interface ListScreenLog {
 	/** The settle function of each run started, in the order started. */
 	settles: RunSettled[]
 	/** The run the list handed on each render, in the order rendered. */
@@ -19,39 +19,39 @@ interface Seen {
 	/** What the list run handed on each render. */
 	states: ListRunState[]
 	/** The ticked rows the screen held on each render. */
-	ticked: string[][]
+	selections: string[][]
 }
 
 /**
  * Renders a list screen whose runs start in the list, a confirm or an alert dialog, with two more buttons and a form.
- * @param props - The list on show, whether it draws its region and the confirm, the confirm's role, the spy, a record.
+ * @param props - The list on show, whether it draws its named list and the confirm, the confirm's role, the spy, a log.
  * @returns The page with its list group and the dialogs.
  */
 function ListScreen({
 	scope,
-	region = true,
-	asking = true,
+	isList = true,
+	isConfirmOpen = true,
 	role = 'dialog',
 	onTicks,
-	seen,
+	log,
 }: {
 	scope: string
-	region?: boolean
-	asking?: boolean
+	isList?: boolean
+	isConfirmOpen?: boolean
 	role?: string
 	onTicks: (selection: string[]) => void
-	seen: Seen
+	log: ListScreenLog
 }) {
-	const [ticked, setTicked] = useState(['1', '2'])
+	const [tickedIds, setTickedIds] = useState(['1', '2'])
 	const state = useListRun(scope, (selection) => {
 		onTicks(selection)
-		setTicked(selection)
+		setTickedIds(selection)
 	})
 	const { run, region: listRef } = state
-	seen.states.push(state)
-	seen.runs.push(run)
-	seen.ticked.push(ticked)
-	const startRun = () => seen.settles.push(run.onStart())
+	log.states.push(state)
+	log.runs.push(run)
+	log.selections.push(tickedIds)
+	const startRun = () => log.settles.push(run.onStart())
 	const toaster = useToaster()
 	return (
 		<>
@@ -63,7 +63,7 @@ function ListScreen({
 			</button>
 			<Page
 				title="Posts"
-				isList={region}
+				isList={isList}
 				listLabel="Posts"
 				listRef={listRef}
 				actions={<button type="button">Add Post</button>}
@@ -72,7 +72,7 @@ function ListScreen({
 					Trash
 				</button>
 			</Page>
-			{asking ? (
+			{isConfirmOpen ? (
 				<div role={role} aria-label="Trash posts">
 					<button type="button">Cancel</button>
 					<button type="button" onClick={startRun}>
@@ -96,24 +96,24 @@ function ListScreen({
 /**
  * Renders the list screen on the given list.
  * @param scope - The list on show.
- * @param region - Whether the screen draws its list group.
+ * @param isList - Whether the screen draws its list group.
  * @param role - The role of the confirm.
  * @returns What the screen recorded, the selection spy, an unmount, and rerenders onto another list or a confirm.
  */
-function renderList(scope: string, region = true, role = 'dialog') {
-	const seen: Seen = { settles: [], runs: [], states: [], ticked: [] }
+function renderList(scope: string, isList = true, role = 'dialog') {
+	const log: ListScreenLog = { settles: [], runs: [], states: [], selections: [] }
 	const onTicks = vi.fn()
-	const screenOn = (list: string, asking: boolean) => (
-		<ListScreen scope={list} region={region} asking={asking} role={role} onTicks={onTicks} seen={seen} />
+	const screenElement = (listScope: string, isConfirmOpen: boolean) => (
+		<ListScreen scope={listScope} isList={isList} isConfirmOpen={isConfirmOpen} role={role} onTicks={onTicks} log={log} />
 	)
-	const { rerender, unmount } = renderAdmin(<Toaster>{screenOn(scope, true)}</Toaster>)
+	const { rerender, unmount } = renderAdmin(<Toaster>{screenElement(scope, true)}</Toaster>)
 	return {
-		seen,
+		log,
 		onTicks,
 		unmount,
-		show: (next: string) => rerender(<Toaster>{screenOn(next, true)}</Toaster>),
-		closeConfirm: () => rerender(<Toaster>{screenOn(scope, false)}</Toaster>),
-		openConfirm: () => rerender(<Toaster>{screenOn(scope, true)}</Toaster>),
+		show: (nextScope: string) => rerender(<Toaster>{screenElement(nextScope, true)}</Toaster>),
+		closeConfirm: () => rerender(<Toaster>{screenElement(scope, false)}</Toaster>),
+		openConfirm: () => rerender(<Toaster>{screenElement(scope, true)}</Toaster>),
 	}
 }
 
@@ -152,11 +152,11 @@ function start(name = 'Trash'): void {
 
 /**
  * Settles a run the list started.
- * @param settle - The settle function the run was handed.
- * @param moved - Whether an item moved.
+ * @param settleRun - The settle function the run was handed.
+ * @param hasItemMoved - Whether an item moved.
  */
-function settle(settle: RunSettled, moved: boolean): void {
-	act(() => settle(moved))
+function settle(settleRun: RunSettled, hasItemMoved: boolean): void {
+	act(() => settleRun(hasItemMoved))
 }
 
 /**
@@ -168,94 +168,94 @@ function listGroup(): HTMLElement {
 }
 
 test('holds no failure above the list, since a run shows its failure in a toast', () => {
-	const { seen } = renderList('post publish')
+	const { log } = renderList('post publish')
 	start()
 
-	settle(seen.settles[0], false)
+	settle(log.settles[0], false)
 
-	expect(Object.keys(seen.states.at(-1) as ListRunState).sort()).toEqual(['refreshing', 'region', 'run'])
+	expect(Object.keys(log.states.at(-1) as ListRunState).sort()).toEqual(['refreshing', 'region', 'run'])
 	expect(screen.queryByRole('alert')).toBeNull()
 })
 
 test('focuses the list group once a run moved an item while the focus sat inside the list', () => {
-	const { seen } = renderList('post publish')
+	const { log } = renderList('post publish')
 	start()
 
-	settle(seen.settles[0], true)
+	settle(log.settles[0], true)
 
 	expect(document.activeElement).toBe(listGroup())
 })
 
 test('focuses the list group once a run moved an item and the focus fell to the page', () => {
-	const { seen } = renderList('post publish')
+	const { log } = renderList('post publish')
 	start()
 	dropFocus()
 
-	settle(seen.settles[0], true)
+	settle(log.settles[0], true)
 
 	expect(document.activeElement).toBe(listGroup())
 })
 
 test('focuses the list group once a run moved an item while the confirm it started in still holds the focus', () => {
-	const { seen } = renderList('post publish')
+	const { log } = renderList('post publish')
 	start('Move to trash')
 
-	settle(seen.settles[0], true)
+	settle(log.settles[0], true)
 
 	expect(document.activeElement).toBe(listGroup())
 })
 
 test('focuses the list group once a run started in an alert dialog that still holds the focus moved an item', () => {
-	const { seen } = renderList('post publish')
+	const { log } = renderList('post publish')
 	start('Delete permanently')
 
-	settle(seen.settles[0], true)
+	settle(log.settles[0], true)
 
 	expect(document.activeElement).toBe(listGroup())
 })
 
 test('leaves the focus in a dialog opened during a run that started outside every dialog', () => {
-	const { seen } = renderList('post publish')
+	const { log } = renderList('post publish')
 	start()
 	focusOn('Title')
 
-	settle(seen.settles[0], true)
+	settle(log.settles[0], true)
 
 	expect(document.activeElement).toBe(control('Title'))
 })
 
 test('leaves the focus in a dialog opened during a run that started in another dialog', () => {
-	const { seen } = renderList('post publish')
+	const { log } = renderList('post publish')
 	start('Move to trash')
 	focusOn('Title')
 
-	settle(seen.settles[0], true)
+	settle(log.settles[0], true)
 
 	expect(document.activeElement).toBe(control('Title'))
 })
 
 test('leaves the focus in an alert dialog opened during a run', () => {
-	const { seen } = renderList('post publish')
+	const { log } = renderList('post publish')
 	start()
 	focusOn('Delete permanently')
 
-	settle(seen.settles[0], true)
+	settle(log.settles[0], true)
 
 	expect(document.activeElement).toBe(control('Delete permanently'))
 })
 
 test('leaves the focus on a control outside the list the reader moved to during a run', () => {
-	const { seen } = renderList('post publish')
+	const { log } = renderList('post publish')
 	start()
 	focusOn('Add Post')
 
-	settle(seen.settles[0], true)
+	settle(log.settles[0], true)
 
 	expect(document.activeElement).toBe(control('Add Post'))
 })
 
 test('focuses the list group once a run moved an item with the focus on the toast region a leaving toast gave', () => {
-	const { seen } = renderList('post publish')
+	const { log } = renderList('post publish')
 	start()
 	fireEvent.click(control('Show a toast'))
 	focusOn('Undo')
@@ -263,39 +263,39 @@ test('focuses the list group once a run moved an item with the focus on the toas
 	expect(document.activeElement, 'the focus after Undo').toBe(document.querySelector('.godmin-toasts'))
 	expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull()
 
-	settle(seen.settles[0], true)
+	settle(log.settles[0], true)
 
 	expect(document.activeElement).toBe(listGroup())
 })
 
 test('leaves the focus on a plain toast a reader moved to during a run', () => {
-	const { seen } = renderList('post publish')
+	const { log } = renderList('post publish')
 	start()
 	fireEvent.click(control('Show a note'))
 
 	focusOn('Saved.')
-	settle(seen.settles[0], true)
+	settle(log.settles[0], true)
 
 	expect(document.activeElement).toBe(control('Saved.'))
 })
 
 test('leaves the focus on the action of another toast a reader moved to during a run', () => {
-	const { seen } = renderList('post publish')
+	const { log } = renderList('post publish')
 	start()
 	fireEvent.click(control('Show a toast'))
 
 	focusOn('Undo')
-	settle(seen.settles[0], true)
+	settle(log.settles[0], true)
 
 	expect(document.activeElement).toBe(control('Undo'))
 })
 
 test('leaves the focus on a control outside the list the reader moved to while the run dialog stays open', () => {
-	const { seen } = renderList('post publish')
+	const { log } = renderList('post publish')
 	start('Move to trash')
 	focusOn('Add Post')
 
-	settle(seen.settles[0], true)
+	settle(log.settles[0], true)
 
 	expect(document.activeElement).toBe(control('Add Post'))
 })
@@ -308,9 +308,9 @@ const keepTicks = () => {}
  * @param props - Whether Empty Trash is on the page and where to record the settle of each run started.
  * @returns The page with its list group, the confirm while asked and the Edit form.
  */
-function TrashScreen({ opener, settles }: { opener: boolean; settles: RunSettled[] }) {
-	const [asking, setAsking] = useState(false)
-	const { run, region } = useListRun('post trash', keepTicks)
+function TrashScreen({ hasOpener, settles }: { hasOpener: boolean; settles: RunSettled[] }) {
+	const [isConfirmOpen, setIsConfirmOpen] = useState(false)
+	const { run, region: listRef } = useListRun('post trash', keepTicks)
 	const emptyTrash = () => {
 		settles.push(run.onStart())
 	}
@@ -320,11 +320,11 @@ function TrashScreen({ opener, settles }: { opener: boolean; settles: RunSettled
 				title="Posts"
 				isList
 				listLabel="Posts"
-				listRef={region}
+				listRef={listRef}
 				actions={
 					<>
-						{opener ? (
-							<button type="button" onClick={() => setAsking(true)}>
+						{hasOpener ? (
+							<button type="button" onClick={() => setIsConfirmOpen(true)}>
 								Empty Trash
 							</button>
 						) : null}
@@ -334,13 +334,13 @@ function TrashScreen({ opener, settles }: { opener: boolean; settles: RunSettled
 			>
 				<button type="button">Restore</button>
 			</Page>
-			{asking ? (
+			{isConfirmOpen ? (
 				<ConfirmDialog
 					title="Empty the trash?"
 					confirmLabel="Empty trash"
 					cancelLabel="Cancel"
 					onConfirm={emptyTrash}
-					onClose={() => setAsking(false)}
+					onClose={() => setIsConfirmOpen(false)}
 				/>
 			) : null}
 			<div role="dialog" aria-label="Edit">
@@ -352,16 +352,16 @@ function TrashScreen({ opener, settles }: { opener: boolean; settles: RunSettled
 
 /**
  * Empties the trash through a confirm that closes at once and gives the focus back to Empty Trash while it stays.
- * @param openerLeaves - Whether Empty Trash leaves the page while the confirm is open, so the focus falls to the body.
+ * @param isOpenerDropped - Whether Empty Trash leaves the page while the confirm is open, so focus falls to the body.
  * @returns The settle of each run started and a rerender that takes Empty Trash off the page.
  */
-async function emptyTrash(openerLeaves = false) {
+async function emptyTrash(isOpenerDropped = false) {
 	const settles: RunSettled[] = []
-	const { rerender } = renderAdmin(<TrashScreen opener settles={settles} />)
-	const dropOpener = () => rerender(<TrashScreen opener={false} settles={settles} />)
+	const { rerender } = renderAdmin(<TrashScreen hasOpener settles={settles} />)
+	const dropOpener = () => rerender(<TrashScreen hasOpener={false} settles={settles} />)
 	start('Empty Trash')
 	await screen.findByRole('button', { name: 'Empty trash' })
-	if (openerLeaves) {
+	if (isOpenerDropped) {
 		dropOpener()
 	}
 	start('Empty trash')
@@ -412,13 +412,13 @@ test('leaves the focus on a control the reader moved to after a confirm closed w
 /**
  * Starts a run in the confirm, closes the confirm, focuses a control and settles the run as having moved an item.
  * @param list - The screen on show.
- * @param landing - The control that holds the focus once the confirm left.
+ * @param landingControlName - The name of the control that holds the focus once the confirm left.
  */
-function runThenClose({ seen, closeConfirm }: ReturnType<typeof renderList>, landing: string): void {
+function runThenClose({ log, closeConfirm }: ReturnType<typeof renderList>, landingControlName: string): void {
 	start('Move to trash')
 	closeConfirm()
-	focusOn(landing)
-	settle(seen.settles.at(-1) as RunSettled, true)
+	focusOn(landingControlName)
+	settle(log.settles.at(-1) as RunSettled, true)
 }
 
 test('takes the focus from the control that opened a dialog once that dialog left the page', () => {
@@ -502,11 +502,11 @@ test('takes the focus from the control that opened a dialog for a second run sta
 	const list = renderList('post publish')
 	focusOn('Add Post')
 	start('Move to trash')
-	settle(list.seen.settles[0], false)
+	settle(list.log.settles[0], false)
 
 	runThenClose(list, 'Add Post')
 
-	expect(list.seen.settles).toHaveLength(2)
+	expect(list.log.settles).toHaveLength(2)
 	expect(document.activeElement).toBe(listGroup())
 })
 
@@ -530,24 +530,24 @@ test('leaves the focus on a control inside another dialog that opened the dialog
 })
 
 test('leaves the focus on a control that once opened a dialog during a run started outside every dialog', () => {
-	const { seen } = renderList('post publish')
+	const { log } = renderList('post publish')
 	focusOn('Add Post')
 	focusOn('Cancel')
 	start()
 	focusOn('Add Post')
 
-	settle(seen.settles[0], true)
+	settle(log.settles[0], true)
 
 	expect(document.activeElement).toBe(control('Add Post'))
 })
 
 test('leaves the focus on the control that opened a dialog the reader moved back to while it stays open', () => {
-	const { seen } = renderList('post publish')
+	const { log } = renderList('post publish')
 	focusOn('Add Post')
 	start('Move to trash')
 	focusOn('Add Post')
 
-	settle(seen.settles[0], true)
+	settle(log.settles[0], true)
 
 	expect(document.activeElement).toBe(control('Add Post'))
 })
@@ -580,12 +580,12 @@ test('leaves the focus on the control that opened a later dialog after the one t
 })
 
 test('leaves the focus on a control the reader moved to out of a dialog that then closed', () => {
-	const { seen, closeConfirm } = renderList('post publish')
+	const { log, closeConfirm } = renderList('post publish')
 	start('Move to trash')
 	focusOn('Add Post')
 	closeConfirm()
 
-	settle(seen.settles[0], true)
+	settle(log.settles[0], true)
 
 	expect(document.activeElement).toBe(control('Add Post'))
 })
@@ -602,67 +602,67 @@ test('leaves the focus on a control the reader moved to out of a dialog a contro
 })
 
 test('leaves the focus in a dialog the reader moved to before the dialog the run started in closed', () => {
-	const { seen, closeConfirm } = renderList('post publish')
+	const { log, closeConfirm } = renderList('post publish')
 	start('Move to trash')
 	focusOn('Title')
 	closeConfirm()
 
-	settle(seen.settles[0], true)
+	settle(log.settles[0], true)
 
 	expect(document.activeElement).toBe(control('Title'))
 })
 
 test('leaves the focus alone when a run moved nothing', () => {
-	const { seen } = renderList('post publish')
+	const { log } = renderList('post publish')
 	start()
 
-	settle(seen.settles[0], false)
+	settle(log.settles[0], false)
 
 	expect(document.activeElement).toBe(control('Trash'))
 })
 
 test('ignores a run that is no longer the latest, though the focus sits inside the list', () => {
-	const { seen } = renderList('post publish')
+	const { log } = renderList('post publish')
 	start()
 	start()
 
-	settle(seen.settles[1], false)
-	settle(seen.settles[0], true)
+	settle(log.settles[1], false)
+	settle(log.settles[0], true)
 
 	expect(document.activeElement).toBe(control('Trash'))
 })
 
 test('ignores a run that is no longer the latest, though the focus fell to the page', () => {
-	const { seen } = renderList('post publish')
+	const { log } = renderList('post publish')
 	start()
 	start()
 	dropFocus()
 
-	settle(seen.settles[1], false)
-	settle(seen.settles[0], true)
+	settle(log.settles[1], false)
+	settle(log.settles[0], true)
 
 	expect(document.activeElement).toBe(document.body)
 })
 
 test('ignores a run started before the list changed, and leaves the focus alone', () => {
-	const { seen, show } = renderList('post publish')
+	const { log, show } = renderList('post publish')
 	start()
 	show('post trash')
 
-	settle(seen.settles[0], true)
+	settle(log.settles[0], true)
 
 	expect(document.activeElement).toBe(control('Trash'))
 })
 
 test('clears the ticked rows once another list is shown, and only then', () => {
-	const { seen, onTicks, show } = renderList('post publish')
+	const { log, onTicks, show } = renderList('post publish')
 	show('post publish')
 	expect(onTicks).not.toHaveBeenCalled()
 
 	show('post trash')
 
 	expect(onTicks).toHaveBeenCalledExactlyOnceWith([])
-	expect(seen.ticked.at(-1)).toEqual([])
+	expect(log.selections.at(-1)).toEqual([])
 })
 
 /**
@@ -680,9 +680,9 @@ function ChildList({ scope, onChangeSelection }: { scope: string; onChangeSelect
  * @param props - The list on show and the ticked rows seen on each render.
  * @returns The child list.
  */
-function ParentList({ scope, ticked }: { scope: string; ticked: string[][] }) {
+function ParentList({ scope, selections }: { scope: string; selections: string[][] }) {
 	const [rows, setRows] = useState(['1', '2'])
-	ticked.push(rows)
+	selections.push(rows)
 	return <ChildList scope={scope} onChangeSelection={setRows} />
 }
 
@@ -691,23 +691,23 @@ test('clears ticked rows a parent holds once another list is shown, with no warn
 	onTestFinished(() => {
 		errors.mockRestore()
 	})
-	const ticked: string[][] = []
-	const { rerender } = renderAdmin(<ParentList scope="post publish" ticked={ticked} />)
+	const selections: string[][] = []
+	const { rerender } = renderAdmin(<ParentList scope="post publish" selections={selections} />)
 
-	rerender(<ParentList scope="post trash" ticked={ticked} />)
+	rerender(<ParentList scope="post trash" selections={selections} />)
 
 	expect(errors.mock.calls.filter(([message]) => /Cannot update a component/.test(String(message)))).toEqual([])
-	expect(ticked.at(-1)).toEqual([])
+	expect(selections.at(-1)).toEqual([])
 })
 
 test('hands the same run for as long as the screen stays, whichever list it shows', () => {
-	const { seen, show } = renderList('post publish')
+	const { log, show } = renderList('post publish')
 	show('post publish')
-	expect(seen.runs.at(-1)).toBe(seen.runs[0])
+	expect(log.runs.at(-1)).toBe(log.runs[0])
 
 	show('post trash')
 
-	expect(seen.runs.at(-1)).toBe(seen.runs[0])
+	expect(log.runs.at(-1)).toBe(log.runs[0])
 })
 
 /**
@@ -733,115 +733,115 @@ function endReload(end: () => void): void {
 
 /**
  * Reports whether the list reloads on its latest render.
- * @param seen - What the list screen recorded.
+ * @param log - What the list screen recorded.
  * @returns The refreshing flag of the latest render.
  */
-function reloading(seen: Seen): boolean {
-	return (seen.states.at(-1) as ListRunState).refreshing
+function isReloading(log: ListScreenLog): boolean {
+	return (log.states.at(-1) as ListRunState).refreshing
 }
 
 test('reports no reload before a run starts one', () => {
-	const { seen } = renderList('post publish')
-	const before = reloading(seen)
+	const { log } = renderList('post publish')
+	const isReloadingBeforeRun = isReloading(log)
 	start()
-	const during = reloading(seen)
+	const isReloadingDuringRun = isReloading(log)
 
-	settle(seen.settles[0], true)
+	settle(log.settles[0], true)
 
-	expect([before, during, reloading(seen)]).toEqual([false, false, false])
+	expect([isReloadingBeforeRun, isReloadingDuringRun, isReloading(log)]).toEqual([false, false, false])
 })
 
 test('reports a reload from onRefresh until its end', () => {
-	const { seen } = renderList('post publish')
-	const end = reload(seen.runs[0])
-	const during = reloading(seen)
+	const { log } = renderList('post publish')
+	const end = reload(log.runs[0])
+	const isReloadingBeforeEnd = isReloading(log)
 
 	endReload(end)
 
-	expect([during, reloading(seen)]).toEqual([true, false])
+	expect([isReloadingBeforeEnd, isReloading(log)]).toEqual([true, false])
 })
 
 test('keeps reporting while a second reload still runs', () => {
-	const { seen } = renderList('post publish')
-	const first = reload(seen.runs[0])
-	const second = reload(seen.runs[0])
-	endReload(first)
-	const during = reloading(seen)
+	const { log } = renderList('post publish')
+	const endFirstReload = reload(log.runs[0])
+	const endSecondReload = reload(log.runs[0])
+	endReload(endFirstReload)
+	const isReloadingAfterFirstEnd = isReloading(log)
 
-	endReload(second)
+	endReload(endSecondReload)
 
-	expect([during, reloading(seen)]).toEqual([true, false])
+	expect([isReloadingAfterFirstEnd, isReloading(log)]).toEqual([true, false])
 })
 
 test('counts an end called twice once', () => {
-	const { seen } = renderList('post publish')
-	const end = reload(seen.runs[0])
+	const { log } = renderList('post publish')
+	const end = reload(log.runs[0])
 	endReload(end)
 
 	endReload(end)
 
-	expect(reloading(seen)).toBe(false)
+	expect(isReloading(log)).toBe(false)
 })
 
 test('drops the reloads of the list before when the list on show changes, and ignores their ends', () => {
-	const { seen, show } = renderList('post publish')
-	const before = reload(seen.runs[0])
-	const during = reloading(seen)
+	const { log, show } = renderList('post publish')
+	const endEarlierReload = reload(log.runs[0])
+	const isReloadingBeforeSwitch = isReloading(log)
 	show('post trash')
-	const dropped = reloading(seen)
-	const now = reload(seen.runs[0])
+	const isReloadingAfterSwitch = isReloading(log)
+	const endCurrentReload = reload(log.runs[0])
 
-	endReload(before)
+	endReload(endEarlierReload)
 
-	expect([during, dropped, reloading(seen)]).toEqual([true, false, true])
-	endReload(now)
-	expect(reloading(seen)).toBe(false)
+	expect([isReloadingBeforeSwitch, isReloadingAfterSwitch, isReloading(log)]).toEqual([true, false, true])
+	endReload(endCurrentReload)
+	expect(isReloading(log)).toBe(false)
 })
 
 test('hands the same run, with onRefresh, across renders', () => {
-	const { seen, show } = renderList('post publish')
+	const { log, show } = renderList('post publish')
 	show('post publish')
-	const [first] = seen.runs
+	const [firstRun] = log.runs
 
-	const end = reload(first)
+	const end = reload(firstRun)
 
-	expect(seen.runs.at(-1)).toBe(first)
-	expect(reloading(seen)).toBe(true)
+	expect(log.runs.at(-1)).toBe(firstRun)
+	expect(isReloading(log)).toBe(true)
 	endReload(end)
 })
 
 test('ignores a run started before the list changed, even once the first list is shown again', () => {
-	const { seen, show } = renderList('post publish')
+	const { log, show } = renderList('post publish')
 	start()
 	show('post trash')
 	show('post publish')
 
-	settle(seen.settles[0], true)
+	settle(log.settles[0], true)
 
 	expect(document.activeElement).toBe(control('Trash'))
 })
 
 test('settles a run on a screen that draws no list group, with nothing to focus', () => {
-	const { seen } = renderList('post publish', false)
+	const { log } = renderList('post publish', false)
 	start()
 	dropFocus()
 
-	settle(seen.settles[0], true)
+	settle(log.settles[0], true)
 
 	expect(document.activeElement).toBe(document.body)
 })
 
 test('reports a dialog holding the focus, and no dialog while the focus sits on the page or in the list', () => {
 	renderList('post publish')
-	const held: boolean[] = [focusInDialog()]
+	const focusInDialogResults: boolean[] = [focusInDialog()]
 	focusOn('Trash')
-	held.push(focusInDialog())
+	focusInDialogResults.push(focusInDialog())
 	focusOn('Title')
-	held.push(focusInDialog())
+	focusInDialogResults.push(focusInDialog())
 	focusOn('Delete permanently')
-	held.push(focusInDialog())
+	focusInDialogResults.push(focusInDialog())
 
-	expect(held).toEqual([false, false, true, true])
+	expect(focusInDialogResults).toEqual([false, false, true, true])
 })
 
 /** The titles of the posts the rows screen shows at first, one row each. */
@@ -860,7 +860,7 @@ const LEADS = {
 }
 
 /** What a test reads back from the rows screen. */
-interface RowsSeen {
+interface RowsScreenLog {
 	/** The settle function of each run started, in the order started. */
 	settles: RunSettled[]
 	/** The run the list handed on each render, in the order rendered. */
@@ -870,63 +870,63 @@ interface RowsSeen {
 /** What each row draws beside its title and its actions menu button. */
 interface RowParts {
 	/** Whether the row draws its box, true unless told. */
-	boxes?: boolean
+	hasBoxes?: boolean
 	/** The control the row draws before its title, none unless told. */
 	lead?: keyof typeof LEADS
 	/** Whether the row draws Restore as a primary action, true unless told. */
-	primary?: boolean
+	hasPrimaryAction?: boolean
 	/** Whether the title cell carries the id of its item, false unless told. */
-	marked?: boolean
+	isTitleMarked?: boolean
 	/** Whether a row that moves is drawn anew, as a grid draws a card sent to another grid row, false unless told. */
-	rebuilt?: boolean
+	isRedrawnOnMove?: boolean
 }
 
 /** Returns each row with its key, a new one for a row drawn anew once it moves, and the mark of its title cell. */
-function rowsOf({ shown, marked, rebuilt }: { shown: string[] } & RowParts) {
-	return shown.map((title, index) => ({
+function rowsOf({ shownTitles, isTitleMarked, isRedrawnOnMove }: { shownTitles: string[] } & RowParts) {
+	return shownTitles.map((title, index) => ({
 		title,
-		key: rebuilt === true ? `${index} ${title}` : title,
-		mark: marked === true ? { 'data-item-id': title } : {},
+		key: isRedrawnOnMove === true ? `${index} ${title}` : title,
+		mark: isTitleMarked === true ? { 'data-item-id': title } : {},
 	}))
 }
 
 /**
  * Renders post rows, each with its title and its actions as DataViews draws them, a bulk bar, a confirm and a menu.
- * @param props - The list and the rows on show, whether the bar and the region show, the row's parts, what to record.
+ * @param props - The list and the rows on show, whether the bar and the named list show, the row's parts, the log.
  * @returns The page with its list group, Add Post in its header, the confirm once asked, and the menu.
  */
 function RowsScreen({
 	scope,
-	shown,
-	bar,
-	list = true,
-	boxes = true,
+	shownTitles,
+	hasBulkBar,
+	isList = true,
+	hasBoxes = true,
 	lead,
-	primary = true,
-	marked,
-	rebuilt,
-	seen,
+	hasPrimaryAction = true,
+	isTitleMarked,
+	isRedrawnOnMove,
+	log,
 }: {
 	scope: string
-	shown: string[]
-	bar: boolean
-	list?: boolean
-	seen: RowsSeen
+	shownTitles: string[]
+	hasBulkBar: boolean
+	isList?: boolean
+	log: RowsScreenLog
 } & RowParts) {
-	const [asking, setAsking] = useState(false)
-	const { run, region } = useListRun(scope, keepTicks)
-	seen.runs.push(run)
-	const startRun = () => seen.settles.push(run.onStart())
-	const ask = () => setAsking(true)
+	const [isConfirmOpen, setIsConfirmOpen] = useState(false)
+	const { run, region: listRef } = useListRun(scope, keepTicks)
+	log.runs.push(run)
+	const startRun = () => log.settles.push(run.onStart())
+	const openConfirm = () => setIsConfirmOpen(true)
 	return (
 		<>
 			<Page
 				title="Posts"
-				isList={list}
+				isList={isList}
 				listLabel="Posts"
-				listRef={region}
+				listRef={listRef}
 				actions={
-					<button type="button" onClick={ask}>
+					<button type="button" onClick={openConfirm}>
 						Add Post
 					</button>
 				}
@@ -934,9 +934,9 @@ function RowsScreen({
 				<input type="search" aria-label="Search posts" />
 				<table>
 					<tbody>
-						{rowsOf({ shown, marked, rebuilt }).map(({ title, key, mark }) => (
+						{rowsOf({ shownTitles, isTitleMarked, isRedrawnOnMove }).map(({ title, key, mark }) => (
 							<tr key={key} className="dataviews-view-table__row">
-								{boxes ? (
+								{hasBoxes ? (
 									<td>
 										<input type="checkbox" aria-label={title} />
 									</td>
@@ -945,7 +945,7 @@ function RowsScreen({
 								<td {...mark}>{title}</td>
 								<td>
 									<div className="dataviews-item-actions">
-										{primary ? (
+										{hasPrimaryAction ? (
 											<button type="button" onClick={startRun}>
 												Restore
 											</button>
@@ -963,18 +963,18 @@ function RowsScreen({
 						))}
 					</tbody>
 				</table>
-				{bar ? (
+				{hasBulkBar ? (
 					<div className="dataviews-bulk-actions">
 						<button type="button" onClick={startRun}>
 							Trash
 						</button>
-						<button type="button" onClick={ask}>
+						<button type="button" onClick={openConfirm}>
 							Permanently delete
 						</button>
 					</div>
 				) : null}
 			</Page>
-			{asking ? (
+			{isConfirmOpen ? (
 				<div role="dialog" aria-label="Delete posts">
 					<button type="button" onClick={startRun}>
 						Delete
@@ -992,15 +992,16 @@ function RowsScreen({
  * @returns What the screen recorded, and rerenders with the rows left, onto another list and with no list group.
  */
 function renderRows(parts: RowParts = {}) {
-	const seen: RowsSeen = { settles: [], runs: [] }
-	const props = { ...parts, seen }
-	const { rerender } = renderAdmin(<RowsScreen scope="post trash" shown={TITLES} bar {...props} />)
+	const log: RowsScreenLog = { settles: [], runs: [] }
+	const props = { ...parts, log }
+	const { rerender } = renderAdmin(<RowsScreen scope="post trash" shownTitles={TITLES} hasBulkBar {...props} />)
 	return {
-		seen,
-		leave: (shown: string[], bar = true) =>
-			rerender(<RowsScreen scope="post trash" shown={shown} bar={bar} {...props} />),
-		show: (scope: string) => rerender(<RowsScreen scope={scope} shown={TITLES} bar {...props} />),
-		hide: () => rerender(<RowsScreen scope="post trash" shown={TITLES} bar list={false} {...props} />),
+		log,
+		rerenderWithRows: (shownTitles: string[], hasBulkBar = true) =>
+			rerender(<RowsScreen scope="post trash" shownTitles={shownTitles} hasBulkBar={hasBulkBar} {...props} />),
+		show: (scope: string) => rerender(<RowsScreen scope={scope} shownTitles={TITLES} hasBulkBar {...props} />),
+		hide: () =>
+			rerender(<RowsScreen scope="post trash" shownTitles={TITLES} hasBulkBar isList={false} {...props} />),
 	}
 }
 
@@ -1017,51 +1018,51 @@ function rowButton(title: string, name: string): HTMLElement {
 
 /**
  * Presses a control the reader reached by keyboard, focused first.
- * @param pressed - The control.
+ * @param pressedControl - The control.
  */
-function press(pressed: HTMLElement): void {
-	act(() => pressed.focus())
-	fireEvent.click(pressed)
+function press(pressedControl: HTMLElement): void {
+	act(() => pressedControl.focus())
+	fireEvent.click(pressedControl)
 }
 
 /**
  * Runs a one row write from the control the reader presses: the run starts, the list is marked, the run settles.
- * @param seen - What the rows screen recorded.
- * @param pressed - The control the reader presses.
+ * @param log - What the rows screen recorded.
+ * @param pressedControl - The control the reader presses.
  * @returns What ends the reload.
  */
-function writeFrom(seen: RowsSeen, pressed: HTMLElement): () => void {
-	press(pressed)
-	const end = reload(seen.runs[0])
-	settle(seen.settles.at(-1) as RunSettled, true)
+function writeFrom(log: RowsScreenLog, pressedControl: HTMLElement): () => void {
+	press(pressedControl)
+	const end = reload(log.runs[0])
+	settle(log.settles.at(-1) as RunSettled, true)
 	return end
 }
 
 /**
  * Runs a one row write in the order a run built by hand takes: the run starts, the run settles, the list is marked.
- * @param seen - What the rows screen recorded.
+ * @param log - What the rows screen recorded.
  * @returns What ends the reload.
  */
-function settleThenMark(seen: RowsSeen): () => void {
-	settle(seen.settles.at(-1) as RunSettled, true)
-	return reload(seen.runs[0])
+function settleThenMark(log: RowsScreenLog): () => void {
+	settle(log.settles.at(-1) as RunSettled, true)
+	return reload(log.runs[0])
 }
 
 test('puts the focus back on the control the reader pressed once the list has reloaded', () => {
-	const { seen } = renderRows()
+	const { log } = renderRows()
 	const restore = rowButton('Maria Perez', 'Restore')
-	const end = writeFrom(seen, restore)
-	const during = document.activeElement
+	const end = writeFrom(log, restore)
+	const focusDuringReload = document.activeElement
 
 	endReload(end)
 
-	expect([during, document.activeElement]).toEqual([listGroup(), restore])
+	expect([focusDuringReload, document.activeElement]).toEqual([listGroup(), restore])
 })
 
 test('moves the focus to the box of the row that took the place of the removed row once it reloaded', () => {
-	const { seen, leave } = renderRows()
-	const end = writeFrom(seen, rowButton('Maria Perez', 'Restore'))
-	leave(['Hello', 'Goodbye'])
+	const { log, rerenderWithRows } = renderRows()
+	const end = writeFrom(log, rowButton('Maria Perez', 'Restore'))
+	rerenderWithRows(['Hello', 'Goodbye'])
 
 	endReload(end)
 
@@ -1069,9 +1070,9 @@ test('moves the focus to the box of the row that took the place of the removed r
 })
 
 test('follows an item its save moved, to the actions menu the reader pressed', () => {
-	const { seen, leave } = renderRows({ marked: true, rebuilt: true })
-	const end = writeFrom(seen, rowButton('Maria Perez', 'Actions'))
-	leave(['Goodbye', 'Hello', 'Maria Perez'])
+	const { log, rerenderWithRows } = renderRows({ isTitleMarked: true, isRedrawnOnMove: true })
+	const end = writeFrom(log, rowButton('Maria Perez', 'Actions'))
+	rerenderWithRows(['Goodbye', 'Hello', 'Maria Perez'])
 
 	endReload(end)
 
@@ -1079,12 +1080,12 @@ test('follows an item its save moved, to the actions menu the reader pressed', (
 })
 
 test('follows an item its save moved, to the title the reader pressed', () => {
-	const { seen, leave } = renderRows({ marked: true, rebuilt: true, lead: 'title field' })
+	const { log, rerenderWithRows } = renderRows({ isTitleMarked: true, isRedrawnOnMove: true, lead: 'title field' })
 	const title = screen.getByRole('button', { name: 'Open Maria Perez' })
 	act(() => title.focus())
-	seen.settles.push(seen.runs[0].onStart())
-	const end = settleThenMark(seen)
-	leave(['Goodbye', 'Hello', 'Maria Perez'])
+	log.settles.push(log.runs[0].onStart())
+	const end = settleThenMark(log)
+	rerenderWithRows(['Goodbye', 'Hello', 'Maria Perez'])
 
 	endReload(end)
 
@@ -1092,9 +1093,9 @@ test('follows an item its save moved, to the title the reader pressed', () => {
 })
 
 test('follows an item its save moved, to its actions menu from a control with no trigger of its own', () => {
-	const { seen, leave } = renderRows({ marked: true, rebuilt: true })
-	const end = writeFrom(seen, rowButton('Maria Perez', 'Restore'))
-	leave(['Goodbye', 'Hello', 'Maria Perez'])
+	const { log, rerenderWithRows } = renderRows({ isTitleMarked: true, isRedrawnOnMove: true })
+	const end = writeFrom(log, rowButton('Maria Perez', 'Restore'))
+	rerenderWithRows(['Goodbye', 'Hello', 'Maria Perez'])
 
 	endReload(end)
 
@@ -1102,9 +1103,9 @@ test('follows an item its save moved, to its actions menu from a control with no
 })
 
 test('moves the focus to the row in its place once the item left the list', () => {
-	const { seen, leave } = renderRows({ marked: true, rebuilt: true })
-	const end = writeFrom(seen, rowButton('Maria Perez', 'Actions'))
-	leave(['Hello', 'Goodbye'])
+	const { log, rerenderWithRows } = renderRows({ isTitleMarked: true, isRedrawnOnMove: true })
+	const end = writeFrom(log, rowButton('Maria Perez', 'Actions'))
+	rerenderWithRows(['Hello', 'Goodbye'])
 
 	endReload(end)
 
@@ -1112,9 +1113,9 @@ test('moves the focus to the row in its place once the item left the list', () =
 })
 
 test('moves the focus to the row in its place when the list marks no item', () => {
-	const { seen, leave } = renderRows({ rebuilt: true })
-	const end = writeFrom(seen, rowButton('Maria Perez', 'Actions'))
-	leave(['Goodbye', 'Hello', 'Maria Perez'])
+	const { log, rerenderWithRows } = renderRows({ isRedrawnOnMove: true })
+	const end = writeFrom(log, rowButton('Maria Perez', 'Actions'))
+	rerenderWithRows(['Goodbye', 'Hello', 'Maria Perez'])
 
 	endReload(end)
 
@@ -1122,10 +1123,10 @@ test('moves the focus to the row in its place when the list marks no item', () =
 })
 
 test('moves the focus to the row in its place for an item that lost every trigger', () => {
-	const { seen, leave } = renderRows({ marked: true, rebuilt: true })
-	const end = writeFrom(seen, rowButton('Maria Perez', 'Actions'))
+	const { log, rerenderWithRows } = renderRows({ isTitleMarked: true, isRedrawnOnMove: true })
+	const end = writeFrom(log, rowButton('Maria Perez', 'Actions'))
 	const row = () => screen.getByText('Maria Perez').closest('tr') as HTMLElement
-	leave(['Goodbye', 'Hello', 'Maria Perez'])
+	rerenderWithRows(['Goodbye', 'Hello', 'Maria Perez'])
 	row().querySelector('[aria-haspopup]')?.remove()
 
 	endReload(end)
@@ -1134,9 +1135,9 @@ test('moves the focus to the row in its place for an item that lost every trigge
 })
 
 test('moves the focus to the box of the last row when fewer rows came back', () => {
-	const { seen, leave } = renderRows()
-	const end = writeFrom(seen, rowButton('Goodbye', 'Actions'))
-	leave(['Hello'])
+	const { log, rerenderWithRows } = renderRows()
+	const end = writeFrom(log, rowButton('Goodbye', 'Actions'))
+	rerenderWithRows(['Hello'])
 
 	endReload(end)
 
@@ -1144,9 +1145,9 @@ test('moves the focus to the box of the last row when fewer rows came back', () 
 })
 
 test('moves the focus to the box of the row now last when the last row left', () => {
-	const { seen, leave } = renderRows()
-	const end = writeFrom(seen, rowButton('Goodbye', 'Restore'))
-	leave(['Hello', 'Maria Perez'])
+	const { log, rerenderWithRows } = renderRows()
+	const end = writeFrom(log, rowButton('Goodbye', 'Restore'))
+	rerenderWithRows(['Hello', 'Maria Perez'])
 
 	endReload(end)
 
@@ -1154,9 +1155,9 @@ test('moves the focus to the box of the row now last when the last row left', ()
 })
 
 test('keeps the focus on the list group when the first control of the row in its place is an action button', () => {
-	const { seen, leave } = renderRows({ boxes: false })
-	const end = writeFrom(seen, rowButton('Maria Perez', 'Actions'))
-	leave(['Hello', 'Goodbye'])
+	const { log, rerenderWithRows } = renderRows({ hasBoxes: false })
+	const end = writeFrom(log, rowButton('Maria Perez', 'Actions'))
+	rerenderWithRows(['Hello', 'Goodbye'])
 
 	endReload(end)
 
@@ -1164,9 +1165,9 @@ test('keeps the focus on the list group when the first control of the row in its
 })
 
 test('keeps the focus on the list group when the row now last starts with an action button', () => {
-	const { seen, leave } = renderRows({ boxes: false })
-	const end = writeFrom(seen, rowButton('Goodbye', 'Actions'))
-	leave(['Hello', 'Maria Perez'])
+	const { log, rerenderWithRows } = renderRows({ hasBoxes: false })
+	const end = writeFrom(log, rowButton('Goodbye', 'Actions'))
+	rerenderWithRows(['Hello', 'Maria Perez'])
 
 	endReload(end)
 
@@ -1174,9 +1175,9 @@ test('keeps the focus on the list group when the row now last starts with an act
 })
 
 test('moves the focus to the actions menu button of the row in its place when the rows draw only that menu', () => {
-	const { seen, leave } = renderRows({ boxes: false, primary: false })
-	const end = writeFrom(seen, rowButton('Maria Perez', 'Actions'))
-	leave(['Hello', 'Goodbye'])
+	const { log, rerenderWithRows } = renderRows({ hasBoxes: false, hasPrimaryAction: false })
+	const end = writeFrom(log, rowButton('Maria Perez', 'Actions'))
+	rerenderWithRows(['Hello', 'Goodbye'])
 
 	endReload(end)
 
@@ -1184,9 +1185,9 @@ test('moves the focus to the actions menu button of the row in its place when th
 })
 
 test('puts the focus back on the action button the reader pressed when its row stays in a list with no box', () => {
-	const { seen } = renderRows({ boxes: false })
+	const { log } = renderRows({ hasBoxes: false })
 	const restore = rowButton('Maria Perez', 'Restore')
-	const end = writeFrom(seen, restore)
+	const end = writeFrom(log, restore)
 
 	endReload(end)
 
@@ -1196,9 +1197,9 @@ test('puts the focus back on the action button the reader pressed when its row s
 test.each(Object.keys(LEADS) as (keyof typeof LEADS)[])(
 	'moves the focus to the first control of the row in its place when that control is a %s',
 	(lead) => {
-		const { seen, leave } = renderRows({ boxes: false, lead })
-		const end = writeFrom(seen, rowButton('Maria Perez', 'Actions'))
-		leave(['Hello', 'Goodbye'])
+		const { log, rerenderWithRows } = renderRows({ hasBoxes: false, lead })
+		const end = writeFrom(log, rowButton('Maria Perez', 'Actions'))
+		rerenderWithRows(['Hello', 'Goodbye'])
 
 		endReload(end)
 
@@ -1207,22 +1208,22 @@ test.each(Object.keys(LEADS) as (keyof typeof LEADS)[])(
 )
 
 test('puts the focus back on the control the reader pressed when the run settled before it marked the list', () => {
-	const { seen } = renderRows()
+	const { log } = renderRows()
 	const restore = rowButton('Maria Perez', 'Restore')
 	press(restore)
-	const end = settleThenMark(seen)
-	const during = document.activeElement
+	const end = settleThenMark(log)
+	const focusDuringReload = document.activeElement
 
 	endReload(end)
 
-	expect([during, document.activeElement]).toEqual([listGroup(), restore])
+	expect([focusDuringReload, document.activeElement]).toEqual([listGroup(), restore])
 })
 
 test('moves the focus to the box of the row in its place when the run settled before it marked the list', () => {
-	const { seen, leave } = renderRows()
+	const { log, rerenderWithRows } = renderRows()
 	press(rowButton('Maria Perez', 'Restore'))
-	const end = settleThenMark(seen)
-	leave(['Hello', 'Goodbye'])
+	const end = settleThenMark(log)
+	rerenderWithRows(['Hello', 'Goodbye'])
 
 	endReload(end)
 
@@ -1230,22 +1231,22 @@ test('moves the focus to the box of the row in its place when the run settled be
 })
 
 test('puts the focus back on a control of the list the reader moved to before the run settled', () => {
-	const { seen } = renderRows()
+	const { log } = renderRows()
 	press(rowButton('Maria Perez', 'Restore'))
-	const moved = rowButton('Hello', 'Restore')
-	act(() => moved.focus())
-	const end = settleThenMark(seen)
+	const otherRowButton = rowButton('Hello', 'Restore')
+	act(() => otherRowButton.focus())
+	const end = settleThenMark(log)
 
 	endReload(end)
 
-	expect(document.activeElement).toBe(moved)
+	expect(document.activeElement).toBe(otherRowButton)
 })
 
 test('moves the focus to the box of the first row of the page that shows before the reload ends', () => {
-	const { seen, leave } = renderRows()
-	leave(['Goodbye'])
-	const end = writeFrom(seen, rowButton('Goodbye', 'Restore'))
-	leave(['Hello', 'Maria Perez'])
+	const { log, rerenderWithRows } = renderRows()
+	rerenderWithRows(['Goodbye'])
+	const end = writeFrom(log, rowButton('Goodbye', 'Restore'))
+	rerenderWithRows(['Hello', 'Maria Perez'])
 
 	endReload(end)
 
@@ -1253,21 +1254,21 @@ test('moves the focus to the box of the first row of the page that shows before 
 })
 
 test('keeps the focus on the list group when the rows of another page show only after the reload ended', () => {
-	const { seen, leave } = renderRows()
-	leave(['Goodbye'])
-	const end = writeFrom(seen, rowButton('Goodbye', 'Restore'))
-	leave([])
+	const { log, rerenderWithRows } = renderRows()
+	rerenderWithRows(['Goodbye'])
+	const end = writeFrom(log, rowButton('Goodbye', 'Restore'))
+	rerenderWithRows([])
 	endReload(end)
 
-	leave(['Hello', 'Maria Perez'])
+	rerenderWithRows(['Hello', 'Maria Perez'])
 
 	expect(document.activeElement).toBe(listGroup())
 })
 
 test('keeps the focus on the list group when no row came back', () => {
-	const { seen, leave } = renderRows()
-	const end = writeFrom(seen, rowButton('Maria Perez', 'Restore'))
-	leave([])
+	const { log, rerenderWithRows } = renderRows()
+	const end = writeFrom(log, rowButton('Maria Perez', 'Restore'))
+	rerenderWithRows([])
 
 	endReload(end)
 
@@ -1275,9 +1276,9 @@ test('keeps the focus on the list group when no row came back', () => {
 })
 
 test('keeps the focus on the list group when the bulk bar the reader pressed in is gone', () => {
-	const { seen, leave } = renderRows()
-	const end = writeFrom(seen, screen.getByRole('button', { name: 'Trash' }))
-	leave(['Hello'], false)
+	const { log, rerenderWithRows } = renderRows()
+	const end = writeFrom(log, screen.getByRole('button', { name: 'Trash' }))
+	rerenderWithRows(['Hello'], false)
 
 	endReload(end)
 
@@ -1285,22 +1286,22 @@ test('keeps the focus on the list group when the bulk bar the reader pressed in 
 })
 
 test('puts the focus back on the button a confirm opened from once a run from that confirm has reloaded', () => {
-	const { seen } = renderRows()
+	const { log } = renderRows()
 	const opener = screen.getByRole('button', { name: 'Permanently delete' })
 	press(opener)
-	const end = writeFrom(seen, screen.getByRole('button', { name: 'Delete' }))
-	const during = document.activeElement
+	const end = writeFrom(log, screen.getByRole('button', { name: 'Delete' }))
+	const focusDuringReload = document.activeElement
 
 	endReload(end)
 
-	expect([during, document.activeElement]).toEqual([listGroup(), opener])
+	expect([focusDuringReload, document.activeElement]).toEqual([listGroup(), opener])
 })
 
 test('keeps the focus on the list group after a run from a confirm the reader opened outside the list', () => {
-	const { seen } = renderRows()
+	const { log } = renderRows()
 	act(() => rowButton('Hello', 'Restore').focus())
 	press(screen.getByRole('button', { name: 'Add Post' }))
-	const end = writeFrom(seen, screen.getByRole('button', { name: 'Delete' }))
+	const end = writeFrom(log, screen.getByRole('button', { name: 'Delete' }))
 
 	endReload(end)
 
@@ -1308,11 +1309,11 @@ test('keeps the focus on the list group after a run from a confirm the reader op
 })
 
 test('keeps the focus on the list group after a run from a confirm opened outside the list from a menu', () => {
-	const { seen } = renderRows()
+	const { log } = renderRows()
 	act(() => rowButton('Maria Perez', 'Actions').focus())
 	act(() => screen.getByRole('menu').focus())
 	press(screen.getByRole('button', { name: 'Add Post' }))
-	const end = writeFrom(seen, screen.getByRole('button', { name: 'Delete' }))
+	const end = writeFrom(log, screen.getByRole('button', { name: 'Delete' }))
 
 	endReload(end)
 
@@ -1320,8 +1321,8 @@ test('keeps the focus on the list group after a run from a confirm opened outsid
 })
 
 test('leaves a focus the reader moved while the list reloaded where it is', () => {
-	const { seen } = renderRows()
-	const end = writeFrom(seen, rowButton('Maria Perez', 'Restore'))
+	const { log } = renderRows()
+	const end = writeFrom(log, rowButton('Maria Perez', 'Restore'))
 	const search = screen.getByRole('searchbox', { name: 'Search posts' })
 	act(() => search.focus())
 
@@ -1331,8 +1332,8 @@ test('leaves a focus the reader moved while the list reloaded where it is', () =
 })
 
 test('drops the place the reader stood in once another list is shown', () => {
-	const { seen, show } = renderRows()
-	writeFrom(seen, rowButton('Maria Perez', 'Restore'))
+	const { log, show } = renderRows()
+	writeFrom(log, rowButton('Maria Perez', 'Restore'))
 
 	show('post publish')
 
@@ -1340,58 +1341,58 @@ test('drops the place the reader stood in once another list is shown', () => {
 })
 
 test('puts the focus back once per run, and leaves it on the list group after a later reload', () => {
-	const { seen } = renderRows()
+	const { log } = renderRows()
 	const restore = rowButton('Maria Perez', 'Restore')
-	endReload(writeFrom(seen, restore))
-	const first = document.activeElement
+	endReload(writeFrom(log, restore))
+	const focusAfterFirstReload = document.activeElement
 	act(() => listGroup().focus())
-	const later = reload(seen.runs[0])
+	const endLaterReload = reload(log.runs[0])
 
-	endReload(later)
+	endReload(endLaterReload)
 
-	expect([first, document.activeElement]).toEqual([restore, listGroup()])
+	expect([focusAfterFirstReload, document.activeElement]).toEqual([restore, listGroup()])
 })
 
 /**
  * Runs a write whose reload ends before React draws the list busy, marked, settled and ended in one update.
- * @param seen - What the rows screen recorded.
- * @param pressed - The control the reader presses.
+ * @param log - What the rows screen recorded.
+ * @param pressedControl - The control the reader presses.
  */
-function writeInOneUpdate(seen: RowsSeen, pressed: HTMLElement): void {
-	press(pressed)
-	const settleRun = seen.settles.at(-1) as RunSettled
+function writeInOneUpdate(log: RowsScreenLog, pressedControl: HTMLElement): void {
+	press(pressedControl)
+	const settleRun = log.settles.at(-1) as RunSettled
 	act(() => {
-		const end = seen.runs[0].onRefresh()
+		const end = log.runs[0].onRefresh()
 		settleRun(true)
 		end()
 	})
 }
 
 test('puts the focus back on the pressed bulk action when its reload ended before the list showed busy', () => {
-	const { seen } = renderRows()
+	const { log } = renderRows()
 	const trash = screen.getByRole('button', { name: 'Trash' })
 
-	writeInOneUpdate(seen, trash)
+	writeInOneUpdate(log, trash)
 
 	expect(document.activeElement).toBe(trash)
 })
 
 test('leaves the focus on the list group after a later reload once a reload that ended unseen put it back', () => {
-	const { seen } = renderRows()
-	writeInOneUpdate(seen, rowButton('Maria Perez', 'Restore'))
+	const { log } = renderRows()
+	writeInOneUpdate(log, rowButton('Maria Perez', 'Restore'))
 	act(() => listGroup().focus())
-	const later = reload(seen.runs[0])
+	const endLaterReload = reload(log.runs[0])
 
-	endReload(later)
+	endReload(endLaterReload)
 
 	expect(document.activeElement).toBe(listGroup())
 })
 
 test('puts the focus back on the pressed control when a row above it left', () => {
-	const { seen, leave } = renderRows()
+	const { log, rerenderWithRows } = renderRows()
 	const restore = rowButton('Maria Perez', 'Restore')
-	const end = writeFrom(seen, restore)
-	leave(['Maria Perez', 'Goodbye'])
+	const end = writeFrom(log, restore)
+	rerenderWithRows(['Maria Perez', 'Goodbye'])
 
 	endReload(end)
 
@@ -1399,11 +1400,11 @@ test('puts the focus back on the pressed control when a row above it left', () =
 })
 
 test('forgets the opener of a confirm once a run from that confirm moved nothing', () => {
-	const { seen } = renderRows()
+	const { log } = renderRows()
 	press(screen.getByRole('button', { name: 'Permanently delete' }))
 	press(screen.getByRole('button', { name: 'Delete' }))
-	settle(seen.settles.at(-1) as RunSettled, false)
-	const end = reload(seen.runs[0])
+	settle(log.settles.at(-1) as RunSettled, false)
+	const end = reload(log.runs[0])
 	act(() => listGroup().focus())
 
 	endReload(end)
@@ -1412,28 +1413,28 @@ test('forgets the opener of a confirm once a run from that confirm moved nothing
 })
 
 test('drops the place of an earlier run once a run starts outside every dialog', () => {
-	const { seen } = renderRows()
-	const first = writeFrom(seen, rowButton('Maria Perez', 'Restore'))
+	const { log } = renderRows()
+	const endFirstReload = writeFrom(log, rowButton('Maria Perez', 'Restore'))
 	act(() => {
-		seen.settles.push(seen.runs[0].onStart())
+		log.settles.push(log.runs[0].onStart())
 	})
-	settle(seen.settles.at(-1) as RunSettled, true)
-	const second = reload(seen.runs[0])
+	settle(log.settles.at(-1) as RunSettled, true)
+	const endSecondReload = reload(log.runs[0])
 
-	endReload(first)
-	endReload(second)
+	endReload(endFirstReload)
+	endReload(endSecondReload)
 
 	expect(document.activeElement).toBe(listGroup())
 })
 
 test('forgets the opener of a confirm once the focus leaves the list for a control outside every dialog', () => {
-	const { seen } = renderRows()
+	const { log } = renderRows()
 	const opener = screen.getByRole('button', { name: 'Permanently delete' })
 	press(opener)
 	act(() => screen.getByRole('button', { name: 'Delete' }).focus())
 	act(() => opener.focus())
 	press(screen.getByRole('button', { name: 'Add Post' }))
-	const end = writeFrom(seen, screen.getByRole('button', { name: 'Delete' }))
+	const end = writeFrom(log, screen.getByRole('button', { name: 'Delete' }))
 
 	endReload(end)
 
@@ -1441,8 +1442,8 @@ test('forgets the opener of a confirm once the focus leaves the list for a contr
 })
 
 test('puts nothing back once the list group left while the list reloaded', () => {
-	const { seen, hide } = renderRows()
-	const end = writeFrom(seen, rowButton('Maria Perez', 'Restore'))
+	const { log, hide } = renderRows()
+	const end = writeFrom(log, rowButton('Maria Perez', 'Restore'))
 	hide()
 
 	endReload(end)

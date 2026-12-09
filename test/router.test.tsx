@@ -158,22 +158,22 @@ interface Chunk {
 
 /** What the shown path probe saw after one commit: the path, the path the frame location names, and the slow page. */
 interface ShownReading {
-	shown: string | undefined
+	shownPath: string | undefined
 	location: string
-	slowDrawn: boolean
+	isSlowPageShown: boolean
 }
 
 /** Returns a router whose root records the shown path after each commit, beside a route a loader or chunk holds. */
 function routerWithSlowRoute(slow: { loader?: () => Promise<void>; chunk?: Promise<Chunk> }, readings: ShownReading[]) {
 	function Shell() {
-		const shown = useShownPath()
+		const shownPath = useShownPath()
 		const location = useFrameLocation()
 		useEffect(() => {
-			readings.push({ shown, location, slowDrawn: screen.queryByText('Slow page') !== null })
+			readings.push({ shownPath, location, isSlowPageShown: screen.queryByText('Slow page') !== null })
 		})
 		return (
 			<>
-				<span data-testid="shown">{shown}</span>
+				<span data-testid="shown">{shownPath}</span>
 				<Outlet />
 			</>
 		)
@@ -194,12 +194,12 @@ function routerWithSlowRoute(slow: { loader?: () => Promise<void>; chunk?: Promi
 }
 
 /** Returns a promise and the function that settles it. */
-function held<T>(): { promise: Promise<T>; release: (value: T) => void } {
-	let release: (value: T) => void = () => {}
-	const promise = new Promise<T>((done) => {
-		release = done
+function promiseWithResolver<T>(): { promise: Promise<T>; resolve: (value: T) => void } {
+	let resolve: (value: T) => void = () => {}
+	const promise = new Promise<T>((resolvePromise) => {
+		resolve = resolvePromise
 	})
-	return { promise, release }
+	return { promise, resolve }
 }
 
 test('reports the first path once the router has shown it', async () => {
@@ -211,8 +211,8 @@ test('reports the first path once the router has shown it', async () => {
 
 test('keeps the old path while a held loader waits, as the frame location already names the new one', async () => {
 	const readings: ShownReading[] = []
-	const loaded = held<void>()
-	const router = routerWithSlowRoute({ loader: () => loaded.promise }, readings)
+	const pendingLoader = promiseWithResolver<void>()
+	const router = routerWithSlowRoute({ loader: () => pendingLoader.promise }, readings)
 	renderAdmin(<RouterProvider router={router} />)
 	await screen.findByText('Threads page')
 
@@ -221,17 +221,17 @@ test('keeps the old path while a held loader waits, as the frame location alread
 	})
 
 	expect(screen.getByText('Threads page')).not.toBeNull()
-	expect(readings.at(-1)).toEqual({ shown: '/threads', location: '/slow', slowDrawn: false })
+	expect(readings.at(-1)).toEqual({ shownPath: '/threads', location: '/slow', isSlowPageShown: false })
 	await act(async () => {
-		loaded.release()
+		pendingLoader.resolve()
 	})
 	await waitFor(() => expect(screen.getByTestId('shown').textContent).toBe('/slow'))
-	expect(readings.filter((reading) => reading.shown === '/slow' && !reading.slowDrawn)).toEqual([])
+	expect(readings.filter((reading) => reading.shownPath === '/slow' && !reading.isSlowPageShown)).toEqual([])
 })
 
 test('keeps the old path while a held code chunk loads, and moves once the new screen has drawn', async () => {
 	const readings: ShownReading[] = []
-	const chunk = held<Chunk>()
+	const chunk = promiseWithResolver<Chunk>()
 	const router = routerWithSlowRoute({ chunk: chunk.promise }, readings)
 	renderAdmin(<RouterProvider router={router} />)
 	await screen.findByText('Threads page')
@@ -241,12 +241,12 @@ test('keeps the old path while a held code chunk loads, and moves once the new s
 	})
 
 	expect(screen.getByText('Threads page')).not.toBeNull()
-	expect(readings.at(-1)).toEqual({ shown: '/threads', location: '/slow', slowDrawn: false })
+	expect(readings.at(-1)).toEqual({ shownPath: '/threads', location: '/slow', isSlowPageShown: false })
 	await act(async () => {
-		chunk.release({ default: () => <p>Slow page</p> })
+		chunk.resolve({ default: () => <p>Slow page</p> })
 	})
 	await waitFor(() => expect(screen.getByTestId('shown').textContent).toBe('/slow'))
-	expect(readings.filter((reading) => reading.shown === '/slow' && !reading.slowDrawn)).toEqual([])
+	expect(readings.filter((reading) => reading.shownPath === '/slow' && !reading.isSlowPageShown)).toEqual([])
 })
 
 /** The flag a saved profile leaves in the address, and its toast. */

@@ -135,11 +135,11 @@ const FROZEN_CELLS = ':is(.dataviews-view-table__checkbox-column, .dataviews-vie
 /** The box godmin sets the title and description of a list row in. */
 const PRIMARY = '.godmin-page__list .dataviews-view-table tbody .dataviews-view-table__primary-column-content'
 
-/** The WordPress region ring a named list draws while it holds a keyboard focus. */
+/** The WordPress region ring a list draws while it holds a keyboard focus. */
 const REGION_RING = '.godmin-page__list:focus-visible::after'
 
-/** The named list itself while it holds a keyboard focus. */
-const REGION_FOCUS = '.godmin-page__list:focus-visible'
+/** The list itself while it holds a keyboard focus. */
+const LIST_FOCUS_VISIBLE = '.godmin-page__list:focus-visible'
 
 /** The module of the installed DataViews that waits before the spinner of a first load. */
 const LAYOUT_MODULE = '@wordpress/dataviews/build-module/components/dataviews-layout/index.mjs'
@@ -249,9 +249,11 @@ const LIST_FIRST_CELL = `.godmin-page > .godmin-page__list .godmin-table tr${OUT
 /** The rule that pads the open part in a narrow scroll box, from the container query that opens it. */
 const NARROW_DETAIL = `@container godmin-table (max-width: ${breakpoints.DENSE_BREAKPOINT - 1}px) {\n\t\t${DETAIL_BODY}`
 
-/** A row of a table in a scroll box under 640px wide, drawn as an item of the DataViews list, and that item held. */
+/** A row of a table in a scroll box under 640px wide, drawn as an item of the DataViews list. */
 const LIST_ITEM = '.godmin-table > tbody > tr:not(.godmin-table__detail)'
-const LIST_HELD = `${LIST_ITEM}:is(:hover, :has(:focus-visible))`
+
+/** That list item while under the pointer or while it holds the keyboard focus. */
+const LIST_ITEM_HOVER_OR_FOCUS = `${LIST_ITEM}:is(:hover, :has(:focus-visible))`
 
 /** The box of a value of a list item, a cell neither the first nor the actions. */
 const VALUE_BOX = `${LIST_ITEM}\n\t\t\t> :not(:first-child, .godmin-table__actions)\n\t\t\t> .godmin-table__cell`
@@ -296,7 +298,7 @@ const LISTS: ValueTable = { page: 'lists.md', values: valuesOf([
 	[REGION_RING, 'outline', 'After a write of your own', 'draws the ring'],
 	[REGION_RING, 'outline-offset', 'After a write of your own', 'draws the ring'],
 	[REGION_RING, 'box-shadow', 'After a write of your own', 'draws the ring'],
-	[REGION_FOCUS, 'outline', 'After a write of your own', "browser's own ring"],
+	[LIST_FOCUS_VISIBLE, 'outline', 'After a write of your own', "browser's own ring"],
 	['.godmin-table', 'font-size', 'Tables that stay custom', 'Text in'],
 	['.godmin-table', 'line-height', 'Tables that stay custom', 'Text in'],
 	['.godmin-table th,\n\t.godmin-table td', 'padding', 'Tables that stay custom', 'Every cell'],
@@ -324,8 +326,8 @@ const LISTS: ValueTable = { page: 'lists.md', values: valuesOf([
 	[`${LIST_ITEM} > *`, 'font-size', 'Tables that stay custom', VALUES],
 	[`${LIST_ITEM} > *`, 'line-height', 'Tables that stay custom', VALUES],
 	[`${LIST_ITEM} > *`, 'color', 'Tables that stay custom', VALUES],
-	[LIST_HELD, 'background', 'Tables that stay custom', VALUES],
-	[`${LIST_HELD} > *`, 'color', 'Tables that stay custom', VALUES],
+	[LIST_ITEM_HOVER_OR_FOCUS, 'background', 'Tables that stay custom', VALUES],
+	[`${LIST_ITEM_HOVER_OR_FOCUS} > *`, 'color', 'Tables that stay custom', VALUES],
 	[TOGGLE, 'line-height', 'Tables that stay custom', 'The label that opens a row'],
 	[TOGGLE, 'color', 'Tables that stay custom', 'The label that opens a row'],
 	[`${TOGGLE}:hover`, 'color', 'Tables that stay custom', 'The label that opens a row'],
@@ -602,7 +604,7 @@ function toastCorners(): string {
 }
 
 /** A value with what its page and the stylesheet give for it. */
-interface ValueGiven extends PageValue {
+interface ValuePassage extends PageValue {
 	/** The file name of the page. */
 	page: string
 	/** The bullet or paragraph of the page that gives the value, its spaces made single, empty when missing. */
@@ -646,16 +648,19 @@ function passagesOf(section: string | undefined): string[] {
 }
 
 /** Returns each value of a page with the passage that gives it and the parts the stylesheet sets. */
-function valuesGiven({ page, values }: ValueTable): ValueGiven[] {
+function valuePassagesOf({ page, values }: ValueTable): ValuePassage[] {
 	return values.map((value) => {
 		const passages = passagesOf(sections.get(page)?.get(value.heading))
-		const set = (ruleValue(value.selector, value.property) ?? '').replace(/\s+/g, ' ').trim()
-		const held = [...(set.match(/--wpds-[a-z0-9-]*[a-z0-9]/g) ?? []), ...(set.match(TIMINGS) ?? [])]
+		const declaredValue = (ruleValue(value.selector, value.property) ?? '').replace(/\s+/g, ' ').trim()
+		const tokensAndTimings = [
+			...(declaredValue.match(/--wpds-[a-z0-9-]*[a-z0-9]/g) ?? []),
+			...(declaredValue.match(TIMINGS) ?? []),
+		]
 		return {
 			...value,
 			page,
 			passage: passages.find((passage) => passage.includes(value.phrase)) ?? '',
-			parts: held.length > 0 ? held : set.split(',').map((layer) => layer.trim()),
+			parts: tokensAndTimings.length > 0 ? tokensAndTimings : declaredValue.split(',').map((layer) => layer.trim()),
 		}
 	})
 }
@@ -757,18 +762,18 @@ test('the toasts page gives how long each kind of toast stays, as the toaster se
 	expect(page).toContain(`${Number(toasterValue('ACTION_DISMISS_AFTER')) / 1000} seconds`)
 })
 
-test.each(VALUE_TABLES.flatMap(valuesGiven))(
+test.each(VALUE_TABLES.flatMap(valuePassagesOf))(
 	'the $page page gives the $selector $property as the stylesheet sets it',
-	(given) => {
-		expect(ruleValue(given.selector, given.property), 'the stylesheet sets the value').toBeDefined()
-		expect(given.passage, `the ${given.heading} section says nothing with "${given.phrase}"`).not.toBe('')
-		expect(given.parts.filter((part) => !given.passage.includes(part))).toEqual([])
+	(pageValue) => {
+		expect(ruleValue(pageValue.selector, pageValue.property), 'the stylesheet sets the value').toBeDefined()
+		expect(pageValue.passage, `the ${pageValue.heading} section says nothing with "${pageValue.phrase}"`).not.toBe('')
+		expect(pageValue.parts.filter((part) => !pageValue.passage.includes(part))).toEqual([])
 	},
 )
 
 test.each(VALUE_TABLES)('the $page page names no design token beside a value the stylesheet lacks', (table) => {
 	const used = new Map<string, string[]>()
-	for (const { passage, parts } of valuesGiven(table)) {
+	for (const { passage, parts } of valuePassagesOf(table)) {
 		used.set(passage, [...(used.get(passage) ?? []), ...parts])
 	}
 	const extra = [...used].flatMap(([passage, parts]) =>
@@ -812,13 +817,13 @@ test('the loading page pulses the bulk bar with the rows and the footer, as the 
 })
 
 test('the loading page says the first load spinner of a list is the ui Spinner the installed components draw', () => {
-	const spinner = installedFile(SPINNER_MODULE)
-	const drawn = groupOf(/import \{ Spinner as (\S+) \} from "@wordpress\/ui";/.exec(spinner))
-	const first = passagesOf(loading.get('A list')).find((text) => text.includes('`@wordpress/components`')) ?? ''
+	const spinnerSource = installedFile(SPINNER_MODULE)
+	const spinnerAlias = groupOf(/import \{ Spinner as (\S+) \} from "@wordpress\/ui";/.exec(spinnerSource))
+	const spinnerPassage = passagesOf(loading.get('A list')).find((text) => text.includes('`@wordpress/components`')) ?? ''
 
-	expect(spinner).toContain(`return /* @__PURE__ */ jsx(${drawn}, {`)
-	expect(first).toContain('the `Spinner` of `@wordpress/ui`')
-	expect(first).not.toMatch(/quarter circle|accent color|grey ring/)
+	expect(spinnerSource).toContain(`return /* @__PURE__ */ jsx(${spinnerAlias}, {`)
+	expect(spinnerPassage).toContain('the `Spinner` of `@wordpress/ui`')
+	expect(spinnerPassage).not.toMatch(/quarter circle|accent color|grey ring/)
 })
 
 test('the loading page names the size and color the installed design system spinner draws with', () => {
@@ -858,10 +863,13 @@ test('the motion page leaves every loading value to the loading page', () => {
 })
 
 test('the toasts page gives the corner preset every toast corner keeps, as the toaster sets it', () => {
-	const corners = valuesGiven(TOASTS).filter((given) => given.property === 'border-radius')
+	const corners = valuePassagesOf(TOASTS).filter((pageValue) => pageValue.property === 'border-radius')
 
-	expect(corners.map((given) => given.selector)).toEqual(['.godmin-toast', '.godmin-toast__action:focus-visible'])
-	expect(corners.filter((given) => !given.passage.includes(`\`${toastCorners()}\``))).toEqual([])
+	expect(corners.map((pageValue) => pageValue.selector)).toEqual([
+		'.godmin-toast',
+		'.godmin-toast__action:focus-visible',
+	])
+	expect(corners.filter((pageValue) => !pageValue.passage.includes(`\`${toastCorners()}\``))).toEqual([])
 })
 
 test('the motion and corner pages leave every toast timing and the toast preset to the toasts page', () => {
@@ -1358,13 +1366,14 @@ test('the value reader finds a value as a whole word only', () => {
 })
 
 test('the other pages leave every frame value, as the stylesheet sets it by selector, to the frame page', () => {
-	const parts = valuesGiven(FRAME).flatMap((given) => given.parts.filter((part) => part !== ''))
+	const parts = valuePassagesOf(FRAME).flatMap((pageValue) => pageValue.parts.filter((part) => part !== ''))
 	const values = [...new Set(parts), `${TITLE_WAIT / 1000} second`]
 	const found = FRAME_LOOKS.map(([page, heading]) => {
 		const section = sections.get(page)?.get(heading)
-		const given = section === undefined ? ['no such section'] : values.filter((value) => standsIn(value, section))
-		const unlinked = section !== undefined && !section.includes('frame.md#') ? ['no link to the frame page'] : []
-		return `${page} ${heading}: ${[...given, ...unlinked].join(' ')}`
+		const repeatedValues =
+			section === undefined ? ['no such section'] : values.filter((value) => standsIn(value, section))
+		const missingLink = section !== undefined && !section.includes('frame.md#') ? ['no link to the frame page'] : []
+		return `${page} ${heading}: ${[...repeatedValues, ...missingLink].join(' ')}`
 	})
 
 	expect(values, 'the frame values the guard looks for').toContain('100dvh')
@@ -1373,7 +1382,7 @@ test('the other pages leave every frame value, as the stylesheet sets it by sele
 
 test('the other pages leave every bar value, as the stylesheet sets it by selector, to the admin bar page', () => {
 	const values = [
-		...new Set(valuesGiven(ADMIN_BAR).flatMap((pageValue) => pageValue.parts.filter((part) => part !== ''))),
+		...new Set(valuePassagesOf(ADMIN_BAR).flatMap((pageValue) => pageValue.parts.filter((part) => part !== ''))),
 	]
 	const problemsBySection = SECTIONS_ABOUT_BAR.map(([page, heading]) => {
 		const section = sections.get(page)?.get(heading)
@@ -1412,7 +1421,7 @@ test('the frame page names the width the sidebar slide stops below, as the style
 
 /** Returns the motion tokens the values of a value table hold, each once. */
 function motionTokensOf(table: ValueTable): string[] {
-	const parts = valuesGiven(table).flatMap((pageValue) => pageValue.parts)
+	const parts = valuePassagesOf(table).flatMap((pageValue) => pageValue.parts)
 	return [...new Set(parts.filter((part) => part.startsWith('--wpds-motion-')))]
 }
 
