@@ -125,8 +125,8 @@ another release gets a peer warning when it installs godmin.
 ## Upgrading from godmin 0.34.0
 
 godmin 0.35.0 asks for packages next to godmin that 0.34.0 did not
-need, and lines up the fields of a form row at their top. Change your
-code in these places:
+need, lines up the fields of a form row at their top, and keeps a
+record page editable while it saves. Change your code in these places:
 
 - If you import `@gopherium/godmin/dates`, install `moment` next to
   `@wordpress/date`, 2.31.0 or newer, the version `@wordpress/date`
@@ -141,6 +141,15 @@ code in these places:
 - If a `godmin-form__row` holds a submit beside labelled fields, move
   the submit after the row. A button beside fields that hide their
   label can stay.
+- Keep the fields of a record page editable while it saves. After a
+  save, drop from your draft only the edits that still hold what the
+  save sent, so an edit made meanwhile stays unsaved. Pass `isSaving`
+  to `UnsavedChangesDialog`, so a move during the save waits for it.
+  [Saving](./design-system/record-pages.md#saving) gives the rest:
+  "Save changes" in the page actions, Save on while a field fails its
+  check, and a failed save in a notice at the top of the main work. A
+  test that saved and left with no `ignoreBlocker` and met the confirm
+  now finds the next page.
 
 ## Upgrading from godmin 0.33.0
 
