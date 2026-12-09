@@ -253,6 +253,12 @@ const NARROW_DETAIL = `@container godmin-table (max-width: ${breakpoints.DENSE_B
 const LIST_ITEM = '.godmin-table > tbody > tr:not(.godmin-table__detail)'
 const LIST_HELD = `${LIST_ITEM}:is(:hover, :has(:focus-visible))`
 
+/** The box of the first cell of a list item, the box of its actions cell, a button in it, and a text button there. */
+const FIRST_BOX = `${LIST_ITEM} > :first-child > .godmin-table__cell`
+const ACTIONS_BOX = `${LIST_ITEM} > .godmin-table__actions > .godmin-table__cell`
+const ACTIONS_BUTTON = `${LIST_ITEM} > .godmin-table__actions button`
+const ACTIONS_TEXT_BUTTON = `${ACTIONS_BUTTON}:not([aria-label])`
+
 /** The box of a value of a list item, a cell neither the first nor the actions. */
 const VALUE_BOX = `${LIST_ITEM}\n\t\t\t> :not(:first-child, .godmin-table__actions)\n\t\t\t> .godmin-table__cell`
 
@@ -323,6 +329,10 @@ const LISTS: ValueTable = { page: 'lists.md', values: valuesOf([
 	[LIST_FIRST_CELL, 'padding-inline-start', 'Tables that stay custom', 'first and last'],
 	[LIST_ITEM, 'padding', 'Tables that stay custom', 'item of the DataViews list'],
 	[`${LIST_ITEM} > :first-child`, 'line-height', 'Tables that stay custom', 'item of the DataViews list'],
+	[FIRST_BOX, 'min-block-size', 'Tables that stay custom', 'item of the DataViews list'],
+	[ACTIONS_BOX, 'min-block-size', 'Tables that stay custom', 'item of the DataViews list'],
+	[ACTIONS_BUTTON, '--wp-ui-button-height', 'Tables that stay custom', 'item of the DataViews list'],
+	[ACTIONS_TEXT_BUTTON, '--wp-ui-button-padding-inline', 'Tables that stay custom', 'item of the DataViews list'],
 	[LIST_ITEM, 'column-gap', 'Tables that stay custom', VALUES],
 	[`${LIST_ITEM} > *`, 'margin-block-start', 'Tables that stay custom', VALUES],
 	[VALUE_BOX, 'min-block-size', 'Tables that stay custom', VALUES],

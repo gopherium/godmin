@@ -261,10 +261,15 @@ godmin's own:
   and each part sets from the `start` edge. Its first cell, at least
   8em wide on `--wpds-typography-line-height-md` (24px) lines, and its
   `godmin-table__actions` cell share the first line, the first line
-  of the cell level with the buttons. The actions take a line of their
-  own when they do not fit beside it, and their buttons wrap. The
-  column headers hide from sight and stay in the table, for screen
-  readers. Nothing scrolls sideways and nothing is pinned.
+  of the cell level with the buttons. The first line is at least
+  `--wpds-dimension-size-sm` (24px) tall, and its buttons draw at that
+  height with no padding above and below, the small size DataViews
+  draws list actions in. A text button, one with no `aria-label`, pads
+  its sides by `--wpds-dimension-padding-sm` (8px), as a small WPDS
+  button does, and an icon button keeps its own. The actions take a
+  line of their own when they do not fit beside it, and their buttons
+  wrap. The column headers hide from sight and stay in the table, for
+  screen readers. Nothing scrolls sideways and nothing is pinned.
 - Every other cell of a list item follows under its first line,
   `--wpds-dimension-gap-md` (12px) apart across and
   `--wpds-dimension-gap-xs` (4px) down, each in a box at least
