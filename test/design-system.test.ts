@@ -256,6 +256,11 @@ const LIST_HELD = `${LIST_ITEM}:is(:hover, :has(:focus-visible))`
 /** The box of a value of a list item, a cell neither the first nor the actions. */
 const VALUE_BOX = `${LIST_ITEM}\n\t\t\t> :not(:first-child, .godmin-table__actions)\n\t\t\t> .godmin-table__cell`
 
+/** A value cell of a list item that is not hidden, the box a note follows in it, and that note. */
+const VALUE_CELL = `${LIST_ITEM}\n\t\t\t> :not(:first-child, .godmin-table__actions, [hidden])`
+const BOX_BEFORE_NOTE = `${VALUE_CELL}\n\t\t\t> .godmin-table__cell:first-child:has(~ *)`
+const NOTE = `${VALUE_CELL}\n\t\t\t> .godmin-table__cell:first-child ~ *`
+
 /** The passage of the lists page that gives the values of a list item. */
 const VALUES = 'Every other cell of a list item'
 
@@ -326,6 +331,8 @@ const LISTS: ValueTable = { page: 'lists.md', values: valuesOf([
 	[`${LIST_ITEM} > *`, 'color', 'Tables that stay custom', VALUES],
 	[LIST_HELD, 'background', 'Tables that stay custom', VALUES],
 	[`${LIST_HELD} > *`, 'color', 'Tables that stay custom', VALUES],
+	[BOX_BEFORE_NOTE, 'margin-block-start', 'Tables that stay custom', 'takes a line of its own after the values'],
+	[NOTE, 'margin-block-start', 'Tables that stay custom', 'takes a line of its own after the values'],
 	[TOGGLE, 'line-height', 'Tables that stay custom', 'The label that opens a row'],
 	[TOGGLE, 'color', 'Tables that stay custom', 'The label that opens a row'],
 	[`${TOGGLE}:hover`, 'color', 'Tables that stay custom', 'The label that opens a row'],

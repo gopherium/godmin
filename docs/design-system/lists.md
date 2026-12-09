@@ -279,6 +279,16 @@ godmin's own:
   `--wpds-color-background-interactive-neutral-weak-active` and its
   text `--wpds-color-foreground-interactive-neutral`, as the DataViews
   list does.
+- godmin's own: in a list item, a note after the `godmin-table__cell`
+  box of a value, such as the fields a container holds under its
+  kind, takes a line of its own after the values, as wide as the item
+  and `--wpds-dimension-gap-xs` (4px) under them. The box stays with
+  the other values, so the next value sits where it would with no
+  note. Each note gets its own line, in the order of its cells. Put
+  the note in an element of its own, since bare text after a box would
+  join the first line. A note in the first cell stays under the label.
+  The same line is proposed for the DataViews list on
+  [Gutenberg issue 81437](https://github.com/WordPress/gutenberg/issues/81437).
 
 A row can open its details in a second row under it, such as the
 settings of one field.
