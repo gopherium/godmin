@@ -614,18 +614,24 @@ its failure branch too. It takes three props, each optional:
 - `title` is the heading, "Route not found" when left out.
 - `children` sits under the band in place of the line.
 - `backLink` is a link drawn under them, such as one back to the
-  list. There is none when left out.
+  list, as a line of body text. There is none when left out. Pass
+  the `Link` of `@wordpress/ui` drawing your router's link, so it
+  takes WordPress's link colour.
 
 A record that is missing or failed to load needs none of them. A
 create that failed passes all three:
 
 ```tsx
-import { Link } from '@tanstack/react-router'
+import { Link as RouterLink } from '@tanstack/react-router'
+import { Link } from '@wordpress/ui'
 import { ErrorNotice, RouteNotFound } from '@gopherium/godmin'
 
 if (draft.isError) {
 	return (
-		<RouteNotFound title="Add Post" backLink={<Link to="/posts">View Posts</Link>}>
+		<RouteNotFound
+			title="Add Post"
+			backLink={<Link render={<RouterLink to="/posts" />}>View Posts</Link>}
+		>
 			<ErrorNotice>The draft could not be created.</ErrorNotice>
 		</RouteNotFound>
 	)

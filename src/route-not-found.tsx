@@ -11,7 +11,7 @@ export interface RouteNotFoundProps {
 	title?: string
 	/** What sits under the band, the line that the page does not exist when absent. */
 	children?: ReactNode
-	/** The link back the app draws after the content, none when absent. */
+	/** The link back, drawn as a line of body text after the content, none when absent. */
 	backLink?: ReactNode
 }
 
@@ -37,7 +37,11 @@ export function RouteNotFound({ title = __('Route not found'), children, backLin
 						{__("The page you're looking for does not exist")}
 					</Text>
 				)}
-				{backLink}
+				{backLink === undefined ? null : (
+					<Text variant="body-md" render={<p />}>
+						{backLink}
+					</Text>
+				)}
 			</Stack>
 		</div>
 	)
