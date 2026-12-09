@@ -16,6 +16,7 @@ minor releases may break. Releases are tagged `vX.Y.Z` and publish from CI.
 - The Spanish and French catalogues translate "Download" and "Download “%s”".
 - `MoreItemsSeparator` draws a button between two thin rules that stands for the items a page leaves out, such as the older messages of a thread.
 - `useRowOrder` moves a row of a list at once and saves the whole order one save at a time, putting the rows back in the order before a save that fails.
+- `UnsavedChangesDialog` takes `isSaving`, so a move away while a save runs waits for it, then asks only if work is still unsaved, as WordPress's settings pages do.
 - `docs/build-and-versioning.md` lists every change an app upgrading from 0.34.0 makes.
 
 ### Changed
@@ -24,6 +25,9 @@ minor releases may break. Releases are tagged `vX.Y.Z` and publish from CI.
 - `godminDedupe` lists `moment`.
 - A list item of a narrow `godmin-table` has a 24px first line and 24px buttons, 85px with one line of values, as a DataViews list item, with the small WPDS button size.
 - A `godmin-table` draws its body cells in the weak text colour, as the DataViews table does.
+- A move `UnsavedChangesDialog` holds goes on with no question once the page holds no unsaved work.
+- The record page rules keep the fields editable while a record saves, and an edit made meanwhile stays unsaved, as WordPress's settings pages do.
+- The record page rules put "Save changes" in the page actions of every record page, keep it on while a field fails its check, and show a failed save in a notice with Try again.
 - **Breaking.** The dates entry imports `moment`, so an app that imports `@gopherium/godmin/dates` installs `moment` next to `@wordpress/date`.
 - **Breaking.** `@wordpress/compose` is a required peer, since `CopyButton` copies through its `useCopyToClipboard`.
 - **Breaking.** `@wordpress/is-shallow-equal` is a new required peer, in the window `>=6.1.0 <7.0.0`. Add it next to godmin.
