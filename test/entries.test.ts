@@ -137,6 +137,30 @@ test('the package publishes the dates entry beside the main one', () => {
 	expect(manifest.exports['./dates']).toEqual({ types: './dist/dates.d.ts', default: './dist/dates.js' })
 })
 
+test('the package publishes the settings form entry beside the main one', () => {
+	const exportMap = manifest.exports as Record<string, unknown>
+
+	expect(exportMap['./settings-form']).toEqual({
+		types: './dist/settings-form.d.ts',
+		default: './dist/settings-form.js',
+	})
+})
+
+test(
+	'the settings form entry hands out `SettingsForm`, `formValues`, `settingChanges` and `canShowRejection`',
+	async () => {
+		const settingsFormModule = (await import(join(source, 'settings-form.tsx'))) as Record<string, unknown>
+		const exportNames = ['SettingsForm', 'canShowRejection', 'formValues', 'settingChanges']
+
+		expect(exportNames.map((name) => typeof settingsFormModule[name])).toEqual(exportNames.map(() => 'function'))
+		expect(Object.keys(settingsFormModule).sort()).toEqual(exportNames)
+	},
+)
+
+test('the settings form entry reaches DataViews and React alone', () => {
+	expect([...packagesReachedFrom(join(source, 'settings-form.tsx'))].sort()).toEqual([dataviewsPackage, 'react'])
+})
+
 test('the date package is an optional peer, needed only by the dates entry', () => {
 	const meta = manifest.peerDependenciesMeta as Record<string, { optional?: boolean } | undefined>
 
@@ -185,11 +209,14 @@ test('the main entry reaches no DataViews package, so importing it never loads D
 	expect(packagesReachedFrom(join(source, 'index.ts')).has(dataviewsPackage)).toBe(false)
 })
 
-test('the DataViews package is an optional peer, its filter rules copied by the view guard', () => {
-	const meta = manifest.peerDependenciesMeta as Record<string, { optional?: boolean } | undefined>
+test(
+	'the DataViews package is an optional peer, needed by the settings form entry and followed by the view guard',
+	() => {
+		const meta = manifest.peerDependenciesMeta as Record<string, { optional?: boolean } | undefined>
 
-	expect(meta[dataviewsPackage]?.optional).toBe(true)
-})
+		expect(meta[dataviewsPackage]?.optional).toBe(true)
+	},
+)
 
 test('the main entry hands out the confirm, the form and the rename dialogs', () => {
 	const main = MainEntry as Record<string, unknown>

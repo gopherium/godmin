@@ -38,6 +38,10 @@
 			"types": "./dist/router.d.ts",
 			"default": "./dist/router.js"
 		},
+		"./settings-form": {
+			"types": "./dist/settings-form.d.ts",
+			"default": "./dist/settings-form.js"
+		},
 		"./stylelint": {
 			"types": "./dist/stylelint.d.ts",
 			"default": "./dist/stylelint.js"
