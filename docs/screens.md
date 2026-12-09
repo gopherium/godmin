@@ -279,7 +279,10 @@ reader came from after Back.
 It renders the design system's error notice and announces the
 message to screen readers. Use it wherever you would otherwise
 render a bare error string, such as a screen that failed to load. A
-write that fails goes in a toast instead, as
+record page whose save failed draws the design system's `Notice` with
+a Try again action instead, as
+[saving](./design-system/record-pages.md#saving) says. A write that
+fails in a run over list rows goes in a toast, as
 [what goes in a toast](./loading-and-feedback.md#what-goes-in-a-toast)
 explains. A dialog that stays open draws its own notice, as
 [a failed write](./design-system/dialogs.md#a-failed-write) says.
@@ -713,8 +716,8 @@ return (
 - `reject(message, sent)` puts the words under the field and answers
   `true`. It answers `false` when there are no words, when the field
   changed while the send was on its way, or when the field is not on
-  the page inside a form. Say it another way then, in a toast on a
-  page.
+  the page inside a form. Say it another way then, such as in the
+  notice of a failed save on a record page.
 - The focus moves to the first field that fails, and a screen reader
   hears the server's words at once.
 - The words go at the first edit. Typing the rejected value again does

@@ -917,6 +917,14 @@ test.each(SAVING_PHRASES)("the Saving section of the record pages page says %s, 
 	expect(section).toContain(phrase)
 })
 
+test('the toast and error notice sections send a failed record save to the Saving rules', () => {
+	const toastSection = usage.slice(usage.indexOf('### What goes in a toast\n')).split(/\n##+ /)[0]
+	const errorNoticeSection = sections.get('usage/screens.md')?.get('ErrorNotice') ?? ''
+
+	expect(toastSection).toContain('](./design-system/record-pages.md#saving)')
+	expect(errorNoticeSection).toContain('](./design-system/record-pages.md#saving)')
+})
+
 test('the lists page names the line DataViews draws beside its pinned actions, as the installed sheet sets it', () => {
 	const line = ruleOf(STUCK_LINE, dataviews)
 	const given = [
