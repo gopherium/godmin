@@ -222,6 +222,11 @@ godmin's own:
 - A header cell pads by `--wpds-dimension-padding-sm` (8px) above and
   below, in `--wpds-typography-font-size-xs` (11px) capitals at
   `--wpds-typography-font-weight-emphasis`.
+- A body cell draws its text in
+  `--wpds-color-foreground-content-neutral-weak`, as the DataViews
+  table does. A header cell and `godmin-table__title` keep
+  `--wpds-color-foreground-content-neutral`, and the open part of a
+  row turns it back.
 - A body cell is at least `--wpds-dimension-size-md` (32px) tall
   inside its padding.
 - A body cell sits at the `top` of its row and a header cell in the

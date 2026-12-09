@@ -1507,10 +1507,10 @@ a picture, so no address leaves your application.
 
 Some lists cannot be DataViews, such as a list the user orders by
 hand with arrows. Keep those a `godmin-table`. It looks like the
-DataViews table, with small capital headers, rows as tall as the
-DataViews rows and a light line between rows. Rows also tint under
-the pointer and while keyboard focus is inside them, which DataViews
-does not do.
+DataViews table, with small capital headers, values in the weak text
+colour, rows as tall as the DataViews rows and a light line between
+rows. Rows also tint under the pointer and while keyboard focus is
+inside them, which DataViews does not do.
 [Tables that stay custom](./design-system/lists.md#tables-that-stay-custom)
 gives every value.
 
