@@ -1194,6 +1194,13 @@ test('the dialogs page says unsaved work asks in red, and that a save that leave
 	expect(pages.get('record-pages.md')).toContain('](./dialogs.md#leaving-with-unsaved-work)')
 })
 
+test('the dialogs page says a move while a save runs waits for it, as isSaving tells the dialog', () => {
+	const section = sections.get('dialogs.md')?.get('Leaving with unsaved work') ?? ''
+
+	expect(unsavedDialog).toMatch(/\bisSaving\b/)
+	expect(section).toContain('Pass `isSaving` while a save runs')
+})
+
 test('the dialogs page gives the Cancel of a form dialog, as the form draws it', () => {
 	expect(formDialog).toMatch(/<Dialog\.Action variant="outline" tone="neutral"/)
 	expect(dialogPassage('Inside the card', 'In a form dialog Cancel')).toContain('an outline and takes the neutral tone')

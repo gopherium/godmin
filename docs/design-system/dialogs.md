@@ -225,19 +225,27 @@ does.
   sidebar, Back and Forward. Its `when` is true while the page holds
   such work.
 - It is an irreversible confirm in your words, `title`, `description`,
-  `discardLabel` and `keepLabel`, such as "Discard changes?",
-  "Discard" and "Keep editing".
+  `discardLabel` and `keepLabel`, such as "Discard unsaved changes?",
+  "If you leave, your changes will be lost.", "Discard changes" and
+  "Keep editing", WordPress's own words.
 - A change of the search alone, such as a sort of a list inside the
   page, does not ask, since the page and its edits stay.
 - Closing the tab, reloading, or Back off the app's first page shows
   the browser's own box.
+- Pass `isSaving` while a save runs. A move then waits for the save to
+  end. It goes on with no question when nothing is still unsaved, and
+  asks when the save failed or an edit made meanwhile is still
+  unsaved. Closing the tab or reloading while a save runs shows the
+  browser's own box.
 - Keep editing, or Escape, stays on the page with the edits. After
   Back the address moves back too.
 - Discard lets the card leave as any confirm does, then the page
   leaves.
 - A handler that saves and then leaves in one go passes
-  `ignoreBlocker: true` to its `navigate`, since the page counts as
-  unsaved until the save has drawn. Delete on a record does the same.
+  `ignoreBlocker: true` to its `navigate`, so the move does not wait
+  on a page that counts as unsaved until the save has drawn. A move
+  held that way goes on with no question once the page holds no
+  unsaved work. Delete on a record passes it too.
 
 ## Keyboard and focus
 
