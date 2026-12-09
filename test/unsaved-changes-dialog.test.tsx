@@ -27,6 +27,9 @@ const STORED = '184467235'
 /** The address of the record the tests open. */
 const RECORD = '/contacts/42'
 
+/** The selector of the confirm the guard asks. */
+const CONFIRM_SELECTOR = '[role="alertdialog"]'
+
 /** Renders a record with a phone field and its guard, its handlers that save and leave, and links to leave it by. */
 function RecordScreen() {
 	const navigate = useNavigate()
@@ -130,6 +133,23 @@ function holdMotion(): () => void {
 	return release
 }
 
+/**
+ * Watches the page from now on for a confirm drawn, however briefly.
+ * @returns What tells whether a confirm has shown since the watch began.
+ */
+function watchForConfirm(): () => boolean {
+	let hasConfirmShown = false
+	const observer = new MutationObserver((changes) => {
+		const addedElements = changes.flatMap(({ addedNodes }) => [...addedNodes]).filter((node) => node instanceof Element)
+		hasConfirmShown ||= addedElements.some(
+			(element) => element.matches(CONFIRM_SELECTOR) || element.querySelector(CONFIRM_SELECTOR) !== null,
+		)
+	})
+	observer.observe(document.body, { childList: true, subtree: true })
+	onTestFinished(() => observer.disconnect())
+	return () => hasConfirmShown
+}
+
 /** Presses a link of the record and waits for the confirm it asks. */
 async function askBy(user: ReturnType<typeof userEvent.setup>, name: string): Promise<HTMLElement> {
 	await user.click(screen.getByRole('link', { name }))
@@ -216,14 +236,19 @@ test('asks nothing when one handler saves and leaves past the guard', async () =
 	expect(card()).toBeNull()
 })
 
-test('asks when one handler saves and leaves without passing the guard, since the save has not drawn yet', async () => {
-	const { router, user } = await editRecord()
+test(
+	'leaves without asking when one handler saves and leaves without passing the guard, once the save has drawn',
+	async () => {
+		const { router, user } = await editRecord()
+		const hasConfirmShown = watchForConfirm()
 
-	await user.click(screen.getByRole('button', { name: 'Save and leave' }))
+		await user.click(screen.getByRole('button', { name: 'Save and leave' }))
 
-	expect(await screen.findByRole('alertdialog', { name: 'Discard changes?' })).not.toBeNull()
-	expect(router.state.location.pathname).toBe(RECORD)
-})
+		await screen.findByText('Contacts list')
+		expect(router.state.location.pathname).toBe('/contacts')
+		expect(hasConfirmShown()).toBe(false)
+	},
+)
 
 test('asks nothing when only the search of the record changes, and keeps its edits', async () => {
 	const { router, user, field } = await editRecord()

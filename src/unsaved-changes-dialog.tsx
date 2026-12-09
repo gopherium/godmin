@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { useBlocker } from '@tanstack/react-router'
-import { useRef } from 'react'
+import { useEffect, useRef } from 'react'
 
 import { ConfirmDialog } from './confirm-dialog.js'
 
@@ -39,12 +39,17 @@ function leavesPage({ current, next }: Move): boolean {
 /**
  * Renders an irreversible confirm while a move away from a page holding unsaved work waits on the reader.
  * @param props - When to ask, and the words of the question and its buttons.
- * @returns The confirm while a move waits, otherwise nothing.
+ * @returns The confirm while a move waits on the reader, otherwise nothing.
  */
 export function UnsavedChangesDialog({ when, title, description, discardLabel, keepLabel }: UnsavedChangesDialogProps) {
 	const isDiscardingRef = useRef(false)
 	const blocker = useBlocker({ shouldBlockFn: leavesPage, disabled: !when, withResolver: true })
-	if (blocker.status !== 'blocked') {
+	useEffect(() => {
+		if (blocker.status === 'blocked' && !when) {
+			blocker.proceed()
+		}
+	}, [blocker, when])
+	if (blocker.status !== 'blocked' || !when) {
 		return null
 	}
 	const { proceed, reset } = blocker
