@@ -17,6 +17,11 @@ minor releases may break. Releases are tagged `vX.Y.Z` and publish from CI.
 - `MoreItemsSeparator` draws a button between two thin rules that stands for the items a page leaves out, such as the older messages of a thread.
 - `useRowOrder` moves a row of a list at once and saves the whole order one save at a time, putting the rows back in the order before a save that fails.
 - `UnsavedChangesDialog` takes `isSaving`, so a move away while a save runs waits for it, then asks only if work is still unsaved, as WordPress's settings pages do.
+- `@gopherium/godmin/settings-form` draws the settings a server describes through DataForm as it ships, each of seven setting types with DataForm's own control, in a form that a Save outside it names.
+- A setting the server's environment sets is turned off with a note in place of its help, and a secret never shows its value.
+- A server's rejection of one setting shows under it and takes the focus, through DataForm's own validity.
+- `formValues`, `settingChanges` and `canShowRejection` give the values a settings form starts from, what Save sends, and whether a rejection can show under its setting.
+- The Spanish and French catalogues hold WordPress's words for the DataForm controls the settings form draws.
 - `docs/build-and-versioning.md` lists every change an app upgrading from 0.34.0 makes.
 
 ### Changed
