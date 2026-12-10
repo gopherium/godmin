@@ -9,6 +9,10 @@ msgstr ""
 "Language: es-ES\n"
 
 #, fuzzy
+msgid "%1$s (%2$d of %3$d)"
+msgstr "%1$s (%2$d de %3$d)"
+
+#, fuzzy
 msgid "%1$s of %2$s item"
 msgid_plural "%1$s of %2$s items"
 msgstr[0] "%1$s de %2$s elemento"
@@ -41,6 +45,12 @@ msgstr "%d minutos"
 #, fuzzy
 msgid "%d months"
 msgstr "%d meses"
+
+#, fuzzy
+msgid "%d result found, use up and down arrow keys to navigate."
+msgid_plural "%d results found, use up and down arrow keys to navigate."
+msgstr[0] "%d resultado encontrado, utiliza las teclas arriba y abajo para navegar."
+msgstr[1] "%d resultados encontrados, utiliza las teclas arriba y abajo para navegar."
 
 #, fuzzy
 msgid "%d seconds"
@@ -194,6 +204,10 @@ msgid "Add filter"
 msgstr "Añadir filtro"
 
 #, fuzzy
+msgid "Add item"
+msgstr "Añadir un elemento"
+
+#, fuzzy
 msgid "After"
 msgstr "Después"
 
@@ -291,6 +305,10 @@ msgid "Could not get a valid response from the server."
 msgstr "No se pudo obtener una respuesta válida del servidor."
 
 #, fuzzy
+msgid "Could not validate elements."
+msgstr "No se han podido validar los elementos."
+
+#, fuzzy
 msgid "Couldn't copy to clipboard."
 msgstr "No se ha podido copiar al portapapeles."
 
@@ -338,6 +356,10 @@ msgstr "Descargar"
 #, fuzzy
 msgid "Download “%s”"
 msgstr "Descargar «%s»"
+
+#, fuzzy
+msgid "Every value must be a string."
+msgstr "Cada valor debe ser una cadena."
 
 #, fuzzy
 msgid "F j, Y"
@@ -394,6 +416,10 @@ msgid "Hide column"
 msgstr "Ocultar columna"
 
 #, fuzzy
+msgid "Hide password"
+msgstr "Ocultar la contraseña"
+
+#, fuzzy
 msgid "In the past"
 msgstr "En el pasado"
 
@@ -414,6 +440,10 @@ msgid "Insert right"
 msgstr "Insertar a la derecha"
 
 #, fuzzy
+msgid "Invalid item"
+msgstr "Elemento no válido"
+
+#, fuzzy
 msgid "Is"
 msgstr "Es"
 
@@ -424,6 +454,18 @@ msgstr "No es ninguno de"
 #, fuzzy
 msgid "Is not"
 msgstr "No es"
+
+#, fuzzy
+msgid "Item added."
+msgstr "Elemento añadido."
+
+#, fuzzy
+msgid "Item removed."
+msgstr "Elemento eliminado."
+
+#, fuzzy
+msgid "Item selected."
+msgstr "Elemento seleccionado."
 
 #, fuzzy
 msgid "Items per page"
@@ -494,6 +536,10 @@ msgid "March"
 msgstr "marzo"
 
 #, fuzzy
+msgid "Max."
+msgstr "Máx."
+
+#, fuzzy
 msgid "May"
 msgstr "mayo"
 
@@ -501,6 +547,10 @@ msgstr "mayo"
 msgctxt "May abbreviation"
 msgid "May"
 msgstr "May"
+
+#, fuzzy
+msgid "Min."
+msgstr "Mín."
 
 #, fuzzy
 msgid "Mon"
@@ -543,12 +593,20 @@ msgid "No elements found"
 msgstr "No se han encontrado elementos"
 
 #, fuzzy
+msgid "No items found"
+msgstr "No se han encontrado elementos"
+
+#, fuzzy
 msgid "No results"
 msgstr "No hay resultados"
 
 #, fuzzy
 msgid "No results found"
 msgstr "No se encontraron resultados"
+
+#, fuzzy
+msgid "No results."
+msgstr "No hay resultados."
 
 #, fuzzy
 msgid "Not on"
@@ -629,6 +687,10 @@ msgid "Remove"
 msgstr "Eliminar"
 
 #, fuzzy
+msgid "Remove item"
+msgstr "Eliminar el elemento"
+
+#, fuzzy
 msgid "Required"
 msgstr "Obligatorio"
 
@@ -682,8 +744,20 @@ msgid "Sep"
 msgstr "Sep"
 
 #, fuzzy
+msgid "Separate with commas or the Enter key."
+msgstr "Separar con comas o la tecla Intro."
+
+#, fuzzy
+msgid "Separate with commas, spaces, or the Enter key."
+msgstr "Separar con comas, espacios o la tecla Intro."
+
+#, fuzzy
 msgid "September"
 msgstr "septiembre"
+
+#, fuzzy
+msgid "Show password"
+msgstr "Mostrar la contraseña"
 
 #, fuzzy
 msgid "Sort ascending"
@@ -712,6 +786,10 @@ msgstr "domingo"
 #, fuzzy
 msgid "Table"
 msgstr "Tabla"
+
+#, fuzzy
+msgid "The max. value must be greater than the min. value."
+msgstr "El valor máximo debe ser mayor que el valor mínimo."
 
 #, fuzzy
 msgid "The page you're looking for does not exist"
@@ -758,8 +836,60 @@ msgid "Unable to connect. Please check your Internet connection."
 msgstr "No se puede conectar. Revisa tu conexión a Internet."
 
 #, fuzzy
+msgid "Unknown error when running custom validation asynchronously."
+msgstr "Error desconocido al ejecutar la validación asíncrona."
+
+#, fuzzy
+msgid "Unknown error when running custom validation."
+msgstr "Error desconocido al ejecutar la validación personalizada."
+
+#, fuzzy
+msgid "Unknown error when running elements validation asynchronously."
+msgstr "Error desconocido al ejecutar la validación de elementos de forma asíncrona."
+
+#, fuzzy
 msgid "Unknown status for %1$s"
 msgstr "Estado desconocido para %1$s"
+
+#, fuzzy
+msgid "Validating…"
+msgstr "Validando…"
+
+#, fuzzy
+msgid "Validation could not be processed."
+msgstr "No se pudo procesar la validación."
+
+#, fuzzy
+msgid "Value does not match the required pattern."
+msgstr "El valor no coincide con el patrón requerido."
+
+#, fuzzy
+msgid "Value is above the maximum."
+msgstr "El valor está por encima del máximo."
+
+#, fuzzy
+msgid "Value is below the minimum."
+msgstr "El valor está por debajo del mínimo."
+
+#, fuzzy
+msgid "Value is too long."
+msgstr "El valor es demasiado largo."
+
+#, fuzzy
+msgid "Value is too short."
+msgstr "El valor es demasiado corto."
+
+#, fuzzy
+msgid "Value must be an array."
+msgstr "El valor debe ser un array."
+
+#, fuzzy
+msgid "Value must be an integer."
+msgstr "El valor debe ser un número entero."
+
+#, fuzzy
+msgid "Value must be one of the elements."
+msgstr "El valor debe ser uno de los elementos."
 
 #, fuzzy
 msgctxt "View is used as a noun"

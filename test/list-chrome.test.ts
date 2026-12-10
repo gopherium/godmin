@@ -318,6 +318,121 @@ const WORDPRESS_DOWNLOAD_TRANSLATIONS: Record<string, Record<string, string>> = 
 	},
 }
 
+/** The settings form's DataForm control words as the WordPress catalogues give them, each form, by language and key. */
+const WORDPRESS_DATAFORM_TRANSLATIONS: Record<string, Record<string, string[]>> = {
+	'es-ES': {
+		'%1$s (%2$d of %3$d)': ['%1$s (%2$d de %3$d)'],
+		'%d result found, use up and down arrow keys to navigate.': [
+			'%d resultado encontrado, utiliza las teclas arriba y abajo para navegar.',
+			'%d resultados encontrados, utiliza las teclas arriba y abajo para navegar.',
+		],
+		'Add item': ['Añadir un elemento'],
+		'Could not validate elements.': ['No se han podido validar los elementos.'],
+		'Every value must be a string.': ['Cada valor debe ser una cadena.'],
+		'Hide password': ['Ocultar la contraseña'],
+		'Invalid item': ['Elemento no válido'],
+		'Item added.': ['Elemento añadido.'],
+		'Item removed.': ['Elemento eliminado.'],
+		'Item selected.': ['Elemento seleccionado.'],
+		'Max.': ['Máx.'],
+		'Min.': ['Mín.'],
+		'No items found': ['No se han encontrado elementos'],
+		'No results.': ['No hay resultados.'],
+		Optional: ['Opcional'],
+		'Remove item': ['Eliminar el elemento'],
+		Required: ['Obligatorio'],
+		Reset: ['Restablecer'],
+		'Separate with commas or the Enter key.': ['Separar con comas o la tecla Intro.'],
+		'Separate with commas, spaces, or the Enter key.': ['Separar con comas, espacios o la tecla Intro.'],
+		'Show password': ['Mostrar la contraseña'],
+		'The max. value must be greater than the min. value.': ['El valor máximo debe ser mayor que el valor mínimo.'],
+		'Unknown error when running custom validation asynchronously.': [
+			'Error desconocido al ejecutar la validación asíncrona.',
+		],
+		'Unknown error when running custom validation.': ['Error desconocido al ejecutar la validación personalizada.'],
+		'Unknown error when running elements validation asynchronously.': [
+			'Error desconocido al ejecutar la validación de elementos de forma asíncrona.',
+		],
+		'Validating…': ['Validando…'],
+		'Validation could not be processed.': ['No se pudo procesar la validación.'],
+		'Value does not match the required pattern.': ['El valor no coincide con el patrón requerido.'],
+		'Value is above the maximum.': ['El valor está por encima del máximo.'],
+		'Value is below the minimum.': ['El valor está por debajo del mínimo.'],
+		'Value is too long.': ['El valor es demasiado largo.'],
+		'Value is too short.': ['El valor es demasiado corto.'],
+		'Value must be an array.': ['El valor debe ser un array.'],
+		'Value must be an integer.': ['El valor debe ser un número entero.'],
+		'Value must be one of the elements.': ['El valor debe ser uno de los elementos.'],
+	},
+	'fr-FR': {
+		'%1$s (%2$d of %3$d)': ['%1$s (%2$d sur %3$d)'],
+		'%d result found, use up and down arrow keys to navigate.': [
+			'%d résultat trouvé, vous pouvez naviguer avec les touches haut et bas.',
+			'%d résultats trouvés, vous pouvez naviguer avec les touches haut et bas.',
+		],
+		'Add item': ['Ajouter un élément'],
+		'Could not validate elements.': ['Impossible de valider les éléments.'],
+		'Every value must be a string.': ['Chaque valeur doit être une chaine.'],
+		'Hide password': ['Masquer le mot de passe'],
+		'Invalid item': ['Élément non valide'],
+		'Item added.': ['Élément ajouté.'],
+		'Item removed.': ['Élément retiré.'],
+		'Item selected.': ['Élément sélectionné.'],
+		'Max.': ['Max.'],
+		'Min.': ['Min.'],
+		'No items found': ['Aucun élément trouvé'],
+		'No results.': ['Aucun résultat.'],
+		Optional: ['Facultatif'],
+		'Remove item': ['Retirer l’élément'],
+		Required: ['Nécessaire'],
+		Reset: ['Réinitialiser'],
+		'Separate with commas or the Enter key.': ['Séparez avec une virgule ou avec la touche entrée.'],
+		'Separate with commas, spaces, or the Enter key.': ['Séparez avec une virgule, un espace, ou avec la touche entrée.'],
+		'Show password': ['Afficher le mot de passe'],
+		'The max. value must be greater than the min. value.': [
+			'La valeur maximale doit être supérieure à la valeur minimale.',
+		],
+		'Unknown error when running custom validation asynchronously.': [
+			'Erreur inconnue lors de l’exécution asynchrone de la validation personnalisée.',
+		],
+		'Unknown error when running custom validation.': [
+			'Erreur inconnue lors de l’exécution de la validation personnalisée.',
+		],
+		'Unknown error when running elements validation asynchronously.': [
+			'Erreur inconnue lors de la validation des éléments de manière asynchrone.',
+		],
+		'Validating…': ['Validation…'],
+		'Validation could not be processed.': ['La validation n’a pas pu être effectuée.'],
+		'Value does not match the required pattern.': ['La valeur ne correspond pas à la composition requise.'],
+		'Value is above the maximum.': ['La valeur est supérieure au maximum.'],
+		'Value is below the minimum.': ['La valeur est inférieure au minimum.'],
+		'Value is too long.': ['La valeur est trop longue.'],
+		'Value is too short.': ['La valeur est trop courte.'],
+		'Value must be an array.': ['La valeur doit être un tableau.'],
+		'Value must be an integer.': ['La valeur doit être un nombre entier.'],
+		'Value must be one of the elements.': ['La valeur doit être l’un des éléments.'],
+	},
+}
+
+/** The DataViews modules that check a field of the settings form or draw its control, by path inside the build. */
+const SETTINGS_FORM_DATAVIEWS_MODULES = [
+	'hooks/use-form-validity.mjs',
+	'field-types/text.mjs',
+	'field-types/integer.mjs',
+	'field-types/password.mjs',
+	'field-types/array.mjs',
+	'components/dataform-controls/text.mjs',
+	'components/dataform-controls/integer.mjs',
+	'components/dataform-controls/checkbox.mjs',
+	'components/dataform-controls/adaptive-select.mjs',
+	'components/dataform-controls/select.mjs',
+	'components/dataform-controls/combobox.mjs',
+	'components/dataform-controls/array.mjs',
+	'components/dataform-controls/password.mjs',
+	'components/dataform-controls/utils/validated-input.mjs',
+	'components/dataform-controls/utils/validated-number.mjs',
+]
+
 /** The messages each godmin source file asks gettext for, by its path inside the source folder. */
 const SOURCE_MESSAGES = new Map(
 	readdirSync(resolve('src'), { recursive: true, encoding: 'utf8' })
@@ -336,6 +451,11 @@ const FRAME_MESSAGES = ['screen-title.ts', 'route-not-found.tsx'].flatMap((path)
 const TIME_OUT_MESSAGES = SOURCE_MESSAGES.get('dialog-open.tsx') ?? []
 const COPY_MESSAGES = SOURCE_MESSAGES.get('copy-button.tsx') ?? []
 const OWN_MESSAGES = [...SOURCE_MESSAGES.values()].flat()
+const SETTINGS_FORM_MESSAGES = [
+	...messagesIn(dataviewsBuild, checksOrDrawsSettingsField),
+	...messagesIn(componentsBuild, drawsTokenFieldOrCombobox),
+	...messagesIn(uiBuild, drawsControlWithError),
+]
 
 /**
  * Returns a catalogue the package ships, read from its PO source beside the module compiled from it.
@@ -567,6 +687,33 @@ function drawsLink(path: string): boolean {
 }
 
 /**
+ * Reports whether a DataViews module checks a field of the settings form or draws its control.
+ * @param path - The module path inside the build.
+ * @returns Whether the module is a check, a field type or a control the settings form reaches.
+ */
+function checksOrDrawsSettingsField(path: string): boolean {
+	return SETTINGS_FORM_DATAVIEWS_MODULES.includes(path) || path.startsWith('components/validated-form-controls/')
+}
+
+/**
+ * Reports whether a components module is the token field or the combobox DataForm draws a list and a long choice with.
+ * @param path - The module path inside the build.
+ * @returns Whether the module belongs to the token field or the combobox.
+ */
+function drawsTokenFieldOrCombobox(path: string): boolean {
+	return path.startsWith('form-token-field/') || path.startsWith('combobox-control/')
+}
+
+/**
+ * Reports whether a WordPress UI module is the wrapper that marks a field required or optional and shows its message.
+ * @param path - The module path inside the build.
+ * @returns Whether the module belongs to the control with error.
+ */
+function drawsControlWithError(path: string): boolean {
+	return path.startsWith('form/primitives/control-with-error/')
+}
+
+/**
  * Returns the placeholders and tags a message carries, sorted.
  * @param text - The message or one of its translations.
  * @returns The marks.
@@ -606,10 +753,11 @@ test('compiles each catalogue from the PO source beside it', () => {
 })
 
 test('ships only messages DataViews, the components it renders with, a link, the announcer or godmin asks for', () => {
-	const asked = new Set(
+	const askedSignatures = new Set(
 		[
 			...messagesIn(dataviewsBuild, () => true),
 			...messagesIn(componentsBuild, rendersInList),
+			...messagesIn(componentsBuild, drawsTokenFieldOrCombobox),
 			...messagesIn(uiBuild, drawsCalendar),
 			...messagesIn(uiBuild, drawsButton),
 			...messagesIn(uiBuild, drawsLink),
@@ -619,7 +767,7 @@ test('ships only messages DataViews, the components it renders with, a link, the
 	)
 
 	for (const entry of CATALOGUES.flatMap((catalogue) => catalogue.messages)) {
-		expect(asked.has(signatureOf(entry)), `${keyOf(entry)} is asked for nowhere in the build`).toBe(true)
+		expect(askedSignatures.has(signatureOf(entry)), `${keyOf(entry)} is asked for nowhere in the build`).toBe(true)
 	}
 })
 
@@ -768,6 +916,27 @@ test('words the download words as the WordPress Spanish and French catalogues do
 	for (const catalogue of CATALOGUES) {
 		for (const [key, translation] of Object.entries(WORDPRESS_DOWNLOAD_TRANSLATIONS[catalogue.locale])) {
 			expect(catalogue.module[key], `${catalogue.locale} ${key}`).toEqual([translation])
+		}
+	}
+})
+
+test('covers every message the DataForm controls of the settings form ask for, in Spanish and in French', () => {
+	expect(SETTINGS_FORM_MESSAGES.length, 'the reader found no message in the form controls').toBeGreaterThan(30)
+	for (const catalogue of CATALOGUES) {
+		const shippedSignatures = new Set(catalogue.messages.map(signatureOf))
+		for (const message of SETTINGS_FORM_MESSAGES) {
+			expect(shippedSignatures.has(signatureOf(message)), `${catalogue.locale} ships no ${keyOf(message)}`).toBe(true)
+		}
+	}
+})
+
+test('words the DataForm controls of the settings form as the WordPress Spanish and French catalogues do', () => {
+	const askedKeys = new Set(SETTINGS_FORM_MESSAGES.map(keyOf))
+	for (const catalogue of CATALOGUES) {
+		const translations = WORDPRESS_DATAFORM_TRANSLATIONS[catalogue.locale]
+		expect(new Set(Object.keys(translations)), catalogue.locale).toEqual(askedKeys)
+		for (const [key, forms] of Object.entries(translations)) {
+			expect(catalogue.module[key], `${catalogue.locale} ${key}`).toEqual(forms)
 		}
 	}
 })
