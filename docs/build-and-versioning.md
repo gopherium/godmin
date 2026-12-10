@@ -118,9 +118,12 @@ by `@gopherium/godmin/stylelint`. Its window is in the same peer
 ranges.
 
 `@wordpress/dataviews` is an optional peer as well, in the window
-`>=22.0.0 <23.0.0`. No godmin entry imports it, but `offeredView`
-follows the filter rules of that DataViews release. A list built on
-another release gets a peer warning when it installs godmin.
+`>=22.0.0 <23.0.0`. Only `@gopherium/godmin/settings-form` imports it,
+and `offeredView` follows the filter rules of that DataViews release.
+Install it next to godmin when you use that entry, and load its
+stylesheet and the one of `@wordpress/components`, as a DataViews list
+already does. A list built on another release gets a peer warning when
+it installs godmin.
 
 ## Upgrading from godmin 0.34.0
 

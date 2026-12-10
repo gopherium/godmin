@@ -165,6 +165,12 @@ every value of how it looks.
   WordPress puts the submit of an add form under its fields. A button
   stays in a row only beside fields that hide their label, such as a
   search box.
+- A settings page draws its settings with `SettingsForm` from
+  `@gopherium/godmin/settings-form`, as WordPress's Settings Page
+  pattern does. DataForm draws each field with its own control and sets
+  the fields 16px apart, and a card holds them. It saves as
+  [saving](#saving) says. [The settings form](../settings-form.md) shows
+  the page around it.
 
 ## Saving
 

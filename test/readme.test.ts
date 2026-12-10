@@ -7,6 +7,7 @@ import { expect, test } from 'vitest'
 
 import * as entry from '../src/index'
 import * as routerEntry from '../src/router'
+import * as settingsFormEntry from '../src/settings-form'
 
 /** The README npm shows beside the package. */
 const readme = readFileSync(resolve(import.meta.dirname, '../README.md'), 'utf8')
@@ -53,6 +54,13 @@ test.each(tables)('%s names every value the router entry hands out', (_, page) =
 	expect(Object.keys(routerEntry).filter((name) => !row.includes(`\`${name}\``))).toEqual([])
 })
 
+test.each(tables)('%s names every value the settings form entry hands out', (_, page) => {
+	const row = exportRow(page, '@gopherium/godmin/settings-form')
+
+	expect(row, 'the table has no settings form row').not.toBe('')
+	expect(Object.keys(settingsFormEntry).filter((name) => !row.includes(`\`${name}\``))).toEqual([])
+})
+
 test('the README and the docs overview hold the same table of entry points', () => {
 	const rows = (page: string) => page.split('\n').filter((line) => line.startsWith('| `@gopherium/godmin'))
 
@@ -68,6 +76,13 @@ test('the README says godmin translates its own words in the default domain thro
 		expect(section, name).toContain(`\`${name}\``)
 	}
 	expect(section).toContain('required peer')
+})
+
+test("the README says the catalogues hold the words of the settings form's DataForm controls", () => {
+	const sectionStart = readme.indexOf('\n## Translations\n')
+	const section = readme.slice(sectionStart, readme.indexOf('\n## ', sectionStart + 1)).replace(/\s+/g, ' ')
+
+	expect(section).toContain('the DataForm controls `SettingsForm` draws')
 })
 
 test.each(tables)('%s keeps no row for a dialogs entry, since the main entry hands the dialogs out', (_, page) => {

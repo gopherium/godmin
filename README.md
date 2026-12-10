@@ -57,6 +57,7 @@ those two lines do for you.
 | `@gopherium/godmin/base.css` | Cascade layer order, design tokens, host rules, frame and screen styles |
 | `@gopherium/godmin/dates` | `startListDates`, `listDate`, `bylineDate`, the only entry that loads `@wordpress/date` and `moment` |
 | `@gopherium/godmin/router` | `Navigation`, `NavigationList`, `NavigationItem`, `DrilldownItem`, `useCanAccess` and the `MenuItem` type with its optional `count`, `useListView`, `listSearch`, `openOnTap`, `useCanvas`, `useFrameLocation`, `useShownPath`, `routerDefaults` and its not found screen, `UnsavedChangesDialog`, the `canvas`, `Sidebar` and `capability` route static data |
+| `@gopherium/godmin/settings-form` | `SettingsForm`, `formValues`, `settingChanges`, `canShowRejection` and the `Setting` and `SettingsFormLabels` types, the only entry that loads `@wordpress/dataviews` |
 | `@gopherium/godmin/testing` | `installTestEnvironment`, `renderAdmin`, `setViewport` and its `TestViewport` type, `getAnnouncement`, `clearAnnouncements`, `assertElementPatched`, `WPDS_IGNORE_SELECTOR`, `textClasses`, `badgeClasses`, `buttonClasses`, `stubLayout` |
 | `@gopherium/godmin/vite` | `godminDedupe`, `godminSingleCopy`, `godminStylesheetFirst`, `duplicateCopies`, `hoistStylesheet` |
 | `@gopherium/godmin/stylelint` | The design system stylelint rules |
@@ -86,8 +87,10 @@ since `@wordpress/ui` depends on it.
 Spanish and French today. Both hold these words and the list dates, and the
 Spanish one also holds the list chrome. Both also hold "(opens in a new tab)",
 what a screen reader says for the arrow a `Link` from `@wordpress/ui` draws
-with `openInNewTab`, so your own links speak it in the loaded language. Load
-the catalogue into `LIST_CHROME_DOMAIN`, the `default` domain:
+with `openInNewTab`, so your own links speak it in the loaded language. Both
+hold WordPress's words for the DataForm controls `SettingsForm` draws, such
+as "Show password" on the eye button of a secret. Load the catalogue into
+`LIST_CHROME_DOMAIN`, the `default` domain:
 
 ```ts
 import { setLocaleData } from '@wordpress/i18n'
