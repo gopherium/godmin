@@ -172,8 +172,8 @@ function modalAskingAlert({ isOpen, close, startRun }: DialogControls): ReactNod
  * Waits for the given number of frames.
  * @param count - How many frames to wait.
  */
-async function frames(count: number): Promise<void> {
-	for (let drawn = 0; drawn < count; drawn += 1) {
+async function waitForFrames(count: number): Promise<void> {
+	for (let frameIndex = 0; frameIndex < count; frameIndex += 1) {
 		await new Promise((done) => requestAnimationFrame(done))
 	}
 }
@@ -206,7 +206,7 @@ async function openFromHeader(dialog: (controls: DialogControls) => ReactNode, r
 async function expectListTakesFocus(popup: HTMLElement, settles: RunSettled[]): Promise<void> {
 	await expect.poll(() => settles.length).toBe(1)
 	await expect.poll(() => popup.isConnected).toBe(false)
-	await frames(3)
+	await waitForFrames(3)
 	const opener = screen.getByRole('button', { name: 'Empty Trash' })
 	expect(document.activeElement, 'the focus once the dialog left').toBe(opener)
 
@@ -236,7 +236,7 @@ async function pickThenSave(popup: HTMLElement): Promise<void> {
 		.toBe(pick)
 	await userEvent.keyboard('{Enter}')
 	await expect.poll(() => screen.queryByRole('menuitem', { name: 'Pick' })).toBeNull()
-	await frames(3)
+	await waitForFrames(3)
 	within(popup).getByRole('button', { name: 'Save' }).focus()
 	await userEvent.keyboard('{Enter}')
 }
@@ -249,7 +249,7 @@ test.each([
 	const { popup, settles } = await openFromHeader(alertDialog, 'alertdialog')
 	for (const key of keys) {
 		await userEvent.keyboard(key)
-		await frames(3)
+		await waitForFrames(3)
 	}
 	expect(document.activeElement, 'the focus before the press').toBe(
 		within(popup).getByRole('button', { name: 'Empty trash' }),
@@ -281,10 +281,10 @@ test.each([
 	const nested = await screen.findByRole('alertdialog', { hidden: true })
 	await expect.poll(() => nested.contains(document.activeElement)).toBe(true)
 	await userEvent.keyboard('{Shift>}{Tab}{/Shift}')
-	await frames(3)
+	await waitForFrames(3)
 	await userEvent.keyboard('{Escape}')
 	await expect.poll(() => nested.isConnected).toBe(false)
-	await frames(3)
+	await waitForFrames(3)
 
 	within(popup).getByRole('button', { name: 'Save', hidden: true }).focus()
 	await userEvent.keyboard('{Enter}')

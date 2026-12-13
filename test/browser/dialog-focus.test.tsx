@@ -384,7 +384,7 @@ test('keeps the focus in the popup through the exit, then lands on the control t
 	await expect.poll(() => popup.getAnimations().length).toBeGreaterThan(0)
 	await Promise.all(popup.getAnimations().map(async (transition) => transition.finished))
 	focusSampler.stop()
-	expect([...focusSampler.seen]).toEqual([cancel])
+	expect([...focusSampler.focusedElements]).toEqual([cancel])
 	await waitForDialogExit(popup)
 	expect(document.activeElement).toBe(pageControl('Row A'))
 })

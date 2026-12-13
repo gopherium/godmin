@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /** Records the element that holds the focus on every frame until stopped. */
-export function sampleFocus(): { seen: Set<Element | null>; stop: () => void } {
-	const seen = new Set<Element | null>()
-	let going = true
+export function sampleFocus(): { focusedElements: Set<Element | null>; stop: () => void } {
+	const focusedElements = new Set<Element | null>()
+	let isSampling = true
 	const sample = () => {
-		seen.add(document.activeElement)
-		if (going) {
+		focusedElements.add(document.activeElement)
+		if (isSampling) {
 			requestAnimationFrame(sample)
 		}
 	}
 	sample()
-	return { seen, stop: () => (going = false) }
+	return { focusedElements, stop: () => (isSampling = false) }
 }

@@ -168,17 +168,17 @@ async function neverEnds(): Promise<unknown> {
 }
 
 /** Returns a write the test ends by hand, and what ends it. */
-function heldWrite() {
-	let answer: (value?: unknown) => void = () => {}
+function pendingWrite() {
+	let resolveWrite: (value?: unknown) => void = () => {}
 	const write = async () =>
 		new Promise<unknown>((done) => {
-			answer = done
+			resolveWrite = done
 		})
-	return { write, end: (value?: unknown) => answer(value) }
+	return { write, end: (value?: unknown) => resolveWrite(value) }
 }
 
 /** Waits for the browser to draw the given number of frames. */
-async function frames(count: number): Promise<void> {
+async function waitForFrames(count: number): Promise<void> {
 	for (let frame = 0; frame < count; frame += 1) {
 		await new Promise((done) => requestAnimationFrame(done))
 	}
@@ -188,7 +188,7 @@ async function frames(count: number): Promise<void> {
 async function openFrom(opener: string, role: 'dialog' | 'alertdialog'): Promise<HTMLElement> {
 	await userEvent.click(screen.getByRole('button', { name: opener }))
 	const popup = await screen.findByRole(role)
-	await frames(2)
+	await waitForFrames(2)
 	return popup
 }
 
@@ -218,21 +218,21 @@ test('keeps the focus on the send, scrolls the time-out into view and keeps the 
 	const popup = await openFrom('Add Page', 'dialog')
 	const field = screen.getByRole('textbox', { name: 'Title' }) as HTMLInputElement
 	await userEvent.fill(field, 'Maria Perez')
-	const add = button('Add')
+	const addButton = button('Add')
 
-	await userEvent.click(add)
-	expect(add.getAttribute('aria-disabled')).toBe('true')
-	const focus = sampleFocus()
-	const words = await timedOut(popup)
-	await frames(2)
-	focus.stop()
+	await userEvent.click(addButton)
+	expect(addButton.getAttribute('aria-disabled')).toBe('true')
+	const focusSampler = sampleFocus()
+	const timeOutMessage = await timedOut(popup)
+	await waitForFrames(2)
+	focusSampler.stop()
 
 	const body = (field.form as HTMLFormElement).parentElement as HTMLElement
 	expect(body.scrollHeight).toBeGreaterThan(body.clientHeight)
-	expect(inside(words.getBoundingClientRect(), body.getBoundingClientRect())).toBe(true)
+	expect(inside(timeOutMessage.getBoundingClientRect(), body.getBoundingClientRect())).toBe(true)
 	expect(getAnnouncement('assertive')).toContain(NO_RESPONSE)
-	expect([...focus.seen]).toEqual([add])
-	expect(add.getAttribute('aria-disabled')).not.toBe('true')
+	expect([...focusSampler.focusedElements]).toEqual([addButton])
+	expect(addButton.getAttribute('aria-disabled')).not.toBe('true')
 	expect(field.value).toBe('Maria Perez')
 })
 
@@ -244,12 +244,12 @@ test('keeps the focus in a name sent by Enter, frees the field and keeps the nam
 
 	await userEvent.keyboard('{Enter}')
 	expect(field.readOnly).toBe(true)
-	const focus = sampleFocus()
+	const focusSampler = sampleFocus()
 	await timedOut(popup)
-	await frames(2)
-	focus.stop()
+	await waitForFrames(2)
+	focusSampler.stop()
 
-	expect([...focus.seen]).toEqual([field])
+	expect([...focusSampler.focusedElements]).toEqual([field])
 	expect(field.readOnly).toBe(false)
 	expect(field.value).toBe('Maria Perez')
 })
@@ -257,21 +257,22 @@ test('keeps the focus in a name sent by Enter, frees the field and keeps the nam
 test('shows the time-out under the buttons of a confirm, speaks it and leaves the focus on Trash', async () => {
 	renderTimed(<ConfirmBench write={neverEnds} />)
 	const popup = await openFrom('Trash post', 'alertdialog')
-	const trash = button('Trash')
+	const trashButton = button('Trash')
 
-	await userEvent.click(trash)
-	expect(trash.getAttribute('aria-disabled')).toBe('true')
-	const focus = sampleFocus()
-	const words = await timedOut(popup)
-	await frames(2)
-	focus.stop()
+	await userEvent.click(trashButton)
+	expect(trashButton.getAttribute('aria-disabled')).toBe('true')
+	const focusSampler = sampleFocus()
+	const timeOutMessage = await timedOut(popup)
+	await waitForFrames(2)
+	focusSampler.stop()
 
-	expect(words.getBoundingClientRect().top).toBeGreaterThanOrEqual(trash.getBoundingClientRect().bottom)
-	expect(words.getBoundingClientRect().top).toBeGreaterThanOrEqual(button('Keep').getBoundingClientRect().bottom)
-	expect(inside(words.getBoundingClientRect(), popup.getBoundingClientRect())).toBe(true)
+	const messageTop = timeOutMessage.getBoundingClientRect().top
+	expect(messageTop).toBeGreaterThanOrEqual(trashButton.getBoundingClientRect().bottom)
+	expect(messageTop).toBeGreaterThanOrEqual(button('Keep').getBoundingClientRect().bottom)
+	expect(inside(timeOutMessage.getBoundingClientRect(), popup.getBoundingClientRect())).toBe(true)
 	expect(getAnnouncement('assertive')).toContain(NO_RESPONSE)
-	expect([...focus.seen]).toEqual([trash])
-	expect(trash.getAttribute('aria-disabled')).not.toBe('true')
+	expect([...focusSampler.focusedElements]).toEqual([trashButton])
+	expect(trashButton.getAttribute('aria-disabled')).not.toBe('true')
 })
 
 test.each([
@@ -294,15 +295,15 @@ test.each([
 	{ dialog: 'a form dialog', bench: FormBench, opener: 'Add Page', role: 'dialog' as const, send: 'Add' },
 	{ dialog: 'a confirm', bench: ConfirmBench, opener: 'Trash post', role: 'alertdialog' as const, send: 'Trash' },
 ])('changes nothing on $dialog on an answer after the time-out', async ({ bench: Bench, opener, role, send }) => {
-	const held = heldWrite()
+	const writeControls = pendingWrite()
 	const onClose = vi.fn()
-	renderTimed(<Bench write={held.write} onClose={onClose} />)
+	renderTimed(<Bench write={writeControls.write} onClose={onClose} />)
 	const popup = await openFrom(opener, role)
 	await userEvent.click(button(send))
 	await timedOut(popup)
 
-	held.end()
-	await frames(5)
+	writeControls.end()
+	await waitForFrames(5)
 
 	expect(popup.isConnected).toBe(true)
 	expect(within(popup).getByText(NO_RESPONSE)).not.toBeNull()
@@ -330,22 +331,22 @@ test('shows and speaks the offline words when the browser went offline before th
 })
 
 test('shows the time-out for a write that rejects with its abort, as a fetch does, and hands nothing on', async () => {
-	const heard: unknown[] = []
-	const listener = (event: PromiseRejectionEvent) => heard.push(event.reason)
+	const rejectionReasons: unknown[] = []
+	const listener = (event: PromiseRejectionEvent) => rejectionReasons.push(event.reason)
 	window.addEventListener('unhandledrejection', listener)
 	onTestFinished(() => window.removeEventListener('unhandledrejection', listener))
-	const stopsOnSignal = async (signal: AbortSignal) =>
+	const writeRejectingOnAbort = async (signal: AbortSignal) =>
 		new Promise((_, fail) => {
 			signal.addEventListener('abort', () => fail(signal.reason))
 		})
-	renderTimed(<FormBench write={stopsOnSignal} />)
+	renderTimed(<FormBench write={writeRejectingOnAbort} />)
 	const popup = await openFrom('Add Page', 'dialog')
 
 	await userEvent.click(button('Add'))
 	await timedOut(popup)
-	await frames(5)
+	await waitForFrames(5)
 
-	expect(heard).toEqual([])
+	expect(rejectionReasons).toEqual([])
 })
 
 test('closes a run over two posts past the limit and toasts both as failed, one stopped on the signal', async () => {

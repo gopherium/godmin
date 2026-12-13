@@ -446,8 +446,8 @@ async function draw(content: ReactNode, open: FieldRow[] = []) {
 }
 
 /** Waits for the browser to draw the given number of frames. */
-async function frames(count: number): Promise<void> {
-	for (let drawn = 0; drawn < count; drawn += 1) {
+async function waitForFrames(count: number): Promise<void> {
+	for (let frameIndex = 0; frameIndex < count; frameIndex += 1) {
 		await new Promise((done) => requestAnimationFrame(done))
 	}
 }
@@ -558,11 +558,11 @@ async function nestedHeaderLook(scrollBox: HTMLElement) {
 /** Waits up to ten frames for an element to start its transitions and returns them, none when it starts none. */
 async function transitionsOf(element: Element): Promise<CSSTransition[]> {
 	for (let frame = 0; frame < 10; frame += 1) {
-		const running = element.getAnimations() as CSSTransition[]
-		if (running.length > 0) {
-			return running
+		const runningTransitions = element.getAnimations() as CSSTransition[]
+		if (runningTransitions.length > 0) {
+			return runningTransitions
 		}
-		await frames(1)
+		await waitForFrames(1)
 	}
 	return []
 }
@@ -591,7 +591,7 @@ async function freezeAt(transitions: CSSTransition[], moment: number) {
 		transition.pause()
 		transition.currentTime = moment
 	})
-	await frames(1)
+	await waitForFrames(1)
 }
 
 /** Ends the given transitions at once. */
@@ -602,12 +602,12 @@ function finish(transitions: CSSTransition[]) {
 /** Presses a row's toggle in the page and reads the row at each of the next three frames: its state and its motions. */
 async function watchPress(row: FieldRow) {
 	row.toggle.click()
-	const seen: { state: string; motions: number }[] = []
+	const frameReadings: { state: string; motions: number }[] = []
 	for (let frame = 0; frame < 3; frame += 1) {
-		await frames(1)
-		seen.push({ state: row.state, motions: row.motions.length })
+		await waitForFrames(1)
+		frameReadings.push({ state: row.state, motions: row.motions.length })
 	}
-	return seen
+	return frameReadings
 }
 
 test.each(CLOSED_ROWS)('draws a closed row at 0px with no Tab stop when it $how', async ({ keep, rule }) => {
@@ -898,19 +898,19 @@ test.each([1280, 390])('aligns the open part to the start edge in a right to lef
 test.each(KEEPS)('grows and fades a row over 150ms and closes it after the fade, when it $how', async ({ keep }) => {
 	await draw(pageOf(<Fields keep={keep} />))
 
-	const opening = await motionOf(PHONE)
-	expect(readings(opening.fade), 'the fade').toEqual([['opacity', MOTION_TIME, 'ease-out']])
-	expect(readings(opening.growth), 'the growth').toEqual([['grid-template-rows', MOTION_TIME, 'ease-out']])
-	expect(readings(opening.turn), 'the chevron').toEqual([['rotate', MOTION_TIME, 'ease-out']])
-	finish(opening.all)
+	const openMotion = await motionOf(PHONE)
+	expect(readings(openMotion.fade), 'the fade').toEqual([['opacity', MOTION_TIME, 'ease-out']])
+	expect(readings(openMotion.growth), 'the growth').toEqual([['grid-template-rows', MOTION_TIME, 'ease-out']])
+	expect(readings(openMotion.turn), 'the chevron').toEqual([['rotate', MOTION_TIME, 'ease-out']])
+	finish(openMotion.all)
 	await restAt('open', [PHONE])
 
-	const closing = await motionOf(PHONE)
-	await freezeAt(closing.all, MIDWAY)
-	await frames(2)
+	const closeMotion = await motionOf(PHONE)
+	await freezeAt(closeMotion.all, MIDWAY)
+	await waitForFrames(2)
 	expect(PHONE.shownPart, 'the row while it fades').toHaveAttribute('data-ending-style')
 	expect(PHONE.height, 'the row while it fades').toBeGreaterThan(0)
-	finish(closing.all)
+	finish(closeMotion.all)
 	await restAt('closed', [PHONE])
 })
 
