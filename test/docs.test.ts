@@ -229,6 +229,13 @@ test('the build page gives every design system window as the peer ranges write i
 	expect(page).toContain(`\`@wordpress/dataviews\` is an optional peer as well, in the window \`${dataviews}\``)
 })
 
+test('the build page has a browser test wait for the crossfade alone, never for every animation to end', () => {
+	const page = (pages.get('build-and-versioning.md')?.text ?? '').replace(/\s+/g, ' ')
+
+	expect(page).toContain('until the `html` element no longer matches `:active-view-transition`')
+	expect(page).toContain('a spinner, or the fade of a `LoadingScreen`, can stay in that list')
+})
+
 test('the upgrade notes open with the last release and name what each Breaking line of Unreleased names', () => {
 	const page = pages.get('build-and-versioning.md')?.text ?? ''
 	const heading = `## Upgrading from godmin ${/\n## \[(\d+\.\d+\.\d+)\]/.exec(changelog)?.[1]}`

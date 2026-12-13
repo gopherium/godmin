@@ -256,8 +256,12 @@ sections, headed by your app's name. Change your code in these places:
   [the crossfade between screens](./design-system/frame.md#the-crossfade-between-screens)
   says. A press made while it plays, 250ms in current browsers, lands
   on the page root, the `html` element, and reaches no control. A
-  browser test that presses right after a move waits for the crossfade
-  to end, for example until `document.getAnimations()` is empty.
+  browser test that presses right after a move waits for the new
+  screen, then for the crossfade to end, for example until the `html`
+  element no longer matches `:active-view-transition`. A wait until
+  `document.getAnimations()` is empty can time out, because a spinner,
+  or the fade of a `LoadingScreen`, can stay in that list for as long
+  as it shows.
 
 TypeScript points at `SIDEBAR_BREAKPOINT`, `footer`, `footerNote`,
 `brand`, `Navigation`'s `title`, `Page`'s `list` and `FileButton`'s
