@@ -112,7 +112,7 @@ function ListBench({ writes }: { writes: PendingWrites }) {
 	const [reportsToRename, setReportsToRename] = useState<Report[]>()
 	const [isAddConfirmOpen, setIsAddConfirmOpen] = useState(false)
 	const [drawCount, setDrawCount] = useState(0)
-	const { run, region: listRef, refreshing: isRefreshing } = useListRun('reports', setSelection)
+	const { run, listRef, isRefreshing } = useListRun('reports', setSelection)
 	const runBulk = useBulkRun<Report>(run, writes.refresh)
 	const runDialogWrite = useDialogRun<Report>(run, writes.refresh)
 	const focusBack = useFocusBack(isRefreshing, listRef)
@@ -399,7 +399,7 @@ test('keeps the focus in the popup through the exit, then lands on the control t
 	const finishedExit = exitTransitionsOf(popup).then(async (transitions) => {
 		await Promise.all(transitions.map(async (transition) => transition.finished))
 		focusSampler.stop()
-		return { transitions, focusedElements: [...focusSampler.seen] }
+		return { transitions, focusedElements: [...focusSampler.focusedElements] }
 	})
 
 	await userEvent.keyboard('{Enter}')

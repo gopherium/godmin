@@ -40,9 +40,9 @@ export interface ListRunState {
 	/** What the list does around a run, the same object for as long as the screen stays. */
 	run: ListRun
 	/** The list group a finished run focuses, handed to `Page` as `listRef`. */
-	region: RefObject<HTMLDivElement | null>
+	listRef: RefObject<HTMLDivElement | null>
 	/** Whether a run reloads the list after its own write, to pass to DataViews `isLoading`. */
-	refreshing: boolean
+	isRefreshing: boolean
 }
 
 /** The control outside every dialog that opened each dialog, noted once per dialog. */
@@ -288,5 +288,5 @@ export function useListRun(scope: string, onChangeSelection: (selection: string[
 			return reloads.start()
 		},
 	}))
-	return { run, region: listRef, refreshing: isRefreshing }
+	return { run, listRef, isRefreshing }
 }

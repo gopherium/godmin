@@ -199,11 +199,11 @@ function NothingFound() {
 /** Renders a sample table that fits, whose restore ends at once and whose reload after it never ends. */
 function RestoredReports() {
 	const [selection, setSelection] = useState(['2'])
-	const { run, region, refreshing } = useListRun('reports', setSelection)
+	const { run, listRef, isRefreshing } = useListRun('reports', setSelection)
 	const restore = useBulkRun<Report>(run, neverSettles)
 	return (
 		<Admin>
-			<Page title="Reports" isList listLabel="Reports" listRef={region}>
+			<Page title="Reports" isList listLabel="Reports" listRef={listRef}>
 				<DataViews
 					data={ROWS}
 					fields={FIELDS}
@@ -214,7 +214,7 @@ function RestoredReports() {
 					actions={actionsOf((items) => void restore(items, async () => undefined, RESTORED))}
 					selection={selection}
 					onChangeSelection={setSelection}
-					isLoading={refreshing}
+					isLoading={isRefreshing}
 				/>
 			</Page>
 		</Admin>
