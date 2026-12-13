@@ -430,6 +430,10 @@ body {
 		overflow: hidden;
 	}
 
+	.godmin-layout__canvas--bleed:has(> .godmin-not-found) {
+		overflow-y: auto;
+	}
+
 	.godmin-layout:has(> .godmin-layout__sidebar) .godmin-layout__canvas {
 		margin-inline-start: 0;
 	}
