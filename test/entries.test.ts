@@ -352,3 +352,28 @@ test('the components package is no peer, since no source file reaches it', () =>
 	expect(peers[componentsPackage]).toBeUndefined()
 	expect(meta[componentsPackage]).toBeUndefined()
 })
+
+test('the main entry hands out the intent of a severity and the hook that keeps a close, but no notice part', () => {
+	const main = MainEntry as Record<string, unknown>
+
+	expect([typeof main.wpdsNoticeIntent, typeof main.useNoticeDismissal]).toEqual(['function', 'function'])
+	expect(main.ConditionNoticeView).toBeUndefined()
+})
+
+test.each(['notice.ts', 'notice-dismissal.ts'])(
+	'%s reaches React and the design system alone, so the main entry keeps a close with no router',
+	(file) => {
+		expect([...packagesReachedFrom(join(source, file))].sort()).toEqual(['@wordpress/ui', 'react'])
+	},
+)
+
+test('the router entry hands out the part that draws a notice, whose action is a router link', async () => {
+	const router = (await import(join(source, 'router.ts'))) as Record<string, unknown>
+
+	expect(typeof router.ConditionNoticeView).toBe('function')
+	expect(packagesReachedFrom(join(source, 'condition-notice-view.tsx')).has('@tanstack/react-router')).toBe(true)
+})
+
+test('the main entry hands out the notice types the router entry draws', () => {
+	expectTypeOf<RouterEntry.ConditionNoticeViewProps['notice']>().toEqualTypeOf<MainEntry.ConditionNotice>()
+})

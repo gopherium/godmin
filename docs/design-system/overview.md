@@ -101,12 +101,15 @@ layer.
 - [Custom properties](./custom-properties.md): every godmin custom
   property, where it is set and what it changes.
 
-Six more pages cover a single part each, how it looks and how it
+Seven more pages cover a single part each, how it looks and how it
 behaves:
 
 - [Toasts](./toasts.md): where a toast sits, how it looks, how long it
   stays, how a reader clears it, and what a keyboard or a screen reader
   meets.
+- [Notices](./notices.md): what counts as a notice, the record that
+  describes one, how it is drawn, where it sits, what a screen reader
+  hears, and how a reader closes it.
 - [Loading](./loading.md): what a list, a screen and a preview show
   while their data loads, how long each waits and what a screen reader
   hears.

@@ -1608,7 +1608,8 @@ writes it again in the loaded language, and again each time the
 language changes. Both also cover "(opens in a new tab)", what a
 screen reader says for the arrow a `Link` from `@wordpress/ui` draws
 with `openInNewTab`, so the links your app draws speak it in the
-loaded language.
+loaded language. Both also cover "Dismiss", the name of the close
+button of a WPDS `Notice`.
 
 The translations are machine made. They stay marked fuzzy in the
 sources, `src/list-chrome/es-ES.po` and `src/list-chrome/fr-FR.po`

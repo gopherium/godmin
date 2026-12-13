@@ -346,6 +346,10 @@ msgid "Deselect all"
 msgstr "Anular selección de todo"
 
 #, fuzzy
+msgid "Dismiss"
+msgstr "Descartar"
+
+#, fuzzy
 msgid "Doesn't contain"
 msgstr "No contiene"
 
@@ -356,6 +360,10 @@ msgstr "Descargar"
 #, fuzzy
 msgid "Download “%s”"
 msgstr "Descargar «%s»"
+
+#, fuzzy
+msgid "Error notice"
+msgstr "Aviso de error"
 
 #, fuzzy
 msgid "Every value must be a string."
@@ -430,6 +438,10 @@ msgstr "Incluye"
 #, fuzzy
 msgid "Includes all"
 msgstr "Incluye todos"
+
+#, fuzzy
+msgid "Information notice"
+msgstr "Aviso informativo"
 
 #, fuzzy
 msgid "Insert left"
@@ -611,6 +623,10 @@ msgstr "No hay resultados."
 #, fuzzy
 msgid "Not on"
 msgstr "No el"
+
+#, fuzzy
+msgid "Notice"
+msgstr "Aviso"
 
 #, fuzzy
 msgid "Notifications"
@@ -895,6 +911,10 @@ msgstr "El valor debe ser uno de los elementos."
 msgctxt "View is used as a noun"
 msgid "View options"
 msgstr "Ver opciones"
+
+#, fuzzy
+msgid "Warning notice"
+msgstr "Aviso de advertencia"
 
 #, fuzzy
 msgid "Wed"

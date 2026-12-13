@@ -215,6 +215,7 @@ aloud when it changes.
 | A list after a run | The control the focus went back to. After the pressed row left, the checkbox of the row now in its place, by that row's title. With no checkbox, that row's title or actions menu button, and nothing new when the region keeps the focus | [Where focus goes](#where-focus-goes) |
 | A count beside a row | The `label` sentence, in place of the bare number | [A count beside a row](../framing-an-application.md#a-count-beside-a-row) |
 | An `ErrorNotice` | Its message, at once, as an alert | [ErrorNotice](../screens.md#errornotice) |
+| A notice that shows in a `Notice.List` | Its title and its message, once. An `alert` at once, any other severity politely. Never its action or its close button. A reader who moves to it hears its kind first, such as "Warning notice" | [What a screen reader hears](./notices.md#what-a-screen-reader-hears) |
 | A server message under a field | The server's words, at once, as the focus moves to the first field that fails | [A server message under a field](../screens.md#a-server-message-under-a-field) |
 | A `CopyButton` after a press | "Copied to clipboard", or "Couldn't copy to clipboard.", politely. The focus stays on the button | [CopyButton](../screens.md#copybutton) |
 | A list whose order saved | The app's `successMessage`, politely, once the last save worked. Nothing when the app passes none | [useRowOrder](../screens.md#useroworder) |

@@ -23,6 +23,8 @@ minor releases may break. Releases are tagged `vX.Y.Z` and publish from CI.
 - `formValues`, `settingChanges` and `canShowRejection` give the values a settings form starts from, what Save sends, and whether a rejection can show under its setting.
 - The Spanish and French catalogues hold WordPress's words for the DataForm controls the settings form draws.
 - `docs/build-and-versioning.md` lists every change an app upgrading from 0.34.0 makes.
+- `ConditionNoticeView`, from `@gopherium/godmin/router`, draws a notice from one `ConditionNotice` record and names its kind to a screen reader first, `useNoticeDismissal` keeps a reader's close of it in the browser, and `wpdsNoticeIntent` answers the WPDS intent for its severity, with the types `NotificationChannel`, `NotificationIntent`, `NotificationSurface`, `NotificationSeverity`, `ConditionNoticeSeverity`, `ConditionNotice` and `NoticeDismissal`.
+- The Spanish and French catalogues translate "Dismiss", the name of the close button of a notice, and "Error notice", "Warning notice", "Information notice" and "Notice", the words that name its kind.
 
 ### Changed
 
