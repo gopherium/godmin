@@ -84,8 +84,9 @@ page and a record page keep their title and scroll a part of their
 own, as
 [what scrolls](./record-pages.md#what-scrolls) gives for a record. A
 bleed canvas, which `canvas="bleed"` asks for, has no gutter at any width and hides what
-overflows it, so the screen scrolls its own parts. The default,
-`padded`, keeps the gutters.
+overflows it, so the screen scrolls its own parts. A bleed canvas still
+scrolls [the not found screen](./frame.md#the-not-found-screen). The
+default, `padded`, keeps the gutters.
 [Two canvas modes](../framing-an-application.md#two-canvas-modes)
 says when to pick each one.
 

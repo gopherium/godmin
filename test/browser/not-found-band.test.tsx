@@ -3,10 +3,11 @@
 import { render } from '@testing-library/react'
 import { Text } from '@wordpress/ui'
 import { expect, test } from 'vitest'
-import { page } from 'vitest/browser'
+import { page, userEvent } from 'vitest/browser'
 
 import { AdminRoot } from '../../src/admin-root.js'
 import { Frame } from '../../src/frame.js'
+import type { CanvasMode } from '../../src/frame.js'
 import { RouteNotFound } from '../../src/route-not-found.js'
 
 /** A write time limit in milliseconds no test here runs into. */
@@ -21,14 +22,14 @@ const CONTENT_GAP = 16
 /** The lines of a not found screen taller than any window the tests use. */
 const TALL_LINES = Array.from({ length: 60 }, (_, index) => `Line ${index + 1} of the reason.`)
 
-/** Draws a not found screen whose content runs past the canvas, in a frame with a bar, at a width. */
-async function renderTallNotFoundAt(width: number) {
+/** Draws a not found screen whose content runs past the canvas, in a frame with a bar, at a width and canvas mode. */
+async function renderTallNotFoundAt(width: number, canvasMode: CanvasMode = 'padded') {
 	await page.viewport(width, 800)
 	render(
 		<AdminRoot writeTimeout={LONG_WRITE_TIMEOUT}>
 			<Frame.Root>
 				<Frame.Bar />
-				<Frame.Canvas>
+				<Frame.Canvas canvas={canvasMode}>
 					<RouteNotFound title="Add Post">
 						{TALL_LINES.map((line) => (
 							<Text key={line} variant="body-md" render={<p />}>
@@ -80,4 +81,14 @@ test.each([1280, 390])('keeps the band at the canvas top once the canvas scrolls
 
 	expect(bandBox().top, 'the band top').toBeCloseTo(canvasInnerTop(), 0)
 	expect(firstLineTop(), 'the first line under the band').toBeLessThan(bandBox().top)
+})
+
+test.each([1280, 390])('lets the wheel scroll the not found screen on a bleed canvas at %ipx', async (width) => {
+	await renderTallNotFoundAt(width, 'bleed')
+	const canvas = canvasElement()
+
+	await userEvent.wheel(canvas, { delta: { y: SCROLL_DISTANCE } })
+	await expect.poll(() => canvas.scrollTop, { message: 'the canvas scrolled' }).toBeGreaterThan(0)
+
+	expect(bandBox().top, 'the band top').toBeCloseTo(canvasInnerTop(), 0)
 })

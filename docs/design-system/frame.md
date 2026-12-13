@@ -335,6 +335,10 @@ shows how.
   scrolls. When the canvas shows
   [notices](../framing-an-application.md#notices-for-the-whole-application),
   the band starts below them.
+- The canvas scrolls the screen when the screen is taller than it. A
+  bleed canvas hides what overflows it for every other screen, but it
+  scrolls the not found screen with `overflow-y: auto`, as a padded
+  canvas does.
 - The band is padded `--wpds-dimension-padding-lg` (16px) above and
   below and `--wpds-dimension-padding-2xl` (24px) at each side.
 - The row of the title is at least `--wpds-dimension-size-md` (32px)
