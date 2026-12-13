@@ -84,7 +84,7 @@ async function settle(action: () => void): Promise<void> {
 
 /**
  * Returns a saveOrder spy whose saves the test resolves or rejects by hand, in the order they were made.
- * @returns The spy, and what resolves or rejects the save at a place in its calls.
+ * @returns The spy, what resolves or rejects each save in the order of its calls, and that same step run inside act.
  */
 function manualSaveOrder() {
 	const pendingSaves: { resolve: (answer?: unknown) => void; reject: (error: unknown) => void }[] = []
@@ -96,6 +96,7 @@ function manualSaveOrder() {
 	)
 	return {
 		saveOrder,
+		pendingSaves,
 		resolveSave: async (saveIndex: number, answer?: unknown) => settle(() => pendingSaves[saveIndex]?.resolve(answer)),
 		rejectSave: async (saveIndex: number, error: unknown) => settle(() => pendingSaves[saveIndex]?.reject(error)),
 	}
@@ -191,6 +192,41 @@ test('saves one order at a time, then the order shown once the save on its way w
 	await resolveSave(1)
 	expect(onSuccess).toHaveBeenCalledOnce()
 	expect(saveOrder).toHaveBeenCalledTimes(2)
+})
+
+test('moves a row twice in one handler and saves the order both moves ask for', async () => {
+	const { result, saveOrder, resolveSave } = renderRowOrder([NAME_FIELD, PHONE_FIELD, EMAIL_FIELD])
+
+	act(() => {
+		result.current.move('name', 1)
+		result.current.move('name', 1)
+	})
+	expect(idsOf(result.current.rows)).toEqual(['phone', 'email', 'name'])
+	await resolveSave(0)
+
+	expect(saveOrder).toHaveBeenCalledTimes(2)
+	expect(saveOrder).toHaveBeenLastCalledWith(['phone', 'email', 'name'])
+	expect(idsOf(result.current.rows)).toEqual(['phone', 'email', 'name'])
+})
+
+test('saves a move made in the same step as the answer of the save on its way', async () => {
+	const { result, saveOrder, pendingSaves, resolveSave, onSuccess } = renderRowOrder([
+		NAME_FIELD,
+		PHONE_FIELD,
+		EMAIL_FIELD,
+	])
+	act(() => result.current.move('name', 1))
+
+	await settle(() => {
+		result.current.move('email', -1)
+		pendingSaves[0]?.resolve()
+	})
+
+	expect(saveOrder).toHaveBeenCalledTimes(2)
+	expect(saveOrder).toHaveBeenLastCalledWith(['phone', 'email', 'name'])
+	expect(onSuccess).not.toHaveBeenCalled()
+	await resolveSave(1)
+	expect(onSuccess).toHaveBeenCalledOnce()
 })
 
 test('saves nothing more and runs onSuccess once when the order shown is the one that worked', async () => {
@@ -296,6 +332,18 @@ test('saves the rows that arrived during a save in the next save of the order sh
 
 	expect(saveOrder).toHaveBeenCalledTimes(2)
 	expect(saveOrder).toHaveBeenLastCalledWith(['email', 'name', 'website'])
+})
+
+test('moves a row that arrived during a save and saves it in the next save', async () => {
+	const { result, rerender, saveOrder, resolveSave } = renderRowOrder([NAME_FIELD, PHONE_FIELD, EMAIL_FIELD])
+	act(() => result.current.move('email', -2))
+	rerender({ rows: [NAME_FIELD, EMAIL_FIELD, WEBSITE_FIELD] })
+
+	act(() => result.current.move('website', -1))
+	await resolveSave(0)
+
+	expect(idsOf(result.current.rows)).toEqual(['email', 'website', 'name'])
+	expect(saveOrder).toHaveBeenLastCalledWith(['email', 'website', 'name'])
 })
 
 test('follows the rows handed in again once no save is on its way', async () => {

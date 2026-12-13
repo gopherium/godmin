@@ -40,8 +40,8 @@ interface SaveFunctions {
 	onSuccess: () => void | Promise<void>
 	/** Runs with the error of a failed save. */
 	onError: (error: unknown) => void | Promise<void>
-	/** Returns the ids of the rows on screen. */
-	idsOnScreen: () => string[]
+	/** Returns the ids of the latest rows in the order the last move asked for. */
+	idsInRequestedOrder: () => string[]
 	/** Sets the ids in the order the reader set, or null for the order handed in. */
 	setLocalOrder: (order: string[] | null) => void
 	/** Sets whether a save is on its way. */
@@ -80,7 +80,23 @@ function rowsInOrder<T>(
 }
 
 /**
- * Saves an order, then the order on screen once it worked and differs, or puts back the fallback order once it failed.
+ * Returns the ids in a new order with one id moved by an offset, or null when the move changes nothing.
+ * @param ids - The ids in their order.
+ * @param id - The id to move.
+ * @param offset - How many places to move it, toward the start when below zero.
+ * @returns The new order, or null for a move by no places, of an id the order does not hold or past either end.
+ */
+function orderAfterMove(ids: readonly string[], id: string, offset: number): string[] | null {
+	const fromIndex = ids.indexOf(id)
+	if (offset === 0 || fromIndex < 0) {
+		return null
+	}
+	const toIndex = fromIndex + offset
+	return toIndex >= 0 && toIndex < ids.length ? arrayMove(ids, fromIndex, toIndex) : null
+}
+
+/**
+ * Saves an order and then the last order a move asked for when it differs, putting back the fallback when one fails.
  * @param ids - The ids to save, in order.
  * @param fallbackOrder - The order to show again when this save fails, null for the order handed in.
  * @param isSavingRef - Whether a save is on its way.
@@ -96,9 +112,9 @@ async function saveOneAtATime(
 	isSavingRef.current = true
 	saveFunctions.setIsSaving(true)
 	const [failure] = (await runEach([ids], saveFunctions.saveOrder)).failures
-	const currentIds = saveFunctions.idsOnScreen()
-	if (failure === undefined && !isShallowEqualArrays(currentIds, ids)) {
-		return saveOneAtATime(currentIds, ids, isSavingRef, saveFunctions)
+	const requestedIds = saveFunctions.idsInRequestedOrder()
+	if (failure === undefined && !isShallowEqualArrays(requestedIds, ids)) {
+		return saveOneAtATime(requestedIds, ids, isSavingRef, saveFunctions)
 	}
 	isSavingRef.current = false
 	saveFunctions.setIsSaving(false)
@@ -129,6 +145,7 @@ export function useRowOrder<T>(rows: readonly T[], options: RowOrderOptions<T>):
 	const rowsToShow = rowsInOrder(rows, localOrder, getItemId)
 	const idsToShow = rowsToShow.map((row) => getItemId(row))
 	const isSavingRef = useRef(false)
+	const requestedOrderRef = useRef<string[]>([])
 	const saveOrder = useEvent(options.saveOrder)
 	const onSuccess = useEvent(() => {
 		if (options.successMessage !== undefined) {
@@ -137,17 +154,18 @@ export function useRowOrder<T>(rows: readonly T[], options: RowOrderOptions<T>):
 		return options.onSuccess()
 	})
 	const onError = useEvent(options.onError)
-	const idsOnScreen = useEvent(() => idsToShow)
+	const idsInRequestedOrder = useEvent(() =>
+		rowsInOrder(rows, requestedOrderRef.current, getItemId).map((row) => getItemId(row)),
+	)
 	const move = (id: string, offset: number) => {
-		const fromIndex = idsToShow.indexOf(id)
-		const toIndex = fromIndex + offset
-		if (offset === 0 || fromIndex < 0 || toIndex < 0 || toIndex >= idsToShow.length) {
+		const nextOrder = orderAfterMove(isSavingRef.current ? idsInRequestedOrder() : idsToShow, id, offset)
+		if (nextOrder === null) {
 			return
 		}
-		const nextOrder = arrayMove(idsToShow, fromIndex, toIndex)
+		requestedOrderRef.current = nextOrder
 		setLocalOrder(nextOrder)
 		if (!isSavingRef.current) {
-			const saveFunctions = { saveOrder, onSuccess, onError, idsOnScreen, setLocalOrder, setIsSaving }
+			const saveFunctions = { saveOrder, onSuccess, onError, idsInRequestedOrder, setLocalOrder, setIsSaving }
 			void saveOneAtATime(nextOrder, localOrder, isSavingRef, saveFunctions)
 		}
 	}
