@@ -1578,16 +1578,16 @@ the WordPress `default` text domain. godmin ships a Spanish catalogue
 for them. Add it to the domains you load at startup:
 
 ```ts
-import { LIST_CHROME_DOMAIN, listChromeCatalogFor } from '@gopherium/godmin'
+import { DEFAULT_TEXT_DOMAIN, defaultDomainCatalogFor } from '@gopherium/godmin'
 import { startLocale } from '@gopherium/gottext'
 
 await startLocale(resolveLocale, [
 	{ domain: 'myapp', load: myappCatalog },
-	{ domain: LIST_CHROME_DOMAIN, load: listChromeCatalogFor },
+	{ domain: DEFAULT_TEXT_DOMAIN, load: defaultDomainCatalogFor },
 ])
 ```
 
-`listChromeCatalogFor` answers the catalogue for `es-ES`, and one
+`defaultDomainCatalogFor` answers the catalogue for `es-ES`, and one
 for `fr-FR` with the loading words, the [list date](#dates-in-a-list)
 words and
 [godmin's own words](./framing-an-application.md#godmins-own-words),
@@ -1656,7 +1656,7 @@ import { startDates } from '@gopherium/godmin/dates'
 
 const locale = await startLocale(resolveLocale, [
 	{ domain: 'myapp', load: myappCatalog },
-	{ domain: LIST_CHROME_DOMAIN, load: listChromeCatalogFor },
+	{ domain: DEFAULT_TEXT_DOMAIN, load: defaultDomainCatalogFor },
 ])
 startDates(locale)
 ```

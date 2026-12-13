@@ -155,9 +155,14 @@ record page editable while it saves. Change your code in these places:
   now finds the next page.
 - Call `startDates` where you called `startListDates`. It takes the
   same arguments.
+- Import `defaultDomainCatalogFor`, `DEFAULT_TEXT_DOMAIN` and the
+  type `DefaultDomainCatalog` where you imported
+  `listChromeCatalogFor`, `LIST_CHROME_DOMAIN` and `ListChromeCatalog`.
+  They load and name the same catalogue.
 
-TypeScript points at `startListDates`. The rest changes what the
-reader sees, what a test meets and what your app installs.
+TypeScript points at each old name these bullets rename. The rest
+changes what the reader sees, what a test meets and what your app
+installs.
 
 ## Upgrading from godmin 0.33.0
 

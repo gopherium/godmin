@@ -6,8 +6,8 @@ import { dirname, join, resolve } from 'node:path'
 
 import { expect, test } from 'vitest'
 
-import { LIST_CHROME_DOMAIN, listChromeCatalogFor } from '../src/index'
-import type { ListChromeCatalog } from '../src/index'
+import { DEFAULT_TEXT_DOMAIN, defaultDomainCatalogFor } from '../src/index'
+import type { DefaultDomainCatalog } from '../src/index'
 import spanish from '../src/list-chrome/es-ES'
 import french from '../src/list-chrome/fr-FR'
 
@@ -21,11 +21,11 @@ interface PoEntry {
 }
 
 /** One catalogue the package ships: its PO header and entries, and the module compiled from them. */
-interface Shipped {
+interface ShippedCatalogue {
 	locale: string
 	header: PoEntry
 	messages: PoEntry[]
-	module: ListChromeCatalog
+	module: DefaultDomainCatalog
 }
 
 /** One message a build asks gettext for. */
@@ -440,8 +440,8 @@ const SOURCE_MESSAGES = new Map(
 		.map((path) => [path, [...readFileSync(resolve('src', path), 'utf8').matchAll(CALL)].map(callOf)] as const),
 )
 
-const SPANISH = shipped('es-ES', spanish)
-const CATALOGUES = [SPANISH, shipped('fr-FR', french)]
+const SPANISH = shippedCatalogueOf('es-ES', spanish)
+const CATALOGUES = [SPANISH, shippedCatalogueOf('fr-FR', french)]
 const LIST_DATE_MESSAGES = SOURCE_MESSAGES.get('list-dates.ts') ?? []
 const NO_RESULTS_MESSAGES = SOURCE_MESSAGES.get('list-empty.tsx') ?? []
 const SIDEBAR_MESSAGES = ['frame.tsx', 'navigation.tsx', 'navigation-screen.tsx'].flatMap(
@@ -463,7 +463,7 @@ const SETTINGS_FORM_MESSAGES = [
  * @param module - The compiled catalogue.
  * @returns The PO header and entries, and the module.
  */
-function shipped(locale: string, module: ListChromeCatalog): Shipped {
+function shippedCatalogueOf(locale: string, module: DefaultDomainCatalog): ShippedCatalogue {
 	const [header, ...messages] = parsePo(readFileSync(resolve(`src/list-chrome/${locale}.po`), 'utf8'))
 	return { locale, header, messages, module }
 }
@@ -570,7 +570,7 @@ function writerFor(entry: PoEntry, keyword: string, index: number): (text: strin
  * @param catalogue - The PO header and entries.
  * @returns The metadata entry and one entry per message.
  */
-function compiled(catalogue: Shipped): Record<string, unknown> {
+function compiledCatalogueOf(catalogue: ShippedCatalogue): Record<string, unknown> {
 	const headers = new Map(
 		catalogue.header.msgstr[0]
 			.split('\n')
@@ -723,19 +723,19 @@ function marksOf(text: string): string[] {
 }
 
 test('names the WordPress default text domain the list chrome reads its strings from', () => {
-	expect(LIST_CHROME_DOMAIN).toBe('default')
+	expect(DEFAULT_TEXT_DOMAIN).toBe('default')
 })
 
 test('loads the Spanish list chrome for es-ES', async () => {
-	expect(await listChromeCatalogFor('es-ES')).toEqual(spanish)
+	expect(await defaultDomainCatalogFor('es-ES')).toEqual(spanish)
 })
 
 test('loads the French list dates for fr-FR', async () => {
-	expect(await listChromeCatalogFor('fr-FR')).toEqual(french)
+	expect(await defaultDomainCatalogFor('fr-FR')).toEqual(french)
 })
 
 test('ships no list chrome for a language it has none for', async () => {
-	expect(await listChromeCatalogFor('de-DE')).toBeUndefined()
+	expect(await defaultDomainCatalogFor('de-DE')).toBeUndefined()
 })
 
 test('names Spanish and its two plural forms in the catalogue header', () => {
@@ -748,7 +748,7 @@ test('names French and the WordPress French plural rule in the catalogue header'
 
 test('compiles each catalogue from the PO source beside it', () => {
 	for (const catalogue of CATALOGUES) {
-		expect(catalogue.module, catalogue.locale).toEqual(compiled(catalogue))
+		expect(catalogue.module, catalogue.locale).toEqual(compiledCatalogueOf(catalogue))
 	}
 })
 
@@ -1053,7 +1053,7 @@ test('answers the list chrome in Spanish through the i18n runtime DataViews read
 	const { createI18n } = besideDataViews('@wordpress/i18n') as {
 		createI18n: (data: object, domain: string) => I18n
 	}
-	const i18n = createI18n(spanish, LIST_CHROME_DOMAIN)
+	const i18n = createI18n(spanish, DEFAULT_TEXT_DOMAIN)
 
 	expect(i18n.__('Search')).toBe('Buscar')
 	expect(i18n._x('View options', 'View is used as a noun')).toBe('Ver opciones')

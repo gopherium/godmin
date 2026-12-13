@@ -6,7 +6,7 @@ import moment from 'moment'
 import { afterEach, expect, test, vi } from 'vitest'
 
 import { listDate, startDates } from '../src/dates'
-import { LIST_CHROME_DOMAIN, listChromeCatalogFor } from '../src/index'
+import { DEFAULT_TEXT_DOMAIN, defaultDomainCatalogFor } from '../src/index'
 
 /** The date settings the date package starts with, restored after each test. */
 const DATE_DEFAULTS = getSettings()
@@ -114,7 +114,7 @@ const FRENCH_CALENDAR = {
  */
 function loadCatalogue(entries: Record<string, string[]>): void {
 	const header = { lang: 'es-ES', 'plural-forms': 'nplurals=2; plural=(n != 1);' }
-	setLocaleData({ '': header, ...entries }, LIST_CHROME_DOMAIN)
+	setLocaleData({ '': header, ...entries }, DEFAULT_TEXT_DOMAIN)
 }
 
 afterEach(() => {
@@ -361,7 +361,7 @@ test.each([
 	{ dateTime: WINTER, dateText: '5 Ene 2026 09:09' },
 	{ dateTime: DECEMBER, dateText: '1 Dic 2026 17:30' },
 ])('writes a moment as WordPress es_ES lists do for a Spanish reader: $dateTime', async ({ dateTime, dateText }) => {
-	setLocaleData(await listChromeCatalogFor('es-ES'), LIST_CHROME_DOMAIN)
+	setLocaleData(await defaultDomainCatalogFor('es-ES'), DEFAULT_TEXT_DOMAIN)
 
 	startDates('es-ES', 'Europe/Madrid')
 
@@ -372,7 +372,7 @@ test.each([
 	{ locale: 'es-ES', calendar: SPANISH_CALENDAR },
 	{ locale: 'fr-FR', calendar: FRENCH_CALENDAR },
 ])('hands the date package every calendar word it ships, in calendar order: $locale', async ({ locale, calendar }) => {
-	setLocaleData(await listChromeCatalogFor(locale), LIST_CHROME_DOMAIN)
+	setLocaleData(await defaultDomainCatalogFor(locale), DEFAULT_TEXT_DOMAIN)
 
 	startDates(locale, 'Europe/Madrid')
 
@@ -385,7 +385,7 @@ test.each([
 	{ dateTime: WINTER, dateText: '05 janvier 2026 9h09' },
 	{ dateTime: DECEMBER, dateText: '01 décembre 2026 17h30' },
 ])('writes a moment in the French words and format for a French reader: $dateTime', async ({ dateTime, dateText }) => {
-	setLocaleData(await listChromeCatalogFor('fr-FR'), LIST_CHROME_DOMAIN)
+	setLocaleData(await defaultDomainCatalogFor('fr-FR'), DEFAULT_TEXT_DOMAIN)
 
 	startDates('fr-FR', 'Europe/Madrid')
 

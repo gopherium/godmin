@@ -6,7 +6,7 @@ import moment from 'moment'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
 import { bylineDate, startDates } from '../src/dates'
-import { LIST_CHROME_DOMAIN, listChromeCatalogFor } from '../src/index'
+import { DEFAULT_TEXT_DOMAIN, defaultDomainCatalogFor } from '../src/index'
 
 /** The date settings the date package starts with, restored after each test. */
 const DATE_DEFAULTS = getSettings()
@@ -92,7 +92,7 @@ test('writes a Date and the text a server stored alike', () => {
 })
 
 test('reads the relative words and the date format from the loaded catalogue', () => {
-	setLocaleData(SPANISH_RELATIVE_TIME, LIST_CHROME_DOMAIN)
+	setLocaleData(SPANISH_RELATIVE_TIME, DEFAULT_TEXT_DOMAIN)
 
 	startDates('es-ES', 'Europe/Madrid')
 
@@ -107,7 +107,7 @@ test.each([
 	{ dateTime: JUST_UNDER_THIRTY_DAYS_AGO, byline: 'hace un mes' },
 	{ dateTime: THIRTY_DAYS_AGO, byline: '31 de octubre de 2026' },
 ])('writes a byline as WordPress es_ES does for a Spanish reader: $dateTime', async ({ dateTime, byline }) => {
-	setLocaleData(await listChromeCatalogFor('es-ES'), LIST_CHROME_DOMAIN)
+	setLocaleData(await defaultDomainCatalogFor('es-ES'), DEFAULT_TEXT_DOMAIN)
 
 	startDates('es-ES', 'Europe/Madrid')
 
@@ -121,7 +121,7 @@ test.each([
 	{ dateTime: JUST_UNDER_THIRTY_DAYS_AGO, byline: 'il y a un mois' },
 	{ dateTime: THIRTY_DAYS_AGO, byline: '31 octobre 2026' },
 ])('writes a byline in the WordPress French words for a French reader: $dateTime', async ({ dateTime, byline }) => {
-	setLocaleData(await listChromeCatalogFor('fr-FR'), LIST_CHROME_DOMAIN)
+	setLocaleData(await defaultDomainCatalogFor('fr-FR'), DEFAULT_TEXT_DOMAIN)
 
 	startDates('fr-FR', 'Europe/Madrid')
 

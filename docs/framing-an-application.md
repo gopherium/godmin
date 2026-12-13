@@ -308,7 +308,7 @@ fails. `FileRow` shows "Download" in the tooltip of its Download link
 and names the link `Download “%s”`, with the file name in place of
 `%s`. It writes the size line as `%1$s, %2$s`, the size then the
 type. godmin translates them in the WordPress `default` text domain, as the design system
-does. The Spanish and French catalogues that `listChromeCatalogFor`
+does. The Spanish and French catalogues that `defaultDomainCatalogFor`
 returns hold them, so load it as
 [the list chrome](./lists.md#the-list-chrome-in-spanish) shows.
 

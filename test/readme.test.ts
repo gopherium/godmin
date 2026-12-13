@@ -68,11 +68,11 @@ test('the README and the docs overview hold the same table of entry points', () 
 })
 
 test('the README says godmin translates its own words in the default domain through a required i18n peer', () => {
-	const start = readme.indexOf('\n## Translations\n')
-	const section = readme.slice(start, readme.indexOf('\n## ', start + 1))
+	const sectionStart = readme.indexOf('\n## Translations\n')
+	const section = readme.slice(sectionStart, readme.indexOf('\n## ', sectionStart + 1))
 
-	expect(start, 'the README has no Translations section').toBeGreaterThan(-1)
-	for (const name of ['@wordpress/i18n', 'default', 'LIST_CHROME_DOMAIN', 'listChromeCatalogFor']) {
+	expect(sectionStart, 'the README has no Translations section').toBeGreaterThan(-1)
+	for (const name of ['@wordpress/i18n', 'default', 'DEFAULT_TEXT_DOMAIN', 'defaultDomainCatalogFor']) {
 		expect(section, name).toContain(`\`${name}\``)
 	}
 	expect(section).toContain('required peer')

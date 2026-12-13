@@ -38,6 +38,7 @@ minor releases may break. Releases are tagged `vX.Y.Z` and publish from CI.
 - **Breaking.** `@wordpress/is-shallow-equal` is a new required peer, in the window `>=6.1.0 <7.0.0`. Add it next to godmin.
 - **Breaking.** The fields of a `godmin-form__row` line up at their top and sit 16px apart, as the DataForm row draws them, so a message under one moves no other. A submit beside labelled fields now sits at their top, so put it after the row.
 - **Breaking.** `startListDates` is now `startDates`, since it starts every date the dates entry writes.
+- **Breaking.** `listChromeCatalogFor`, `LIST_CHROME_DOMAIN` and the type `ListChromeCatalog` are now `defaultDomainCatalogFor`, `DEFAULT_TEXT_DOMAIN` and `DefaultDomainCatalog`, since the catalogue holds every word godmin speaks.
 
 ### Fixed
 

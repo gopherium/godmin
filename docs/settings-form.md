@@ -281,7 +281,7 @@ function PluginSettingsPage({ firstAnswer }: { firstAnswer: SettingsAnswer }) {
 
 ## Spanish and French
 
-The Spanish and French catalogues that `listChromeCatalogFor` returns
+The Spanish and French catalogues that `defaultDomainCatalogFor` returns
 hold WordPress's words for every DataForm control the form draws, such
 as "Show password", "(Required)" and the check messages under a field.
 Load the catalogue as

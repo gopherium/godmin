@@ -53,7 +53,7 @@ those two lines do for you.
 
 | Entry point | Contents |
 | --- | --- |
-| `@gopherium/godmin` | `AdminRoot`, `Frame`, `Page`, `PageTitle`, `PageTabs`, `PageTab`, `PageBreadcrumbs`, `PageBreadcrumb`, `SectionTitle`, `InitialsAvatar`, `NavigationScreen`, `MenuCount`, `ErrorNotice`, `LoadMore`, `LogList`, `LogItem`, `LogTime`, `MoreItemsSeparator`, `FileRowList`, `FileRow`, `LoadingScreen`, `Toaster`, `useToaster`, `RepeatRows`, `RowControls`, `useRowKeys`, `useRowOrder`, `keyFromLabel`, `listChromeCatalogFor`, `LIST_CHROME_DOMAIN`, `ListEmpty`, `ListNoResults`, `ConfirmDialog`, `FormDialog`, `RenameDialog`, `FileButton`, `CopyButton`, `useServerPaging`, `pageWindow`, `paginationOf`, `runEach`, `bulkNotes`, `useListRun`, `useBulkRun`, `useDialogRun`, `focusInDialog`, `useFocusBack`, `focusedTrigger`, `openOnTap`, `useUnsavedText`, `markLatest`, `useRejectedField`, `viewNarrows`, `offeredView`, `offeredSize`, `sizedView`, `useMediaQuery`, `useTokenDocument`, the breakpoints `HUGE_BREAKPOINT`, `SIDEBAR_BREAKPOINT`, `EDGE_BREAKPOINT`, `DENSE_BREAKPOINT`, `SHEET_BREAKPOINT`, `TITLE_BREAKPOINT` and `SMALL_VIEWPORT`, `SUPPORTED_WPDS` |
+| `@gopherium/godmin` | `AdminRoot`, `Frame`, `Page`, `PageTitle`, `PageTabs`, `PageTab`, `PageBreadcrumbs`, `PageBreadcrumb`, `SectionTitle`, `InitialsAvatar`, `NavigationScreen`, `MenuCount`, `ErrorNotice`, `LoadMore`, `LogList`, `LogItem`, `LogTime`, `MoreItemsSeparator`, `FileRowList`, `FileRow`, `LoadingScreen`, `Toaster`, `useToaster`, `RepeatRows`, `RowControls`, `useRowKeys`, `useRowOrder`, `keyFromLabel`, `defaultDomainCatalogFor`, `DEFAULT_TEXT_DOMAIN`, `ListEmpty`, `ListNoResults`, `ConfirmDialog`, `FormDialog`, `RenameDialog`, `FileButton`, `CopyButton`, `useServerPaging`, `pageWindow`, `paginationOf`, `runEach`, `bulkNotes`, `useListRun`, `useBulkRun`, `useDialogRun`, `focusInDialog`, `useFocusBack`, `focusedTrigger`, `openOnTap`, `useUnsavedText`, `markLatest`, `useRejectedField`, `viewNarrows`, `offeredView`, `offeredSize`, `sizedView`, `useMediaQuery`, `useTokenDocument`, the breakpoints `HUGE_BREAKPOINT`, `SIDEBAR_BREAKPOINT`, `EDGE_BREAKPOINT`, `DENSE_BREAKPOINT`, `SHEET_BREAKPOINT`, `TITLE_BREAKPOINT` and `SMALL_VIEWPORT`, `SUPPORTED_WPDS` |
 | `@gopherium/godmin/base.css` | Cascade layer order, design tokens, host rules, frame and screen styles |
 | `@gopherium/godmin/dates` | `startDates`, `listDate`, `bylineDate`, the only entry that loads `@wordpress/date` and `moment` |
 | `@gopherium/godmin/router` | `Navigation`, `NavigationList`, `NavigationItem`, `DrilldownItem`, `useCanAccess` and the `MenuItem` type with its optional `count`, `useListView`, `listSearch`, `openOnTap`, `useCanvas`, `useFrameLocation`, `useShownPath`, `routerDefaults` and its not found screen, `UnsavedChangesDialog`, the `canvas`, `Sidebar` and `capability` route static data |
@@ -83,22 +83,22 @@ in the WordPress `default` text domain, as `@wordpress/ui` translates its
 own, so `@wordpress/i18n` is a required peer. Every app already has it,
 since `@wordpress/ui` depends on it.
 
-`listChromeCatalogFor` returns the catalogue GodMin ships for a language,
+`defaultDomainCatalogFor` returns the catalogue GodMin ships for a language,
 Spanish and French today. Both hold these words and the list dates, and the
 Spanish one also holds the list chrome. Both also hold "(opens in a new tab)",
 what a screen reader says for the arrow a `Link` from `@wordpress/ui` draws
 with `openInNewTab`, so your own links speak it in the loaded language. Both
 hold WordPress's words for the DataForm controls `SettingsForm` draws, such
 as "Show password" on the eye button of a secret. Load the catalogue into
-`LIST_CHROME_DOMAIN`, the `default` domain:
+`DEFAULT_TEXT_DOMAIN`, the `default` domain:
 
 ```ts
 import { setLocaleData } from '@wordpress/i18n'
-import { LIST_CHROME_DOMAIN, listChromeCatalogFor } from '@gopherium/godmin'
+import { DEFAULT_TEXT_DOMAIN, defaultDomainCatalogFor } from '@gopherium/godmin'
 
-const catalogue = await listChromeCatalogFor('es-ES')
+const catalogue = await defaultDomainCatalogFor('es-ES')
 if (catalogue !== undefined) {
-    setLocaleData(catalogue, LIST_CHROME_DOMAIN)
+    setLocaleData(catalogue, DEFAULT_TEXT_DOMAIN)
 }
 ```
 

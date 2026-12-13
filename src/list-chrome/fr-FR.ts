@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import type { ListChromeCatalog } from '../list-chrome.js'
+import type { DefaultDomainCatalog } from '../list-chrome.js'
 
 /** The French words of list dates, dialogs, DataForm controls, godmin parts, live region and links, from fr-FR.po. */
-const catalog: ListChromeCatalog = {
+const catalog: DefaultDomainCatalog = {
 	'': { lang: 'fr-FR', 'plural-forms': 'nplurals=2; plural=(n > 1);' },
 	'%1$s (%2$d of %3$d)': ['%1$s (%2$d sur %3$d)'],
 	'%1$s ‹ %2$s': ['%1$s ‹ %2$s'],

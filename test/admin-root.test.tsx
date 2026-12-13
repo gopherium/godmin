@@ -8,7 +8,7 @@ import type { ReactNode } from 'react'
 import { beforeEach, expect, expectTypeOf, onTestFinished, test, vi } from 'vitest'
 
 import { WriteTimeoutContext } from '../src/dialog-open.js'
-import { AdminRoot, LIST_CHROME_DOMAIN, listChromeCatalogFor } from '../src/index'
+import { AdminRoot, DEFAULT_TEXT_DOMAIN, defaultDomainCatalogFor } from '../src/index'
 import type { AdminRootProps } from '../src/index'
 
 interface CompatWindow extends Window {
@@ -38,7 +38,7 @@ function englishAnnouncer() {
 
 test('writes the live region heading in the language loaded before it mounts', async () => {
 	englishAnnouncer()
-	setLocaleData(await listChromeCatalogFor('es-ES'), LIST_CHROME_DOMAIN)
+	setLocaleData(await defaultDomainCatalogFor('es-ES'), DEFAULT_TEXT_DOMAIN)
 
 	const { unmount } = render(<AdminRoot writeTimeout={APP_LIMIT}><p>admin content</p></AdminRoot>)
 	onTestFinished(unmount)
@@ -48,13 +48,13 @@ test('writes the live region heading in the language loaded before it mounts', a
 
 test('writes the live region heading again when the language changes', async () => {
 	englishAnnouncer()
-	const spanish = await listChromeCatalogFor('es-ES')
+	const spanishCatalog = await defaultDomainCatalogFor('es-ES')
 	const { unmount } = render(<AdminRoot writeTimeout={APP_LIMIT}><p>admin content</p></AdminRoot>)
 	onTestFinished(unmount)
 	expect(announcerHeading()).toBe('Notifications')
 
 	act(() => {
-		setLocaleData(spanish, LIST_CHROME_DOMAIN)
+		setLocaleData(spanishCatalog, DEFAULT_TEXT_DOMAIN)
 	})
 
 	expect(announcerHeading()).toBe('Avisos')
@@ -62,7 +62,7 @@ test('writes the live region heading again when the language changes', async () 
 
 test('writes the live region heading a page adds after it mounts', async () => {
 	englishAnnouncer()
-	const spanish = await listChromeCatalogFor('es-ES')
+	const spanishCatalog = await defaultDomainCatalogFor('es-ES')
 	const heading = document.getElementById('a11y-speak-intro-text') as HTMLElement
 	heading.remove()
 	const { unmount } = render(<AdminRoot writeTimeout={APP_LIMIT}><p>admin content</p></AdminRoot>)
@@ -71,7 +71,7 @@ test('writes the live region heading a page adds after it mounts', async () => {
 
 	document.body.append(heading)
 	act(() => {
-		setLocaleData(spanish, LIST_CHROME_DOMAIN)
+		setLocaleData(spanishCatalog, DEFAULT_TEXT_DOMAIN)
 	})
 
 	expect(announcerHeading()).toBe('Avisos')
@@ -79,7 +79,7 @@ test('writes the live region heading a page adds after it mounts', async () => {
 
 test('leaves the live region heading alone once it unmounts', async () => {
 	englishAnnouncer()
-	setLocaleData(await listChromeCatalogFor('es-ES'), LIST_CHROME_DOMAIN)
+	setLocaleData(await defaultDomainCatalogFor('es-ES'), DEFAULT_TEXT_DOMAIN)
 	const { unmount } = render(<AdminRoot writeTimeout={APP_LIMIT}><p>admin content</p></AdminRoot>)
 	onTestFinished(unmount)
 	expect(announcerHeading()).toBe('Avisos')
@@ -92,14 +92,14 @@ test('leaves the live region heading alone once it unmounts', async () => {
 
 test('keeps the live region heading in the loaded language while a second admin root stays mounted', async () => {
 	englishAnnouncer()
-	const spanish = await listChromeCatalogFor('es-ES')
-	const staying = render(<AdminRoot writeTimeout={APP_LIMIT}><p>admin content</p></AdminRoot>)
-	onTestFinished(staying.unmount)
-	const leaving = render(<AdminRoot writeTimeout={APP_LIMIT}><p>admin content</p></AdminRoot>)
+	const spanishCatalog = await defaultDomainCatalogFor('es-ES')
+	const stayingRoot = render(<AdminRoot writeTimeout={APP_LIMIT}><p>admin content</p></AdminRoot>)
+	onTestFinished(stayingRoot.unmount)
+	const leavingRoot = render(<AdminRoot writeTimeout={APP_LIMIT}><p>admin content</p></AdminRoot>)
 
-	leaving.unmount()
+	leavingRoot.unmount()
 	act(() => {
-		setLocaleData(spanish, LIST_CHROME_DOMAIN)
+		setLocaleData(spanishCatalog, DEFAULT_TEXT_DOMAIN)
 	})
 
 	expect(announcerHeading()).toBe('Avisos')
