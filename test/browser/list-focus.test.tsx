@@ -124,7 +124,7 @@ function Reports({
 }: { writes: PendingWrites; rows?: Report[] } & ReportsOptions) {
 	const [selection, setSelection] = useState(() => initialSelection ?? rows.map((row) => row.id))
 	const [reportsToDelete, setReportsToDelete] = useState<Report[]>()
-	const { run, region: listRef, refreshing: isRefreshing } = useListRun('reports', setSelection)
+	const { run, listRef, isRefreshing } = useListRun('reports', setSelection)
 	const runBulk = useBulkRun<Report>(run, writes.refresh)
 	const actions = useMemo<Action<Report>[]>(
 		() => [
@@ -402,7 +402,7 @@ test('keeps the focus on the list group, never on the page, while the calls of a
 	await expect.poll(isLayoutInert).toBe(false)
 	focusSampler.stop()
 	expect(document.activeElement, 'the focus once the list reloaded').toBe(pressedButton)
-	expect(focusSampler.seen.has(document.body), 'the focus fell to the page').toBe(false)
+	expect(focusSampler.focusedElements.has(document.body), 'the focus fell to the page').toBe(false)
 })
 
 test('moves a focus on a row of the table to the list group as the first call that works makes it inert', async () => {
@@ -432,7 +432,7 @@ test('moves a focus on a row of the table to the list group as the first call th
 	await expect.poll(isLayoutInert).toBe(false)
 	focusSampler.stop()
 	expect(document.activeElement, 'the focus once the list reloaded').toBe(reportTwoCheckbox)
-	expect(focusSampler.seen.has(document.body), 'the focus fell to the page').toBe(false)
+	expect(focusSampler.focusedElements.has(document.body), 'the focus fell to the page').toBe(false)
 })
 
 test('keeps the rows where the reader left them as the list group takes the focus mid run', async () => {

@@ -121,7 +121,7 @@ function RowsScreen({
 	log: RowsScreenLog
 } & RowParts) {
 	const [isConfirmOpen, setIsConfirmOpen] = useState(false)
-	const { run, region: listRef } = useListRun(scope, keepTicks)
+	const { run, listRef } = useListRun(scope, keepTicks)
 	log.runs.push(run)
 	const startRun = () => log.settles.push(run.onStart())
 	const openConfirm = () => setIsConfirmOpen(true)

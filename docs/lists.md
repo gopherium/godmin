@@ -379,16 +379,16 @@ for its answer, and while the list reloads after a write of your
 own. With TanStack Query:
 
 ```tsx
-const { run, region, refreshing } = useListRun('orders', list.onChangeSelection)
+const { run, listRef, isRefreshing } = useListRun('orders', list.onChangeSelection)
 
 <DataViews
 	{...props}
 	data={orders.data?.items ?? []}
-	isLoading={orders.isPending || orders.isPlaceholderData || refreshing}
+	isLoading={orders.isPending || orders.isPlaceholderData || isRefreshing}
 />
 ```
 
-`refreshing` comes from `useListRun`, as
+`isRefreshing` comes from `useListRun`, as
 [running an action over the picked rows](#running-an-action-over-the-picked-rows)
 shows. It is true while a run reloads its list after its own write,
 which the query's own flags leave false.
@@ -398,7 +398,7 @@ render of a list whose stored rows are stale, and DataViews then hides
 those rows behind its spinner until the fetch ends.
 
 With urql, pass
-`result.fetching || (result.data === undefined && result.error === undefined) || refreshing`.
+`result.fetching || (result.data === undefined && result.error === undefined) || isRefreshing`.
 A rerun of the list's query that something else starts marks the
 result `stale` and leaves `fetching` false. So after a write of your
 own, reload the list with an awaited network-only query inside
@@ -627,26 +627,30 @@ import { ConfirmDialog, Page, useBulkRun, useListRun } from '@gopherium/godmin'
 function OrdersScreen() {
 	const client = useQueryClient()
 	const list = useListView<View>(defaults)
-	const { run, region } = useListRun('orders', list.onChangeSelection)
+	const { run, listRef } = useListRun('orders', list.onChangeSelection)
 	const refresh = useCallback(() => client.invalidateQueries({ queryKey: ['orders'] }), [client])
-	const bulk = useBulkRun<Order>(run, refresh)
-	const [deleting, setDeleting] = useState<Order[]>()
+	const bulkRun = useBulkRun<Order>(run, refresh)
+	const [ordersToDelete, setOrdersToDelete] = useState<Order[]>()
 	const actions = useMemo<Action<Order>[]>(
-		() => [{ id: 'delete', label: 'Delete', supportsBulk: true, callback: setDeleting }],
+		() => [{ id: 'delete', label: 'Delete', supportsBulk: true, callback: setOrdersToDelete }],
 		[],
 	)
 	return (
-		<Page title="Orders" isList listLabel="Orders" listRef={region}>
+		<Page title="Orders" isList listLabel="Orders" listRef={listRef}>
 			<DataViews {...props} actions={actions} />
-			{deleting ? (
+			{ordersToDelete ? (
 				<ConfirmDialog
 					intent="irreversible"
-					title={deleting.length === 1 ? `Delete "${deleting[0].name}"?` : `Delete ${deleting.length} orders?`}
+					title={
+						ordersToDelete.length === 1
+							? `Delete "${ordersToDelete[0].name}"?`
+							: `Delete ${ordersToDelete.length} orders?`
+					}
 					description="This action cannot be undone."
 					confirmLabel="Delete"
 					cancelLabel="Cancel"
-					onConfirm={(signal) => bulk(deleting, (order) => deleteOrder(order.id, signal), words)}
-					onClose={() => setDeleting(undefined)}
+					onConfirm={(signal) => bulkRun(ordersToDelete, (order) => deleteOrder(order.id, signal), words)}
+					onClose={() => setOrdersToDelete(undefined)}
 				/>
 			) : null}
 		</Page>
@@ -673,7 +677,7 @@ WordPress draws on a region it focuses, as
 shows. When two runs overlap, only the latest one moves the focus.
 The list holds no failure. A run shows how it went in its toast.
 
-`useListRun` also hands out `refreshing`, true from the moment the
+`useListRun` also hands out `isRefreshing`, true from the moment the
 first call of a run works until the list's reload after the run
 ends. Pass it to DataViews beside the list's own loading state, as
 [a list that loads](#a-list-that-loads) shows, so the list shows that
@@ -688,7 +692,7 @@ takes that focus in the same render, before the browser drops it, and
 here too the screen does not scroll. A focus anywhere else, such as in
 the search field or outside the list, stays where it is while the
 calls run.
-Pass `refreshing` to DataViews in the render that reads it, never
+Pass `isRefreshing` to DataViews in the render that reads it, never
 through an effect, so the list can take the focus in time.
 
 Once the list reloaded, while it still holds the focus,
@@ -867,8 +871,7 @@ the focus its target. A screen reader that names groups says that name
 as the focus enters the list. The group is no landmark and stays out
 of the Tab order. Pass both. A list with a ref and no label still
 takes the focus, but a screen reader has no name to say. The ref
-`useListRun` hands out is called `region`, and it points at that
-group.
+`useListRun` hands out is `listRef`, and it points at that group.
 
 A button outside the list, such as the screen's main action, can
 share the same run. From `EDGE_BREAKPOINT` up, in a frame with a bar,
@@ -1042,27 +1045,27 @@ const nameWords: BulkWords<Post> = {
 }
 
 function PostsScreen() {
-	const { run, region } = useListRun('posts', list.onChangeSelection)
-	const write = useDialogRun<Post>(run, refresh)
-	const [renaming, setRenaming] = useState<Post>()
+	const { run, listRef } = useListRun('posts', list.onChangeSelection)
+	const dialogRun = useDialogRun<Post>(run, refresh)
+	const [postToRename, setPostToRename] = useState<Post>()
 	const actions = useMemo<Action<Post>[]>(
-		() => [{ id: 'rename', label: 'Rename', callback: ([post]) => setRenaming(post) }],
+		() => [{ id: 'rename', label: 'Rename', callback: ([post]) => setPostToRename(post) }],
 		[],
 	)
 	return (
-		<Page title="Posts" isList listLabel="Posts" listRef={region}>
+		<Page title="Posts" isList listLabel="Posts" listRef={listRef}>
 			<DataViews {...props} actions={actions} />
-			{renaming ? (
+			{postToRename ? (
 				<RenameDialog
 					title="Rename"
-					name={renaming.title}
+					name={postToRename.title}
 					fieldLabel="Name"
 					submitLabel="Save"
 					cancelLabel="Cancel"
 					onSubmit={(title, signal) =>
-						write([renaming], (post) => renamePost(post.id, title, signal), nameWords, signal)
+						dialogRun([postToRename], (post) => renamePost(post.id, title, signal), nameWords, signal)
 					}
-					onClose={() => setRenaming(undefined)}
+					onClose={() => setPostToRename(undefined)}
 				/>
 			) : null}
 		</Page>
@@ -1200,13 +1203,13 @@ back:
 import { focusedTrigger, useFocusBack, useListRun } from '@gopherium/godmin'
 import type { Trigger } from '@gopherium/godmin'
 
-const { run, region } = useListRun('users', list.onChangeSelection)
-const focusBack = useFocusBack(users.isFetching, region)
-const [opened, setOpened] = useState<{ user: User, trigger: Trigger }>()
+const { run, listRef } = useListRun('users', list.onChangeSelection)
+const focusBack = useFocusBack(users.isFetching, listRef)
+const [dialogTarget, setDialogTarget] = useState<{ user: User, trigger: Trigger }>()
 
-const close = (shown: { user: User, trigger: Trigger }) => {
-	setOpened(undefined)
-	focusBack(shown.user.id, shown.trigger)
+const close = (target: { user: User, trigger: Trigger }) => {
+	setDialogTarget(undefined)
+	focusBack(target.user.id, target.trigger)
 }
 ```
 
@@ -1222,8 +1225,8 @@ Then note the trigger each dialog opened from. `focusedTrigger()`
 reads it from the focus the click, tap or key left:
 
 ```tsx
-onClickItem={(user) => setOpened({ user, trigger: focusedTrigger() })}
-callback: ([user]) => setOpened({ user, trigger: focusedTrigger() })
+onClickItem={(user) => setDialogTarget({ user, trigger: focusedTrigger() })}
+callback: ([user]) => setDialogTarget({ user, trigger: focusedTrigger() })
 ```
 
 The hook knows four triggers on a row: the title and the media a
@@ -1245,7 +1248,7 @@ The hook only moves a focus the page lost. When WordPress already put
 the focus back, or the reader moved it, it stays where it is. While
 the first argument is `true`, for example while the list reads its
 rows again, the hook waits, since a busy list is out of reach of the
-focus. Pass the same `region` ref you hand `Page` as `listRef`. The
+focus. Pass the same `listRef` you hand `Page`. The
 hook looks for the list when the focus is asked back. When the list is
 busy then, it looks once the wait ends. A screen that draws no list at
 that point gets no focus moved, even when it draws one later.
@@ -1308,8 +1311,8 @@ through `useDialogRun`. It takes what `useBulkRun` takes and runs the
 same way, then answers the dialog:
 
 ```tsx
-const { run, region } = useListRun('posts', list.onChangeSelection)
-const write = useDialogRun<Post>(run, refresh)
+const { run, listRef } = useListRun('posts', list.onChangeSelection)
+const dialogRun = useDialogRun<Post>(run, refresh)
 
 const tagWords: BulkWords<Post> = {
 	done: (count) => (count === 1 ? 'Tag added.' : `Tag added to ${count} posts.`),
@@ -1323,14 +1326,14 @@ const tagWords: BulkWords<Post> = {
 	title="Add tag"
 	submitLabel="Add"
 	cancelLabel="Cancel"
-	onSubmit={(signal) => write(tagging, (post) => addTag(post.id, tag, signal), tagWords, signal)}
-	onClose={() => setTagging(undefined)}
+	onSubmit={(signal) => dialogRun(postsToTag, (post) => addTag(post.id, tag, signal), tagWords, signal)}
+	onClose={() => setPostsToTag(undefined)}
 >
 	<InputControl label="Tag" value={tag} onChange={(event) => setTag(event.target.value)} />
 </FormDialog>
 ```
 
-The action's `callback` stores the rows in `tagging`, as
+The action's `callback` stores the rows in `postsToTag`, as
 [renaming an item](#renaming-an-item) stores its row.
 
 - One item that failed: no toast, and the dialog stays with the words
