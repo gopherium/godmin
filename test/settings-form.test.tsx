@@ -295,6 +295,37 @@ test('shows a new rejection of the same setting again', async () => {
 	expect(descriptionOf(phoneBox())).toContain(PHONE_REJECTION.message)
 })
 
+test('shows a rejection of the text a submit sent while its setting holds that text', async () => {
+	const user = userEvent.setup()
+	const { rerender } = render(<SettingsPage />)
+	await user.type(phoneBox(), '0')
+	await user.click(saveButton())
+
+	rerender(<SettingsPage rejection={PHONE_REJECTION} />)
+
+	expect(phoneBox().validationMessage).toBe(PHONE_REJECTION.message)
+	expect(descriptionOf(phoneBox())).toContain(PHONE_REJECTION.message)
+})
+
+test('shows no rejection of a setting edited while its save ran and lets the next submit through', async () => {
+	const user = userEvent.setup()
+	const onSave = vi.fn()
+	const { rerender } = render(<SettingsPage onSave={onSave} />)
+	await user.type(phoneBox(), '0')
+	await user.click(saveButton())
+	rerender(<SettingsPage onSave={onSave} isSaving />)
+	await user.type(phoneBox(), '{Backspace}')
+
+	rerender(<SettingsPage onSave={onSave} rejection={PHONE_REJECTION} />)
+
+	expect(phoneBox().value).toBe('184467235')
+	expect(phoneBox().validationMessage).toBe('')
+	expect(screen.queryByText(PHONE_REJECTION.message)).toBeNull()
+	await user.click(screen.getByRole('checkbox', { name: /^Send a copy to the sender/ }))
+	await user.click(saveButton())
+	expect(onSave.mock.calls).toEqual([[{ phone: '1844672350' }], [{ send_copy: 'false' }]])
+})
+
 test('keeps every field editable while a save runs', async () => {
 	const user = userEvent.setup()
 	render(<SettingsPage isSaving />)

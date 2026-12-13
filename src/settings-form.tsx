@@ -60,21 +60,25 @@ export function canShowRejection(settings: readonly Setting[], key: string): boo
 }
 
 /**
- * Returns the rejection to show, while its setting still holds the value the server rejected.
+ * Returns the rejection to show, while its setting still holds the text the server rejected.
  * @param rejection - The server's rejection of one setting, if any.
  * @param values - The value DataForm holds for each setting, by key.
- * @returns The rejection while its setting holds the text it held when the rejection came, else nothing.
+ * @param lastSubmitChanges - The text the last submit handed to `onSave` for each setting, by key.
+ * @returns The rejection while its setting holds the text the rejection is for, else nothing.
  */
 function useRejectionToShow(
 	rejection: SettingRejection | undefined,
 	values: SettingValues,
+	lastSubmitChanges: SettingChanges,
 ): SettingRejection | undefined {
 	const settingText = rejection === undefined ? undefined : textToSend(values[rejection.key])
-	const [rejectionWithText, setRejectionWithText] = useState({ rejection, settingText })
+	const isKeyInLastSubmit = rejection !== undefined && Object.hasOwn(lastSubmitChanges, rejection.key)
+	const rejectedText = isKeyInLastSubmit ? lastSubmitChanges[rejection.key] : settingText
+	const [rejectionWithText, setRejectionWithText] = useState({ rejection, rejectedText })
 	if (rejectionWithText.rejection !== rejection) {
-		setRejectionWithText({ rejection, settingText })
+		setRejectionWithText({ rejection, rejectedText })
 	}
-	return rejection !== undefined && settingText === rejectionWithText.settingText ? rejection : undefined
+	return rejection !== undefined && settingText === rejectionWithText.rejectedText ? rejection : undefined
 }
 
 /**
@@ -112,7 +116,8 @@ export function SettingsForm({
 		[settings],
 	)
 	const { validity } = useFormValidity(values, fields, form)
-	const rejectionToShow = useRejectionToShow(rejection, values)
+	const [lastSubmitChanges, setLastSubmitChanges] = useState<SettingChanges>({})
+	const rejectionToShow = useRejectionToShow(rejection, values, lastSubmitChanges)
 	const formRef = useRef<HTMLFormElement>(null)
 	useEffect(() => {
 		if (rejection !== undefined) {
@@ -123,6 +128,7 @@ export function SettingsForm({
 		event.preventDefault()
 		const changes = settingChanges(settings, values)
 		if (!isSaving && Object.keys(changes).length > 0) {
+			setLastSubmitChanges(changes)
 			onSave(changes)
 		}
 	}
