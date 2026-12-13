@@ -84,8 +84,9 @@ is not meant to see the notice.
   holds `success`, for a later event. A notice never takes it, and
   TypeScript rejects it.
 - `title` and `message` each fit 255 bytes of UTF-8, the encoding the
-  web uses, in every language you ship. That is about 80 English
-  characters.
+  web uses, in every language you ship. English takes one byte a
+  character, and some scripts take three. Keep the English text near
+  80 characters, so its translation fits too.
 - A notice has at most one action. Set `acceptLabel` and `acceptLink`
   together, or set both to `null`. With either one `null`, no action
   is drawn.
@@ -167,8 +168,9 @@ shows. Put the `ConditionNoticeView` there with no list around it.
 The band draws only while it holds something, so a list kept in it
 would hold its space open on every screen. A notice in the band is
 not spoken when it shows. If a reader must hear it, call `speak()`
-from `@wordpress/a11y` once, when it first shows. Pass its title and
-its message, and `'assertive'` for an `alert`. The design system's
+from `@wordpress/a11y` once, when it first shows. Pass one string that
+joins its title and its message, and `'assertive'` as the second
+argument for an `alert`. The design system's
 own guide asks for this for a notice outside a list.
 
 ## What a screen reader hears
@@ -289,7 +291,7 @@ function StorageNotices({ userId, usage, canFreeSpace }: StorageNoticesProps) {
 		if (isUsageBelowWarning) {
 			clearDismissal()
 		}
-	}, [isUsageBelowWarning, clearDismissal])
+	}, [isUsageBelowWarning, isDismissed, clearDismissal])
 	const isShown = notice !== null && !isDismissed
 	return (
 		<Notice.List style={isShown ? undefined : { display: 'contents' }}>
@@ -301,5 +303,6 @@ function StorageNotices({ userId, usage, canFreeSpace }: StorageNoticesProps) {
 
 `usage` is `undefined` while it loads, so nothing shows and nothing
 is forgotten in that time. Once the space is fine again, the close is
-forgotten. The next time the space runs low, the reader sees the
-notice again.
+forgotten, also a close made in another tab that still showed the
+notice. The next time the space runs low, the reader sees the notice
+again.
