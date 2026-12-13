@@ -25,6 +25,9 @@ const LONG_WRITE_TIMEOUT = 60_000
 /** The picture the canvas fades as, apart from the rest of the page. */
 const CANVAS_PICTURE = '::view-transition-new(godmin-canvas)'
 
+/** The CSS query a browser matches when it gives view transitions their types. */
+const VIEW_TRANSITION_TYPES_QUERY = 'selector(:active-view-transition-type(a))'
+
 /** One view transition the document started: the types it was given and the pictures that ran once it was ready. */
 interface Crossfade {
 	types: string[] | undefined
@@ -54,14 +57,11 @@ function runningPictures(): string[] {
  * Records every view transition the document starts from now on, letting each run, and pauses its pictures once
  * ready when asked.
  * @param isPausedOnceReady - Whether each transition's animations pause once it is ready, until the test ends.
- * @returns The transitions in order, empty in a browser with no view transitions.
+ * @returns The transitions in order.
  */
 function recordCrossfades(isPausedOnceReady = false): Crossfade[] {
 	const crossfades: Crossfade[] = []
-	const startViewTransition = document.startViewTransition?.bind(document)
-	if (startViewTransition === undefined) {
-		return crossfades
-	}
+	const startViewTransition = document.startViewTransition.bind(document)
 	document.startViewTransition = (options) => {
 		const transition = startViewTransition(options)
 		const crossfade: Crossfade = {
@@ -83,17 +83,6 @@ function recordCrossfades(isPausedOnceReady = false): Crossfade[] {
 		Reflect.deleteProperty(document, 'startViewTransition')
 	})
 	return crossfades
-}
-
-/**
- * Tells which way this browser plays a router's crossfade.
- * @returns Whether it has no view transitions, has them with no types, or has both.
- */
-function crossfadeSupport(): 'none' | 'without types' | 'with types' {
-	if (typeof document.startViewTransition !== 'function') {
-		return 'none'
-	}
-	return CSS.supports('selector(:active-view-transition-type(a))') ? 'with types' : 'without types'
 }
 
 /** Renders the Pages screen, with a button that counts its presses. */
@@ -173,38 +162,36 @@ async function renderCrossfadeApp(path: string, width: number, title: string) {
 	return router
 }
 
-test('crossfades a move to another path, the canvas a picture of its own over the page', async ({ annotate }) => {
+test('runs in an engine that gives view transitions their types', () => {
+	expect(typeof document.startViewTransition).toBe('function')
+	expect(CSS.supports(VIEW_TRANSITION_TYPES_QUERY)).toBe(true)
+})
+
+test('crossfades a move to another path, the canvas a picture of its own over the page', async () => {
 	await renderCrossfadeApp('/posts', 1280, 'Posts')
 	const crossfades = recordCrossfades()
 
 	await userEvent.click(screen.getByRole('link', { name: 'Pages' }))
 
 	await screen.findByRole('heading', { level: 1, name: 'Pages' })
-	await annotate(`this browser plays the crossfade ${crossfadeSupport()}`)
-	if (crossfadeSupport() === 'none') {
-		return
-	}
 	await expect.poll(() => crossfades.length).toBe(1)
 	await crossfades[0].transition.finished
-	expect(crossfades[0].types).toEqual(crossfadeSupport() === 'with types' ? ['navigate'] : undefined)
+	expect(crossfades[0].types).toEqual(['navigate'])
 	expect(crossfades[0].pictures).toContain(CANVAS_PICTURE)
 	expect(crossfades[0].pictures).toContain('::view-transition-new(root)')
 })
 
-test('starts no crossfade on the first load or on a move that changes only the search', async ({ annotate }) => {
+test('starts no crossfade on the first load or on a move that changes only the search', async () => {
 	const crossfades = recordCrossfades()
 	const router = await renderCrossfadeApp('/posts', 1280, 'Posts')
 
 	await userEvent.click(screen.getByRole('link', { name: 'Search posts' }))
 
 	await expect.poll(() => router.state.location.search).toEqual({ search: 'hello' })
-	await annotate(`this browser plays the crossfade ${crossfadeSupport()}, ${crossfades.length} transitions started`)
-	if (crossfadeSupport() === 'with types') {
-		expect(crossfades).toEqual([])
-	}
+	expect(crossfades).toEqual([])
 })
 
-test('plays no crossfade picture for a reader who asks for less motion', async ({ annotate }) => {
+test('starts no crossfade for a reader who asks for less motion', async () => {
 	await commands.reduceMotion(true)
 	await renderCrossfadeApp('/posts', 1280, 'Posts')
 	const crossfades = recordCrossfades()
@@ -212,12 +199,10 @@ test('plays no crossfade picture for a reader who asks for less motion', async (
 	await userEvent.click(screen.getByRole('link', { name: 'Pages' }))
 
 	await screen.findByRole('heading', { level: 1, name: 'Pages' })
-	await annotate(`this browser plays the crossfade ${crossfadeSupport()}, ${crossfades.length} transitions started`)
-	await Promise.all(crossfades.map((crossfade) => crossfade.transition.finished))
-	expect(crossfades.flatMap((crossfade) => crossfade.pictures)).toEqual([])
+	expect(crossfades).toEqual([])
 })
 
-test('crossfades browser Back to the page before', async ({ annotate }) => {
+test('crossfades browser Back to the page before', async () => {
 	const router = await renderCrossfadeApp('/posts', 1280, 'Posts')
 	await userEvent.click(screen.getByRole('link', { name: 'Pages' }))
 	await screen.findByRole('heading', { level: 1, name: 'Pages' })
@@ -226,10 +211,6 @@ test('crossfades browser Back to the page before', async ({ annotate }) => {
 	router.history.back()
 
 	await screen.findByRole('heading', { level: 1, name: 'Posts' })
-	await annotate(`this browser plays the crossfade ${crossfadeSupport()}`)
-	if (crossfadeSupport() === 'none') {
-		return
-	}
 	await expect.poll(() => crossfades.length).toBe(1)
 	await crossfades[0].transition.finished
 	expect(crossfades[0].pictures).toContain(CANVAS_PICTURE)
@@ -242,24 +223,19 @@ test('takes a press on the new screen once the crossfade ends, the root taking a
 	const crossfades = recordCrossfades(true)
 	await userEvent.click(screen.getByRole('link', { name: 'Pages' }))
 	const pressCountButton = await screen.findByRole('button', { name: 'Presses: 0' })
-	if (crossfadeSupport() !== 'none') {
-		await expect.poll(() => crossfades[0]?.pictures.length ?? 0).toBeGreaterThan(0)
-		const buttonBox = pressCountButton.getBoundingClientRect()
-		const pressTarget = document.elementFromPoint(
-			buttonBox.x + buttonBox.width / 2,
-			buttonBox.y + buttonBox.height / 2,
-		)
-		await annotate(`a press while the crossfade plays lands on ${pressTarget?.tagName ?? 'nothing'}`)
-		document.getAnimations().forEach((animation) => animation.finish())
-		await crossfades[0].transition.finished
-	}
+	await expect.poll(() => crossfades[0]?.pictures.length ?? 0).toBeGreaterThan(0)
+	const buttonBox = pressCountButton.getBoundingClientRect()
+	const pressTarget = document.elementFromPoint(buttonBox.x + buttonBox.width / 2, buttonBox.y + buttonBox.height / 2)
+	await annotate(`a press while the crossfade plays lands on ${pressTarget?.tagName ?? 'nothing'}`)
+	document.getAnimations().forEach((animation) => animation.finish())
+	await crossfades[0].transition.finished
 
 	await userEvent.click(pressCountButton)
 
 	await expect.poll(() => pressCountButton.textContent).toBe('Presses: 1')
 })
 
-test('keeps the phone drawer live over the fading page as a page picked in it closes it', async ({ annotate }) => {
+test('keeps the phone drawer live over the fading page as a page picked in it closes it', async () => {
 	await renderCrossfadeApp('/posts', 390, 'Posts')
 	await userEvent.click(screen.getByRole('button', { name: 'Menu' }))
 	const drawer = await screen.findByRole('dialog', { name: 'Admin' })
@@ -269,10 +245,6 @@ test('keeps the phone drawer live over the fading page as a page picked in it cl
 
 	await screen.findByRole('heading', { level: 1, name: 'Pages' })
 	await expect.poll(() => screen.queryByRole('dialog', { name: 'Admin' })).toBeNull()
-	await annotate(`this browser plays the crossfade ${crossfadeSupport()}`)
-	if (crossfadeSupport() === 'none') {
-		return
-	}
 	await expect.poll(() => crossfades.length).toBe(1)
 	await crossfades[0].transition.ready
 	await crossfades[0].transition.finished
