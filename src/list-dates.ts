@@ -3,6 +3,7 @@
 import { dateI18n, getDate, getSettings, setSettings } from '@wordpress/date'
 import type { L10nSettings, TimezoneConfig } from '@wordpress/date'
 import { __, _x } from '@wordpress/i18n'
+import moment from 'moment'
 
 /** The days a week may start on, Sunday first, as the date settings number them. */
 const WEEK_DAYS = [0, 1, 2, 3, 4, 5, 6] as const
@@ -77,6 +78,29 @@ function meridiem(): L10nSettings['meridiem'] {
 }
 
 /**
+ * Returns the relative time phrases of the loaded catalogue, as WordPress hands them to the date package.
+ * @returns The past and future patterns and the phrase for each length of time.
+ */
+function relativeTimePhrases(): L10nSettings['relative'] {
+	return {
+		future: __('%s from now'),
+		past: __('%s ago'),
+		s: __('a second'),
+		ss: __('%d seconds'),
+		m: __('a minute'),
+		mm: __('%d minutes'),
+		h: __('an hour'),
+		hh: __('%d hours'),
+		d: __('a day'),
+		dd: __('%d days'),
+		M: __('a month'),
+		MM: __('%d months'),
+		y: __('a year'),
+		yy: __('%d years'),
+	}
+}
+
+/**
  * Returns the first weekday the loaded catalogue names, Monday when it names none.
  * @returns The first day of the week, Sunday being 0.
  */
@@ -121,37 +145,49 @@ function localeName(locale: string, words: string): string {
 }
 
 /**
- * Hands the date package the WordPress words and formats of the loaded catalogue, the first weekday and a time zone.
+ * Hands the date package and moment the words and formats of the loaded catalogue, the first weekday and a time zone.
  * @param locale - The language the reader settled on, such as es-ES.
- * @param timeZone - The IANA time zone list dates show, the browser's own when left out.
+ * @param timeZone - The IANA time zone dates show, the browser's own when left out.
  */
-export function startListDates(locale: string, timeZone?: string): void {
-	const held = getSettings()
-	const words = {
+export function startDates(locale: string, timeZone?: string): void {
+	const currentSettings = getSettings()
+	const catalogL10n = {
 		months: monthNames(),
 		monthsShort: monthAbbreviations(),
 		weekdays: weekdayNames(),
 		weekdaysShort: weekdayAbbreviations(),
 		meridiem: meridiem(),
+		relative: relativeTimePhrases(),
 	}
+	const momentLocale = localeName(locale, JSON.stringify(catalogL10n))
 	setSettings({
-		...held,
-		formats: { ...held.formats, datetime: __('F j, Y g:i a'), datetimeAbbreviated: __('M j, Y g:i a') },
-		l10n: {
-			...held.l10n,
-			...words,
-			locale: localeName(locale, JSON.stringify(words)),
-			startOfWeek: startOfWeek(),
+		...currentSettings,
+		formats: {
+			...currentSettings.formats,
+			date: __('F j, Y'),
+			datetime: __('F j, Y g:i a'),
+			datetimeAbbreviated: __('M j, Y g:i a'),
 		},
+		l10n: { ...currentSettings.l10n, ...catalogL10n, locale: momentLocale, startOfWeek: startOfWeek() },
 		timezone: zoneSettings(timeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone),
 	})
+	moment.locale(momentLocale)
+}
+
+/**
+ * Returns a moment as a Date, reading text on the clock of the booted zone.
+ * @param dateTime - The moment, as a Date or as the text a server stored.
+ * @returns The moment as a Date.
+ */
+export function dateOf(dateTime: Date | string): Date {
+	return typeof dateTime === 'string' ? getDate(dateTime) : dateTime
 }
 
 /**
  * Returns a moment in the abbreviated date and time WordPress lists show.
- * @param at - The moment, as a Date or as the text a server stored.
+ * @param dateTime - The moment, as a Date or as the text a server stored.
  * @returns The date and time, such as Oct 13, 2026 5:04 pm.
  */
-export function listDate(at: Date | string): string {
-	return dateI18n(getSettings().formats.datetimeAbbreviated, typeof at === 'string' ? getDate(at) : at)
+export function listDate(dateTime: Date | string): string {
+	return dateI18n(getSettings().formats.datetimeAbbreviated, dateOf(dateTime))
 }

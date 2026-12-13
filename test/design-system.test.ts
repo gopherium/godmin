@@ -253,8 +253,19 @@ const NARROW_DETAIL = `@container godmin-table (max-width: ${breakpoints.DENSE_B
 const LIST_ITEM = '.godmin-table > tbody > tr:not(.godmin-table__detail)'
 const LIST_HELD = `${LIST_ITEM}:is(:hover, :has(:focus-visible))`
 
+/** The box of the first cell of a list item, the box of its actions cell, a button in it, and a text button there. */
+const FIRST_BOX = `${LIST_ITEM} > :first-child > .godmin-table__cell`
+const ACTIONS_BOX = `${LIST_ITEM} > .godmin-table__actions > .godmin-table__cell`
+const ACTIONS_BUTTON = `${LIST_ITEM} > .godmin-table__actions button`
+const ACTIONS_TEXT_BUTTON = `${ACTIONS_BUTTON}:not([aria-label])`
+
 /** The box of a value of a list item, a cell neither the first nor the actions. */
 const VALUE_BOX = `${LIST_ITEM}\n\t\t\t> :not(:first-child, .godmin-table__actions)\n\t\t\t> .godmin-table__cell`
+
+/** A value cell of a list item that is not hidden, the box a note follows in it, and that note. */
+const VALUE_CELL = `${LIST_ITEM}\n\t\t\t> :not(:first-child, .godmin-table__actions, [hidden])`
+const BOX_BEFORE_NOTE = `${VALUE_CELL}\n\t\t\t> .godmin-table__cell:first-child:has(~ *)`
+const NOTE = `${VALUE_CELL}\n\t\t\t> .godmin-table__cell:first-child ~ *`
 
 /** The passage of the lists page that gives the values of a list item. */
 const VALUES = 'Every other cell of a list item'
@@ -299,6 +310,9 @@ const LISTS: ValueTable = { page: 'lists.md', values: valuesOf([
 	[REGION_FOCUS, 'outline', 'After a write of your own', "browser's own ring"],
 	['.godmin-table', 'font-size', 'Tables that stay custom', 'Text in'],
 	['.godmin-table', 'line-height', 'Tables that stay custom', 'Text in'],
+	['.godmin-table', 'color', 'Tables that stay custom', 'A body cell draws'],
+	['.godmin-table thead th', 'color', 'Tables that stay custom', 'A body cell draws'],
+	['.godmin-table__title', 'color', 'Tables that stay custom', 'A body cell draws'],
 	['.godmin-table th,\n\t.godmin-table td', 'padding', 'Tables that stay custom', 'Every cell'],
 	['.godmin-table thead th', 'padding-block', 'Tables that stay custom', 'A header cell'],
 	['.godmin-table thead th', 'font-size', 'Tables that stay custom', 'A header cell'],
@@ -318,6 +332,10 @@ const LISTS: ValueTable = { page: 'lists.md', values: valuesOf([
 	[LIST_FIRST_CELL, 'padding-inline-start', 'Tables that stay custom', 'first and last'],
 	[LIST_ITEM, 'padding', 'Tables that stay custom', 'item of the DataViews list'],
 	[`${LIST_ITEM} > :first-child`, 'line-height', 'Tables that stay custom', 'item of the DataViews list'],
+	[FIRST_BOX, 'min-block-size', 'Tables that stay custom', 'item of the DataViews list'],
+	[ACTIONS_BOX, 'min-block-size', 'Tables that stay custom', 'item of the DataViews list'],
+	[ACTIONS_BUTTON, '--wp-ui-button-height', 'Tables that stay custom', 'item of the DataViews list'],
+	[ACTIONS_TEXT_BUTTON, '--wp-ui-button-padding-inline', 'Tables that stay custom', 'item of the DataViews list'],
 	[LIST_ITEM, 'column-gap', 'Tables that stay custom', VALUES],
 	[`${LIST_ITEM} > *`, 'margin-block-start', 'Tables that stay custom', VALUES],
 	[VALUE_BOX, 'min-block-size', 'Tables that stay custom', VALUES],
@@ -326,6 +344,8 @@ const LISTS: ValueTable = { page: 'lists.md', values: valuesOf([
 	[`${LIST_ITEM} > *`, 'color', 'Tables that stay custom', VALUES],
 	[LIST_HELD, 'background', 'Tables that stay custom', VALUES],
 	[`${LIST_HELD} > *`, 'color', 'Tables that stay custom', VALUES],
+	[BOX_BEFORE_NOTE, 'margin-block-start', 'Tables that stay custom', 'takes a line of its own after the values'],
+	[NOTE, 'margin-block-start', 'Tables that stay custom', 'takes a line of its own after the values'],
 	[TOGGLE, 'line-height', 'Tables that stay custom', 'The label that opens a row'],
 	[TOGGLE, 'color', 'Tables that stay custom', 'The label that opens a row'],
 	[`${TOGGLE}:hover`, 'color', 'Tables that stay custom', 'The label that opens a row'],
@@ -377,6 +397,8 @@ const RECORDS: ValueTable = { page: 'record-pages.md', values: valuesOf([
 	['.godmin-form', 'max-width', 'Forms on a page', 'stops at'],
 	['.godmin-form', 'gap', 'Forms on a page', 'stops at'],
 	['.godmin-form__row > *', 'flex', 'Forms on a page', 'starts from'],
+	['.godmin-form__row', 'align-items', 'Forms on a page', 'line up at their top'],
+	['.godmin-form__row', 'gap', 'Forms on a page', 'line up at their top'],
 ]) }
 
 /** The rule that times the phone drawer while the reader allows motion, from the guard that opens it. */
@@ -875,6 +897,34 @@ test('the record pages page gives the gap inside each column, as Page sets it', 
 	expect(passage).toContain('`--wpds-dimension-gap-lg`')
 })
 
+/** The phrases the Saving section of the record pages page holds, each a point of WordPress's settings pages. */
+const SAVING_PHRASES = [
+	'Save sits in the page actions on every record page',
+	'It reads "Save changes" on a record that exists',
+	'A field that fails its check never turns Save off',
+	'`loadingAnnouncement`',
+	'so the reader can keep typing',
+	'stays unsaved once the save ends',
+	'A notice at the top of the main work',
+	'waits for the save, then asks only if something is still unsaved',
+]
+
+test.each(SAVING_PHRASES)("the Saving section of the record pages page says %s, as WordPress's settings pages do", (
+	phrase,
+) => {
+	const section = (sections.get('record-pages.md')?.get('Saving') ?? '').replace(/\s+/g, ' ')
+
+	expect(section).toContain(phrase)
+})
+
+test('the toast and error notice sections send a failed record save to the Saving rules', () => {
+	const toastSection = usage.slice(usage.indexOf('### What goes in a toast\n')).split(/\n##+ /)[0]
+	const errorNoticeSection = sections.get('usage/screens.md')?.get('ErrorNotice') ?? ''
+
+	expect(toastSection).toContain('](./design-system/record-pages.md#saving)')
+	expect(errorNoticeSection).toContain('](./design-system/record-pages.md#saving)')
+})
+
 test('the lists page names the line DataViews draws beside its pinned actions, as the installed sheet sets it', () => {
 	const line = ruleOf(STUCK_LINE, dataviews)
 	const given = [
@@ -1150,6 +1200,13 @@ test('the dialogs page says unsaved work asks in red, and that a save that leave
 	expect(section).toContain('irreversible confirm')
 	expect(section).toContain('`ignoreBlocker: true`')
 	expect(pages.get('record-pages.md')).toContain('](./dialogs.md#leaving-with-unsaved-work)')
+})
+
+test('the dialogs page says a move while a save runs waits for it, as isSaving tells the dialog', () => {
+	const section = sections.get('dialogs.md')?.get('Leaving with unsaved work') ?? ''
+
+	expect(unsavedDialog).toMatch(/\bisSaving\b/)
+	expect(section).toContain('Pass `isSaving` while a save runs')
 })
 
 test('the dialogs page gives the Cancel of a form dialog, as the form draws it', () => {

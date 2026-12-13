@@ -29,6 +29,8 @@ hook. Two copies of these fail with no error:
 - `@wordpress/date` leaves the DataViews date filters in English, on
   the wrong clock. The [list dates](./lists.md#dates-in-a-list)
   set up one copy, and the filters read the other.
+- `moment` writes byline dates in English. The dates entry sets the
+  language of one copy, and `@wordpress/date` reads the other.
 - `@gopherium/react-auth` keeps a
   [configured transport](https://docs.gopherium.org/authentication/react-integration/#one-setting-for-the-whole-module)
   that half the app cannot see.
@@ -93,23 +95,78 @@ import { SUPPORTED_WPDS } from '@gopherium/godmin'
 
 `SUPPORTED_WPDS` names the `@wordpress/ui` and `@wordpress/theme`
 windows only. The other design system peers, `@wordpress/icons`,
-`@wordpress/a11y` and `@wordpress/style-runtime`, have their windows
-in the peer ranges of godmin's `package.json`.
+`@wordpress/a11y`, `@wordpress/compose`, `@wordpress/is-shallow-equal`
+and `@wordpress/style-runtime`, have their windows in the peer ranges
+of godmin's `package.json`.
 
 `@wordpress/i18n` is a required peer, because the main entry
-translates godmin's own words. `@wordpress/date` is an optional peer,
-needed only by `@gopherium/godmin/dates`. Install it next to godmin
-when you use that entry. Its window is in the same peer ranges.
-godmin never imports `@wordpress/components`.
+translates godmin's own words. `@wordpress/compose` is a required peer
+too, because `CopyButton` copies through its `useCopyToClipboard`.
+`@wordpress/is-shallow-equal` is a required peer, in the window
+`>=6.1.0 <7.0.0`, because `useRowOrder` compares two orders with it.
+Every app already installs both through `@wordpress/ui`.
+`@wordpress/date` is an optional peer, needed only by
+`@gopherium/godmin/dates`. Install it next to godmin when you use
+that entry. Its window is in the same peer ranges.
+`moment` is an optional peer too, in the window `>=2.31.0 <3.0.0`,
+the one `@wordpress/date` asks for. The dates entry sets the language
+it speaks, so install it next to `@wordpress/date`. godmin never
+imports `@wordpress/components`.
 
 `@wordpress/theme-build-tools` is an optional peer too, needed only
 by `@gopherium/godmin/stylelint`. Its window is in the same peer
 ranges.
 
 `@wordpress/dataviews` is an optional peer as well, in the window
-`>=22.0.0 <23.0.0`. No godmin entry imports it, but `offeredView`
-follows the filter rules of that DataViews release. A list built on
-another release gets a peer warning when it installs godmin.
+`>=22.0.0 <23.0.0`. Only `@gopherium/godmin/settings-form` imports it,
+and `offeredView` follows the filter rules of that DataViews release.
+Install it next to godmin when you use that entry, and load its
+stylesheet and the one of `@wordpress/components`, as a DataViews list
+already does. A list built on another release gets a peer warning when
+it installs godmin.
+
+## Upgrading from godmin 0.34.0
+
+godmin 0.35.0 asks for packages next to godmin that 0.34.0 did not
+need, lines up the fields of a form row at their top, and keeps a
+record page editable while it saves. Change your code in these places:
+
+- If you import `@gopherium/godmin/dates`, install `moment` next to
+  `@wordpress/date`, 2.31.0 or newer, the version `@wordpress/date`
+  already brings.
+- List `@wordpress/compose` next to godmin, 9.1.0 or a later 9.x
+  release. `CopyButton` copies through its `useCopyToClipboard`. Your
+  app already installs it through `@wordpress/ui`, so nothing new
+  lands in your bundle.
+- List `@wordpress/is-shallow-equal` next to godmin, in the window
+  `>=6.1.0 <7.0.0`. `useRowOrder` compares two orders with it. Your app
+  already installs it through `@wordpress/compose`.
+- Pass `index`, `isMovable` and `isRemovable` to `RowControls` where
+  you passed `at`, `movable` and `removable`, and `newRow` to
+  `RepeatRows` where you passed `blank`.
+- If a `godmin-form__row` holds a submit beside labelled fields, move
+  the submit after the row. A button beside fields that hide their
+  label can stay.
+- Keep the fields of a record page editable while it saves. After a
+  save, drop from your draft only the edits that still hold what the
+  save sent, so an edit made meanwhile stays unsaved. Pass `isSaving`
+  to `UnsavedChangesDialog`, so a move during the save waits for it.
+  [Saving](./design-system/record-pages.md#saving) gives the rest:
+  "Save changes" in the page actions, Save on while a field fails its
+  check, and a failed save in a notice at the top of the main work. A
+  test that saved and left with no `ignoreBlocker` and met the confirm
+  now finds the next page.
+- Pass `isDirty` to `UnsavedChangesDialog` where you passed `when`.
+- Call `startDates` where you called `startListDates`. It takes the
+  same arguments.
+- Import `defaultDomainCatalogFor`, `DEFAULT_TEXT_DOMAIN` and the
+  type `DefaultDomainCatalog` where you imported
+  `listChromeCatalogFor`, `LIST_CHROME_DOMAIN` and `ListChromeCatalog`.
+  They load and name the same catalogue.
+
+TypeScript points at each old name these bullets rename. The rest
+changes what the reader sees, what a test meets and what your app
+installs.
 
 ## Upgrading from godmin 0.33.0
 

@@ -38,6 +38,10 @@
 			"types": "./dist/router.d.ts",
 			"default": "./dist/router.js"
 		},
+		"./settings-form": {
+			"types": "./dist/settings-form.d.ts",
+			"default": "./dist/settings-form.js"
+		},
 		"./stylelint": {
 			"types": "./dist/stylelint.d.ts",
 			"default": "./dist/stylelint.js"
@@ -59,7 +63,7 @@
 		"lint:css": "stylelint 'src/**/*.css'",
 		"storybook:dev": "storybook dev",
 		"storybook:test": "vitest run --project storybook",
-		"test:browser": "vitest run --project browser --project scrollbars",
+		"test:browser": "vitest run --project browser --project scrollbars --project engines",
 		"typecheck": "tsc --noEmit",
 		"prepublishOnly": "pnpm run build"
 	},
@@ -70,14 +74,17 @@
 		"@tanstack/react-router": "^1.170.44",
 		"@testing-library/react": "^16.3.2",
 		"@wordpress/a11y": ">=5.1.0 <6.0.0",
+		"@wordpress/compose": ">=9.1.0 <10.0.0",
 		"@wordpress/dataviews": ">=22.0.0 <23.0.0",
 		"@wordpress/date": ">=6.1.0 <7.0.0",
 		"@wordpress/i18n": ">=7.1.0 <8.0.0",
 		"@wordpress/icons": ">=20.0.0 <21.0.0",
+		"@wordpress/is-shallow-equal": ">=6.1.0 <7.0.0",
 		"@wordpress/style-runtime": ">=0.15.0 <0.16.0",
 		"@wordpress/theme": ">=4.0.0 <5.0.0",
 		"@wordpress/theme-build-tools": ">=1.0.0 <2.0.0",
 		"@wordpress/ui": ">=0.26.0 <0.27.0",
+		"moment": ">=2.31.0 <3.0.0",
 		"react": "^19.2.0",
 		"stylelint": "^16 || ^17",
 		"vitest": "^4.1.10 || ^5.0.0"
@@ -96,6 +103,9 @@
 			"optional": true
 		},
 		"@wordpress/theme-build-tools": {
+			"optional": true
+		},
+		"moment": {
 			"optional": true
 		},
 		"stylelint": {
@@ -121,11 +131,13 @@
 		"@vitest/coverage-v8": "^5.0.3",
 		"@wordpress/a11y": "5.1.0",
 		"@wordpress/components": "44.0.0",
+		"@wordpress/compose": "9.1.0",
 		"@wordpress/dataviews": "22.0.0",
 		"@wordpress/date": "6.1.0",
 		"@wordpress/element": "10.1.0",
 		"@wordpress/i18n": "7.1.0",
 		"@wordpress/icons": "20.0.0",
+		"@wordpress/is-shallow-equal": "6.1.0",
 		"@wordpress/style-runtime": "0.15.0",
 		"@wordpress/theme": "4.0.0",
 		"@wordpress/theme-build-tools": "1.0.0",
@@ -139,6 +151,7 @@
 		"jsdom": "^30.1.2",
 		"mdast-util-from-markdown": "2.0.3",
 		"mdast-util-to-string": "4.0.0",
+		"moment": "2.31.0",
 		"oxlint": "^1.71.0",
 		"playwright": "1.64.1",
 		"react": "^19.2.8",

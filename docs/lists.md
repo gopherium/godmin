@@ -1507,10 +1507,10 @@ a picture, so no address leaves your application.
 
 Some lists cannot be DataViews, such as a list the user orders by
 hand with arrows. Keep those a `godmin-table`. It looks like the
-DataViews table, with small capital headers, rows as tall as the
-DataViews rows and a light line between rows. Rows also tint under
-the pointer and while keyboard focus is inside them, which DataViews
-does not do.
+DataViews table, with small capital headers, values in the weak text
+colour, rows as tall as the DataViews rows and a light line between
+rows. Rows also tint under the pointer and while keyboard focus is
+inside them, which DataViews does not do.
 [Tables that stay custom](./design-system/lists.md#tables-that-stay-custom)
 gives every value.
 
@@ -1522,21 +1522,24 @@ line down it. A line of text then stays level with a compact button
 in the next cell, and in a tall row every cell keeps its first line
 at the top. Draw the buttons of a row with `size="compact"`, as
 DataViews draws its row actions, since a default button is taller
-than the box. The box holds inline content, such as text, a link, a
-`code` or a `Badge`, and not a paragraph. A line under it, such as a
-note, goes after the box in its own element, such as a `Text`. A
-narrow table leaves out a cell under the first line whose box is
-empty and that holds no other element, so bare text after an empty
-box would go with it.
-The one cell of a row that opens under a
-row takes no box, since it holds the open part.
+than the box. In a narrow table they draw a small control tall, as
+DataViews draws the actions of a list item. The box holds inline
+content, such as text, a link, a `code` or a `Badge`, and not a
+paragraph. A line under it, such as a note, goes after the box in
+its own element, such as a `Text`. A narrow table leaves out a cell
+under the first line whose box is empty and that holds no other
+element, so bare text after an empty box would go with it. The one
+cell of a row that opens under a row takes no box, since it holds
+the open part.
 
 In a `godmin-table-scroll` box narrower than `DENSE_BREAKPOINT`, such
 as on a phone or in a column of a record page, each row draws as an
 item of the DataViews list instead, the layout WordPress picks for a
 narrow place. Keep the name of the record in the first cell and mark the
 cell of the row's buttons `godmin-table__actions`, so both sit on the
-first line, with the other values in small text under them. In a
+first line, with the other values in small text under them. A note
+after the box of a value then takes a line of its own after the
+values, as wide as the item, so the next value keeps its place. In a
 wider box a table that does not fit scrolls sideways inside the box,
 as a DataViews table does, and the page stays put.
 
@@ -1575,16 +1578,16 @@ the WordPress `default` text domain. godmin ships a Spanish catalogue
 for them. Add it to the domains you load at startup:
 
 ```ts
-import { LIST_CHROME_DOMAIN, listChromeCatalogFor } from '@gopherium/godmin'
+import { DEFAULT_TEXT_DOMAIN, defaultDomainCatalogFor } from '@gopherium/godmin'
 import { startLocale } from '@gopherium/gottext'
 
 await startLocale(resolveLocale, [
 	{ domain: 'myapp', load: myappCatalog },
-	{ domain: LIST_CHROME_DOMAIN, load: listChromeCatalogFor },
+	{ domain: DEFAULT_TEXT_DOMAIN, load: defaultDomainCatalogFor },
 ])
 ```
 
-`listChromeCatalogFor` answers the catalogue for `es-ES`, and one
+`defaultDomainCatalogFor` answers the catalogue for `es-ES`, and one
 for `fr-FR` with the loading words, the [list date](#dates-in-a-list)
 words and
 [godmin's own words](./framing-an-application.md#godmins-own-words),
@@ -1597,8 +1600,8 @@ The Spanish one covers every word DataViews shows around a list: the
 search box, the view options, the filters, the column menus, the
 paging and the bulk bar. It also covers the two words
 `@wordpress/components` shows inside a list, the search reset button
-and the modal close button. It does not cover DataForm. Both
-catalogues also cover Notifications, the hidden text `@wordpress/a11y`
+and the modal close button. Of DataForm it covers only the controls
+`SettingsForm` draws. Both catalogues also cover Notifications, the hidden text `@wordpress/a11y`
 puts before the live regions that godmin's announcements fill. That
 text is written before your app loads any catalogue, so `AdminRoot`
 writes it again in the loaded language, and again each time the
@@ -1639,29 +1642,32 @@ current moment, so a cell with no date should not call it.
 
 The dates live in their own entry, `@gopherium/godmin/dates`, because
 they bring `@wordpress/date`, moment and its time zone data, close to
-800 KB. Install `@wordpress/date` and `@wordpress/i18n` to use it. The
-main entry never loads them. If your first paint has a size limit,
-import the dates entry only from code that loads on demand with your
-lists, never from the code that runs before first paint.
+800 KB. Install `@wordpress/date`, `moment` and `@wordpress/i18n` to
+use it. The main entry never loads them. If your first paint has a
+size limit, import the dates entry only from code that loads on
+demand with your lists, never from the code that runs before first
+paint.
 
 Set the list dates up once the catalogues load, before the first list
 renders. `startLocale` answers the language it settled on:
 
 ```ts
-import { startListDates } from '@gopherium/godmin/dates'
+import { startDates } from '@gopherium/godmin/dates'
 
 const locale = await startLocale(resolveLocale, [
 	{ domain: 'myapp', load: myappCatalog },
-	{ domain: LIST_CHROME_DOMAIN, load: listChromeCatalogFor },
+	{ domain: DEFAULT_TEXT_DOMAIN, load: defaultDomainCatalogFor },
 ])
-startListDates(locale)
+startDates(locale)
 ```
 
-Until then `listDate` writes English on the UTC clock.
+Until then `listDate` and `bylineDate` write English on the UTC
+clock.
 
-`startListDates` takes the month and weekday names, am and pm, the
-two date-and-time formats and the first weekday from the loaded
-catalogue, as WordPress does. The same moment then reads:
+`startDates` takes the month and weekday names, am and pm, the
+relative time words, the date format, the two date-and-time formats
+and the first weekday from the loaded catalogue, as WordPress does.
+The same moment then reads:
 
 | Reader | Writes |
 | --- | --- |
@@ -1676,7 +1682,7 @@ them too.
 
 Dates show on the reader's clock, the browser's time zone. Pass a
 time zone to show another one, such as
-`startListDates(locale, 'Europe/Madrid')`. Text with no offset, such
+`startDates(locale, 'Europe/Madrid')`. Text with no offset, such
 as `2026-10-13T17:04`, is read as a time on that clock.
 
 The same call sets the calendar language and the clock that the
@@ -1709,10 +1715,11 @@ function listFields() {
 Call `listFields()` in the component that draws the list, never at
 the top of a module, which can run before the call.
 
-A `date` field reads `formats.date` instead, which the call leaves at
-the English `F j, Y`. Give it a `date` format of your own.
+A `date` field reads `formats.date` instead, the catalogue's form of
+`F j, Y` after the call. Give it `date: getSettings().formats.date`
+the same way.
 
-Call `startListDates` again when the reader changes language, once
+Call `startDates` again when the reader changes language, once
 the new catalogues load. Then build the fields again, so their
 `format` follows.
 
@@ -1720,3 +1727,41 @@ godmin keeps each set of words under a private language name, such
 as `es-ES-x-g0`. So `getSettings().l10n.locale` from `@wordpress/date`
 no longer holds the bare language. Read it from what `startLocale`
 answered instead.
+
+## Dates in a byline
+
+WordPress notes say when a note was left in words, such as 2 days
+ago, and from 30 days on as the date, such as October 31, 2026.
+`bylineDate` writes that form, for the header of a card or a note.
+Draw it with `LogTime`, small muted text in a `time` element, as
+WordPress draws it:
+
+```tsx
+import { LogTime } from '@gopherium/godmin'
+import { bylineDate } from '@gopherium/godmin/dates'
+
+<LogTime dateTime={mail.receivedAt}>{bylineDate(mail.receivedAt)}</LogTime>
+```
+
+It takes a `Date` or the text a server stored, as `listDate` does,
+and `startDates` sets it up too. The same moments then read:
+
+| Reader | 2 days ago | 2 days ahead | 30 days ago |
+| --- | --- | --- | --- |
+| English | 2 days ago | 2 days from now | October 31, 2026 |
+| Spanish, `es-ES` | hace 2 días | 2 días desde ahora | 31 de octubre de 2026 |
+| French, `fr-FR` | il y a 2 jours | 2 jours à partir de maintenant | 31 octobre 2026 |
+
+From about 26 days the words read a month ago, as WordPress writes
+them. A moment ahead of the clock always reads as words, such as a
+year from now. Empty text writes the current moment, so a byline
+with no date should not call it.
+
+The words are WordPress core's, such as `%s ago` and `%d days`, and
+the date format is `F j, Y`, so your own catalogue for the `default`
+domain can answer them too.
+
+`startDates` also sets the language moment speaks, as WordPress
+does, so `humanTimeDiff` from `@wordpress/date` writes the same
+words. That is why the dates entry needs `moment` installed next to
+`@wordpress/date`.

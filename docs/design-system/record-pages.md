@@ -156,34 +156,81 @@ every value of how it looks.
 - In a `godmin-form__row` each field starts from two thirds of
   `--wpds-dimension-surface-width-xs` (240px), which is 160px, and
   the fields share the rest of the line.
+- The fields of a `godmin-form__row` sit `--wpds-dimension-gap-lg`
+  (16px) apart and line up at their top (`flex-start`), as the
+  DataForm row does with `alignment: 'start'`. A message or a
+  description under one field grows only that field, and the other
+  boxes stay level.
+- A submit button goes after a row of labelled fields, under it, as
+  WordPress puts the submit of an add form under its fields. A button
+  stays in a row only beside fields that hide their label, such as a
+  search box.
+- A settings page draws its settings with `SettingsForm` from
+  `@gopherium/godmin/settings-form`, as WordPress's Settings Page
+  pattern does. DataForm draws each field with its own control and sets
+  the fields 16px apart, and a card holds them. It saves as
+  [saving](#saving) says. [The settings form](../settings-form.md) shows
+  the page around it.
 
 ## Saving
 
-- On a page with an `aside`, one Save button in the page header
-  serves the record's fields in both columns. It is compact and reads
-  "Save". A page with no `aside` keeps its Save at the end of the
-  form, since its title scrolls away.
-- It stays off until something changes and while the record saves,
-  and a keyboard can still reach it. Say both, as in
-  `disabled={!changed || saving}`, since `loading` alone turns it off
-  only when `disabled` is not given. While the record saves it shows
-  its loading state and the fields stay in place, turned off.
-- A change that saved and a write that failed each show a toast, as
+- Edits wait in a draft until Save sends them together, as on
+  WordPress's settings pages. One Save serves every field of the
+  record, in both columns.
+- Save sits in the page actions on every record page, with an `aside`
+  or without. It is solid and compact.
+- It reads "Save changes" on a record that exists. On a create page it
+  names what it adds, such as "Add invoice".
+- Make it a `type="submit"` button that names the form by its `id`
+  with `form`, as in `form="invoice-form"`, since the page actions sit
+  outside the form. Enter in a field then saves too.
+- It stays off while nothing changed and while the record saves, and a
+  keyboard can still reach it. Say both, as in
+  `disabled={!hasChanges || isSaving}`, since `loading` alone turns it
+  off only when `disabled` is not given. Never explain an off Save in
+  a tooltip, since a screen reader and a touch screen miss it.
+- On a create page Save is on before the first edit, since there is
+  nothing to compare against. A press on an empty form says what is
+  missing.
+- A field that fails its check never turns Save off. A press on Save
+  shows each message under its field and moves the focus to the first
+  field that failed, so it comes into view inside its column. Nothing
+  is sent until every check passes.
+- While the record saves, Save shows its loading state and says
+  "Saving changes" to a screen reader, through `loadingAnnouncement`.
+- The fields stay as they are while the record saves, so the reader
+  can keep typing. Never turn them off or make them read only for a
+  save.
+- An edit made while the record saves stays unsaved once the save
+  ends. Keep your draft after a save, and drop from it only the edits
+  that still hold what the save sent, so Save turns on again for the
+  rest.
+- An on or off field is a checkbox, never a switch, since nothing
+  takes effect until Save.
+- A save that worked shows a toast that names what saved, such as
+  `Invoice saved.`, as
   [what goes in a toast](../loading-and-feedback.md#what-goes-in-a-toast)
-  says. Name what failed, then give the server's words, as in
-  `Could not save the invoice. The customer is closed.`
+  says.
+- A save that failed keeps the draft. A notice at the top of the main
+  work says so, with the server's words and a Try again button, such
+  as `Your changes couldn’t be saved.` over `The customer is closed.`
+- Try again sends the form again, so the checks run first and a field
+  that fails one takes the focus. When the focus is still on Try again
+  after it sends, move it to Save, since a retry that works takes the
+  notice and its button away.
+- A save that worked only in part shows one notice that says what
+  saved and what still needs a look, and no toast.
 - A server message about one field shows under that field, as
   [a server message under a field](../screens.md#a-server-message-under-a-field)
   shows.
-- A check made before sending shows under its field. Move the focus
-  to the first field that failed, so it comes into view inside its
-  column.
-- A row added to a list, such as a note, keeps its own button and
-  saves at once.
+- A part that saves on its own, such as a list of notes with its own
+  Add button, stands apart under its own `SectionTitle` and holds no
+  field that waits for Save.
 - While the record holds unsaved work, ask before a link in the app
   leaves the page, such as a breadcrumb, as
   [leaving with unsaved work](./dialogs.md#leaving-with-unsaved-work)
-  says.
+  says. A move while the record saves waits for the save, then asks
+  only if something is still unsaved.
 
 ## While a record loads
 

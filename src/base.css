@@ -1075,8 +1075,8 @@ body {
 	.godmin-form__row {
 		display: flex;
 		flex-wrap: wrap;
-		align-items: flex-end;
-		gap: var(--wpds-dimension-gap-md);
+		align-items: flex-start;
+		gap: var(--wpds-dimension-gap-lg);
 	}
 
 	.godmin-form__row > * {
@@ -1107,6 +1107,7 @@ body {
 		border-collapse: collapse;
 		font-size: var(--wpds-typography-font-size-md);
 		line-height: var(--wpds-typography-line-height-sm);
+		color: var(--wpds-color-foreground-content-neutral-weak);
 		text-align: left;
 		overflow-wrap: normal;
 	}
@@ -1467,16 +1468,51 @@ body {
 			flex-wrap: wrap;
 		}
 
+		/* Draws the first line of a list item and its buttons a small control tall, as the DataViews list. */
 		.godmin-table > tbody > tr:not(.godmin-table__detail) > :first-child > .godmin-table__cell {
-			box-sizing: border-box;
 			align-content: start;
-			padding-block-start: calc((var(--wpds-dimension-size-md) - var(--wpds-typography-line-height-md)) / 2);
+			min-block-size: var(--wpds-dimension-size-sm);
+		}
+
+		.godmin-table > tbody > tr:not(.godmin-table__detail) > .godmin-table__actions > .godmin-table__cell {
+			min-block-size: var(--wpds-dimension-size-sm);
+		}
+
+		.godmin-table > tbody > tr:not(.godmin-table__detail) > .godmin-table__actions button {
+			--wp-ui-button-height: var(--wpds-dimension-size-sm);
+			--wp-ui-button-padding-block: 0px;
+		}
+
+		.godmin-table > tbody > tr:not(.godmin-table__detail) > .godmin-table__actions button:not([aria-label]) {
+			--wp-ui-button-padding-inline: var(--wpds-dimension-padding-sm);
 		}
 
 		.godmin-table > tbody > tr:not(.godmin-table__detail)
 			> :not(:first-child, .godmin-table__actions)
 			> .godmin-table__cell {
 			min-block-size: var(--wpds-dimension-size-sm);
+		}
+
+		/* Sets a note after the box of a value on a line of its own after the values, its cell as wide as its box. */
+		.godmin-table > tbody > tr:not(.godmin-table__detail)
+			> :not(:first-child, .godmin-table__actions, [hidden]):has(> .godmin-table__cell:first-child ~ *) {
+			display: contents;
+		}
+
+		.godmin-table > tbody > tr:not(.godmin-table__detail)
+			> :not(:first-child, .godmin-table__actions, [hidden])
+			> .godmin-table__cell:first-child:has(~ *) {
+			order: 2;
+			max-inline-size: 100%;
+			margin-block-start: var(--wpds-dimension-gap-xs);
+		}
+
+		.godmin-table > tbody > tr:not(.godmin-table__detail)
+			> :not(:first-child, .godmin-table__actions, [hidden])
+			> .godmin-table__cell:first-child ~ * {
+			flex-basis: 100%;
+			order: 3;
+			margin-block-start: var(--wpds-dimension-gap-xs);
 		}
 
 		.godmin-table > tbody > tr:not(.godmin-table__detail)
@@ -1590,6 +1626,15 @@ body {
 		justify-content: flex-end;
 	}
 
+	/* Draws a 1px rule on each side of a more items separator's button, the two sharing the room beside it. */
+	.godmin-more-items-separator::before,
+	.godmin-more-items-separator::after {
+		content: '';
+		flex: 1;
+		block-size: var(--wpds-border-width-xs);
+		background-color: var(--wpds-color-stroke-surface-neutral);
+	}
+
 	.godmin-log-list {
 		margin: 0;
 		padding: 0;
@@ -1643,6 +1688,97 @@ body {
 
 	.godmin-log-list__time {
 		color: var(--wpds-color-foreground-content-neutral-weak);
+	}
+
+	/* Stacks the rows of a file list 12px apart, with no markers. */
+	.godmin-file-list {
+		display: flex;
+		flex-direction: column;
+		gap: var(--wpds-dimension-gap-md);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	/* Sets a file row's summary at the start and its actions at the end, 12px apart. */
+	.godmin-file-row {
+		display: flex;
+		justify-content: space-between;
+		gap: var(--wpds-dimension-gap-md);
+		color: var(--wpds-color-foreground-content-neutral);
+	}
+
+	/* Sets the tile beside the name column, 12px apart, narrower than its longest word when it must be. */
+	.godmin-file-row__summary {
+		display: flex;
+		gap: var(--wpds-dimension-gap-md);
+		min-inline-size: 0;
+	}
+
+	/* Draws the 32px round tile of a file row 8px down, its icon in the middle. */
+	.godmin-file-row__tile {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex: none;
+		inline-size: var(--wpds-dimension-size-md);
+		block-size: var(--wpds-dimension-size-md);
+		margin-block-start: var(--wpds-dimension-gap-sm);
+		border-radius: 50%;
+		background: var(--wpds-color-background-surface-neutral-weak);
+	}
+
+	/* Draws the tile icon at 18px. */
+	.godmin-file-row__icon {
+		inline-size: 18px;
+		block-size: 18px;
+	}
+
+	/* Wraps a long file name anywhere. */
+	.godmin-file-row__text {
+		min-inline-size: 0;
+		overflow-wrap: anywhere;
+	}
+
+	/* Writes why a file cannot be downloaded, bold and muted. */
+	.godmin-file-row__reason {
+		margin: 0;
+		font-weight: var(--wpds-typography-font-weight-emphasis);
+		color: var(--wpds-color-foreground-content-neutral-weak);
+	}
+
+	/* Keeps the controls of a file row at their full width, 4px apart. */
+	.godmin-file-row__actions {
+		display: flex;
+		align-items: flex-start;
+		flex: none;
+		gap: var(--wpds-dimension-gap-xs);
+	}
+
+	/* Hides the controls box of a row that has none. */
+	.godmin-file-row__actions:empty {
+		display: none;
+	}
+
+	/* Draws the Download link as a square. */
+	.godmin-file-row__download {
+		--wp-ui-button-aspect-ratio: 1;
+		--wp-ui-button-padding-inline: 0px;
+		--wp-ui-button-min-width: unset;
+	}
+
+	/* Grows the tile to 40px with a 24px icon and no offset above 782px. */
+	@media (width > 782px) {
+		.godmin-file-row__tile {
+			inline-size: var(--wpds-dimension-size-lg);
+			block-size: var(--wpds-dimension-size-lg);
+			margin-block-start: 0;
+		}
+
+		.godmin-file-row__icon {
+			inline-size: var(--wpds-dimension-size-sm);
+			block-size: var(--wpds-dimension-size-sm);
+		}
 	}
 
 	/* Small viewport overrides live together at the end of the sheet, so they

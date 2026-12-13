@@ -201,14 +201,15 @@ Name an item in straight double quotes and in full, like
 snackbar, and godmin does not either.
 [Size](./design-system/toasts.md#size) says how a long one wraps.
 
-Use a toast for a write that failed too, on a page or in a run over
-list rows. WordPress shows those in its snackbar, never above the
-list, and godmin's list runs do the same. A dialog that closes says
-how its write went in a toast too. A dialog that stays open says why
-inside, as [a failed write](./design-system/dialogs.md#a-failed-write)
-says.
-Say what failed, in the words your server sent when it sent some. A
-server message about one field goes under that field.
+Use a toast for a write that failed in a run over list rows too.
+WordPress shows those in its snackbar, never above the list, and
+godmin's list runs do the same. A dialog that closes says how its
+write went in a toast too. A dialog that stays open says why inside,
+as [a failed write](./design-system/dialogs.md#a-failed-write) says.
+A record page whose save failed says why in a notice at the top of
+its main work, as [saving](./design-system/record-pages.md#saving)
+says. Say what failed, in the words your server sent when it sent
+some. A server message about one field goes under that field.
 [A failure from a dialog](./lists.md#a-failure-from-a-dialog)
 shows how to raise one from a dialog.
 [Running an action over the picked rows](./lists.md#running-an-action-over-the-picked-rows)
@@ -219,10 +220,12 @@ that has to stay on the screen until the user acts, such as a screen
 or a list that failed to load. Show the notice where the content
 would be.
 
-Skip the toast in three more cases:
+Skip the toast in four more cases:
 
 - The next screen already says what happened.
 - The user still has to act on the result, like copying a link.
   Keep that on the screen.
 - The change happens right under the pointer and repeats fast, like
   moving a row up. A toast for every press piles up.
+- The result already shows on the control, like the check of a
+  `CopyButton`.

@@ -222,6 +222,11 @@ godmin's own:
 - A header cell pads by `--wpds-dimension-padding-sm` (8px) above and
   below, in `--wpds-typography-font-size-xs` (11px) capitals at
   `--wpds-typography-font-weight-emphasis`.
+- A body cell draws its text in
+  `--wpds-color-foreground-content-neutral-weak`, as the DataViews
+  table does. A header cell and `godmin-table__title` keep
+  `--wpds-color-foreground-content-neutral`, and the open part of a
+  row turns it back.
 - A body cell is at least `--wpds-dimension-size-md` (32px) tall
   inside its padding.
 - A body cell sits at the `top` of its row and a header cell in the
@@ -261,10 +266,15 @@ godmin's own:
   and each part sets from the `start` edge. Its first cell, at least
   8em wide on `--wpds-typography-line-height-md` (24px) lines, and its
   `godmin-table__actions` cell share the first line, the first line
-  of the cell level with the buttons. The actions take a line of their
-  own when they do not fit beside it, and their buttons wrap. The
-  column headers hide from sight and stay in the table, for screen
-  readers. Nothing scrolls sideways and nothing is pinned.
+  of the cell level with the buttons. The first line is at least
+  `--wpds-dimension-size-sm` (24px) tall, and its buttons draw at that
+  height with no padding above and below, the small size DataViews
+  draws list actions in. A text button, one with no `aria-label`, pads
+  its sides by `--wpds-dimension-padding-sm` (8px), as a small WPDS
+  button does, and an icon button keeps its own. The actions take a
+  line of their own when they do not fit beside it, and their buttons
+  wrap. The column headers hide from sight and stay in the table, for
+  screen readers. Nothing scrolls sideways and nothing is pinned.
 - Every other cell of a list item follows under its first line,
   `--wpds-dimension-gap-md` (12px) apart across and
   `--wpds-dimension-gap-xs` (4px) down, each in a box at least
@@ -279,6 +289,16 @@ godmin's own:
   `--wpds-color-background-interactive-neutral-weak-active` and its
   text `--wpds-color-foreground-interactive-neutral`, as the DataViews
   list does.
+- godmin's own: in a list item, a note after the `godmin-table__cell`
+  box of a value, such as the fields a container holds under its
+  kind, takes a line of its own after the values, as wide as the item
+  and `--wpds-dimension-gap-xs` (4px) under them. The box stays with
+  the other values, so the next value sits where it would with no
+  note. Each note gets its own line, in the order of its cells. Put
+  the note in an element of its own, since bare text after a box would
+  join the first line. A note in the first cell stays under the label.
+  The same line is proposed for the DataViews list on
+  [Gutenberg issue 81437](https://github.com/WordPress/gutenberg/issues/81437).
 
 A row can open its details in a second row under it, such as the
 settings of one field.

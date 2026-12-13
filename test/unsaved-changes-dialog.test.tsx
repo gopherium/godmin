@@ -13,7 +13,7 @@ import {
 import { act, screen, waitFor, within } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { InputControl } from '@wordpress/ui'
-import { useState } from 'react'
+import { type ReactElement, useState } from 'react'
 import { expect, onTestFinished, test } from 'vitest'
 
 import { UnsavedChangesDialog } from '../src/router'
@@ -22,17 +22,20 @@ import { installTestEnvironment, renderAdmin } from '../src/testing.js'
 installTestEnvironment()
 
 /** The phone the record holds before any edit. */
-const STORED = '184467235'
+const STORED_PHONE = '184467235'
 
 /** The address of the record the tests open. */
 const RECORD = '/contacts/42'
 
+/** The selector of the confirm the guard asks. */
+const CONFIRM_SELECTOR = '[role="alertdialog"]'
+
 /** Renders a record with a phone field and its guard, its handlers that save and leave, and links to leave it by. */
 function RecordScreen() {
 	const navigate = useNavigate()
-	const [stored, setStored] = useState(STORED)
-	const [phone, setPhone] = useState(STORED)
-	const save = () => setStored(phone)
+	const [storedPhone, setStoredPhone] = useState(STORED_PHONE)
+	const [phone, setPhone] = useState(STORED_PHONE)
+	const save = () => setStoredPhone(phone)
 	return (
 		<>
 			<Link to="/contacts">Contacts</Link>
@@ -63,7 +66,63 @@ function RecordScreen() {
 				Save and leave
 			</button>
 			<UnsavedChangesDialog
-				when={phone !== stored}
+				isDirty={phone !== storedPhone}
+				title="Discard changes?"
+				description="Your changes to Maria Perez are not saved."
+				discardLabel="Discard"
+				keepLabel="Keep editing"
+			/>
+		</>
+	)
+}
+
+/** A save the test ends by hand, as a server answers it. */
+interface PendingSave {
+	/** What the Save of the record waits on. */
+	promise: Promise<void>
+	/** Ends the save as one that worked. */
+	resolve: () => void
+	/** Ends the save as one that failed. */
+	reject: (reason: Error) => void
+}
+
+/** Returns a new save the test ends by hand. */
+function pendingSave(): PendingSave {
+	let resolve: () => void = () => {}
+	let reject: (reason: Error) => void = () => {}
+	const promise = new Promise<void>((resolvePromise, rejectPromise) => {
+		resolve = resolvePromise
+		reject = rejectPromise
+	})
+	return { promise, resolve, reject }
+}
+
+/** Renders a record with a phone field, its guard, a link to leave by, and a Save that waits on the test's answer. */
+function RecordScreenWithPendingSave({ saveAnswer }: { saveAnswer: PendingSave }) {
+	const [storedPhone, setStoredPhone] = useState(STORED_PHONE)
+	const [phone, setPhone] = useState(STORED_PHONE)
+	const [isSaving, setIsSaving] = useState(false)
+	const save = () => {
+		const sentPhone = phone
+		setIsSaving(true)
+		void saveAnswer.promise.then(
+			() => {
+				setStoredPhone(sentPhone)
+				setIsSaving(false)
+			},
+			() => setIsSaving(false),
+		)
+	}
+	return (
+		<>
+			<Link to="/contacts">Contacts</Link>
+			<InputControl label="Phone" value={phone} onChange={(event) => setPhone(event.target.value)} />
+			<button type="button" onClick={save}>
+				Save
+			</button>
+			<UnsavedChangesDialog
+				isDirty={phone !== storedPhone}
+				isSaving={isSaving}
 				title="Discard changes?"
 				description="Your changes to Maria Perez are not saved."
 				discardLabel="Discard"
@@ -75,21 +134,29 @@ function RecordScreen() {
 
 /**
  * Renders the record on a memory history, beside a list and a task screen.
- * @param listLoads - What the list waits for before it shows, settled at once when left out.
+ * @param loadList - What the list waits for before it shows, settled at once when left out.
+ * @param recordScreen - The screen the record address draws, the record with its save and leave handlers when left out.
  * @returns The router, to read where it stands.
  */
-function renderRecord(listLoads: () => Promise<void> = async () => undefined) {
+function renderRecord(
+	loadList: () => Promise<void> = async () => undefined,
+	recordScreen: () => ReactElement = RecordScreen,
+) {
 	const rootRoute = createRootRoute({ component: Outlet })
-	const list = createRoute({
+	const listRoute = createRoute({
 		getParentRoute: () => rootRoute,
 		path: '/contacts',
-		loader: listLoads,
+		loader: loadList,
 		component: () => <p>Contacts list</p>,
 	})
-	const tasks = createRoute({ getParentRoute: () => rootRoute, path: '/tasks', component: () => <p>Tasks list</p> })
-	const record = createRoute({ getParentRoute: () => rootRoute, path: '/contacts/$id', component: RecordScreen })
+	const tasksRoute = createRoute({
+		getParentRoute: () => rootRoute,
+		path: '/tasks',
+		component: () => <p>Tasks list</p>,
+	})
+	const recordRoute = createRoute({ getParentRoute: () => rootRoute, path: '/contacts/$id', component: recordScreen })
 	const router = createRouter({
-		routeTree: rootRoute.addChildren([list, tasks, record]),
+		routeTree: rootRoute.addChildren([listRoute, tasksRoute, recordRoute]),
 		history: createMemoryHistory({ initialEntries: [RECORD] }),
 	})
 	renderAdmin(<RouterProvider router={router} />)
@@ -107,8 +174,8 @@ function cardButton(name: string): HTMLElement {
 }
 
 /** Opens the record and changes its phone, so it holds unsaved work. */
-async function editRecord(listLoads?: () => Promise<void>) {
-	const router = renderRecord(listLoads)
+async function editRecord(loadList?: () => Promise<void>) {
+	const router = renderRecord(loadList)
 	const user = userEvent.setup()
 	const field = await screen.findByRole('textbox', { name: 'Phone' })
 	await user.type(field, '0')
@@ -130,10 +197,47 @@ function holdMotion(): () => void {
 	return release
 }
 
+/**
+ * Watches the page from now on for a confirm drawn, however briefly.
+ * @returns What tells whether a confirm has shown since the watch began.
+ */
+function watchForConfirm(): () => boolean {
+	let hasConfirmShown = false
+	const observer = new MutationObserver((changes) => {
+		const addedElements = changes.flatMap(({ addedNodes }) => [...addedNodes]).filter((node) => node instanceof Element)
+		hasConfirmShown ||= addedElements.some(
+			(element) => element.matches(CONFIRM_SELECTOR) || element.querySelector(CONFIRM_SELECTOR) !== null,
+		)
+	})
+	observer.observe(document.body, { childList: true, subtree: true })
+	onTestFinished(() => observer.disconnect())
+	return () => hasConfirmShown
+}
+
 /** Presses a link of the record and waits for the confirm it asks. */
 async function askBy(user: ReturnType<typeof userEvent.setup>, name: string): Promise<HTMLElement> {
 	await user.click(screen.getByRole('link', { name }))
 	return screen.findByRole('alertdialog')
+}
+
+/**
+ * Opens the record whose Save waits on the test, edits and saves it, then presses Contacts, and checks nothing asked.
+ * @returns The router, the user, the phone field, the save to answer, and what tells whether a confirm has shown.
+ */
+async function leaveWhileSaving() {
+	const saveAnswer = pendingSave()
+	const router = renderRecord(undefined, () => <RecordScreenWithPendingSave saveAnswer={saveAnswer} />)
+	const user = userEvent.setup()
+	const hasConfirmShown = watchForConfirm()
+	const field = await screen.findByRole('textbox', { name: 'Phone' })
+	await user.type(field, '0')
+	await user.click(screen.getByRole('button', { name: 'Save' }))
+
+	await user.click(screen.getByRole('link', { name: 'Contacts' }))
+	await act(async () => new Promise((done) => setTimeout(done, 20)))
+
+	expect([hasConfirmShown(), router.state.location.pathname]).toEqual([false, RECORD])
+	return { router, user, field, saveAnswer, hasConfirmShown }
 }
 
 test('asks nothing before a link leaves a record with no unsaved work', async () => {
@@ -166,16 +270,16 @@ test('asks in red with the words given before a link leaves a record with unsave
 	expect(router.state.location.pathname).toBe(RECORD)
 })
 
-test.each(['the Keep editing button', 'Escape'])('stays on the record with its edits on %s', async (way) => {
+test.each(['the Keep editing button', 'Escape'])('stays on the record with its edits on %s', async (keepInput) => {
 	const { router, user, field } = await editRecord()
 	await askBy(user, 'Contacts')
 	await waitFor(() => expect(document.activeElement).toBe(cardButton('Keep editing')))
 
-	await (way === 'Escape' ? user.keyboard('{Escape}') : user.click(cardButton('Keep editing')))
+	await (keepInput === 'Escape' ? user.keyboard('{Escape}') : user.click(cardButton('Keep editing')))
 
 	await waitFor(() => expect(card()).toBeNull())
 	expect(router.state.location.pathname).toBe(RECORD)
-	expect((field as HTMLInputElement).value).toBe(`${STORED}0`)
+	expect((field as HTMLInputElement).value).toBe(`${STORED_PHONE}0`)
 })
 
 test('leaves on Discard only once the card has left', async () => {
@@ -216,14 +320,19 @@ test('asks nothing when one handler saves and leaves past the guard', async () =
 	expect(card()).toBeNull()
 })
 
-test('asks when one handler saves and leaves without passing the guard, since the save has not drawn yet', async () => {
-	const { router, user } = await editRecord()
+test(
+	'leaves without asking when one handler saves and leaves without passing the guard, once the save has drawn',
+	async () => {
+		const { router, user } = await editRecord()
+		const hasConfirmShown = watchForConfirm()
 
-	await user.click(screen.getByRole('button', { name: 'Save and leave' }))
+		await user.click(screen.getByRole('button', { name: 'Save and leave' }))
 
-	expect(await screen.findByRole('alertdialog', { name: 'Discard changes?' })).not.toBeNull()
-	expect(router.state.location.pathname).toBe(RECORD)
-})
+		await screen.findByText('Contacts list')
+		expect(router.state.location.pathname).toBe('/contacts')
+		expect(hasConfirmShown()).toBe(false)
+	},
+)
 
 test('asks nothing when only the search of the record changes, and keeps its edits', async () => {
 	const { router, user, field } = await editRecord()
@@ -233,7 +342,7 @@ test('asks nothing when only the search of the record changes, and keeps its edi
 	await waitFor(() => expect(router.state.location.search).toEqual({ sort: 'name' }))
 	expect(router.state.location.pathname).toBe(RECORD)
 	expect(card()).toBeNull()
-	expect((field as HTMLInputElement).value).toBe(`${STORED}0`)
+	expect((field as HTMLInputElement).value).toBe(`${STORED_PHONE}0`)
 })
 
 test('keeps the reader from the next place on Keep editing in a card asked while a Discard still loads', async () => {
@@ -251,4 +360,36 @@ test('keeps the reader from the next place on Keep editing in a card asked while
 
 	await screen.findByText('Contacts list')
 	expect(router.state.location.pathname).toBe('/contacts')
+})
+
+test('waits for a running save before a link leaves, then leaves without asking once nothing is unsaved', async () => {
+	const { router, saveAnswer, hasConfirmShown } = await leaveWhileSaving()
+
+	await act(async () => saveAnswer.resolve())
+
+	await screen.findByText('Contacts list')
+	expect(router.state.location.pathname).toBe('/contacts')
+	expect(hasConfirmShown()).toBe(false)
+})
+
+test(
+	'waits for a running save before a link leaves, then asks once an edit made meanwhile is still unsaved',
+	async () => {
+		const { router, user, field, saveAnswer } = await leaveWhileSaving()
+		await user.type(field, '1')
+
+		await act(async () => saveAnswer.resolve())
+
+		await screen.findByRole('alertdialog')
+		expect([(field as HTMLInputElement).value, router.state.location.pathname]).toEqual([`${STORED_PHONE}01`, RECORD])
+	},
+)
+
+test('waits for a running save before a link leaves, then asks once the save failed', async () => {
+	const { router, field, saveAnswer } = await leaveWhileSaving()
+
+	await act(async () => saveAnswer.reject(new Error('The customer is closed.')))
+
+	await screen.findByRole('alertdialog')
+	expect([(field as HTMLInputElement).value, router.state.location.pathname]).toEqual([`${STORED_PHONE}0`, RECORD])
 })

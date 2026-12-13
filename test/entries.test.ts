@@ -17,6 +17,15 @@ const source = resolve(import.meta.dirname, '../src')
 /** The package that brings the date engine, moment and its time zone data. */
 const datePackage = '@wordpress/date'
 
+/** The date library the date package builds its moments with. */
+const momentPackage = 'moment'
+
+/** The package of WordPress React hooks, the copy to clipboard one among them. */
+const composePackage = '@wordpress/compose'
+
+/** The package godmin compares two orders of row ids with. */
+const shallowEqualPackage = '@wordpress/is-shallow-equal'
+
 /** The package godmin translates its own words with, as the design system translates its own. */
 const i18nPackage = '@wordpress/i18n'
 
@@ -98,6 +107,11 @@ test('the main entry reaches no date package, so importing it never loads moment
 	expect(packagesReachedFrom(join(source, 'index.ts')).has(datePackage)).toBe(false)
 })
 
+test('the main entry reaches no moment, and the dates entry reaches it to set its language', () => {
+	expect(packagesReachedFrom(join(source, 'index.ts')).has(momentPackage)).toBe(false)
+	expect(packagesReachedFrom(join(source, 'dates.ts')).has(momentPackage)).toBe(true)
+})
+
 test('the main entry translates its own words through the i18n package', () => {
 	expect(packagesReachedFrom(join(source, 'index.ts')).has(i18nPackage)).toBe(true)
 })
@@ -111,21 +125,71 @@ test('the i18n package brings no moment, so translating the main entry loads non
 	expect(Object.keys(i18nManifest.dependencies ?? {})).not.toContain(datePackage)
 })
 
-test('the dates entry hands out the list date functions', async () => {
-	const dates = (await import(join(source, 'dates.ts'))) as Record<string, unknown>
+test('the dates entry hands out the list and byline date functions', async () => {
+	const datesModule = (await import(join(source, 'dates.ts'))) as Record<string, unknown>
 
-	expect(typeof dates.startListDates).toBe('function')
-	expect(typeof dates.listDate).toBe('function')
+	expect(typeof datesModule.startDates).toBe('function')
+	expect(datesModule).not.toHaveProperty('startListDates')
+	expect(typeof datesModule.listDate).toBe('function')
+	expect(typeof datesModule.bylineDate).toBe('function')
 })
 
 test('the package publishes the dates entry beside the main one', () => {
 	expect(manifest.exports['./dates']).toEqual({ types: './dist/dates.d.ts', default: './dist/dates.js' })
 })
 
+test('the package publishes the settings form entry beside the main one', () => {
+	const exportMap = manifest.exports as Record<string, unknown>
+
+	expect(exportMap['./settings-form']).toEqual({
+		types: './dist/settings-form.d.ts',
+		default: './dist/settings-form.js',
+	})
+})
+
+test(
+	'the settings form entry hands out `SettingsForm`, `formValues`, `settingChanges` and `canShowRejection`',
+	async () => {
+		const settingsFormModule = (await import(join(source, 'settings-form.tsx'))) as Record<string, unknown>
+		const exportNames = ['SettingsForm', 'canShowRejection', 'formValues', 'settingChanges']
+
+		expect(exportNames.map((name) => typeof settingsFormModule[name])).toEqual(exportNames.map(() => 'function'))
+		expect(Object.keys(settingsFormModule).sort()).toEqual(exportNames)
+	},
+)
+
+test('the settings form entry reaches DataViews and React alone', () => {
+	expect([...packagesReachedFrom(join(source, 'settings-form.tsx'))].sort()).toEqual([dataviewsPackage, 'react'])
+})
+
 test('the date package is an optional peer, needed only by the dates entry', () => {
 	const meta = manifest.peerDependenciesMeta as Record<string, { optional?: boolean } | undefined>
 
 	expect(meta[datePackage]?.optional).toBe(true)
+})
+
+test('moment is an optional peer, needed only by the dates entry', () => {
+	const meta = manifest.peerDependenciesMeta as Record<string, { optional?: boolean } | undefined>
+	const peers: Record<string, string> = manifest.peerDependencies
+
+	expect(peers[momentPackage]).toBe('>=2.31.0 <3.0.0')
+	expect(meta[momentPackage]?.optional).toBe(true)
+})
+
+test('the compose package is a required peer, which every app already has through the design system', () => {
+	const meta = manifest.peerDependenciesMeta as Record<string, { optional?: boolean } | undefined>
+	const peers: Record<string, string> = manifest.peerDependencies
+
+	expect(peers[composePackage]).toBe('>=9.1.0 <10.0.0')
+	expect(meta[composePackage]).toBeUndefined()
+})
+
+test('the is-shallow-equal package is a required peer, which every app already has through compose', () => {
+	const meta = manifest.peerDependenciesMeta as Record<string, { optional?: boolean } | undefined>
+	const peers: Record<string, string> = manifest.peerDependencies
+
+	expect(peers[shallowEqualPackage]).toBe('>=6.1.0 <7.0.0')
+	expect(meta[shallowEqualPackage]).toBeUndefined()
 })
 
 test('the i18n package is a required peer, which every app already has through the design system', () => {
@@ -146,11 +210,14 @@ test('the main entry reaches no DataViews package, so importing it never loads D
 	expect(packagesReachedFrom(join(source, 'index.ts')).has(dataviewsPackage)).toBe(false)
 })
 
-test('the DataViews package is an optional peer, its filter rules copied by the view guard', () => {
-	const meta = manifest.peerDependenciesMeta as Record<string, { optional?: boolean } | undefined>
+test(
+	'the DataViews package is an optional peer, needed by the settings form entry and followed by the view guard',
+	() => {
+		const meta = manifest.peerDependenciesMeta as Record<string, { optional?: boolean } | undefined>
 
-	expect(meta[dataviewsPackage]?.optional).toBe(true)
-})
+		expect(meta[dataviewsPackage]?.optional).toBe(true)
+	},
+)
 
 test('the main entry hands out the confirm, the form and the rename dialogs', () => {
 	const main = MainEntry as Record<string, unknown>
@@ -168,6 +235,23 @@ test('the main entry hands out the rejected field hook, which reaches React and 
 	expect(MainEntry.useRejectedField).toBe(own.useRejectedField)
 	expect([...packagesReachedFrom(join(source, 'rejected-field.ts'))].sort()).toEqual(['@wordpress/a11y', 'react'])
 })
+
+test(
+	'the main entry hands out the copy button, reaching only React, the design system, its icons, compose, a11y and i18n',
+	async () => {
+		const copyButtonModule = (await import(join(source, 'copy-button.tsx'))) as Record<string, unknown>
+
+		expect(MainEntry.CopyButton).toBe(copyButtonModule.CopyButton)
+		expect([...packagesReachedFrom(join(source, 'copy-button.tsx'))].sort()).toEqual([
+			'@wordpress/a11y',
+			composePackage,
+			i18nPackage,
+			'@wordpress/icons',
+			'@wordpress/ui',
+			'react',
+		])
+	},
+)
 
 test('the package publishes no dialogs entry, since the main one hands the dialogs out', () => {
 	expect(Object.keys(manifest.exports)).not.toContain('./dialogs')

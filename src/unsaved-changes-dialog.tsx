@@ -1,17 +1,19 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { useBlocker } from '@tanstack/react-router'
-import { useRef } from 'react'
+import { useEffect, useRef } from 'react'
 
 import { ConfirmDialog } from './confirm-dialog.js'
 
 /** The props of the dialog that asks before a move leaves a page holding unsaved work. */
 export interface UnsavedChangesDialogProps {
 	/** Whether the page holds unsaved work, so a move away asks first. */
-	when: boolean
-	/** The question, such as "Discard changes?". */
+	isDirty: boolean
+	/** Whether a save runs, during which a move away waits for it, false when left out. */
+	isSaving?: boolean
+	/** The question, such as "Discard unsaved changes?". */
 	title: string
-	/** What the reader loses, such as "Your changes are not saved.". */
+	/** What the reader loses, such as "If you leave, your changes will be lost.". */
 	description: string
 	/** The label of the red button that drops the work and leaves. */
 	discardLabel: string
@@ -38,16 +40,31 @@ function leavesPage({ current, next }: Move): boolean {
 
 /**
  * Renders an irreversible confirm while a move away from a page holding unsaved work waits on the reader.
- * @param props - When to ask, and the words of the question and its buttons.
- * @returns The confirm while a move waits, otherwise nothing.
+ * @param props - Whether work is unsaved, whether a save runs, and the words of the question and its buttons.
+ * @returns The confirm while a move waits on the reader, otherwise nothing.
  */
-export function UnsavedChangesDialog({ when, title, description, discardLabel, keepLabel }: UnsavedChangesDialogProps) {
-	const discarding = useRef(false)
-	const leaving = useBlocker({ shouldBlockFn: leavesPage, disabled: !when, withResolver: true })
-	if (leaving.status !== 'blocked') {
+export function UnsavedChangesDialog({
+	isDirty,
+	isSaving = false,
+	title,
+	description,
+	discardLabel,
+	keepLabel,
+}: UnsavedChangesDialogProps) {
+	const isDiscardingRef = useRef(false)
+	const blocker = useBlocker({ shouldBlockFn: leavesPage, disabled: !isDirty && !isSaving, withResolver: true })
+	const isMoveBlocked = blocker.status === 'blocked'
+	const canMoveGoOn = !isSaving && !isDirty
+	const isAskingReader = isMoveBlocked && isDirty && !isSaving
+	useEffect(() => {
+		if (isMoveBlocked && canMoveGoOn) {
+			blocker.proceed()
+		}
+	}, [blocker, isMoveBlocked, canMoveGoOn])
+	if (!isAskingReader) {
 		return null
 	}
-	const { proceed, reset } = leaving
+	const { proceed, reset } = blocker
 	return (
 		<ConfirmDialog
 			intent="irreversible"
@@ -56,12 +73,12 @@ export function UnsavedChangesDialog({ when, title, description, discardLabel, k
 			confirmLabel={discardLabel}
 			cancelLabel={keepLabel}
 			onConfirm={() => {
-				discarding.current = true
+				isDiscardingRef.current = true
 			}}
 			onClose={() => {
-				const settle = discarding.current ? proceed : reset
-				discarding.current = false
-				settle()
+				const settleMove = isDiscardingRef.current ? proceed : reset
+				isDiscardingRef.current = false
+				settleMove()
 			}}
 		/>
 	)

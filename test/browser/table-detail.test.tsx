@@ -104,7 +104,7 @@ const FIELDS: Field[] = [
 type Keep = 'unmount' | 'findable' | 'mounted'
 
 /** The panel props of each way to keep a closed row. */
-const KEPT: Record<Keep, { hiddenUntilFound?: true; keepMounted?: true }> = {
+const CLOSED_ROW_PANEL_PROPS: Record<Keep, { hiddenUntilFound?: true; keepMounted?: true }> = {
 	unmount: {},
 	findable: { hiddenUntilFound: true },
 	mounted: { keepMounted: true },
@@ -131,10 +131,10 @@ const CLOSED_ROWS = [
 type Direction = 'ltr' | 'rtl'
 
 /** What every row of a table shares: how it keeps a closed row, the open rows, and how to open or close one. */
-interface Rows {
+interface OpenRows {
 	keep: Keep
-	opened: ReadonlySet<string>
-	onOpen: (key: string, open: boolean) => void
+	openKeys: ReadonlySet<string>
+	onOpenChange: (key: string, isOpen: boolean) => void
 }
 
 /** Puts the focus on a row's toggle when its open part is about to close while it holds the focus. */
@@ -144,8 +144,8 @@ function focusToggleFrom(part: HTMLDivElement | null, toggle: HTMLButtonElement 
 	}
 }
 
-/** Returns the words of the controls of a field's row. */
-function wordsOf(field: Field) {
+/** Returns the labels of the controls of a field's row. */
+function rowLabelsOf(field: Field) {
 	return { moveUp: `Move ${field.label} up`, moveDown: `Move ${field.label} down`, remove: `Remove ${field.label}` }
 }
 
@@ -155,8 +155,8 @@ function keepPage(event: FormEvent<HTMLFormElement>): void {
 }
 
 /** Renders the settings an open row holds, the fields it holds in a table of their own, then its buttons. */
-function FieldSettings({ field, rows, onClose }: { field: Field; rows: Rows; onClose: () => void }) {
-	const [deleting, setDeleting] = useState(false)
+function FieldSettings({ field, openRows, onClose }: { field: Field; openRows: OpenRows; onClose: () => void }) {
+	const [isConfirmingDelete, setIsConfirmingDelete] = useState(false)
 	return (
 		<Stack direction="column" gap="md">
 			<form className="godmin-form" onSubmit={keepPage}>
@@ -165,9 +165,11 @@ function FieldSettings({ field, rows, onClose }: { field: Field; rows: Rows; onC
 				<p id={`help-${field.key}`}>{SHORT_HELP}</p>
 				<p>{LONG_HELP}</p>
 			</form>
-			{field.fields ? <FieldTable fields={field.fields} label={`Sub fields of ${field.label}`} rows={rows} /> : null}
+			{field.fields ? (
+				<FieldTable fields={field.fields} label={`Sub fields of ${field.label}`} openRows={openRows} />
+			) : null}
 			<div>
-				<Button variant="outline" size="compact" onClick={() => setDeleting(true)}>
+				<Button variant="outline" size="compact" onClick={() => setIsConfirmingDelete(true)}>
 					Delete field
 				</Button>
 			</div>
@@ -176,13 +178,13 @@ function FieldSettings({ field, rows, onClose }: { field: Field; rows: Rows; onC
 					Close field
 				</Button>
 			</div>
-			{deleting ? (
+			{isConfirmingDelete ? (
 				<ConfirmDialog
 					title={`Delete ${field.label}?`}
 					confirmLabel="Delete"
 					cancelLabel="Cancel"
 					onConfirm={() => undefined}
-					onClose={() => setDeleting(false)}
+					onClose={() => setIsConfirmingDelete(false)}
 				/>
 			) : null}
 		</Stack>
@@ -190,21 +192,31 @@ function FieldSettings({ field, rows, onClose }: { field: Field; rows: Rows; onC
 }
 
 /** Renders one field as its own tbody: its row, then the row that opens under it. */
-function FieldRows({ field, at, count, rows }: { field: Field; at: number; count: number; rows: Rows }) {
-	const toggle = useRef<HTMLButtonElement>(null)
-	const part = useRef<HTMLDivElement>(null)
-	const change = (next: boolean) => {
-		if (!next) {
-			focusToggleFrom(part.current, toggle.current)
+function FieldRows({
+	field,
+	rowIndex,
+	count,
+	openRows,
+}: {
+	field: Field
+	rowIndex: number
+	count: number
+	openRows: OpenRows
+}) {
+	const toggleRef = useRef<HTMLButtonElement>(null)
+	const detailBodyRef = useRef<HTMLDivElement>(null)
+	const setRowOpen = (isOpen: boolean) => {
+		if (!isOpen) {
+			focusToggleFrom(detailBodyRef.current, toggleRef.current)
 		}
-		rows.onOpen(field.key, next)
+		openRows.onOpenChange(field.key, isOpen)
 	}
 	return (
-		<Collapsible.Root render={<tbody />} open={rows.opened.has(field.key)} onOpenChange={change}>
+		<Collapsible.Root render={<tbody />} open={openRows.openKeys.has(field.key)} onOpenChange={setRowOpen}>
 			<tr>
 				<td className="godmin-table__title">
 					<div className="godmin-table__cell">
-						<Collapsible.Trigger ref={toggle} className="godmin-table__toggle">
+						<Collapsible.Trigger ref={toggleRef} className="godmin-table__toggle">
 							<Icon icon={chevronDown} className="godmin-table__toggle-icon" />
 							{field.label}
 						</Collapsible.Trigger>
@@ -222,16 +234,16 @@ function FieldRows({ field, at, count, rows }: { field: Field; at: number; count
 				</td>
 				<td className="godmin-table__actions">
 					<div className="godmin-table__cell">
-						<RowControls at={at} count={count} labels={wordsOf(field)} onMove={() => {}} onRemove={() => {}} />
+						<RowControls index={rowIndex} count={count} labels={rowLabelsOf(field)} onMove={() => {}} onRemove={() => {}} />
 					</div>
 				</td>
 			</tr>
-			<Collapsible.Panel render={<tr />} className="godmin-table__detail" {...KEPT[rows.keep]}>
+			<Collapsible.Panel render={<tr />} className="godmin-table__detail" {...CLOSED_ROW_PANEL_PROPS[openRows.keep]}>
 				<td colSpan={4}>
 					<div className="godmin-table__detail-motion">
 						<div>
-							<div ref={part} className="godmin-table__detail-body">
-								<FieldSettings field={field} rows={rows} onClose={() => change(false)} />
+							<div ref={detailBodyRef} className="godmin-table__detail-body">
+								<FieldSettings field={field} openRows={openRows} onClose={() => setRowOpen(false)} />
 							</div>
 						</div>
 					</div>
@@ -242,7 +254,7 @@ function FieldRows({ field, at, count, rows }: { field: Field; at: number; count
 }
 
 /** Renders a table of fields in the region it scrolls in, one tbody per field. */
-function FieldTable({ fields, label, rows }: { fields: Field[]; label: string; rows: Rows }) {
+function FieldTable({ fields, label, openRows }: { fields: Field[]; label: string; openRows: OpenRows }) {
 	return (
 		<div className="godmin-table-scroll" role="region" aria-label={label} tabIndex={0}>
 			<table className="godmin-table">
@@ -256,35 +268,35 @@ function FieldTable({ fields, label, rows }: { fields: Field[]; label: string; r
 						</th>
 					</tr>
 				</thead>
-				{fields.map((field, at) => (
-					<FieldRows key={field.key} field={field} at={at} count={fields.length} rows={rows} />
+				{fields.map((field, rowIndex) => (
+					<FieldRows key={field.key} field={field} rowIndex={rowIndex} count={fields.length} openRows={openRows} />
 				))}
 			</table>
 		</div>
 	)
 }
 
-/** How a fields table keeps a closed row, the rows it opens at first, and its fields. */
+/** How a fields table keeps a closed row, the keys of the rows it opens at first, and its fields. */
 interface FieldsProps {
 	keep?: Keep
-	open?: string[]
+	initialOpenKeys?: string[]
 	fields?: Field[]
 }
 
 /** Renders the fields table with its open rows kept in page state, any number open at once. */
-function Fields({ keep = 'unmount', open = [], fields = FIELDS }: FieldsProps) {
-	const [opened, setOpened] = useState<ReadonlySet<string>>(() => new Set(open))
-	const onOpen = (key: string, next: boolean) =>
-		setOpened((before) => {
-			const after = new Set(before)
-			if (next) {
-				after.add(key)
+function Fields({ keep = 'unmount', initialOpenKeys = [], fields = FIELDS }: FieldsProps) {
+	const [openKeys, setOpenKeys] = useState<ReadonlySet<string>>(() => new Set(initialOpenKeys))
+	const onOpenChange = (key: string, isOpen: boolean) =>
+		setOpenKeys((previousKeys) => {
+			const nextKeys = new Set(previousKeys)
+			if (isOpen) {
+				nextKeys.add(key)
 			} else {
-				after.delete(key)
+				nextKeys.delete(key)
 			}
-			return after
+			return nextKeys
 		})
-	return <FieldTable fields={fields} label="Fields" rows={{ keep, opened, onOpen }} />
+	return <FieldTable fields={fields} label="Fields" openRows={{ keep, openKeys, onOpenChange }} />
 }
 
 /** Returns what a test draws on a plain page of the admin frame, in a text direction. */
@@ -639,7 +651,7 @@ test.each<Direction>(['ltr', 'rtl'])(
 	'keeps the open part inside the region on a phone with its gutter, the region scrolling nothing sideways, %s',
 	async (dir) => {
 		await page.viewport(390, 844)
-		await draw(pageOf(<Fields open={['phone']} />, dir), [PHONE])
+		await draw(pageOf(<Fields initialOpenKeys={['phone']} />, dir), [PHONE])
 		const region = regionOf('Fields')
 
 		near(region.getBoundingClientRect().left, GUTTER, 'the region starts at the gutter')
@@ -652,7 +664,7 @@ test.each<Direction>(['ltr', 'rtl'])(
 	'keeps a nested open part inside both regions on a phone, neither region scrolling sideways, %s',
 	async (dir) => {
 		await page.viewport(390, 844)
-		await draw(pageOf(<Fields open={['team', 'team.members']} />, dir), [TEAM, MEMBERS])
+		await draw(pageOf(<Fields initialOpenKeys={['team', 'team.members']} />, dir), [TEAM, MEMBERS])
 		const [outer, inner] = [regionOf('Fields'), regionOf('Sub fields of Team')]
 
 		expectUnscrolled(outer)
@@ -664,7 +676,7 @@ test.each<Direction>(['ltr', 'rtl'])(
 )
 
 test('keeps the open part inside the region in a record page column, nothing scrolling sideways', async () => {
-	await draw(recordPageOf(<Fields open={['phone']} />), [PHONE])
+	await draw(recordPageOf(<Fields initialOpenKeys={['phone']} />), [PHONE])
 
 	insideUnscrolled(PHONE, regionOf('Fields'))
 })
@@ -675,7 +687,7 @@ test.each([
 	{ where: 'in a record page column at 1280, a region under 640px', width: 1280, frame: recordPageOf, padding: '16px' },
 ])('pads the open part $padding $where', async ({ width, frame, padding }) => {
 	await page.viewport(width, 844)
-	await draw(frame(<Fields open={['phone']} />), [PHONE])
+	await draw(frame(<Fields initialOpenKeys={['phone']} />), [PHONE])
 
 	expect(PHONE.padding).toEqual([padding, padding, padding, padding])
 })
@@ -694,7 +706,7 @@ test.each([
 	'frames the open part $inset at its sides on a list page at $width, $how',
 	async ({ width, inset }) => {
 		await page.viewport(width, 844)
-		await draw(listPageOf(<Fields open={['phone']} />), [PHONE])
+		await draw(listPageOf(<Fields initialOpenKeys={['phone']} />), [PHONE])
 
 		const [startInset, endInset] = cardInsetsOf(PHONE, regionOf('Fields'))
 
@@ -713,7 +725,7 @@ test.each([
 	'draws a table nested in an open part on $where at $width with its own cell edges and a 12px card frame',
 	async ({ frame, width, cellPadding }) => {
 		await page.viewport(width, 844)
-		await draw(frame(<Fields open={['team', 'team.members']} />), [TEAM, MEMBERS])
+		await draw(frame(<Fields initialOpenKeys={['team', 'team.members']} />), [TEAM, MEMBERS])
 
 		const nestedRegion = regionOf('Sub fields of Team')
 		const firstRow = nestedRegion.querySelector(':scope > table > tbody > tr:not(.godmin-table__detail)')
@@ -731,7 +743,7 @@ test.each([
 )
 
 test('draws no line between a row and its open part, and keeps the line above the next row', async () => {
-	await draw(pageOf(<Fields open={['phone']} />), [PHONE])
+	await draw(pageOf(<Fields initialOpenKeys={['phone']} />), [PHONE])
 
 	expect(getComputedStyle(PHONE.shownPart).borderTopWidth).toBe('0px')
 	expect(getComputedStyle(TEAM.toggle.closest('tr') as Element).borderTopWidth).toBe('1px')
@@ -746,7 +758,7 @@ test.each([
 	{ how: 'under the pointer', hold: (card: HTMLElement) => userEvent.hover(card) },
 	{ how: 'while its field holds the focus', hold: focusField },
 ])('leaves the open part untinted $how', async ({ hold }) => {
-	await draw(pageOf(<Fields open={['phone']} />), [PHONE])
+	await draw(pageOf(<Fields initialOpenKeys={['phone']} />), [PHONE])
 
 	await hold(PHONE.card)
 
@@ -788,7 +800,7 @@ test('centres the label that opens a row down the box its cell holds it in', asy
 test.each(KEEPS)(
 	'puts the focus on the toggle when the open part closes from a button inside it, when it $how',
 	async ({ keep }) => {
-		await draw(pageOf(<Fields keep={keep} open={['phone']} />), [PHONE])
+		await draw(pageOf(<Fields keep={keep} initialOpenKeys={['phone']} />), [PHONE])
 		PHONE.close.focus()
 
 		await userEvent.keyboard('{Enter}')
@@ -813,7 +825,7 @@ test('keeps a closed row for find in page as a box with its contents skipped, an
 
 test('draws a select popup and a confirm dialog of an open part above its card, then puts the focus back', async () => {
 	await page.viewport(390, 844)
-	await draw(pageOf(<Fields open={['phone']} />), [PHONE])
+	await draw(pageOf(<Fields initialOpenKeys={['phone']} />), [PHONE])
 	const card = PHONE.card
 	const select = within(card).getByRole('combobox', { name: 'Shown as' })
 	const remove = within(card).getByRole('button', { name: 'Delete field' })
@@ -834,7 +846,7 @@ test('draws thirty rows with five open, the Tab key passing every closed one', a
 	const openFields = THIRTY.filter((_, index) => opensOfThirty(index))
 	const startTime = performance.now()
 	await draw(
-		pageOf(<Fields keep="findable" fields={THIRTY} open={openFields.map((field) => field.key)} />),
+		pageOf(<Fields keep="findable" fields={THIRTY} initialOpenKeys={openFields.map((field) => field.key)} />),
 		rows.filter((_, index) => opensOfThirty(index)),
 	)
 	await annotate(`thirty rows with five open drew in ${Math.round(performance.now() - startTime)}ms`, 'timing')
@@ -849,7 +861,7 @@ test('draws thirty rows with five open, the Tab key passing every closed one', a
 
 test('draws the header rows of tables two deep with no line and no tint', async () => {
 	await page.viewport(1280, 844)
-	await draw(pageOf(<Fields open={['team', 'team.members']} />), [TEAM, MEMBERS])
+	await draw(pageOf(<Fields initialOpenKeys={['team', 'team.members']} />), [TEAM, MEMBERS])
 
 	for (const name of ['Sub fields of Team', 'Sub fields of Members']) {
 		expect(await nestedHeaderLook(regionOf(name)), name).toEqual({
@@ -879,7 +891,7 @@ test.each([
 
 test.each([1280, 390])('aligns the open part to the start edge in a right to left page at %i', async (width) => {
 	await page.viewport(width, 844)
-	await draw(pageOf(<Fields open={['phone']} />, 'rtl'), [PHONE])
+	await draw(pageOf(<Fields initialOpenKeys={['phone']} />, 'rtl'), [PHONE])
 	const help = within(PHONE.card).getByText(SHORT_HELP)
 	const words = document.createRange()
 	words.selectNodeContents(help)
@@ -930,7 +942,7 @@ test.each<Direction>(['ltr', 'rtl'])(
 )
 
 test('moves only the row that opens or closes, never the open rows of a table nested in it', async () => {
-	await draw(pageOf(<Fields open={['team', 'team.members']} />), [TEAM, MEMBERS])
+	await draw(pageOf(<Fields initialOpenKeys={['team', 'team.members']} />), [TEAM, MEMBERS])
 
 	for (const rest of ['closed', 'open'] as const) {
 		const motion = await motionOf(TEAM)

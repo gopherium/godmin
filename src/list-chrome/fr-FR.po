@@ -9,8 +9,54 @@ msgstr ""
 "Language: fr-FR\n"
 
 #, fuzzy
+msgid "%1$s (%2$d of %3$d)"
+msgstr "%1$s (%2$d sur %3$d)"
+
+#, fuzzy
 msgid "%1$s ‹ %2$s"
 msgstr "%1$s ‹ %2$s"
+
+#, fuzzy
+msgid "%1$s, %2$s"
+msgstr "%1$s, %2$s"
+
+#, fuzzy
+msgid "%d days"
+msgstr "%d jours"
+
+#, fuzzy
+msgid "%d hours"
+msgstr "%d heures"
+
+#, fuzzy
+msgid "%d minutes"
+msgstr "%d minutes"
+
+#, fuzzy
+msgid "%d months"
+msgstr "%d mois"
+
+#, fuzzy
+msgid "%d result found, use up and down arrow keys to navigate."
+msgid_plural "%d results found, use up and down arrow keys to navigate."
+msgstr[0] "%d résultat trouvé, vous pouvez naviguer avec les touches haut et bas."
+msgstr[1] "%d résultats trouvés, vous pouvez naviguer avec les touches haut et bas."
+
+#, fuzzy
+msgid "%d seconds"
+msgstr "%d secondes"
+
+#, fuzzy
+msgid "%d years"
+msgstr "%d ans"
+
+#, fuzzy
+msgid "%s ago"
+msgstr "il y a %s"
+
+#, fuzzy
+msgid "%s from now"
+msgstr "%s à partir de maintenant"
 
 #, fuzzy
 msgid "(opens in a new tab)"
@@ -24,6 +70,10 @@ msgstr "1"
 #, fuzzy
 msgid "AM"
 msgstr "AM"
+
+#, fuzzy
+msgid "Add item"
+msgstr "Ajouter un élément"
 
 #, fuzzy
 msgctxt "April abbreviation"
@@ -56,8 +106,24 @@ msgid "Close navigation panel"
 msgstr "Fermer le panneau de navigation"
 
 #, fuzzy
+msgid "Copied to clipboard"
+msgstr "Copié dans le presse-papier"
+
+#, fuzzy
+msgid "Copy"
+msgstr "Copier"
+
+#, fuzzy
 msgid "Could not get a valid response from the server."
 msgstr "Impossible d’obtenir du serveur une réponse valide."
+
+#, fuzzy
+msgid "Could not validate elements."
+msgstr "Impossible de valider les éléments."
+
+#, fuzzy
+msgid "Couldn't copy to clipboard."
+msgstr "Impossible de copier dans le presse-papier."
 
 #, fuzzy
 msgctxt "December abbreviation"
@@ -67,6 +133,22 @@ msgstr "Déc"
 #, fuzzy
 msgid "December"
 msgstr "décembre"
+
+#, fuzzy
+msgid "Download"
+msgstr "Télécharger"
+
+#, fuzzy
+msgid "Download “%s”"
+msgstr "Télécharger « %s »"
+
+#, fuzzy
+msgid "Every value must be a string."
+msgstr "Chaque valeur doit être une chaine."
+
+#, fuzzy
+msgid "F j, Y"
+msgstr "j F Y"
 
 #, fuzzy
 msgid "F j, Y g:i a"
@@ -88,6 +170,26 @@ msgstr "Ven"
 #, fuzzy
 msgid "Friday"
 msgstr "vendredi"
+
+#, fuzzy
+msgid "Hide password"
+msgstr "Masquer le mot de passe"
+
+#, fuzzy
+msgid "Invalid item"
+msgstr "Élément non valide"
+
+#, fuzzy
+msgid "Item added."
+msgstr "Élément ajouté."
+
+#, fuzzy
+msgid "Item removed."
+msgstr "Élément retiré."
+
+#, fuzzy
+msgid "Item selected."
+msgstr "Élément sélectionné."
 
 #, fuzzy
 msgctxt "January abbreviation"
@@ -134,6 +236,10 @@ msgid "March"
 msgstr "mars"
 
 #, fuzzy
+msgid "Max."
+msgstr "Max."
+
+#, fuzzy
 msgid "May"
 msgstr "mai"
 
@@ -141,6 +247,10 @@ msgstr "mai"
 msgctxt "May abbreviation"
 msgid "May"
 msgstr "Mai"
+
+#, fuzzy
+msgid "Min."
+msgstr "Min."
 
 #, fuzzy
 msgid "Mon"
@@ -155,8 +265,16 @@ msgid "Navigation"
 msgstr "Navigation"
 
 #, fuzzy
+msgid "No items found"
+msgstr "Aucun élément trouvé"
+
+#, fuzzy
 msgid "No results found"
 msgstr "Aucun résultat trouvé"
+
+#, fuzzy
+msgid "No results."
+msgstr "Aucun résultat."
 
 #, fuzzy
 msgid "Notifications"
@@ -185,8 +303,24 @@ msgid "Open navigation panel"
 msgstr "Ouvrir le panneau de navigation"
 
 #, fuzzy
+msgid "Optional"
+msgstr "Facultatif"
+
+#, fuzzy
 msgid "PM"
 msgstr "PM"
+
+#, fuzzy
+msgid "Remove item"
+msgstr "Retirer l’élément"
+
+#, fuzzy
+msgid "Required"
+msgstr "Nécessaire"
+
+#, fuzzy
+msgid "Reset"
+msgstr "Réinitialiser"
 
 #, fuzzy
 msgid "Route not found"
@@ -210,8 +344,20 @@ msgid "Sep"
 msgstr "Sep"
 
 #, fuzzy
+msgid "Separate with commas or the Enter key."
+msgstr "Séparez avec une virgule ou avec la touche entrée."
+
+#, fuzzy
+msgid "Separate with commas, spaces, or the Enter key."
+msgstr "Séparez avec une virgule, un espace, ou avec la touche entrée."
+
+#, fuzzy
 msgid "September"
 msgstr "septembre"
+
+#, fuzzy
+msgid "Show password"
+msgstr "Afficher le mot de passe"
 
 #, fuzzy
 msgid "Sun"
@@ -220,6 +366,10 @@ msgstr "Dim"
 #, fuzzy
 msgid "Sunday"
 msgstr "dimanche"
+
+#, fuzzy
+msgid "The max. value must be greater than the min. value."
+msgstr "La valeur maximale doit être supérieure à la valeur minimale."
 
 #, fuzzy
 msgid "The page you're looking for does not exist"
@@ -250,6 +400,58 @@ msgid "Unable to connect. Please check your Internet connection."
 msgstr "Impossible de se connecter. Veuillez vérifier votre connexion Internet."
 
 #, fuzzy
+msgid "Unknown error when running custom validation asynchronously."
+msgstr "Erreur inconnue lors de l’exécution asynchrone de la validation personnalisée."
+
+#, fuzzy
+msgid "Unknown error when running custom validation."
+msgstr "Erreur inconnue lors de l’exécution de la validation personnalisée."
+
+#, fuzzy
+msgid "Unknown error when running elements validation asynchronously."
+msgstr "Erreur inconnue lors de la validation des éléments de manière asynchrone."
+
+#, fuzzy
+msgid "Validating…"
+msgstr "Validation…"
+
+#, fuzzy
+msgid "Validation could not be processed."
+msgstr "La validation n’a pas pu être effectuée."
+
+#, fuzzy
+msgid "Value does not match the required pattern."
+msgstr "La valeur ne correspond pas à la composition requise."
+
+#, fuzzy
+msgid "Value is above the maximum."
+msgstr "La valeur est supérieure au maximum."
+
+#, fuzzy
+msgid "Value is below the minimum."
+msgstr "La valeur est inférieure au minimum."
+
+#, fuzzy
+msgid "Value is too long."
+msgstr "La valeur est trop longue."
+
+#, fuzzy
+msgid "Value is too short."
+msgstr "La valeur est trop courte."
+
+#, fuzzy
+msgid "Value must be an array."
+msgstr "La valeur doit être un tableau."
+
+#, fuzzy
+msgid "Value must be an integer."
+msgstr "La valeur doit être un nombre entier."
+
+#, fuzzy
+msgid "Value must be one of the elements."
+msgstr "La valeur doit être l’un des éléments."
+
+#, fuzzy
 msgid "Wed"
 msgstr "Mer"
 
@@ -258,8 +460,32 @@ msgid "Wednesday"
 msgstr "mercredi"
 
 #, fuzzy
+msgid "a day"
+msgstr "un jour"
+
+#, fuzzy
+msgid "a minute"
+msgstr "une minute"
+
+#, fuzzy
+msgid "a month"
+msgstr "un mois"
+
+#, fuzzy
+msgid "a second"
+msgstr "une seconde"
+
+#, fuzzy
+msgid "a year"
+msgstr "une année"
+
+#, fuzzy
 msgid "am"
 msgstr "am"
+
+#, fuzzy
+msgid "an hour"
+msgstr "une heure"
 
 #, fuzzy
 msgid "pm"

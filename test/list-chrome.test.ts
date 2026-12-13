@@ -6,8 +6,8 @@ import { dirname, join, resolve } from 'node:path'
 
 import { expect, test } from 'vitest'
 
-import { LIST_CHROME_DOMAIN, listChromeCatalogFor } from '../src/index'
-import type { ListChromeCatalog } from '../src/index'
+import { DEFAULT_TEXT_DOMAIN, defaultDomainCatalogFor } from '../src/index'
+import type { DefaultDomainCatalog } from '../src/index'
 import spanish from '../src/list-chrome/es-ES'
 import french from '../src/list-chrome/fr-FR'
 
@@ -21,11 +21,11 @@ interface PoEntry {
 }
 
 /** One catalogue the package ships: its PO header and entries, and the module compiled from them. */
-interface Shipped {
+interface ShippedCatalogue {
 	locale: string
 	header: PoEntry
 	messages: PoEntry[]
-	module: ListChromeCatalog
+	module: DefaultDomainCatalog
 }
 
 /** One message a build asks gettext for. */
@@ -252,6 +252,187 @@ const WORDPRESS_LINK_WORDS: Record<string, Record<string, string>> = {
 	'fr-FR': { '(opens in a new tab)': '(ouvre un nouvel onglet)' },
 }
 
+/** The relative time phrases and the date format as the WordPress Spanish and French catalogues give them. */
+const WORDPRESS_RELATIVE_TIME_TRANSLATIONS: Record<string, Record<string, string>> = {
+	'es-ES': {
+		'%d days': '%d días',
+		'%d hours': '%d horas',
+		'%d minutes': '%d minutos',
+		'%d months': '%d meses',
+		'%d seconds': '%d segundos',
+		'%d years': '%d años',
+		'%s ago': 'hace %s',
+		'%s from now': '%s desde ahora',
+		'F j, Y': String.raw`j \d\e F \d\e Y`,
+		'a day': 'un día',
+		'a minute': 'un minuto',
+		'a month': 'un mes',
+		'a second': 'un segundo',
+		'a year': 'un año',
+		'an hour': 'una hora',
+	},
+	'fr-FR': {
+		'%d days': '%d jours',
+		'%d hours': '%d heures',
+		'%d minutes': '%d minutes',
+		'%d months': '%d mois',
+		'%d seconds': '%d secondes',
+		'%d years': '%d ans',
+		'%s ago': 'il y a %s',
+		'%s from now': '%s à partir de maintenant',
+		'F j, Y': 'j F Y',
+		'a day': 'un jour',
+		'a minute': 'une minute',
+		'a month': 'un mois',
+		'a second': 'une seconde',
+		'a year': 'une année',
+		'an hour': 'une heure',
+	},
+}
+
+/** The name and the two spoken lines of the copy button as the WordPress Spanish and French catalogues give them. */
+const WORDPRESS_COPY_TRANSLATIONS: Record<string, Record<string, string>> = {
+	'es-ES': {
+		'Copied to clipboard': 'Copiado al portapapeles',
+		Copy: 'Copiar',
+		"Couldn't copy to clipboard.": 'No se ha podido copiar al portapapeles.',
+	},
+	'fr-FR': {
+		'Copied to clipboard': 'Copié dans le presse-papier',
+		Copy: 'Copier',
+		"Couldn't copy to clipboard.": 'Impossible de copier dans le presse-papier.',
+	},
+}
+
+/** The tooltip, the link name and the size and type pattern of a file row as the WordPress catalogues give them. */
+const WORDPRESS_DOWNLOAD_TRANSLATIONS: Record<string, Record<string, string>> = {
+	'es-ES': {
+		'%1$s, %2$s': '%1$s, %2$s',
+		Download: 'Descargar',
+		'Download “%s”': 'Descargar «%s»',
+	},
+	'fr-FR': {
+		'%1$s, %2$s': '%1$s, %2$s',
+		Download: 'Télécharger',
+		'Download “%s”': 'Télécharger «\u00a0%s\u00a0»',
+	},
+}
+
+/** The settings form's DataForm control words as the WordPress catalogues give them, each form, by language and key. */
+const WORDPRESS_DATAFORM_TRANSLATIONS: Record<string, Record<string, string[]>> = {
+	'es-ES': {
+		'%1$s (%2$d of %3$d)': ['%1$s (%2$d de %3$d)'],
+		'%d result found, use up and down arrow keys to navigate.': [
+			'%d resultado encontrado, utiliza las teclas arriba y abajo para navegar.',
+			'%d resultados encontrados, utiliza las teclas arriba y abajo para navegar.',
+		],
+		'Add item': ['Añadir un elemento'],
+		'Could not validate elements.': ['No se han podido validar los elementos.'],
+		'Every value must be a string.': ['Cada valor debe ser una cadena.'],
+		'Hide password': ['Ocultar la contraseña'],
+		'Invalid item': ['Elemento no válido'],
+		'Item added.': ['Elemento añadido.'],
+		'Item removed.': ['Elemento eliminado.'],
+		'Item selected.': ['Elemento seleccionado.'],
+		'Max.': ['Máx.'],
+		'Min.': ['Mín.'],
+		'No items found': ['No se han encontrado elementos'],
+		'No results.': ['No hay resultados.'],
+		Optional: ['Opcional'],
+		'Remove item': ['Eliminar el elemento'],
+		Required: ['Obligatorio'],
+		Reset: ['Restablecer'],
+		'Separate with commas or the Enter key.': ['Separar con comas o la tecla Intro.'],
+		'Separate with commas, spaces, or the Enter key.': ['Separar con comas, espacios o la tecla Intro.'],
+		'Show password': ['Mostrar la contraseña'],
+		'The max. value must be greater than the min. value.': ['El valor máximo debe ser mayor que el valor mínimo.'],
+		'Unknown error when running custom validation asynchronously.': [
+			'Error desconocido al ejecutar la validación asíncrona.',
+		],
+		'Unknown error when running custom validation.': ['Error desconocido al ejecutar la validación personalizada.'],
+		'Unknown error when running elements validation asynchronously.': [
+			'Error desconocido al ejecutar la validación de elementos de forma asíncrona.',
+		],
+		'Validating…': ['Validando…'],
+		'Validation could not be processed.': ['No se pudo procesar la validación.'],
+		'Value does not match the required pattern.': ['El valor no coincide con el patrón requerido.'],
+		'Value is above the maximum.': ['El valor está por encima del máximo.'],
+		'Value is below the minimum.': ['El valor está por debajo del mínimo.'],
+		'Value is too long.': ['El valor es demasiado largo.'],
+		'Value is too short.': ['El valor es demasiado corto.'],
+		'Value must be an array.': ['El valor debe ser un array.'],
+		'Value must be an integer.': ['El valor debe ser un número entero.'],
+		'Value must be one of the elements.': ['El valor debe ser uno de los elementos.'],
+	},
+	'fr-FR': {
+		'%1$s (%2$d of %3$d)': ['%1$s (%2$d sur %3$d)'],
+		'%d result found, use up and down arrow keys to navigate.': [
+			'%d résultat trouvé, vous pouvez naviguer avec les touches haut et bas.',
+			'%d résultats trouvés, vous pouvez naviguer avec les touches haut et bas.',
+		],
+		'Add item': ['Ajouter un élément'],
+		'Could not validate elements.': ['Impossible de valider les éléments.'],
+		'Every value must be a string.': ['Chaque valeur doit être une chaine.'],
+		'Hide password': ['Masquer le mot de passe'],
+		'Invalid item': ['Élément non valide'],
+		'Item added.': ['Élément ajouté.'],
+		'Item removed.': ['Élément retiré.'],
+		'Item selected.': ['Élément sélectionné.'],
+		'Max.': ['Max.'],
+		'Min.': ['Min.'],
+		'No items found': ['Aucun élément trouvé'],
+		'No results.': ['Aucun résultat.'],
+		Optional: ['Facultatif'],
+		'Remove item': ['Retirer l’élément'],
+		Required: ['Nécessaire'],
+		Reset: ['Réinitialiser'],
+		'Separate with commas or the Enter key.': ['Séparez avec une virgule ou avec la touche entrée.'],
+		'Separate with commas, spaces, or the Enter key.': ['Séparez avec une virgule, un espace, ou avec la touche entrée.'],
+		'Show password': ['Afficher le mot de passe'],
+		'The max. value must be greater than the min. value.': [
+			'La valeur maximale doit être supérieure à la valeur minimale.',
+		],
+		'Unknown error when running custom validation asynchronously.': [
+			'Erreur inconnue lors de l’exécution asynchrone de la validation personnalisée.',
+		],
+		'Unknown error when running custom validation.': [
+			'Erreur inconnue lors de l’exécution de la validation personnalisée.',
+		],
+		'Unknown error when running elements validation asynchronously.': [
+			'Erreur inconnue lors de la validation des éléments de manière asynchrone.',
+		],
+		'Validating…': ['Validation…'],
+		'Validation could not be processed.': ['La validation n’a pas pu être effectuée.'],
+		'Value does not match the required pattern.': ['La valeur ne correspond pas à la composition requise.'],
+		'Value is above the maximum.': ['La valeur est supérieure au maximum.'],
+		'Value is below the minimum.': ['La valeur est inférieure au minimum.'],
+		'Value is too long.': ['La valeur est trop longue.'],
+		'Value is too short.': ['La valeur est trop courte.'],
+		'Value must be an array.': ['La valeur doit être un tableau.'],
+		'Value must be an integer.': ['La valeur doit être un nombre entier.'],
+		'Value must be one of the elements.': ['La valeur doit être l’un des éléments.'],
+	},
+}
+
+/** The DataViews modules that check a field of the settings form or draw its control, by path inside the build. */
+const SETTINGS_FORM_DATAVIEWS_MODULES = [
+	'hooks/use-form-validity.mjs',
+	'field-types/text.mjs',
+	'field-types/integer.mjs',
+	'field-types/password.mjs',
+	'field-types/array.mjs',
+	'components/dataform-controls/text.mjs',
+	'components/dataform-controls/integer.mjs',
+	'components/dataform-controls/checkbox.mjs',
+	'components/dataform-controls/adaptive-select.mjs',
+	'components/dataform-controls/select.mjs',
+	'components/dataform-controls/combobox.mjs',
+	'components/dataform-controls/array.mjs',
+	'components/dataform-controls/password.mjs',
+	'components/dataform-controls/utils/validated-input.mjs',
+	'components/dataform-controls/utils/validated-number.mjs',
+]
+
 /** The messages each godmin source file asks gettext for, by its path inside the source folder. */
 const SOURCE_MESSAGES = new Map(
 	readdirSync(resolve('src'), { recursive: true, encoding: 'utf8' })
@@ -259,8 +440,8 @@ const SOURCE_MESSAGES = new Map(
 		.map((path) => [path, [...readFileSync(resolve('src', path), 'utf8').matchAll(CALL)].map(callOf)] as const),
 )
 
-const SPANISH = shipped('es-ES', spanish)
-const CATALOGUES = [SPANISH, shipped('fr-FR', french)]
+const SPANISH = shippedCatalogueOf('es-ES', spanish)
+const CATALOGUES = [SPANISH, shippedCatalogueOf('fr-FR', french)]
 const LIST_DATE_MESSAGES = SOURCE_MESSAGES.get('list-dates.ts') ?? []
 const NO_RESULTS_MESSAGES = SOURCE_MESSAGES.get('list-empty.tsx') ?? []
 const SIDEBAR_MESSAGES = ['frame.tsx', 'navigation.tsx', 'navigation-screen.tsx'].flatMap(
@@ -268,7 +449,13 @@ const SIDEBAR_MESSAGES = ['frame.tsx', 'navigation.tsx', 'navigation-screen.tsx'
 )
 const FRAME_MESSAGES = ['screen-title.ts', 'route-not-found.tsx'].flatMap((path) => SOURCE_MESSAGES.get(path) ?? [])
 const TIME_OUT_MESSAGES = SOURCE_MESSAGES.get('dialog-open.tsx') ?? []
+const COPY_MESSAGES = SOURCE_MESSAGES.get('copy-button.tsx') ?? []
 const OWN_MESSAGES = [...SOURCE_MESSAGES.values()].flat()
+const SETTINGS_FORM_MESSAGES = [
+	...messagesIn(dataviewsBuild, checksOrDrawsSettingsField),
+	...messagesIn(componentsBuild, drawsTokenFieldOrCombobox),
+	...messagesIn(uiBuild, drawsControlWithError),
+]
 
 /**
  * Returns a catalogue the package ships, read from its PO source beside the module compiled from it.
@@ -276,7 +463,7 @@ const OWN_MESSAGES = [...SOURCE_MESSAGES.values()].flat()
  * @param module - The compiled catalogue.
  * @returns The PO header and entries, and the module.
  */
-function shipped(locale: string, module: ListChromeCatalog): Shipped {
+function shippedCatalogueOf(locale: string, module: DefaultDomainCatalog): ShippedCatalogue {
 	const [header, ...messages] = parsePo(readFileSync(resolve(`src/list-chrome/${locale}.po`), 'utf8'))
 	return { locale, header, messages, module }
 }
@@ -383,7 +570,7 @@ function writerFor(entry: PoEntry, keyword: string, index: number): (text: strin
  * @param catalogue - The PO header and entries.
  * @returns The metadata entry and one entry per message.
  */
-function compiled(catalogue: Shipped): Record<string, unknown> {
+function compiledCatalogueOf(catalogue: ShippedCatalogue): Record<string, unknown> {
 	const headers = new Map(
 		catalogue.header.msgstr[0]
 			.split('\n')
@@ -500,6 +687,33 @@ function drawsLink(path: string): boolean {
 }
 
 /**
+ * Reports whether a DataViews module checks a field of the settings form or draws its control.
+ * @param path - The module path inside the build.
+ * @returns Whether the module is a check, a field type or a control the settings form reaches.
+ */
+function checksOrDrawsSettingsField(path: string): boolean {
+	return SETTINGS_FORM_DATAVIEWS_MODULES.includes(path) || path.startsWith('components/validated-form-controls/')
+}
+
+/**
+ * Reports whether a components module is the token field or the combobox DataForm draws a list and a long choice with.
+ * @param path - The module path inside the build.
+ * @returns Whether the module belongs to the token field or the combobox.
+ */
+function drawsTokenFieldOrCombobox(path: string): boolean {
+	return path.startsWith('form-token-field/') || path.startsWith('combobox-control/')
+}
+
+/**
+ * Reports whether a WordPress UI module is the wrapper that marks a field required or optional and shows its message.
+ * @param path - The module path inside the build.
+ * @returns Whether the module belongs to the control with error.
+ */
+function drawsControlWithError(path: string): boolean {
+	return path.startsWith('form/primitives/control-with-error/')
+}
+
+/**
  * Returns the placeholders and tags a message carries, sorted.
  * @param text - The message or one of its translations.
  * @returns The marks.
@@ -509,19 +723,19 @@ function marksOf(text: string): string[] {
 }
 
 test('names the WordPress default text domain the list chrome reads its strings from', () => {
-	expect(LIST_CHROME_DOMAIN).toBe('default')
+	expect(DEFAULT_TEXT_DOMAIN).toBe('default')
 })
 
 test('loads the Spanish list chrome for es-ES', async () => {
-	expect(await listChromeCatalogFor('es-ES')).toEqual(spanish)
+	expect(await defaultDomainCatalogFor('es-ES')).toEqual(spanish)
 })
 
 test('loads the French list dates for fr-FR', async () => {
-	expect(await listChromeCatalogFor('fr-FR')).toEqual(french)
+	expect(await defaultDomainCatalogFor('fr-FR')).toEqual(french)
 })
 
 test('ships no list chrome for a language it has none for', async () => {
-	expect(await listChromeCatalogFor('de-DE')).toBeUndefined()
+	expect(await defaultDomainCatalogFor('de-DE')).toBeUndefined()
 })
 
 test('names Spanish and its two plural forms in the catalogue header', () => {
@@ -534,15 +748,16 @@ test('names French and the WordPress French plural rule in the catalogue header'
 
 test('compiles each catalogue from the PO source beside it', () => {
 	for (const catalogue of CATALOGUES) {
-		expect(catalogue.module, catalogue.locale).toEqual(compiled(catalogue))
+		expect(catalogue.module, catalogue.locale).toEqual(compiledCatalogueOf(catalogue))
 	}
 })
 
 test('ships only messages DataViews, the components it renders with, a link, the announcer or godmin asks for', () => {
-	const asked = new Set(
+	const askedSignatures = new Set(
 		[
 			...messagesIn(dataviewsBuild, () => true),
 			...messagesIn(componentsBuild, rendersInList),
+			...messagesIn(componentsBuild, drawsTokenFieldOrCombobox),
 			...messagesIn(uiBuild, drawsCalendar),
 			...messagesIn(uiBuild, drawsButton),
 			...messagesIn(uiBuild, drawsLink),
@@ -552,7 +767,7 @@ test('ships only messages DataViews, the components it renders with, a link, the
 	)
 
 	for (const entry of CATALOGUES.flatMap((catalogue) => catalogue.messages)) {
-		expect(asked.has(signatureOf(entry)), `${keyOf(entry)} is asked for nowhere in the build`).toBe(true)
+		expect(askedSignatures.has(signatureOf(entry)), `${keyOf(entry)} is asked for nowhere in the build`).toBe(true)
 	}
 })
 
@@ -670,6 +885,62 @@ test('words the time-out of a busy dialog as the WordPress Spanish and French ca
 	}
 })
 
+test.each(CATALOGUES)(
+	'words the relative time and the date format as the WordPress catalogue does for $locale',
+	({ locale, module }) => {
+		const translations = WORDPRESS_RELATIVE_TIME_TRANSLATIONS[locale]
+		const sourceKeys = LIST_DATE_MESSAGES.map(keyOf).filter((key) => !Object.hasOwn(WORDPRESS_DATE_WORDS, key))
+
+		expect(new Set(Object.keys(translations))).toEqual(new Set(sourceKeys))
+		for (const [key, translation] of Object.entries(translations)) {
+			expect(module[key], `${locale} ${key}`).toEqual([translation])
+		}
+	},
+)
+
+test('reads Copy, the copied line and the failed copy line from the copy button', () => {
+	expect(new Set(COPY_MESSAGES.map(keyOf))).toEqual(
+		new Set(['Copied to clipboard', 'Copy', "Couldn't copy to clipboard."]),
+	)
+})
+
+test('words the copy button as the WordPress Spanish and French catalogues do', () => {
+	for (const catalogue of CATALOGUES) {
+		for (const [key, translation] of Object.entries(WORDPRESS_COPY_TRANSLATIONS[catalogue.locale])) {
+			expect(catalogue.module[key], `${catalogue.locale} ${key}`).toEqual([translation])
+		}
+	}
+})
+
+test('words the download words as the WordPress Spanish and French catalogues do', () => {
+	for (const catalogue of CATALOGUES) {
+		for (const [key, translation] of Object.entries(WORDPRESS_DOWNLOAD_TRANSLATIONS[catalogue.locale])) {
+			expect(catalogue.module[key], `${catalogue.locale} ${key}`).toEqual([translation])
+		}
+	}
+})
+
+test('covers every message the DataForm controls of the settings form ask for, in Spanish and in French', () => {
+	expect(SETTINGS_FORM_MESSAGES.length, 'the reader found no message in the form controls').toBeGreaterThan(30)
+	for (const catalogue of CATALOGUES) {
+		const shippedSignatures = new Set(catalogue.messages.map(signatureOf))
+		for (const message of SETTINGS_FORM_MESSAGES) {
+			expect(shippedSignatures.has(signatureOf(message)), `${catalogue.locale} ships no ${keyOf(message)}`).toBe(true)
+		}
+	}
+})
+
+test('words the DataForm controls of the settings form as the WordPress Spanish and French catalogues do', () => {
+	const askedKeys = new Set(SETTINGS_FORM_MESSAGES.map(keyOf))
+	for (const catalogue of CATALOGUES) {
+		const translations = WORDPRESS_DATAFORM_TRANSLATIONS[catalogue.locale]
+		expect(new Set(Object.keys(translations)), catalogue.locale).toEqual(askedKeys)
+		for (const [key, forms] of Object.entries(translations)) {
+			expect(catalogue.module[key], `${catalogue.locale} ${key}`).toEqual(forms)
+		}
+	}
+})
+
 test('ships every message the list dates ask for, in each language', () => {
 	expect(LIST_DATE_MESSAGES.length, 'the reader found no message in the list dates').toBeGreaterThan(40)
 	for (const catalogue of CATALOGUES) {
@@ -695,9 +966,13 @@ test('ships the words ListNoResults asks for, in each language, marked fuzzy', (
 })
 
 test('words the list dates as the WordPress Spanish catalogue does', () => {
-	expect(new Set(Object.keys(WORDPRESS_DATE_WORDS))).toEqual(new Set(LIST_DATE_MESSAGES.map(keyOf)))
-	for (const [key, words] of Object.entries(WORDPRESS_DATE_WORDS)) {
-		expect(spanish[key], key).toEqual([words])
+	const relativeTimeKeys = Object.keys(WORDPRESS_RELATIVE_TIME_TRANSLATIONS['es-ES'])
+
+	expect(new Set([...Object.keys(WORDPRESS_DATE_WORDS), ...relativeTimeKeys])).toEqual(
+		new Set(LIST_DATE_MESSAGES.map(keyOf)),
+	)
+	for (const [key, translation] of Object.entries(WORDPRESS_DATE_WORDS)) {
+		expect(spanish[key], key).toEqual([translation])
 	}
 })
 
@@ -778,7 +1053,7 @@ test('answers the list chrome in Spanish through the i18n runtime DataViews read
 	const { createI18n } = besideDataViews('@wordpress/i18n') as {
 		createI18n: (data: object, domain: string) => I18n
 	}
-	const i18n = createI18n(spanish, LIST_CHROME_DOMAIN)
+	const i18n = createI18n(spanish, DEFAULT_TEXT_DOMAIN)
 
 	expect(i18n.__('Search')).toBe('Buscar')
 	expect(i18n._x('View options', 'View is used as a noun')).toBe('Ver opciones')

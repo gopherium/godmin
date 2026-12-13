@@ -6,9 +6,46 @@ minor releases may break. Releases are tagged `vX.Y.Z` and publish from CI.
 
 ## [Unreleased]
 
+### Added
+
+- `bylineDate` writes a moment as a WordPress byline does, such as "2 days ago" or "hace 2 días" under 30 days and "October 31, 2026" from then on.
+- The Spanish and French catalogues translate the WordPress relative time words and the `F j, Y` date format.
+- `CopyButton` puts a text on the clipboard, shows a check or an error icon for two seconds and speaks how the copy went, as WordPress's copy to clipboard pattern does.
+- The Spanish and French catalogues translate "Copy", "Copied to clipboard" and "Couldn't copy to clipboard.".
+- `FileRowList` and `FileRow` show files one under the other, each with a round type tile, its name, its size and type, and a Download link or the reason there is none.
+- The Spanish and French catalogues translate "Download" and "Download “%s”".
+- `MoreItemsSeparator` draws a button between two thin rules that stands for the items a page leaves out, such as the older messages of a thread.
+- `useRowOrder` moves a row of a list at once and saves the whole order one save at a time, putting the rows back in the order before a save that fails.
+- `UnsavedChangesDialog` takes `isSaving`, so a move away while a save runs waits for it, then asks only if work is still unsaved, as WordPress's settings pages do.
+- `@gopherium/godmin/settings-form` draws the settings a server describes through DataForm as it ships, each of seven setting types with DataForm's own control, in a form that a Save outside it names.
+- A setting the server's environment sets is turned off with a note in place of its help, and a secret never shows its value.
+- A server's rejection of one setting shows under it and takes the focus, through DataForm's own validity.
+- `formValues`, `settingChanges` and `canShowRejection` give the values a settings form starts from, what Save sends, and whether a rejection can show under its setting.
+- The Spanish and French catalogues hold WordPress's words for the DataForm controls the settings form draws.
+- `docs/build-and-versioning.md` lists every change an app upgrading from 0.34.0 makes.
+
+### Changed
+
+- `startDates` also hands `@wordpress/date` the relative time words and the date format of the loaded catalogue, and sets the language moment speaks, as WordPress does.
+- `godminDedupe` lists `moment`.
+- A list item of a narrow `godmin-table` has a 24px first line and 24px buttons, 85px with one line of values, as a DataViews list item, with the small WPDS button size.
+- A `godmin-table` draws its body cells in the weak text colour, as the DataViews table does.
+- A move `UnsavedChangesDialog` holds goes on with no question once the page holds no unsaved work.
+- The record page rules keep the fields editable while a record saves, and an edit made meanwhile stays unsaved, as WordPress's settings pages do.
+- The record page rules put "Save changes" in the page actions of every record page, keep it on while a field fails its check, and show a failed save in a notice with Try again.
+- **Breaking.** The `UnsavedChangesDialog` prop `when` is now `isDirty`, since WordPress's unsaved changes guard gives it that name.
+- **Breaking.** The dates entry imports `moment`, so an app that imports `@gopherium/godmin/dates` installs `moment` next to `@wordpress/date`.
+- **Breaking.** `@wordpress/compose` is a required peer, since `CopyButton` copies through its `useCopyToClipboard`.
+- **Breaking.** `@wordpress/is-shallow-equal` is a new required peer, in the window `>=6.1.0 <7.0.0`. Add it next to godmin.
+- **Breaking.** The `RowControls` props `at`, `movable` and `removable` are now `index`, `isMovable` and `isRemovable`, and the `RepeatRows` prop `blank` is now `newRow`, since each new name says what its prop holds.
+- **Breaking.** The fields of a `godmin-form__row` line up at their top and sit 16px apart, as the DataForm row draws them, so a message under one moves no other. A submit beside labelled fields now sits at their top, so put it after the row.
+- **Breaking.** `startListDates` is now `startDates`, since it starts every date the dates entry writes.
+- **Breaking.** `listChromeCatalogFor`, `LIST_CHROME_DOMAIN` and the type `ListChromeCatalog` are now `defaultDomainCatalogFor`, `DEFAULT_TEXT_DOMAIN` and `DefaultDomainCatalog`, since the catalogue holds every word godmin speaks.
+
 ### Fixed
 
 - On a list page the open part of a `godmin-table` row lines up with the 24px outer edge of its rows in a `godmin-table-scroll` box 640px or wider, and a table nested in it keeps its own cell padding.
+- In a `godmin-table-scroll` box under 640px wide, a note after the `godmin-table__cell` box of a value takes a line of its own and no longer widens its cell.
 
 ## [0.34.0] - 2026-11-26
 

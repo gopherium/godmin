@@ -279,7 +279,10 @@ reader came from after Back.
 It renders the design system's error notice and announces the
 message to screen readers. Use it wherever you would otherwise
 render a bare error string, such as a screen that failed to load. A
-write that fails goes in a toast instead, as
+record page whose save failed draws the design system's `Notice` with
+a Try again action instead, as
+[saving](./design-system/record-pages.md#saving) says. A write that
+fails in a run over list rows goes in a toast, as
 [what goes in a toast](./loading-and-feedback.md#what-goes-in-a-toast)
 explains. A dialog that stays open draws its own notice, as
 [a failed write](./design-system/dialogs.md#a-failed-write) says.
@@ -298,6 +301,74 @@ and `fetchNextPage`, a shape exported as `LoadMoreQuery`. That is
 what a TanStack Query infinite query looks like, but nothing here
 imports TanStack Query, so any object with those three works. The
 button disables itself while a page is loading.
+
+## MoreItemsSeparator
+
+`MoreItemsSeparator` stands for items a page leaves out, such as the
+older messages in the middle of a long thread. It draws a button
+between two thin rules, the row Gutenberg's Notes shows for the
+replies it hides:
+
+```tsx
+<MoreItemsSeparator onClick={() => setIsEveryMessageShown(true)}>
+	{sprintf(_n('%s older message', '%s older messages', hiddenCount), hiddenCount)}
+</MoreItemsSeparator>
+```
+
+- Give the words as children, with your own translation and its
+  plural, the way WordPress writes "%s more replies". godmin adds no
+  words here, since only your page knows what it leaves out.
+- `onClick` gets the click event. Stop it there when the row sits in
+  something that answers a click too.
+- The button is a compact minimal button in the accent colour, 32px
+  tall, its words 13px at the emphasis weight. Each rule is 1px,
+  `--wpds-border-width-xs`, in `--wpds-color-stroke-surface-neutral`.
+  The two rules share the room beside the button, so it sits in the
+  middle.
+- The row adds no space around itself. Set it in a column with a gap,
+  such as a WPDS `Stack` with `gap="lg"`.
+- It is a real button. Tab reaches it, and Enter or Space presses it.
+
+The button leaves the page once your page shows the items. Move the
+focus to the first control that showed, such as the toggle of the
+first card, as [where focus goes](./design-system/accessibility.md#where-focus-goes)
+says. Otherwise the focus falls to the page. `useFocusOnMount` from
+`@wordpress/compose` does it. Put its ref on the element that holds
+the items that showed:
+
+```tsx
+function Thread({ messages }: { messages: Message[] }) {
+	const [isEveryMessageShown, setIsEveryMessageShown] = useState(false)
+	const focusFirstControl = useFocusOnMount('firstElement')
+	const middleMessages = messages.slice(1, -1)
+	const hasHiddenMessages = !isEveryMessageShown && middleMessages.length > 0
+	return (
+		<Stack direction="column" gap="lg">
+			<MessageCard message={messages[0]} />
+			{isEveryMessageShown && (
+				<Stack ref={focusFirstControl} direction="column" gap="lg">
+					{middleMessages.map((message) => (
+						<MessageCard key={message.id} message={message} />
+					))}
+				</Stack>
+			)}
+			{hasHiddenMessages && (
+				<MoreItemsSeparator onClick={() => setIsEveryMessageShown(true)}>
+					{sprintf(_n('%s older message', '%s older messages', middleMessages.length), middleMessages.length)}
+				</MoreItemsSeparator>
+			)}
+			<MessageCard message={messages[messages.length - 1]} />
+		</Stack>
+	)
+}
+```
+
+The focus moves after a zero delay timer, and the hook skips an
+element with no layout box. So a jsdom test calls `stubLayout` from
+`@gopherium/godmin/testing` first and waits for the focus.
+
+The example takes a thread of two messages or more. Two messages
+show both, with no row between them.
 
 ## LogList
 
@@ -358,6 +429,87 @@ which item it acts on, as the example does.
 The list holds no state. Which item is being edited or waiting for a
 confirmation is yours to track, and so is focus.
 
+## FileRowList
+
+`FileRowList` shows files one under the other, such as the files of a
+message. Each `FileRow` has a round tile with an icon for the type of
+the file, the file name, a line with its size and type, and a
+Download link at the end:
+
+```tsx
+<h3 id="files-heading">Files</h3>
+<FileRowList aria-labelledby="files-heading">
+	{files.map((file) => (
+		<FileRow
+			key={file.id}
+			name={file.name}
+			fileSize={file.sizeLabel}
+			mimeType={file.mimeType}
+			downloadUrl={file.url}
+		/>
+	))}
+</FileRowList>
+```
+
+- `mimeType` picks the icon the way WordPress does, from a type in
+  lower case such as `image/png`: an image, a video, a sound, or a
+  plain file for anything else.
+- `fileSize` is the size as your reader reads it, such as "694 B".
+  godmin adds the extension of the name in capitals, so the line
+  reads "694 B, PDF". A name with no extension, or one that ends in a
+  dot, shows the size alone.
+- The Download link saves the file under its name. Give it an
+  address on your own site. A browser ignores the save on an address
+  of another site and opens the file instead.
+- Pass `unavailableReason` in place of `downloadUrl` for a file you
+  no longer have. The row shows your words in bold grey and no link.
+- `previewUrl` makes the name a link that opens in a new tab.
+- `actions` takes your own controls, drawn after the Download link.
+
+The tile is 32px (`--wpds-dimension-size-md`) with an 18px icon,
+8px below the top of the row, up to 782px wide. From 783px it is
+40px (`--wpds-dimension-size-lg`) with a 24px icon, level with the
+top. It is painted `--wpds-color-background-surface-neutral-weak`
+(#f4f4f4). Rows sit 12px apart (`--wpds-dimension-gap-md`).
+
+A long name with no spaces wraps, so the Download link always stays
+in the row.
+
+## CopyButton
+
+`CopyButton` puts a text on the clipboard, such as an email address
+a reader wants to paste elsewhere. Set it right beside the text:
+
+```tsx
+<Stack direction="row" gap="sm" align="center">
+	<Link href="mailto:sender@example.com">sender@example.com</Link>
+	<CopyButton text="sender@example.com" />
+</Stack>
+```
+
+It is WordPress's copy to clipboard pattern: a compact, minimal,
+neutral `IconButton` named "Copy", with the `copy` icon. It copies
+through `useCopyToClipboard` from `@wordpress/compose`. After a copy
+the icon turns to a check for two seconds, or to the `error` icon
+when the copy fails. A second press starts the two seconds again,
+and a new `text` brings the `copy` icon back at once. A screen reader
+hears "Copied to clipboard", or "Couldn't copy to clipboard.",
+through `speak` from `@wordpress/a11y`. The words follow the language
+your app loaded, from the Spanish and French catalogues.
+
+The name stays "Copy" whatever the button copies, so keep the button
+beside its text. Raise no toast for the copy. The button already
+shows how it went.
+
+The Clipboard API works only on a secure page, `https:` or
+`localhost`. On plain `http:` from another host, the copy goes
+through a hidden text area instead.
+
+In a jsdom test, press the button through `userEvent.setup()`, which
+gives the page a clipboard, as WordPress's own tests do. jsdom has
+neither the Clipboard API nor `execCommand`, so a press without it
+shows the error icon.
+
 ## RepeatRows
 
 `RepeatRows` edits a list of rows, such as visits with a date and a
@@ -371,9 +523,9 @@ in a `godmin-form__row` to set them side by side as well.
 <RepeatRows
 	rows={visits}
 	onChange={setVisits}
-	blank={() => ({ date: '', note: '' })}
+	newRow={() => ({ date: '', note: '' })}
 	renderRow={(visit, update) => <VisitFields visit={visit} onChange={update} />}
-	rowLabel={(at) => `Visit ${at + 1}`}
+	rowLabel={(index) => `Visit ${index + 1}`}
 	labels={{ add: 'Add visit', empty: 'No visits yet.', moveUp: 'Move up', moveDown: 'Move down', remove: 'Remove' }}
 	max={10}
 />
@@ -401,7 +553,7 @@ is the hook underneath, for a list that needs its own add step. The
 trash sits a little apart from the arrows, so a press that lands
 slightly off does not remove a row.
 
-`RowControls` with `movable={false}` draws the trash alone, for a
+`RowControls` with `isMovable={false}` draws the trash alone, for a
 list whose order means nothing, such as the rules of a condition. It
 then needs only the `remove` word in `labels` and `onRemove`, and its
 props are `RowControlsWithoutMoveProps`. Name each trash after its
@@ -410,6 +562,94 @@ its inputs in `godmin-rows__inputs`, so the trash drops under the
 inputs on a narrow row, and move the focus after a remove as
 `RepeatRows` does. When the arrows are off, the trash keeps no extra
 gap.
+
+## useRowOrder
+
+`useRowOrder` is for a list the server saves on every move, such as
+the fields of a form. A move shows at once, and the hook saves the
+ids of every row in their new order, one save at a time.
+`RepeatRows` and `useRowKeys` stay the pick for a list the screen
+keeps until its form is saved.
+
+```tsx
+import { RowControls, useRowOrder, useToaster } from '@gopherium/godmin'
+
+interface FieldTableProps {
+	fields: Field[]
+	reload: () => void
+}
+
+function FieldTable({ fields, reload }: FieldTableProps) {
+	const toaster = useToaster()
+	const order = useRowOrder(fields, {
+		getItemId: (field) => field.key,
+		saveOrder: saveFieldOrder,
+		onSuccess: reload,
+		onError: () => {
+			toaster.show('Could not save the new order.')
+			reload()
+		},
+	})
+	return (
+		<div className="godmin-table-scroll" role="region" aria-label="Fields" tabIndex={0}>
+			<table className="godmin-table">
+				<tbody>
+					{order.rows.map((field, index) => (
+						<tr key={field.key}>
+							<td className="godmin-table__title">
+								<div className="godmin-table__cell">{field.label}</div>
+							</td>
+							<td className="godmin-table__actions">
+								<div className="godmin-table__cell">
+									<RowControls
+										index={index}
+										count={order.rows.length}
+										labels={{
+											moveUp: `Move ${field.label} up`,
+											moveDown: `Move ${field.label} down`,
+											remove: `Remove ${field.label}`,
+										}}
+										onMove={(offset) => order.move(field.key, offset)}
+										onRemove={() => removeField(field)}
+									/>
+								</div>
+							</td>
+						</tr>
+					))}
+				</tbody>
+			</table>
+		</div>
+	)
+}
+```
+
+- Pass the rows as the server answered them, a new array after each
+  read. While no save is on its way, a new array shows in the order
+  it comes in.
+- `getItemId` returns the id a row is saved under. Leave it out when
+  each row has a string `id`, as DataViews does.
+- `saveOrder` gets every id in the order shown. It fails when it
+  rejects, throws or answers with an error, as `runEach` counts a
+  call.
+- One save at a time: moves made while a save is on its way only
+  show. Once that save worked, the hook saves the order shown once
+  more when it changed, and runs `onSuccess` after the last save.
+  Read the rows again there.
+- Pass `successMessage` with your words, such as "The order was
+  saved.", and a screen reader hears them once the last save worked.
+- A failed save puts the rows back in the order before it, drops the
+  moves made meanwhile and runs `onError` with the error. Say so in a
+  toast. Read the rows again after any failed save, since a failed
+  save may still have reached the server. A `fetch` can reject after
+  the server stored the order, when the connection drops on the way
+  back.
+- Rows that arrive while a save is on its way keep the order the
+  reader set. A new row goes last and a row that left drops out.
+- `move(id, offset)` takes the id of the row, so a press always moves
+  the row it names. A move past either end, by no places, or of an id
+  no row holds does nothing.
+- Keep the focus on the pressed arrow as its row moves, as WordPress
+  does on the boxes of its dashboard.
 
 ## keyFromLabel
 
@@ -475,8 +715,8 @@ return (
 - `reject(message, sent)` puts the words under the field and answers
   `true`. It answers `false` when there are no words, when the field
   changed while the send was on its way, or when the field is not on
-  the page inside a form. Say it another way then, in a toast on a
-  page.
+  the page inside a form. Say it another way then, such as in the
+  notice of a failed save on a record page.
 - The focus moves to the first field that fails, and a screen reader
   hears the server's words at once.
 - The words go at the first edit. Typing the rejected value again does
@@ -527,22 +767,25 @@ the canvas gutter and the sidebar width.
 [Custom properties](./design-system/custom-properties.md) lists them
 and says which ones your app may read or change.
 
-A form row puts short fields and a button on one line:
+A form row puts short fields on one line, and its submit goes under
+it:
 
 ```tsx
 <form className="godmin-form godmin-form--inline">
 	<div className="godmin-form__row">
 		<InputControl className="godmin-form__grow" label="Title" />
 		<InputControl label="Due date" type="date" />
-		<Button type="submit">Add</Button>
 	</div>
+	<Button type="submit">Add</Button>
 </form>
 ```
 
-Each field takes a share of the line. The button keeps its own width.
-When the line is too narrow, the fields wrap onto the next line, and
-a button left alone sits at the end of its line. A form that is only
-one row takes `godmin-form--inline`, so it fills its column instead
+Each field takes a share of the line. When the line is too narrow,
+the fields wrap onto the next line. The fields line up at their top,
+so a message under one field moves no other field. A button stays in
+a row only beside fields that hide their label, such as a search box,
+and then keeps its own width at the end of its line. A form that is
+only one row takes `godmin-form--inline`, so it fills its column instead
 of stopping at its width. In a stacked form, a button keeps its own
 width instead of stretching across the form.
 [Forms on a page](./design-system/record-pages.md#forms-on-a-page)
@@ -617,12 +860,12 @@ interface Field {
 
 interface FieldRowsProps {
 	field: Field
-	at: number
+	rowIndex: number
 	count: number
 	open: boolean
-	onOpen: (key: string, open: boolean) => void
-	onMove: (at: number, offset: number) => void
-	onRemove: (at: number) => void
+	onOpenChange: (key: string, isOpen: boolean) => void
+	onMove: (rowIndex: number, offset: number) => void
+	onRemove: (rowIndex: number) => void
 }
 
 function focusToggleFrom(part: HTMLDivElement | null, toggle: HTMLButtonElement | null) {
@@ -631,14 +874,14 @@ function focusToggleFrom(part: HTMLDivElement | null, toggle: HTMLButtonElement 
 	}
 }
 
-function FieldRows({ field, at, count, open, onOpen, onMove, onRemove }: FieldRowsProps) {
-	const toggle = useRef<HTMLButtonElement>(null)
-	const part = useRef<HTMLDivElement>(null)
-	const change = (next: boolean) => {
-		if (!next) {
-			focusToggleFrom(part.current, toggle.current)
+function FieldRows({ field, rowIndex, count, open, onOpenChange, onMove, onRemove }: FieldRowsProps) {
+	const toggleRef = useRef<HTMLButtonElement>(null)
+	const detailBodyRef = useRef<HTMLDivElement>(null)
+	const setRowOpen = (isOpen: boolean) => {
+		if (!isOpen) {
+			focusToggleFrom(detailBodyRef.current, toggleRef.current)
 		}
-		onOpen(field.key, next)
+		onOpenChange(field.key, isOpen)
 	}
 	const labels = {
 		moveUp: `Move ${field.label} up`,
@@ -646,11 +889,11 @@ function FieldRows({ field, at, count, open, onOpen, onMove, onRemove }: FieldRo
 		remove: `Remove ${field.label}`,
 	}
 	return (
-		<Collapsible.Root render={<tbody />} open={open} onOpenChange={change}>
+		<Collapsible.Root render={<tbody />} open={open} onOpenChange={setRowOpen}>
 			<tr>
 				<td className="godmin-table__title">
 					<div className="godmin-table__cell">
-						<Collapsible.Trigger ref={toggle} className="godmin-table__toggle">
+						<Collapsible.Trigger ref={toggleRef} className="godmin-table__toggle">
 							<Icon icon={chevronDown} className="godmin-table__toggle-icon" />
 							{field.label}
 						</Collapsible.Trigger>
@@ -669,11 +912,11 @@ function FieldRows({ field, at, count, open, onOpen, onMove, onRemove }: FieldRo
 				<td className="godmin-table__actions">
 					<div className="godmin-table__cell">
 						<RowControls
-							at={at}
+							index={rowIndex}
 							count={count}
 							labels={labels}
-							onMove={(offset) => onMove(at, offset)}
-							onRemove={() => onRemove(at)}
+							onMove={(offset) => onMove(rowIndex, offset)}
+							onRemove={() => onRemove(rowIndex)}
 						/>
 					</div>
 				</td>
@@ -682,13 +925,13 @@ function FieldRows({ field, at, count, open, onOpen, onMove, onRemove }: FieldRo
 				<td colSpan={4}>
 					<div className="godmin-table__detail-motion">
 						<div>
-							<div ref={part} className="godmin-table__detail-body">
+							<div ref={detailBodyRef} className="godmin-table__detail-body">
 								<Stack direction="column" gap="md">
 									<form className="godmin-form" onSubmit={(event) => event.preventDefault()}>
 										<InputControl label="Help text" defaultValue={field.help} />
 									</form>
 									<div>
-										<Button variant="outline" size="compact" onClick={() => change(false)}>
+										<Button variant="outline" size="compact" onClick={() => setRowOpen(false)}>
 											Close field
 										</Button>
 									</div>
@@ -748,16 +991,16 @@ interface FieldTableProps extends Pick<FieldRowsProps, 'onMove' | 'onRemove'> {
 }
 
 function FieldTable({ fields, onMove, onRemove }: FieldTableProps) {
-	const [opened, setOpened] = useState<ReadonlySet<string>>(() => new Set())
-	const onOpen = (key: string, open: boolean) =>
-		setOpened((before) => {
-			const after = new Set(before)
-			if (open) {
-				after.add(key)
+	const [openKeys, setOpenKeys] = useState<ReadonlySet<string>>(() => new Set())
+	const onOpenChange = (key: string, isOpen: boolean) =>
+		setOpenKeys((previousKeys) => {
+			const nextKeys = new Set(previousKeys)
+			if (isOpen) {
+				nextKeys.add(key)
 			} else {
-				after.delete(key)
+				nextKeys.delete(key)
 			}
-			return after
+			return nextKeys
 		})
 	return (
 		<div className="godmin-table-scroll" role="region" aria-label="Fields" tabIndex={0}>
@@ -772,14 +1015,14 @@ function FieldTable({ fields, onMove, onRemove }: FieldTableProps) {
 						</th>
 					</tr>
 				</thead>
-				{fields.map((field, at) => (
+				{fields.map((field, rowIndex) => (
 					<FieldRows
 						key={field.key}
 						field={field}
-						at={at}
+						rowIndex={rowIndex}
 						count={fields.length}
-						open={opened.has(field.key)}
-						onOpen={onOpen}
+						open={openKeys.has(field.key)}
+						onOpenChange={onOpenChange}
 						onMove={onMove}
 						onRemove={onRemove}
 					/>
