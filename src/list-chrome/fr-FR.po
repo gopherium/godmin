@@ -135,12 +135,20 @@ msgid "December"
 msgstr "décembre"
 
 #, fuzzy
+msgid "Dismiss"
+msgstr "Ignorer"
+
+#, fuzzy
 msgid "Download"
 msgstr "Télécharger"
 
 #, fuzzy
 msgid "Download “%s”"
 msgstr "Télécharger « %s »"
+
+#, fuzzy
+msgid "Error notice"
+msgstr "Notification d’erreur"
 
 #, fuzzy
 msgid "Every value must be a string."
@@ -174,6 +182,10 @@ msgstr "vendredi"
 #, fuzzy
 msgid "Hide password"
 msgstr "Masquer le mot de passe"
+
+#, fuzzy
+msgid "Information notice"
+msgstr "Notification d’information"
 
 #, fuzzy
 msgid "Invalid item"
@@ -275,6 +287,10 @@ msgstr "Aucun résultat trouvé"
 #, fuzzy
 msgid "No results."
 msgstr "Aucun résultat."
+
+#, fuzzy
+msgid "Notice"
+msgstr "Notification"
 
 #, fuzzy
 msgid "Notifications"
@@ -450,6 +466,10 @@ msgstr "La valeur doit être un nombre entier."
 #, fuzzy
 msgid "Value must be one of the elements."
 msgstr "La valeur doit être l’un des éléments."
+
+#, fuzzy
+msgid "Warning notice"
+msgstr "Notification d’avertissement"
 
 #, fuzzy
 msgid "Wed"

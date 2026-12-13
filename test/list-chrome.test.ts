@@ -414,6 +414,24 @@ const WORDPRESS_DATAFORM_TRANSLATIONS: Record<string, Record<string, string[]>> 
 	},
 }
 
+/** The close button and the four kind words of a notice as the WordPress Spanish and French catalogues give them. */
+const WORDPRESS_NOTICE_TRANSLATIONS: Record<string, Record<string, string>> = {
+	'es-ES': {
+		Dismiss: 'Descartar',
+		'Error notice': 'Aviso de error',
+		'Information notice': 'Aviso informativo',
+		Notice: 'Aviso',
+		'Warning notice': 'Aviso de advertencia',
+	},
+	'fr-FR': {
+		Dismiss: 'Ignorer',
+		'Error notice': 'Notification d’erreur',
+		'Information notice': 'Notification d’information',
+		Notice: 'Notification',
+		'Warning notice': 'Notification d’avertissement',
+	},
+}
+
 /** The DataViews modules that check a field of the settings form or draw its control, by path inside the build. */
 const SETTINGS_FORM_DATAVIEWS_MODULES = [
 	'hooks/use-form-validity.mjs',
@@ -455,6 +473,10 @@ const SETTINGS_FORM_MESSAGES = [
 	...messagesIn(dataviewsBuild, checksOrDrawsSettingsField),
 	...messagesIn(componentsBuild, drawsTokenFieldOrCombobox),
 	...messagesIn(uiBuild, drawsControlWithError),
+]
+const NOTICE_MESSAGES = [
+	...messagesIn(uiBuild, drawsNoticeCloseButton),
+	...(SOURCE_MESSAGES.get('condition-notice-view.tsx') ?? []),
 ]
 
 /**
@@ -687,6 +709,15 @@ function drawsLink(path: string): boolean {
 }
 
 /**
+ * Reports whether a WordPress UI module draws the close button of a notice.
+ * @param path - The module path inside the build.
+ * @returns Whether the module is that close button.
+ */
+function drawsNoticeCloseButton(path: string): boolean {
+	return path === 'notice/close-icon-button.mjs'
+}
+
+/**
  * Reports whether a DataViews module checks a field of the settings form or draws its control.
  * @param path - The module path inside the build.
  * @returns Whether the module is a check, a field type or a control the settings form reaches.
@@ -752,24 +783,28 @@ test('compiles each catalogue from the PO source beside it', () => {
 	}
 })
 
-test('ships only messages DataViews, the components it renders with, a link, the announcer or godmin asks for', () => {
-	const askedSignatures = new Set(
-		[
-			...messagesIn(dataviewsBuild, () => true),
-			...messagesIn(componentsBuild, rendersInList),
-			...messagesIn(componentsBuild, drawsTokenFieldOrCombobox),
-			...messagesIn(uiBuild, drawsCalendar),
-			...messagesIn(uiBuild, drawsButton),
-			...messagesIn(uiBuild, drawsLink),
-			...messagesIn(a11yBuild, () => true),
-			...OWN_MESSAGES,
-		].map(signatureOf),
-	)
+test(
+	'ships only messages DataViews, the components it renders with, a link, a notice, the announcer or godmin asks for',
+	() => {
+		const askedSignatures = new Set(
+			[
+				...messagesIn(dataviewsBuild, () => true),
+				...messagesIn(componentsBuild, rendersInList),
+				...messagesIn(componentsBuild, drawsTokenFieldOrCombobox),
+				...messagesIn(uiBuild, drawsCalendar),
+				...messagesIn(uiBuild, drawsButton),
+				...messagesIn(uiBuild, drawsLink),
+				...messagesIn(uiBuild, drawsNoticeCloseButton),
+				...messagesIn(a11yBuild, () => true),
+				...OWN_MESSAGES,
+			].map(signatureOf),
+		)
 
-	for (const entry of CATALOGUES.flatMap((catalogue) => catalogue.messages)) {
-		expect(askedSignatures.has(signatureOf(entry)), `${keyOf(entry)} is asked for nowhere in the build`).toBe(true)
-	}
-})
+		for (const entry of CATALOGUES.flatMap((catalogue) => catalogue.messages)) {
+			expect(askedSignatures.has(signatureOf(entry)), `${keyOf(entry)} is asked for nowhere in the build`).toBe(true)
+		}
+	},
+)
 
 test('covers every message the DataViews list chrome asks for', () => {
 	const ships = new Set(SPANISH.messages.map(signatureOf))
@@ -940,6 +975,34 @@ test('words the DataForm controls of the settings form as the WordPress Spanish 
 		}
 	}
 })
+
+test('ships the name of the close button and the kind words of a notice, in each language', () => {
+	expect(NOTICE_MESSAGES.map(keyOf).sort()).toEqual([
+		'Dismiss',
+		'Error notice',
+		'Information notice',
+		'Notice',
+		'Warning notice',
+	])
+	for (const catalogue of CATALOGUES) {
+		const shippedSignatures = new Set(catalogue.messages.map(signatureOf))
+		for (const message of NOTICE_MESSAGES) {
+			expect(shippedSignatures.has(signatureOf(message)), `${catalogue.locale} ships no ${keyOf(message)}`).toBe(true)
+		}
+	}
+})
+
+test.each(CATALOGUES)(
+	'words the close button and the kind of a notice as the WordPress catalogue does for $locale',
+	({ locale, module }) => {
+		const translations = WORDPRESS_NOTICE_TRANSLATIONS[locale]
+
+		expect(new Set(Object.keys(translations))).toEqual(new Set(NOTICE_MESSAGES.map(keyOf)))
+		for (const [key, translation] of Object.entries(translations)) {
+			expect(module[key], `${locale} ${key}`).toEqual([translation])
+		}
+	},
+)
 
 test('ships every message the list dates ask for, in each language', () => {
 	expect(LIST_DATE_MESSAGES.length, 'the reader found no message in the list dates').toBeGreaterThan(40)
