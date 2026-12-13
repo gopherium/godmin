@@ -4,6 +4,9 @@ import { useCallback, useSyncExternalStore } from 'react'
 
 import type { NoticeDismissal } from './notice.js'
 
+/** The ids of one reader's close of one notice. */
+type DismissalIds = Pick<NoticeDismissal, 'userId' | 'noticeId'>
+
 /** The start of the storage key of every close, before the notice id and the user id. */
 const STORAGE_KEY_PREFIX = 'godmin-notice-dismissal'
 
@@ -15,41 +18,40 @@ const changeListeners = new Set<() => void>()
 
 /**
  * Returns the storage key of one reader's close of one notice.
- * @param userId - The id of the reader.
- * @param noticeId - The id of the notice.
+ * @param dismissalIds - The ids of the reader and the notice.
  * @returns The key, the notice id before the user id.
  */
-function dismissalStorageKey(userId: string, noticeId: string): string {
-	return `${STORAGE_KEY_PREFIX}:${noticeId}:${userId}`
+function dismissalStorageKey(dismissalIds: DismissalIds): string {
+	return `${STORAGE_KEY_PREFIX}:${dismissalIds.noticeId}:${dismissalIds.userId}`
 }
 
 /**
  * Tells whether a value read from storage is one reader's close of one notice.
  * @param value - The value parsed from storage.
- * @param userId - The id of the reader.
- * @param noticeId - The id of the notice.
+ * @param dismissalIds - The ids of the reader and the notice.
  * @returns Whether the value holds both ids and the time of the close.
  */
-function isDismissalOf(value: unknown, userId: string, noticeId: string): boolean {
+function isDismissalOf(value: unknown, dismissalIds: DismissalIds): boolean {
 	if (typeof value !== 'object' || value === null) {
 		return false
 	}
 	const dismissal = value as Partial<NoticeDismissal>
 	return (
-		dismissal.userId === userId && dismissal.noticeId === noticeId && typeof dismissal.dismissedAt === 'string'
+		dismissal.userId === dismissalIds.userId &&
+		dismissal.noticeId === dismissalIds.noticeId &&
+		typeof dismissal.dismissedAt === 'string'
 	)
 }
 
 /**
  * Tells whether the browser storage holds one reader's close of one notice.
- * @param userId - The id of the reader.
- * @param noticeId - The id of the notice.
+ * @param dismissalIds - The ids of the reader and the notice.
  * @returns Whether the close is stored, never when storage throws or the stored value does not parse.
  */
-function hasStoredDismissal(userId: string, noticeId: string): boolean {
+function hasStoredDismissal(dismissalIds: DismissalIds): boolean {
 	try {
-		const storedText = window.localStorage.getItem(dismissalStorageKey(userId, noticeId))
-		return storedText !== null && isDismissalOf(JSON.parse(storedText), userId, noticeId)
+		const storedText = window.localStorage.getItem(dismissalStorageKey(dismissalIds))
+		return storedText !== null && isDismissalOf(JSON.parse(storedText), dismissalIds)
 	} catch {
 		return false
 	}
@@ -57,12 +59,11 @@ function hasStoredDismissal(userId: string, noticeId: string): boolean {
 
 /**
  * Tells whether one reader closed one notice, in the browser storage or on this page alone.
- * @param userId - The id of the reader.
- * @param noticeId - The id of the notice.
+ * @param dismissalIds - The ids of the reader and the notice.
  * @returns Whether the notice is closed for the reader.
  */
-function hasDismissal(userId: string, noticeId: string): boolean {
-	return hasStoredDismissal(userId, noticeId) || pageOnlyDismissalKeys.has(dismissalStorageKey(userId, noticeId))
+function hasDismissal(dismissalIds: DismissalIds): boolean {
+	return hasStoredDismissal(dismissalIds) || pageOnlyDismissalKeys.has(dismissalStorageKey(dismissalIds))
 }
 
 /**
@@ -70,7 +71,7 @@ function hasDismissal(userId: string, noticeId: string): boolean {
  * @param dismissal - The close to store.
  */
 function storeDismissal(dismissal: NoticeDismissal): void {
-	const storageKey = dismissalStorageKey(dismissal.userId, dismissal.noticeId)
+	const storageKey = dismissalStorageKey(dismissal)
 	try {
 		window.localStorage.setItem(storageKey, JSON.stringify(dismissal))
 	} catch {
@@ -80,12 +81,11 @@ function storeDismissal(dismissal: NoticeDismissal): void {
 
 /**
  * Removes one reader's close of one notice from the browser storage, which may reject the removal.
- * @param userId - The id of the reader.
- * @param noticeId - The id of the notice.
+ * @param dismissalIds - The ids of the reader and the notice.
  */
-function removeStoredDismissal(userId: string, noticeId: string): void {
+function removeStoredDismissal(dismissalIds: DismissalIds): void {
 	try {
-		window.localStorage.removeItem(dismissalStorageKey(userId, noticeId))
+		window.localStorage.removeItem(dismissalStorageKey(dismissalIds))
 	} catch {
 		return
 	}
@@ -131,17 +131,18 @@ export function useNoticeDismissal(
 	/** Forgets the close, and does nothing when there is none. */
 	clearDismissal: () => void
 } {
-	const isDismissed = useSyncExternalStore(subscribeToDismissals, () => hasDismissal(userId, noticeId))
+	const isDismissed = useSyncExternalStore(subscribeToDismissals, () => hasDismissal({ userId, noticeId }))
 	const dismiss = useCallback(() => {
 		storeDismissal({ userId, noticeId, dismissedAt: new Date().toISOString() })
 		notifyChangeListeners()
 	}, [userId, noticeId])
 	const clearDismissal = useCallback(() => {
-		if (!hasDismissal(userId, noticeId)) {
+		const dismissalIds = { userId, noticeId }
+		if (!hasDismissal(dismissalIds)) {
 			return
 		}
-		pageOnlyDismissalKeys.delete(dismissalStorageKey(userId, noticeId))
-		removeStoredDismissal(userId, noticeId)
+		pageOnlyDismissalKeys.delete(dismissalStorageKey(dismissalIds))
+		removeStoredDismissal(dismissalIds)
 		notifyChangeListeners()
 	}, [userId, noticeId])
 	return { isDismissed, dismiss, clearDismissal }
