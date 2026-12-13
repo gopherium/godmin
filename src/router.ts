@@ -153,7 +153,13 @@ function isMotionReduced(): boolean {
  * @returns The types of the crossfade, or false for none.
  */
 function viewTransitionTypesOf(change: LocationChange): string[] | false {
-	if (change.fromLocation === undefined || !change.pathChanged || isMotionReduced()) {
+	if (change.fromLocation === undefined) {
+		return false
+	}
+	if (!change.pathChanged) {
+		return false
+	}
+	if (isMotionReduced()) {
 		return false
 	}
 	return ['navigate']
