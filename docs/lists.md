@@ -1600,8 +1600,8 @@ The Spanish one covers every word DataViews shows around a list: the
 search box, the view options, the filters, the column menus, the
 paging and the bulk bar. It also covers the two words
 `@wordpress/components` shows inside a list, the search reset button
-and the modal close button. It does not cover DataForm. Both
-catalogues also cover Notifications, the hidden text `@wordpress/a11y`
+and the modal close button. Of DataForm it covers only the controls
+`SettingsForm` draws. Both catalogues also cover Notifications, the hidden text `@wordpress/a11y`
 puts before the live regions that godmin's announcements fill. That
 text is written before your app loads any catalogue, so `AdminRoot`
 writes it again in the loaded language, and again each time the
