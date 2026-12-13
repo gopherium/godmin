@@ -14,10 +14,10 @@ import type { ListRunState, RunSettled } from '../../src/index.js'
 /** Keeps the ticked rows as they are, since these lists tick none. */
 const keepTicks = () => {}
 
-/** What a dialog on a screen draws: whether it is asked, what closes it and what starts a run. */
-interface Asked {
-	/** Whether the screen asks the dialog. */
-	asking: boolean
+/** What a dialog on a screen draws: whether it is open, what closes it and what starts a run. */
+interface DialogControls {
+	/** Whether the screen shows the dialog. */
+	isOpen: boolean
 	/** Takes the dialog away. */
 	close: () => void
 	/** Starts a run on the list. */
@@ -29,11 +29,11 @@ interface Asked {
  * @param props - What the dialog draws, and where each run's settle goes.
  * @returns The list, its header button and the dialog.
  */
-function TrashScreen({ dialog, settles }: { dialog: (asked: Asked) => ReactNode; settles: RunSettled[] }) {
-	const [asking, setAsking] = useState(false)
-	const list: ListRunState = useListRun('post trash', keepTicks)
+function TrashScreen({ dialog, settles }: { dialog: (controls: DialogControls) => ReactNode; settles: RunSettled[] }) {
+	const [isOpen, setIsOpen] = useState(false)
+	const listRun: ListRunState = useListRun('post trash', keepTicks)
 	const startRun = () => {
-		settles.push(list.run.onStart())
+		settles.push(listRun.run.onStart())
 	}
 	return (
 		<>
@@ -41,24 +41,24 @@ function TrashScreen({ dialog, settles }: { dialog: (asked: Asked) => ReactNode;
 				title="Posts"
 				isList
 				listLabel="Posts"
-				listRef={list.region}
+				listRef={listRun.listRef}
 				actions={
-					<button type="button" onClick={() => setAsking(true)}>
+					<button type="button" onClick={() => setIsOpen(true)}>
 						Empty Trash
 					</button>
 				}
 			>
 				<button type="button">Restore</button>
 			</Page>
-			{dialog({ asking, close: () => setAsking(false), startRun })}
+			{dialog({ isOpen, close: () => setIsOpen(false), startRun })}
 		</>
 	)
 }
 
 /** Draws a WPDS alert dialog, whose focus guards sit beside its popup. */
-function alertDialog({ asking, close, startRun }: Asked): ReactNode {
+function alertDialog({ isOpen, close, startRun }: DialogControls): ReactNode {
 	return (
-		<AlertDialog.Root open={asking} onOpenChange={(open) => (open ? undefined : close())} onConfirm={startRun}>
+		<AlertDialog.Root open={isOpen} onOpenChange={(open) => (open ? undefined : close())} onConfirm={startRun}>
 			<AlertDialog.Popup title="Empty the trash?" confirmButtonText="Empty trash">
 				Gone for good.
 			</AlertDialog.Popup>
@@ -67,7 +67,7 @@ function alertDialog({ asking, close, startRun }: Asked): ReactNode {
 }
 
 /** Draws the button that starts a run and closes the dialog around it. */
-function SaveButton({ close, startRun }: Pick<Asked, 'close' | 'startRun'>) {
+function SaveButton({ close, startRun }: Pick<DialogControls, 'close' | 'startRun'>) {
 	return (
 		<button
 			type="button"
@@ -82,9 +82,9 @@ function SaveButton({ close, startRun }: Pick<Asked, 'close' | 'startRun'>) {
 }
 
 /** Draws a WPDS dialog around what the screen gives it. */
-function WpdsDialog({ asking, close, children }: Pick<Asked, 'asking' | 'close'> & { children: ReactNode }) {
+function WpdsDialog({ isOpen, close, children }: Pick<DialogControls, 'isOpen' | 'close'> & { children: ReactNode }) {
 	return (
-		<Dialog.Root open={asking} onOpenChange={(open) => (open ? undefined : close())}>
+		<Dialog.Root open={isOpen} onOpenChange={(open) => (open ? undefined : close())}>
 			<Dialog.Popup>
 				<Dialog.Header>
 					<Dialog.Title>Edit</Dialog.Title>
@@ -96,9 +96,9 @@ function WpdsDialog({ asking, close, children }: Pick<Asked, 'asking' | 'close'>
 }
 
 /** Draws a WPDS dialog holding a WPDS menu, whose items sit in a portal outside the dialog. */
-function dialogWithMenu({ asking, close, startRun }: Asked): ReactNode {
+function dialogWithMenu({ isOpen, close, startRun }: DialogControls): ReactNode {
 	return (
-		<WpdsDialog asking={asking} close={close}>
+		<WpdsDialog isOpen={isOpen} close={close}>
 			<Menu.Root>
 				<Menu.Trigger>More</Menu.Trigger>
 				<Menu.Popup>
@@ -116,8 +116,8 @@ function dialogWithMenu({ asking, close, startRun }: Asked): ReactNode {
 }
 
 /** Draws a components modal holding a components menu, whose items sit in a portal outside the modal. */
-function modalWithMenu({ asking, close, startRun }: Asked): ReactNode {
-	return asking ? (
+function modalWithMenu({ isOpen, close, startRun }: DialogControls): ReactNode {
+	return isOpen ? (
 		<Modal title="Edit" onRequestClose={close}>
 			<DropdownMenu label="More" icon={null} text="More" toggleProps={{ 'aria-label': 'More' }}>
 				{({ onClose }) => (
@@ -133,7 +133,7 @@ function modalWithMenu({ asking, close, startRun }: Asked): ReactNode {
 }
 
 /** Draws Delete, which asks a nested alert dialog, beside Save. */
-function DeleteAndSave({ close, startRun }: Pick<Asked, 'close' | 'startRun'>) {
+function DeleteAndSave({ close, startRun }: Pick<DialogControls, 'close' | 'startRun'>) {
 	const [nested, setNested] = useState(false)
 	return (
 		<>
@@ -151,17 +151,17 @@ function DeleteAndSave({ close, startRun }: Pick<Asked, 'close' | 'startRun'>) {
 }
 
 /** Draws a WPDS dialog that asks a nested alert dialog. */
-function dialogAskingAlert({ asking, close, startRun }: Asked): ReactNode {
+function dialogAskingAlert({ isOpen, close, startRun }: DialogControls): ReactNode {
 	return (
-		<WpdsDialog asking={asking} close={close}>
+		<WpdsDialog isOpen={isOpen} close={close}>
 			<DeleteAndSave close={close} startRun={startRun} />
 		</WpdsDialog>
 	)
 }
 
 /** Draws a components modal that asks a nested alert dialog. */
-function modalAskingAlert({ asking, close, startRun }: Asked): ReactNode {
-	return asking ? (
+function modalAskingAlert({ isOpen, close, startRun }: DialogControls): ReactNode {
+	return isOpen ? (
 		<Modal title="Edit" onRequestClose={close}>
 			<DeleteAndSave close={close} startRun={startRun} />
 		</Modal>
@@ -184,7 +184,7 @@ async function frames(count: number): Promise<void> {
  * @param role - The role of its popup.
  * @returns The popup and where each run's settle goes.
  */
-async function openFromHeader(dialog: (asked: Asked) => ReactNode, role: string) {
+async function openFromHeader(dialog: (controls: DialogControls) => ReactNode, role: string) {
 	const settles: RunSettled[] = []
 	render(
 		<Toaster>

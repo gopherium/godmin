@@ -199,9 +199,10 @@ sections, headed by your app's name. Change your code in these places:
   element reads `.godmin-page__header`.
 - A list named by `listLabel` is a `group`, no longer a `region`, so a
   test that found it by the region role looks for a group of that name.
-  The ref `useListRun` hands out keeps its name, `region`, and points
-  at that group. Name a `godmin-table-scroll` box of your own as a
-  `group` too, as the examples now do.
+  `useListRun` hands out its ref as `listRef`, where it was `region`,
+  and its reload flag as `isRefreshing`, where it was `refreshing`. The
+  ref points at that group. Name a `godmin-table-scroll` box of your
+  own as a `group` too, as the examples now do.
 - In a frame with a bar, from 782px, a `Page` draws no header. Its
   title, its trail and its `actions` show in the bar's title box, and
   its `subtitle` becomes the first line of the page. Pass

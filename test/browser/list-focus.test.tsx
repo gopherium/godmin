@@ -124,7 +124,7 @@ function Reports({
 }: { writes: PendingWrites; rows?: Report[] } & ReportsOptions) {
 	const [selection, setSelection] = useState(() => initialSelection ?? rows.map((row) => row.id))
 	const [reportsToDelete, setReportsToDelete] = useState<Report[]>()
-	const { run, region: listRef, refreshing: isRefreshing } = useListRun('reports', setSelection)
+	const { run, listRef, isRefreshing } = useListRun('reports', setSelection)
 	const runBulk = useBulkRun<Report>(run, writes.refresh)
 	const actions = useMemo<Action<Report>[]>(
 		() => [

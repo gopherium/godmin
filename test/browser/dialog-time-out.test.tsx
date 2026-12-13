@@ -128,29 +128,29 @@ const RUN_WORDS: BulkWords<Post> = {
 
 /** Renders a list whose Trash posts button asks a confirm that runs a dialog run over both posts. */
 function RunBench({ call }: { call: (post: Post, signal: AbortSignal) => Promise<unknown> }) {
-	const [asking, setAsking] = useState(false)
-	const { run, region } = useListRun('posts', () => {})
-	const write = useDialogRun<Post>(run, async () => undefined)
+	const [isConfirmOpen, setIsConfirmOpen] = useState(false)
+	const { run, listRef } = useListRun('posts', () => {})
+	const dialogRun = useDialogRun<Post>(run, async () => undefined)
 	return (
 		<Page
 			title="Posts"
 			isList
 			listLabel="Posts"
-			listRef={region}
+			listRef={listRef}
 			actions={
-				<button type="button" onClick={() => setAsking(true)}>
+				<button type="button" onClick={() => setIsConfirmOpen(true)}>
 					Trash posts
 				</button>
 			}
 		>
 			<p>Hello</p>
-			{asking ? (
+			{isConfirmOpen ? (
 				<ConfirmDialog
 					title="Move these posts to the trash?"
 					confirmLabel="Trash"
 					cancelLabel="Keep"
-					onConfirm={async (signal) => write(POSTS, async (post) => call(post, signal), RUN_WORDS, signal)}
-					onClose={() => setAsking(false)}
+					onConfirm={async (signal) => dialogRun(POSTS, async (post) => call(post, signal), RUN_WORDS, signal)}
+					onClose={() => setIsConfirmOpen(false)}
 				/>
 			) : null}
 		</Page>

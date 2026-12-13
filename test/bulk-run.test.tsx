@@ -79,31 +79,31 @@ interface Settling {
  * @returns The page with its list.
  */
 function TrashScreen({ bench }: { bench: Bench }) {
-	const { run, region, refreshing } = useListRun('post publish', () => {})
-	const bulk = useBulkRun<Post>(run, bench.refresh)
-	const write = useDialogRun<Post>(run, bench.refresh)
-	bench.reloads.push(refreshing)
+	const { run, listRef, isRefreshing } = useListRun('post publish', () => {})
+	const bulkRun = useBulkRun<Post>(run, bench.refresh)
+	const dialogRun = useDialogRun<Post>(run, bench.refresh)
+	bench.reloads.push(isRefreshing)
 	return (
 		<Page
 			title="Posts"
 			isList
 			listLabel="Posts"
-			listRef={region}
+			listRef={listRef}
 			actions={
-				<div inert={bench.inertHeader && refreshing}>
+				<div inert={bench.inertHeader && isRefreshing}>
 					<button type="button">Add Post</button>
 				</div>
 			}
 		>
 			<input type="search" aria-label="Search posts" />
 			<p>Hello</p>
-			<div inert={bench.inertFooter && refreshing}>
-				<button type="button" onClick={() => bench.runs.push(bulk(bench.items, bench.call, bench.words))}>
+			<div inert={bench.inertFooter && isRefreshing}>
+				<button type="button" onClick={() => bench.runs.push(bulkRun(bench.items, bench.call, bench.words))}>
 					Trash
 				</button>
 				<button
 					type="button"
-					onClick={() => bench.answers.push(write(bench.items, bench.call, bench.words, bench.signal))}
+					onClick={() => bench.answers.push(dialogRun(bench.items, bench.call, bench.words, bench.signal))}
 				>
 					Rename
 				</button>
@@ -347,16 +347,16 @@ function ConfirmedTrash({
 	onClose,
 	reloads,
 }: Pick<Bench, 'call' | 'refresh' | 'reloads'> & { onClose: () => void }) {
-	const { run, region, refreshing } = useListRun('post publish', () => {})
-	const bulk = useBulkRun<Post>(run, refresh)
-	reloads.push(refreshing)
+	const { run, listRef, isRefreshing } = useListRun('post publish', () => {})
+	const bulkRun = useBulkRun<Post>(run, refresh)
+	reloads.push(isRefreshing)
 	return (
-		<Page title="Posts" isList listLabel="Posts" listRef={region}>
+		<Page title="Posts" isList listLabel="Posts" listRef={listRef}>
 			<ConfirmDialog
 				title="Move these posts to the trash?"
 				confirmLabel="Trash"
 				cancelLabel="Cancel"
-				onConfirm={async () => bulk(POSTS, call, WORDS)}
+				onConfirm={async () => bulkRun(POSTS, call, WORDS)}
 				onClose={onClose}
 			/>
 		</Page>
@@ -1120,15 +1120,15 @@ interface Timed {
  * @returns The page with the confirm.
  */
 function TimedTrash({ items, call, onClose }: Timed) {
-	const { run, region } = useListRun('post publish', () => {})
-	const write = useDialogRun<Post>(run, async () => undefined)
+	const { run, listRef } = useListRun('post publish', () => {})
+	const dialogRun = useDialogRun<Post>(run, async () => undefined)
 	return (
-		<Page title="Posts" isList listLabel="Posts" listRef={region}>
+		<Page title="Posts" isList listLabel="Posts" listRef={listRef}>
 			<ConfirmDialog
 				title="Move these posts to the trash?"
 				confirmLabel="Trash"
 				cancelLabel="Cancel"
-				onConfirm={async (signal) => write(items, async (post) => call(post, signal), WORDS, signal)}
+				onConfirm={async (signal) => dialogRun(items, async (post) => call(post, signal), WORDS, signal)}
 				onClose={onClose}
 			/>
 		</Page>
