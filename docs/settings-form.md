@@ -206,7 +206,7 @@ function PluginSettingsPage({ firstAnswer }: { firstAnswer: SettingsAnswer }) {
 				</Card.Root>
 			</Stack>
 			<UnsavedChangesDialog
-				when={hasChanges}
+				isDirty={hasChanges}
 				isSaving={isSaving}
 				title="Discard unsaved changes?"
 				description="If you leave, your changes will be lost."

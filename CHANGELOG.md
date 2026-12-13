@@ -33,6 +33,7 @@ minor releases may break. Releases are tagged `vX.Y.Z` and publish from CI.
 - A move `UnsavedChangesDialog` holds goes on with no question once the page holds no unsaved work.
 - The record page rules keep the fields editable while a record saves, and an edit made meanwhile stays unsaved, as WordPress's settings pages do.
 - The record page rules put "Save changes" in the page actions of every record page, keep it on while a field fails its check, and show a failed save in a notice with Try again.
+- **Breaking.** The `UnsavedChangesDialog` prop `when` is now `isDirty`, since WordPress's unsaved changes guard gives it that name.
 - **Breaking.** The dates entry imports `moment`, so an app that imports `@gopherium/godmin/dates` installs `moment` next to `@wordpress/date`.
 - **Breaking.** `@wordpress/compose` is a required peer, since `CopyButton` copies through its `useCopyToClipboard`.
 - **Breaking.** `@wordpress/is-shallow-equal` is a new required peer, in the window `>=6.1.0 <7.0.0`. Add it next to godmin.

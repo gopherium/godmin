@@ -49,7 +49,7 @@ function RecordScreen() {
 				Save
 			</button>
 			<UnsavedChangesDialog
-				when={phone !== storedPhone}
+				isDirty={phone !== storedPhone}
 				isSaving={isSaving}
 				title="Discard changes?"
 				description="Your changes to Maria Perez are not saved."

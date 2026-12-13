@@ -222,8 +222,8 @@ does.
 
 - `UnsavedChangesDialog` from `@gopherium/godmin/router` asks before a
   move in the app leaves a page that holds unsaved work: a link, the
-  sidebar, Back and Forward. Its `when` is true while the page holds
-  such work.
+  sidebar, Back and Forward. Its `isDirty` is true while the page
+  holds such work.
 - It is an irreversible confirm in your words, `title`, `description`,
   `discardLabel` and `keepLabel`, such as "Discard unsaved changes?",
   "If you leave, your changes will be lost.", "Discard changes" and

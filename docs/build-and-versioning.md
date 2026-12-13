@@ -156,6 +156,7 @@ record page editable while it saves. Change your code in these places:
   check, and a failed save in a notice at the top of the main work. A
   test that saved and left with no `ignoreBlocker` and met the confirm
   now finds the next page.
+- Pass `isDirty` to `UnsavedChangesDialog` where you passed `when`.
 - Call `startDates` where you called `startListDates`. It takes the
   same arguments.
 - Import `defaultDomainCatalogFor`, `DEFAULT_TEXT_DOMAIN` and the

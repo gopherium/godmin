@@ -66,7 +66,7 @@ function RecordScreen() {
 				Save and leave
 			</button>
 			<UnsavedChangesDialog
-				when={phone !== storedPhone}
+				isDirty={phone !== storedPhone}
 				title="Discard changes?"
 				description="Your changes to Maria Perez are not saved."
 				discardLabel="Discard"
@@ -121,7 +121,7 @@ function RecordScreenWithPendingSave({ saveAnswer }: { saveAnswer: PendingSave }
 				Save
 			</button>
 			<UnsavedChangesDialog
-				when={phone !== storedPhone}
+				isDirty={phone !== storedPhone}
 				isSaving={isSaving}
 				title="Discard changes?"
 				description="Your changes to Maria Perez are not saved."
