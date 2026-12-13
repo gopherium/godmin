@@ -63,6 +63,17 @@ export { MoreItemsSeparator } from './more-items-separator.js'
 export type { MoreItemsSeparatorProps } from './more-items-separator.js'
 export { NavigationScreen } from './navigation-screen.js'
 export type { NavigationScreenProps } from './navigation-screen.js'
+export { wpdsNoticeIntent } from './notice.js'
+export type {
+	ConditionNotice,
+	ConditionNoticeSeverity,
+	NoticeDismissal,
+	NotificationChannel,
+	NotificationIntent,
+	NotificationSeverity,
+	NotificationSurface,
+} from './notice.js'
+export { useNoticeDismissal } from './notice-dismissal.js'
 export { openOnTap } from './open-on-tap.js'
 export type { TapList } from './open-on-tap.js'
 export { ErrorNotice, LoadMore, Page, PageTitle, SectionTitle } from './page.js'
