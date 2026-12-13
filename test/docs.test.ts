@@ -65,7 +65,8 @@ const ROW_ORDER_WORDS: [string, string][] = [
 	['useRowOrder', '`onSuccess`'],
 	['useRowOrder', '`onError`'],
 	['useRowOrder', 'puts the rows back in the order before it'],
-	['useRowOrder', 'never reached the server'],
+	['useRowOrder', 'Read the rows again after any failed save'],
+	['useRowOrder', 'a failed save may still have reached the server'],
 	['useRowOrder', '`successMessage`'],
 ]
 

@@ -585,11 +585,9 @@ function FieldTable({ fields, reload }: FieldTableProps) {
 		getItemId: (field) => field.key,
 		saveOrder: saveFieldOrder,
 		onSuccess: reload,
-		onError: (error) => {
+		onError: () => {
 			toaster.show('Could not save the new order.')
-			if (!(error instanceof TypeError)) {
-				reload()
-			}
+			reload()
 		},
 	})
 	return (
@@ -641,9 +639,10 @@ function FieldTable({ fields, reload }: FieldTableProps) {
   saved.", and a screen reader hears them once the last save worked.
 - A failed save puts the rows back in the order before it, drops the
   moves made meanwhile and runs `onError` with the error. Say so in a
-  toast. Read the rows again only when the server answered. A save
-  that never reached the server, such as a `fetch` that rejected with
-  a `TypeError`, changed nothing.
+  toast. Read the rows again after any failed save, since a failed
+  save may still have reached the server. A `fetch` can reject after
+  the server stored the order, when the connection drops on the way
+  back.
 - Rows that arrive while a save is on its way keep the order the
   reader set. A new row goes last and a row that left drops out.
 - `move(id, offset)` takes the id of the row, so a press always moves
