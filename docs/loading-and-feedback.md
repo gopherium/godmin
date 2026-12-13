@@ -197,6 +197,28 @@ Use a toast to confirm a change that worked and could otherwise go
 unnoticed: a record saved, a task completed, a file uploaded. Keep
 the message short and in the past tense, like `Post moved to trash.`
 
+Some changes show only after the page loads again, such as a new
+language for the reader. Their toast goes on the new page. Load the
+page again with a flag in the address, such as `?updated=1`, and
+call `useAddressNotices` from `@gopherium/godmin/router` on the
+screen it opens. List the flags in the order their toasts should
+show:
+
+```tsx
+useAddressNotices([
+	{ searchKey: 'updated', message: 'Profile updated.' },
+	{ searchKey: 'settings-updated', message: 'Settings saved.' },
+])
+```
+
+It reads the address once, when the screen first draws. It raises
+one toast for each flag there, whatever the flag's value, then drops
+those flags from the address. So a later reload shows no toast.
+WordPress shows `Settings saved.` the same way after it loads its
+settings page again. A page in a new language does not say what was
+saved, so the toast is still needed there. The type of each item is
+exported as `AddressNotice`.
+
 Name an item in straight double quotes and in full, like
 `"Hello" moved to the trash.` WordPress never cuts a name in its
 snackbar, and godmin does not either.
@@ -216,9 +238,11 @@ shows how to raise one from a dialog.
 raises it for you after a run over a list.
 
 Keep an [`ErrorNotice`](./screens.md#errornotice) for a failure
-that has to stay on the screen until the user acts, such as a screen
-or a list that failed to load. Show the notice where the content
-would be.
+that has to stay on the screen until the user acts, such as a list
+or a part of a screen that failed to load. Show the notice where the
+content would be. A record screen that fails to load shows
+[`RouteNotFound`](./framing-an-application.md#routes-and-the-frame)
+instead.
 
 Skip the toast in three more cases:
 

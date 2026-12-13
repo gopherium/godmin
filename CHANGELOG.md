@@ -24,6 +24,9 @@ minor releases may break. Releases are tagged `vX.Y.Z` and publish from CI.
 - `--godmin-bar-height`, `--godmin-bar-box-width` and `--godmin-nav-drawer-width` size the bar, its title box and the phone drawer.
 - Menu, New and Notifications show their names in a tooltip painted in the frame's chrome colours.
 - The Spanish and French catalogues translate "Admin", "Menu" and the three section labels.
+- `useAddressNotices` shows the toast a flag in the address names, once, then drops the flag, for a change only a new page load can show.
+- `RouteNotFound` is in the main entry and takes `title`, `children` and `backLink`, typed by `RouteNotFoundProps`.
+- `routerDefaults()` crossfades the page between screens, and plays nothing on the first load, on a move that changes only the search or the hash, or under reduced motion.
 - `docs/build-and-versioning.md` lists every change an app upgrading from 0.34.0 makes.
 
 ### Changed
@@ -50,6 +53,9 @@ minor releases may break. Releases are tagged `vX.Y.Z` and publish from CI.
 - **Breaking.** `FileButton` is outline, neutral and compact by default.
 - **Breaking.** `Page` takes `isList` in place of `list`.
 - **Breaking.** `FileButton` takes `loading` in place of `busy`, the name the `@wordpress/ui` Button gives it.
+- **Breaking.** The frame draws no `main`. `Frame.Canvas` is a region named after the screen, and the `Page` header is a `div`.
+- **Breaking.** A list named by `listLabel` is a `group`, no longer a `region`.
+- **Breaking.** `RouteNotFound` is no `Page`. Its title is an `h1` in a header band, and it claims no title box.
 
 ### Fixed
 

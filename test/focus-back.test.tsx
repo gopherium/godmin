@@ -69,8 +69,8 @@ interface ListProps {
 	busy: boolean
 	/** Whether the list takes DataViews off the page while busy. */
 	unmounts: boolean
-	/** Whether the list draws its region. */
-	region: boolean
+	/** Whether the list draws its group. */
+	hasListGroup: boolean
 	/** Whether the rows offer the row action. */
 	withActions: boolean
 	/** What the test reads back. */
@@ -78,11 +78,11 @@ interface ListProps {
 }
 
 /**
- * Renders a list region around DataViews in one layout, its titles and media opening a dialog on a click.
- * @param props - The layout, the items, whether the list is busy, how it draws then, its region and what to record.
+ * Renders a list group around DataViews in one layout, its titles and media opening a dialog on a click.
+ * @param props - The layout, the items, whether the list is busy, how it draws then, its group and what to record.
  * @returns The list.
  */
-function List({ layout, posts, busy, unmounts, region, withActions, handle }: ListProps) {
+function List({ layout, posts, busy, unmounts, hasListGroup, withActions, handle }: ListProps) {
 	const list = useRef<HTMLDivElement>(null)
 	const [selection, setSelection] = useState<string[]>([])
 	handle.focusBack = useFocusBack(busy, list)
@@ -103,11 +103,11 @@ function List({ layout, posts, busy, unmounts, region, withActions, handle }: Li
 			onClickItem={() => handle.clicked.push(focusedTrigger())}
 		/>
 	)
-	if (!region) {
+	if (!hasListGroup) {
 		return views
 	}
 	return (
-		<div ref={list} role="region" aria-label="Posts" tabIndex={-1}>
+		<div ref={list} role="group" aria-label="Posts" tabIndex={-1}>
 			{views}
 		</div>
 	)
@@ -121,12 +121,12 @@ function List({ layout, posts, busy, unmounts, region, withActions, handle }: Li
  */
 function renderList(layout: Layout, props: Partial<Omit<ListProps, 'layout' | 'handle'>> = {}) {
 	const handle: Handle = { focusBack: () => {}, clicked: [] }
-	const drawn = { posts: POSTS, busy: false, unmounts: false, region: true, withActions: true, ...props }
-	const { rerender, unmount } = renderAdmin(<List layout={layout} handle={handle} {...drawn} />)
+	const listProps = { posts: POSTS, busy: false, unmounts: false, hasListGroup: true, withActions: true, ...props }
+	const { rerender, unmount } = renderAdmin(<List layout={layout} handle={handle} {...listProps} />)
 	return {
 		handle,
-		rerender: (next: Partial<Omit<ListProps, 'layout' | 'handle'>>) =>
-			rerender(<List layout={layout} handle={handle} {...drawn} {...next} />),
+		rerender: (nextListProps: Partial<Omit<ListProps, 'layout' | 'handle'>>) =>
+			rerender(<List layout={layout} handle={handle} {...listProps} {...nextListProps} />),
 		unmount,
 	}
 }
@@ -186,11 +186,11 @@ function askAfterMove(layout: Layout, trigger: Trigger): void {
 }
 
 /**
- * Returns the region the list is drawn in.
- * @returns The region.
+ * Returns the group the list is drawn in.
+ * @returns The group named Posts.
  */
-function region(): HTMLElement {
-	return screen.getByRole('region', { name: 'Posts' })
+function listGroup(): HTMLElement {
+	return screen.getByRole('group', { name: 'Posts' })
 }
 
 /** A grid width DataViews lays three cards across at its default preview size. */
@@ -275,7 +275,7 @@ async function settle(): Promise<void> {
 async function focusBackInGrid(trigger: Trigger) {
 	const layOut = measureGrids(ROW_OF_THREE)
 	const list = renderList('grid', { posts: [...POSTS].reverse() })
-	const live = liveWatches(region())
+	const live = liveWatches(listGroup())
 	act(() => list.handle.focusBack('1', trigger))
 	await settle()
 	return { ...list, layOut, live }
@@ -283,7 +283,7 @@ async function focusBackInGrid(trigger: Trigger) {
 
 /**
  * Counts what the page keeps watching from now on: observers of the list and focus and press listeners on the page.
- * @param list - The list region.
+ * @param list - The list group.
  * @returns What counts the observers of the list and the listeners still live, each in that order.
  */
 function liveWatches(list: HTMLElement): () => [number, number] {
@@ -355,7 +355,7 @@ test.each(['grid', 'list', 'table'] as const)(
 
 		act(() => handle.focusBack('1', 'title'))
 
-		expect(document.activeElement).toBe(region())
+		expect(document.activeElement).toBe(listGroup())
 	},
 )
 
@@ -367,7 +367,7 @@ test.each(['grid', 'list', 'table'] as const)(
 
 		act(() => handle.focusBack('1', 'actions'))
 
-		expect(document.activeElement).toBe(region())
+		expect(document.activeElement).toBe(listGroup())
 	},
 )
 
@@ -379,32 +379,32 @@ test.each(['grid', 'list', 'table'] as const)(
 
 		act(() => handle.focusBack('1', 'bulk'))
 
-		expect(document.activeElement).toBe(region())
+		expect(document.activeElement).toBe(listGroup())
 	},
 )
 
 test('puts the focus on the list when the mark sits outside every card and row', () => {
 	const handle: Handle = { focusBack: () => {}, clicked: [] }
 	/**
-	 * Renders a list region holding a marked item outside DataViews.
-	 * @returns The region.
+	 * Renders a list group holding a marked item outside DataViews.
+	 * @returns The group.
 	 */
-	function Loose() {
+	function ListWithItemOutsideDataViews() {
 		const list = useRef<HTMLDivElement>(null)
 		handle.focusBack = useFocusBack(false, list)
 		return (
-			<div ref={list} role="region" aria-label="Posts" tabIndex={-1}>
+			<div ref={list} role="group" aria-label="Posts" tabIndex={-1}>
 				<button type="button" data-item-id="1">
 					Hello
 				</button>
 			</div>
 		)
 	}
-	renderAdmin(<Loose />)
+	renderAdmin(<ListWithItemOutsideDataViews />)
 
 	act(() => handle.focusBack('1', 'title'))
 
-	expect(document.activeElement).toBe(region())
+	expect(document.activeElement).toBe(listGroup())
 })
 
 test('finds the item inside its own list, never a cell marked with its id elsewhere on the page', () => {
@@ -412,7 +412,7 @@ test('finds the item inside its own list, never a cell marked with its id elsewh
 	renderAdmin(
 		<>
 			<span data-item-id="1">Details</span>
-			<List layout="table" posts={POSTS} busy={false} unmounts={false} region withActions handle={handle} />
+			<List layout="table" posts={POSTS} busy={false} unmounts={false} hasListGroup withActions handle={handle} />
 		</>,
 	)
 	dropFocus()
@@ -466,8 +466,8 @@ test('puts the focus back once only, a later render of the list leaving it alone
 	expect(document.activeElement).toBe(document.body)
 })
 
-test('puts no focus anywhere while the list draws no region, and throws nothing', () => {
-	const { handle } = renderList('table', { region: false })
+test('puts no focus anywhere while the list draws no group, and throws nothing', () => {
+	const { handle } = renderList('table', { hasListGroup: false })
 	dropFocus()
 
 	act(() => handle.focusBack('1', 'title'))
@@ -475,13 +475,13 @@ test('puts no focus anywhere while the list draws no region, and throws nothing'
 	expect(document.activeElement).toBe(document.body)
 })
 
-test('drops an ask made while the list drew no region, so a region drawn later takes no focus', () => {
-	const { handle, rerender } = renderList('table', { region: false })
+test('drops an ask made while the list drew no group, so a group drawn later takes no focus', () => {
+	const { handle, rerender } = renderList('table', { hasListGroup: false })
 	dropFocus()
 	act(() => handle.focusBack('1', 'title'))
 
-	rerender({ region: true, busy: true })
-	rerender({ region: true, busy: false })
+	rerender({ hasListGroup: true, busy: true })
+	rerender({ hasListGroup: true, busy: false })
 
 	expect(document.activeElement).toBe(document.body)
 })
@@ -526,12 +526,12 @@ test('keeps the focus on the title of a grid card through each layout that draws
 test('watches nothing once the focus went to the list, which no layout of the list redraws', async () => {
 	measureGrids(ROW_OF_THREE)
 	const { handle, rerender } = renderList('grid', { posts: [...POSTS].reverse() })
-	const live = liveWatches(region())
+	const live = liveWatches(listGroup())
 	rerender({ posts: POSTS.slice(1) })
 
 	act(() => handle.focusBack('1', 'title'))
 
-	expect(document.activeElement).toBe(region())
+	expect(document.activeElement).toBe(listGroup())
 	expect(live()).toEqual([0, 0])
 })
 
@@ -588,7 +588,7 @@ test('stops putting the focus back once the item left the list, even when it com
 	rerender({ posts: [...POSTS].reverse() })
 	await settle()
 
-	expect(document.activeElement).toBe(region())
+	expect(document.activeElement).toBe(listGroup())
 	expect(left).toEqual([0, 0])
 })
 
@@ -598,7 +598,7 @@ test.each([
 	{ layout: 'table' as const, trigger: 'title' as const },
 ])('puts the focus on the list once the item left the $layout while its $trigger kept the focus', async (each) => {
 	const { handle, rerender } = renderList(each.layout)
-	const live = liveWatches(region())
+	const live = liveWatches(listGroup())
 	dropFocus()
 	act(() => handle.focusBack('1', each.trigger))
 	const kept = live()
@@ -606,7 +606,7 @@ test.each([
 	rerender({ posts: POSTS.slice(1) })
 	await settle()
 
-	expect(document.activeElement).toBe(region())
+	expect(document.activeElement).toBe(listGroup())
 	expect([kept, live()]).toEqual([
 		[1, 2],
 		[0, 0],

@@ -22,7 +22,7 @@ async function renderAppAt(path: string, width: number) {
 			<RouterProvider router={sidebarAppRouter(path)} />
 		</AdminRoot>,
 	)
-	await screen.findByRole('main')
+	await expect.poll(() => document.querySelector('.godmin-layout__canvas')).not.toBeNull()
 }
 
 /** Returns where an element sits in the window and how big it is. */

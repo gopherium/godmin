@@ -27,8 +27,8 @@ up. This page gives every value of how a list looks.
   sits 16px down, the top padding of the DataViews toolbar.
 - A notice or any other part before the list lines up with the page's
   text, `--wpds-dimension-padding-2xl` in from the canvas edge.
-- The list region keeps `--wpds-dimension-gap-lg` (16px) between a
-  notice and the list.
+- `Page` keeps `--wpds-dimension-gap-lg` (16px) between a notice and
+  the list.
 - Under page tabs the search box sits 16px under the tab line, the top
   padding of the DataViews toolbar. The list takes back the page gap,
   `--wpds-dimension-gap-lg`, so the two do not add up.
@@ -59,7 +59,7 @@ up. This page gives every value of how a list looks.
 
 When its columns need more room than the list has, a table scrolls
 sideways inside the list. The toolbar and the footer stay where they
-are. `Page` marks such a list region `godmin-page__list--wide`.
+are. `Page` marks such a list `godmin-page__list--wide`.
 
 - The actions column stays pinned to the end edge. While a column
   hides under it, a 1px line in
@@ -155,40 +155,39 @@ shows:
   the rows pulse as on a later load. [A list](./loading.md#a-list)
   gives how long the list waits and how the pulse looks.
 - When the focus sat in the table, the bulk bar or the footer, such as
-  on the busy button, the list region takes it as the list starts to
-  reload, so a keyboard reader stays on the list, and the screen does
-  not scroll. Here godmin goes beyond WordPress, which drops the focus
-  to the page. A focus in the search field or the filters stays where
-  it is while the calls run.
+  on the busy button, the list takes it as it starts to reload, so a
+  keyboard reader stays on the list, and the screen does not scroll.
+  Here godmin goes beyond WordPress, which drops the focus to the
+  page. A focus in the search field or the filters stays where it is
+  while the calls run.
 - As the last call ends, the toast shows, the busy button ends and a
   confirm closes, as
   [when a dialog closes](./dialogs.md#when-a-dialog-closes) says.
-  Once a row moved, the list region takes the focus,
+  Once a row moved, the list takes the focus,
   as [where focus goes](./accessibility.md#where-focus-goes) says,
   and here too the screen does not scroll. A reader who ran the action
   from a row near the bottom of the list, or from a confirm, still
   sees the rows they were on. While the list reloads, the next Tab
-  from the list region goes to the first control of the list, such as
-  its search field.
-- When the reader started the run from the keyboard, the list region
-  draws the ring WordPress draws on a region it focuses, from the
-  moment it takes the focus: a line in `--wpds-color-stroke-focus`
+  from the list goes to its first control, such as its search field.
+- When the reader started the run from the keyboard, the list draws
+  the ring WordPress draws on a region it focuses, from the moment it
+  takes the focus: a line in `--wpds-color-stroke-focus`
   along the inside of its edge, twice as wide as
   `--wpds-border-width-focus` (2px), so 4px, or 3px on a high density
   screen, and a `--wpds-border-width-xs` (1px) line in
   `--wpds-color-background-surface-neutral`, the canvas colour, just
   inside that.
   The ring paints over the table, its frozen cells and its pinned
-  actions, and under every toast, menu and dialog. The region turns
-  the browser's own ring off, `outline: none`, as wp-admin does on
-  every `div`, so only this ring shows. A run started with a mouse
-  click draws no ring on the region, since this ring shows only on a
-  keyboard focus.
+  actions, and under every toast, menu and dialog. The list turns the
+  browser's own ring off, `outline: none`, as wp-admin does on every
+  `div`, so only this ring shows. A run started with a mouse click
+  draws no ring on the list, since this ring shows only on a keyboard
+  focus.
 - The list asks for its new rows once the last call ended, as
   WordPress does. When they land, they replace the old ones at once.
-- Once the new rows show, while the list region still holds the
-  focus, the focus goes back to the control the reader pressed, or to
-  the one that opened the confirm or the row's actions menu. When that
+- Once the new rows show, while the list still holds the focus, the
+  focus goes back to the control the reader pressed, or to the one
+  that opened the confirm or the row's actions menu. When that
   control left with its row, the focus goes to the first control of the
   row now in its place, its checkbox in a list with bulk actions, such
   as the next row's checkbox, or the last row's when fewer came back.
@@ -199,16 +198,16 @@ shows:
   item, and its actions menu button takes it when that comes first,
   since Enter there only opens a menu. When the first control of the
   row is a primary action from `actions`, such as a primary Trash, the
-  region keeps the focus, whether or not the action opens a confirm.
+  list keeps the focus, whether or not the action opens a confirm.
   That button says the action and not the row, so a second Enter there
-  would act on a row the reader never picked. From the region a second
-  Enter writes nothing, and the next Tab goes to the first control of
-  the list, such as its search field. The region also keeps the focus
-  when no row came back, or the pressed button sat in a bulk bar that
-  went with the ticked rows.
+  would act on a row the reader never picked. From the list a second
+  Enter writes nothing, and the next Tab goes to its first control,
+  such as its search field. The list also keeps the focus when no row
+  came back, or the pressed button sat in a bulk bar that went with
+  the ticked rows.
   After a run from the keyboard the ring shows on the control and the
   rows scroll to it when it is out of view. After a mouse click the
-  region shows no ring and the rows stay where the reader left them.
+  list shows no ring and the rows stay where the reader left them.
   A checkbox, a `Button`, a title or a grid card's media button still
   draws WordPress's own focus style, which it draws on any focus. An
   item of the list layout shows only its row tint and a table media
@@ -255,17 +254,19 @@ godmin's own:
   `--wpds-color-background-surface-neutral-weak` under the pointer
   and while keyboard focus is inside it. DataViews tints no row of its
   table.
-- A table wider than a `godmin-table-scroll` region
+- A table wider than a `godmin-table-scroll` box
   `DENSE_BREAKPOINT` (640px) wide or wider scrolls sideways inside it
   with `overflow-x: auto`, as the DataViews table scrolls inside its
   layout box. The page itself never scrolls sideways, so the end of a
-  crowded row stays in reach.
-- godmin's own: in a `godmin-table-scroll` region under
+  crowded row stays in reach. The box is a named group and no
+  landmark, as [stylesheet helpers](../screens.md#stylesheet-helpers)
+  shows.
+- godmin's own: in a `godmin-table-scroll` box under
   `DENSE_BREAKPOINT` (640px) wide, each row draws as an item of the
   DataViews list, since DataViews asks for its list in a narrow place
-  but leaves the switch to each screen. The region measures its own
+  but leaves the switch to each screen. The box measures its own
   width, so a phone, a record page column and a table nested in an
-  open part all count, and a table outside such a region stays a
+  open part all count, and a table outside such a box stays a
   table. The item pads by `--wpds-dimension-padding-lg` (16px) above
   and below and `--wpds-dimension-padding-2xl` (24px) at its sides,
   and each part sets from the `start` edge. Its first cell, at least
@@ -323,7 +324,7 @@ label as the title link and its open part as the WPDS `Card`:
   of an open part of the list's own table take
   `--wpds-dimension-padding-2xl` (24px), the outer padding of its
   rows, so the card lines up with them as the DataViews group header
-  does. A region under `DENSE_BREAKPOINT` (640px) and an open part
+  does. A box under `DENSE_BREAKPOINT` (640px) and an open part
   nested in another keep 12px, as on every page.
 - The open part is drawn as the WPDS `Card`:
   `--wpds-dimension-padding-2xl` (24px) inside a
@@ -337,26 +338,26 @@ label as the title link and its open part as the WPDS `Card`:
   `overflow-wrap: anywhere`, as WordPress notice details do. Its text
   sets from the `start` edge, the left in English and the right in a
   right-to-left language.
-- In a region under `DENSE_BREAKPOINT` (640px) the open part pads by
+- In a box under `DENSE_BREAKPOINT` (640px) the open part pads by
   `--wpds-dimension-padding-lg` (16px), the step WordPress screens
   take for a card in a narrow column. The width is that of the
-  `godmin-table-scroll` region, not the window, since the same table
+  `godmin-table-scroll` box, not the window, since the same table
   can sit in a main column, a record column or on a phone.
-- In a table that scrolls sideways, such as a wide one in a region
+- In a table that scrolls sideways, such as a wide one in a box
   640px or wider, the open part stays inside the width its
-  region shows, at both ends of the scroll and in a right-to-left page
+  box shows, at both ends of the scroll and in a right-to-left page
   too. It is `sticky` at its side frame from the start edge,
   `--wpds-dimension-padding-md` (12px), or
   `--wpds-dimension-padding-2xl` (24px) for an open part of a list
-  page's own table, and never wider than the region less that frame at
-  each side. Every `godmin-table-scroll` region is a size container of
+  page's own table, and never wider than the box less that frame at
+  each side. Every `godmin-table-scroll` box is a size container of
   `inline-size`, so its rows and open parts measure against its width.
   The row above keeps its columns.
 - A table nested in an open part draws its header row with no line
   above it and no tint, so it reads as a table of its own. Each level
   steps in by the frame of the card around it, 37px, or 29px in a
-  region under `DENSE_BREAKPOINT`. godmin sets no limit to the depth,
+  box under `DENSE_BREAKPOINT`. godmin sets no limit to the depth,
   and draws no color per level, since WPDS has none.
-- A nested table draws as a list by the width of its own region, so it
+- A nested table draws as a list by the width of its own box, so it
   turns into a list under 640px while the table around it can keep
   its columns.

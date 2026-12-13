@@ -7,7 +7,7 @@ import { dirname, join } from 'node:path'
 import { expect, test } from 'vitest'
 
 import { DENSE_BREAKPOINT, EDGE_BREAKPOINT, SHEET_BREAKPOINT } from '../src/breakpoints.js'
-import { atRuleBodies, blockOf, blocksOf, ruleOf, unlayered } from './css-rules.js'
+import { atRuleBodies, blockOf, blocksOf, guardedBy, ruleOf, unlayered } from './css-rules.js'
 import { DRAWER_BACKDROP, base, ruleValue } from './styles.js'
 
 const dataviewsManifest = createRequire(import.meta.url).resolve('@wordpress/dataviews/package.json')
@@ -1183,11 +1183,55 @@ test('lets the backdrop follow a finger that drags the drawer, and leaves the dr
 })
 
 test('moves the drawer and its backdrop only while the reader allows motion', () => {
-	const rest = base.replace(drawerMotion(), '')
+	const rulesOutsideDrawerMotion = base.replace(drawerMotion(), '')
 
 	for (const part of ['.godmin-layout__drawer', DRAWER_BACKDROP, '.godmin-layout__drawer:dir(rtl)']) {
-		expect(ruleOf(part, rest), part).not.toMatch(/transition/)
+		expect(ruleOf(part, rulesOutsideDrawerMotion), part).not.toMatch(/(?:^|\s)transition[-:]/)
 	}
+})
+
+/**
+ * Returns the declarations of the rule a view transition pseudo element of the drawer and its backdrop opens.
+ * @param pseudoElement - The pseudo element, such as view-transition-group.
+ * @returns The text between the rule's braces, empty when the stylesheet has no such rule.
+ */
+function drawerPictureRule(pseudoElement: string): string {
+	const selector = new RegExp(
+		`::${pseudoElement}\\(godmin-drawer\\),\\s*::${pseudoElement}\\(godmin-drawer-backdrop\\)\\s*\\{([^}]*)\\}`,
+	)
+	return base.match(selector)?.[1] ?? ''
+}
+
+test('names the canvas a picture of its own in the crossfade, only while the reader allows motion', () => {
+	const pictureBlocks = blocksOf('@media not (prefers-reduced-motion)').filter((body) =>
+		body.includes('view-transition-name: godmin-canvas;'),
+	)
+
+	expect(pictureBlocks).toHaveLength(1)
+	expect(ruleOf('.godmin-layout__canvas', pictureBlocks[0]).replace(/\s+/g, ' ').trim()).toBe(
+		'view-transition-name: godmin-canvas;',
+	)
+	expect(base.split('view-transition-name: godmin-canvas;')).toHaveLength(2)
+})
+
+test('stops every picture of the crossfade for a reader who asks for less motion', () => {
+	expect(guardedBy(/animation:\s*none;/)).toEqual([
+		'::view-transition-group(*)',
+		'::view-transition-old(*)',
+		'::view-transition-new(*)',
+	])
+})
+
+test('gives the drawer and its backdrop pictures of their own under two names', () => {
+	expect(ruleOf('.godmin-layout__drawer')).toMatch(/view-transition-name:\s*godmin-drawer;/)
+	expect(ruleOf(DRAWER_BACKDROP)).toMatch(/view-transition-name:\s*godmin-drawer-backdrop;/)
+})
+
+test('keeps the drawer and its backdrop live over the fading page, never faded themselves', () => {
+	expect(drawerPictureRule('view-transition-group')).toMatch(/animation:\s*none;/)
+	expect(drawerPictureRule('view-transition-group')).toMatch(/z-index:\s*1;/)
+	expect(drawerPictureRule('view-transition-old')).toMatch(/display:\s*none;/)
+	expect(drawerPictureRule('view-transition-new')).toMatch(/animation:\s*none;/)
 })
 
 test('turns the drawer shadow onto its inner edge in a right to left page', () => {

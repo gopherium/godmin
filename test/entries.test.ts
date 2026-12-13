@@ -210,7 +210,21 @@ test('the router entry hands out the hook that reads the path the router has sho
 	expect(typeof router.useShownPath).toBe('function')
 })
 
-test.each(['frame.tsx', 'frame-bar.tsx', 'title-box.tsx', 'screen-title.ts'])(
+test('the router entry hands out the hook raising the toasts the address names, the main entry does not', async () => {
+	const router = (await import(join(source, 'router.ts'))) as Record<string, unknown>
+
+	expect(typeof router.useAddressNotices).toBe('function')
+	expect(MainEntry).not.toHaveProperty('useAddressNotices')
+})
+
+test('the router entry hands out the shape of a notice, a search key and its message', () => {
+	expectTypeOf<RouterEntry.AddressNotice>().toEqualTypeOf<{ searchKey: string; message: string }>()
+	expectTypeOf<Parameters<typeof RouterEntry.useAddressNotices>>().toEqualTypeOf<
+		[notices: readonly RouterEntry.AddressNotice[]]
+	>()
+})
+
+test.each(['frame.tsx', 'frame-bar.tsx', 'title-box.tsx', 'screen-title.ts', 'route-not-found.tsx'])(
 	'%s reaches no router, so the main entry speaks without one',
 	(file) => {
 		expect(packagesReachedFrom(join(source, file)).has('@tanstack/react-router')).toBe(false)
@@ -225,11 +239,17 @@ test('the screen titles reach React, the announcer and the translations alone', 
 	])
 })
 
-test('neither entry hands out the not found screen, which only the router defaults give', async () => {
+test('the main entry hands out the not found screen of the router defaults, the router entry does not', async () => {
 	const router = (await import(join(source, 'router.ts'))) as Record<string, unknown>
 	const main = MainEntry as Record<string, unknown>
+	const notFoundModule = (await import(join(source, 'route-not-found.tsx'))) as Record<string, unknown>
 
-	expect([router.RouteNotFound, main.RouteNotFound]).toEqual([undefined, undefined])
+	expect([main.RouteNotFound, router.RouteNotFound]).toEqual([notFoundModule.RouteNotFound, undefined])
+	expectTypeOf<MainEntry.RouteNotFoundProps>().toEqualTypeOf<{
+		title?: string
+		children?: ReactNode
+		backLink?: ReactNode
+	}>()
 })
 
 test('the state the sidebar parts share reaches React alone, so the main entry may read it without the router', () => {

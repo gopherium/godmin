@@ -1,12 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import { renderHook } from '@testing-library/react'
+import { act, renderHook } from '@testing-library/react'
 import { StrictMode, createElement } from 'react'
 import type { ReactNode } from 'react'
 import { renderToString } from 'react-dom/server'
 import { expect, test } from 'vitest'
 
-import { ScreenTitleContext, TITLE_WAIT, createScreenTitles, useReportTitle } from '../src/screen-title.js'
+import {
+	ScreenTitleContext,
+	TITLE_WAIT,
+	createScreenTitles,
+	useDeepestTitle,
+	useReportTitle,
+} from '../src/screen-title.js'
 import type { ScreenTitles } from '../src/screen-title.js'
 
 /** What a hook that reports a title answers on each render, and whether its title is the deepest. */
@@ -190,6 +196,30 @@ test('leaves one report in the store under StrictMode, which leaves with the hoo
 	expect(reportBeforeUnmount).toEqual({ title: 'Contacts', depth: 1, isRecordLoading: true })
 	expect(deepestFlags.at(-1)).toBe(true)
 	expect(titles.deepest()).toBeUndefined()
+})
+
+test('hands back the deepest title as it is, at once while a record loads, and the one under a title withdrawn', () => {
+	const titles = createScreenTitles()
+	const { result } = renderHook(() => useDeepestTitle(), { wrapper: frameWrapper(titles) })
+	const deepestTitles = [result.current]
+
+	act(() => {
+		titles.report({ title: 'Contact', depth: 1, isRecordLoading: true })
+	})
+	deepestTitles.push(result.current)
+	let withdrawGeneral = () => {}
+	act(() => {
+		withdrawGeneral = titles.report({ title: 'General', depth: 2, isRecordLoading: false })
+	})
+	deepestTitles.push(result.current)
+	act(() => withdrawGeneral())
+	deepestTitles.push(result.current)
+
+	expect(deepestTitles).toEqual([undefined, 'Contact', 'General', 'Contact'])
+})
+
+test('hands back no deepest title outside any frame', () => {
+	expect(renderHook(() => useDeepestTitle()).result.current).toBeUndefined()
 })
 
 /**
