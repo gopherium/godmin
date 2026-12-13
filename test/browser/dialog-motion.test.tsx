@@ -65,8 +65,8 @@ async function ask(shape: Shape) {
 }
 
 /** Waits for the browser to draw the given number of frames. */
-async function frames(count: number): Promise<void> {
-	for (let drawn = 0; drawn < count; drawn += 1) {
+async function waitForFrames(count: number): Promise<void> {
+	for (let frameIndex = 0; frameIndex < count; frameIndex += 1) {
 		await new Promise((done) => requestAnimationFrame(done))
 	}
 }
@@ -74,11 +74,11 @@ async function frames(count: number): Promise<void> {
 /** Waits up to ten frames for an element to start its transitions and returns them, none when it starts none. */
 async function transitionsOf(element: Element): Promise<CSSTransition[]> {
 	for (let frame = 0; frame < 10; frame += 1) {
-		const running = element.getAnimations() as CSSTransition[]
-		if (running.length > 0) {
-			return running
+		const runningTransitions = element.getAnimations() as CSSTransition[]
+		if (runningTransitions.length > 0) {
+			return runningTransitions
 		}
-		await frames(1)
+		await waitForFrames(1)
 	}
 	return []
 }
@@ -105,10 +105,10 @@ function finish(transitions: CSSTransition[]): void {
 
 /** Asks a dialog of the given shape and ends its entry at once. */
 async function askAndSettle(shape: Shape) {
-	const asked = await ask(shape)
-	finish(await transitionsOf(asked.popup))
-	await frames(2)
-	return asked
+	const dialogParts = await ask(shape)
+	finish(await transitionsOf(dialogParts.popup))
+	await waitForFrames(2)
+	return dialogParts
 }
 
 test.each(SHAPES)('plays the entry of a %s on the card alone, its exit on the card and the backdrop', async (shape) => {
@@ -121,18 +121,18 @@ test.each(SHAPES)('plays the entry of a %s on the card alone, its exit on the ca
 	])
 	expect(backdrop.getAnimations(), 'the backdrop snaps in').toEqual([])
 	finish(entry)
-	await frames(2)
+	await waitForFrames(2)
 
 	screen.getByRole('button', { name: 'Cancel' }).click()
 
 	const exit = await transitionsOf(popup)
-	const fading = await transitionsOf(backdrop)
+	const backdropExit = await transitionsOf(backdrop)
 	expect(readings(exit, popup)).toEqual([
 		['opacity', DURATION, 'expressive'],
 		['transform', DURATION, 'expressive'],
 	])
-	expect(readings(fading, backdrop)).toEqual([['opacity', DURATION, 'subtle']])
-	finish([...exit, ...fading])
+	expect(readings(backdropExit, backdrop)).toEqual([['opacity', DURATION, 'subtle']])
+	finish([...exit, ...backdropExit])
 })
 
 test.each(SHAPES)('starts the entry of a %s fully faded and at nine tenths of its size', async (shape) => {
@@ -157,7 +157,7 @@ test.each(SHAPES)('keeps a %s on the page until its exit ended, and runs onClose
 
 	const exit = await transitionsOf(popup)
 	exit.forEach((transition) => transition.pause())
-	await frames(3)
+	await waitForFrames(3)
 	expect(popup.isConnected).toBe(true)
 	expect(onClose).not.toHaveBeenCalled()
 
@@ -170,7 +170,7 @@ test.each(SHAPES)('moves no %s under a reduced motion preference, and runs onClo
 	await commands.reduceMotion(true)
 	const { onClose, popup, backdrop } = await ask(shape)
 
-	await frames(3)
+	await waitForFrames(3)
 	expect(popup.getAnimations()).toEqual([])
 	expect(backdrop.getAnimations()).toEqual([])
 

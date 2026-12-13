@@ -55,6 +55,7 @@ minor releases may break. Releases are tagged `vX.Y.Z` and publish from CI.
 - **Breaking.** `FileButton` takes `loading` in place of `busy`, the name the `@wordpress/ui` Button gives it.
 - **Breaking.** The frame draws no `main`. `Frame.Canvas` is a region named after the screen, and the `Page` header is a `div`.
 - **Breaking.** A list named by `listLabel` is a `group`, no longer a `region`.
+- **Breaking.** `useListRun` hands out `listRef` and `isRefreshing` in place of `region` and `refreshing`.
 - **Breaking.** `RouteNotFound` is no `Page`. Its title is an `h1` in a header band, and it claims no title box.
 
 ### Fixed

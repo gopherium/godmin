@@ -70,11 +70,11 @@ test('draws a row of a narrow region as a DataViews list item: padded, its parts
 })
 
 test('tints a list item under the pointer or holding the focus and darkens its values, as the DataViews list', () => {
-	const held = `${ITEM}:is(:hover, :has(:focus-visible))`
+	const activeItem = `${ITEM}:is(:hover, :has(:focus-visible))`
 	const tint = /background:\s*var\(--wpds-color-background-interactive-neutral-weak-active\)/
 
-	expect(ruleOf(held, listBlock())).toMatch(tint)
-	expect(ruleOf(`${held} > *`, listBlock())).toMatch(/color:\s*var\(--wpds-color-foreground-interactive-neutral\)/)
+	expect(ruleOf(activeItem, listBlock())).toMatch(tint)
+	expect(ruleOf(`${activeItem} > *`, listBlock())).toMatch(/color:\s*var\(--wpds-color-foreground-interactive-neutral\)/)
 })
 
 test('sets the values of a list item in the small weak text of the DataViews list, its first cell in body text', () => {
