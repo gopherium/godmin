@@ -50,14 +50,26 @@ const MAINTENANCE: ConditionNotice = {
 	isDismissible: true,
 }
 
-/** Renders a screen with the three sample notices above its content. */
+/** The three sample notices, in the order the screen shows them. */
+const SAMPLE_NOTICES: ConditionNotice[] = [SPACE_WARNING, SPACE_LIMIT, MAINTENANCE]
+
+/** Renders a screen with the sample notices the reader has not closed above its content. */
 function NoticesScreen() {
+	const [shownNotices, setShownNotices] = useState(SAMPLE_NOTICES)
 	return (
 		<Admin>
 			<Page title="Dashboard" headingLevel={2}>
 				<Notice.List>
-					{[SPACE_WARNING, SPACE_LIMIT, MAINTENANCE].map((notice) => (
-						<ConditionNoticeView key={notice.noticeId} notice={notice} onDismiss={() => {}} />
+					{shownNotices.map((notice) => (
+						<ConditionNoticeView
+							key={notice.noticeId}
+							notice={notice}
+							onDismiss={() =>
+								setShownNotices((currentNotices) =>
+									currentNotices.filter((shownNotice) => shownNotice.noticeId !== notice.noticeId),
+								)
+							}
+						/>
 					))}
 				</Notice.List>
 				<p>The work of this screen.</p>
@@ -105,5 +117,18 @@ export const Notices: Story = {
 		const actionLinks = canvas.getAllByRole('link', { name: 'Free up space' })
 		await expect(actionLinks.map((link) => link.getAttribute('href'))).toEqual(['/storage', '/storage'])
 		await expect(canvas.getAllByRole('button', { name: 'Dismiss' })).toHaveLength(2)
+	},
+}
+
+export const AfterAClose: Story = {
+	name: 'After a close',
+	play: async ({ canvasElement, userEvent }) => {
+		const canvas = within(canvasElement)
+		await waitFor(() => expect(canvas.getByText('Maintenance on Friday')).toBeVisible(), { timeout: WAIT })
+		const [, maintenanceDismissButton] = canvas.getAllByRole('button', { name: 'Dismiss' })
+		await userEvent.click(maintenanceDismissButton)
+		await waitFor(() => expect(canvas.queryByText('Maintenance on Friday')).toBeNull(), { timeout: WAIT })
+		await expect(canvas.getByText('Storage space is running low')).toBeVisible()
+		await expect(canvas.getAllByRole('button', { name: 'Dismiss' })).toHaveLength(1)
 	},
 }
