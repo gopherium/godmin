@@ -53,12 +53,15 @@ export function UnsavedChangesDialog({
 }: UnsavedChangesDialogProps) {
 	const isDiscardingRef = useRef(false)
 	const blocker = useBlocker({ shouldBlockFn: leavesPage, disabled: !isDirty && !isSaving, withResolver: true })
+	const isMoveBlocked = blocker.status === 'blocked'
+	const canMoveGoOn = !isSaving && !isDirty
+	const isAskingReader = isMoveBlocked && isDirty && !isSaving
 	useEffect(() => {
-		if (blocker.status === 'blocked' && !isSaving && !isDirty) {
+		if (isMoveBlocked && canMoveGoOn) {
 			blocker.proceed()
 		}
-	}, [blocker, isSaving, isDirty])
-	if (blocker.status !== 'blocked' || isSaving || !isDirty) {
+	}, [blocker, isMoveBlocked, canMoveGoOn])
+	if (!isAskingReader) {
 		return null
 	}
 	const { proceed, reset } = blocker
