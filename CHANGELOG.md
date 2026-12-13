@@ -55,6 +55,7 @@ minor releases may break. Releases are tagged `vX.Y.Z` and publish from CI.
 - **Breaking.** `FileButton` takes `loading` in place of `busy`, the name the `@wordpress/ui` Button gives it.
 - **Breaking.** The frame draws no `main`. `Frame.Canvas` is a region named after the screen, and the `Page` header is a `div`.
 - **Breaking.** A list named by `listLabel` is a `group`, no longer a `region`.
+- **Breaking.** `useListRun` hands out `listRef` and `isRefreshing` in place of `region` and `refreshing`.
 - **Breaking.** `RouteNotFound` is no `Page`. Its title is an `h1` in a header band, and it claims no title box.
 - **Breaking.** The actions column of a `godmin-table` keeps 36px at its start and sets what it holds at its end, as the DataViews 22.2 actions column does. A `Stack` of buttons fills its cell, so give it `justify="flex-end"`.
 - The title link of a `godmin-table` and the label that opens one of its rows are underlined under the pointer, no longer blue, as DataViews 22.2 draws its titles.

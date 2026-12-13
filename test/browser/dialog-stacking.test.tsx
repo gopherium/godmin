@@ -36,8 +36,8 @@ async function draw(ui: ReactNode): Promise<RenderResult> {
 }
 
 /** Waits for the browser to draw the given number of frames. */
-async function frames(count: number): Promise<void> {
-	for (let drawn = 0; drawn < count; drawn += 1) {
+async function waitForFrames(count: number): Promise<void> {
+	for (let frameIndex = 0; frameIndex < count; frameIndex += 1) {
 		await new Promise((done) => requestAnimationFrame(done))
 	}
 }
@@ -45,7 +45,7 @@ async function frames(count: number): Promise<void> {
 /** Waits for every motion on the page to end, and for two more frames. */
 async function settled(): Promise<void> {
 	await Promise.all(document.getAnimations().map(async (motion) => motion.finished))
-	await frames(2)
+	await waitForFrames(2)
 }
 
 /** Returns the element on top at the middle of the given one. */
@@ -240,13 +240,13 @@ test('leaves a panel in the slot after the footer open on a press in the card, s
 		</SlotShell>,
 	)
 	await userEvent.click(await screen.findByRole('button', { name: 'Toggle panel' }))
-	const inside = await screen.findByRole('button', { name: 'Inside the panel' })
+	const panelButton = await screen.findByRole('button', { name: 'Inside the panel' })
 	await settled()
 
 	await userEvent.click(screen.getByRole('heading', { name: 'Slot in the popup' }))
-	await frames(3)
+	await waitForFrames(3)
 
-	expect(inside.isConnected).toBe(true)
+	expect(panelButton.isConnected).toBe(true)
 })
 
 /** Renders a button that opens a WordPress components modal. */

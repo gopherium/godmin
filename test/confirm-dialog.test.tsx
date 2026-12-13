@@ -94,15 +94,15 @@ async function openDialog(opening: Opening = {}, writeTimeout?: number) {
  * Returns a write the test ends by hand.
  * @returns The write and what ends it with an answer or a rejection.
  */
-function heldWrite() {
-	let answer: (value?: unknown) => void = () => {}
-	let reject: (error: Error) => void = () => {}
+function pendingWrite() {
+	let resolveWrite: (value?: unknown) => void = () => {}
+	let rejectWrite: (error: Error) => void = () => {}
 	const write = async () =>
-		new Promise<unknown>((done, fail) => {
-			answer = done
-			reject = fail
+		new Promise<unknown>((resolve, reject) => {
+			resolveWrite = resolve
+			rejectWrite = reject
 		})
-	return { write, end: (value?: unknown) => answer(value), fail: (error: Error) => reject(error) }
+	return { write, end: (value?: unknown) => resolveWrite(value), fail: (error: Error) => rejectWrite(error) }
 }
 
 /**
@@ -301,9 +301,9 @@ test('stays with no words on a plain handler that answers a plain stay', async (
 })
 
 test('greys both buttons, spins and refuses Escape while a promise runs, then closes', async () => {
-	const held = heldWrite()
+	const writeControls = pendingWrite()
 	stubLayout()
-	const { onClose } = await openDialog({ onConfirm: held.write })
+	const { onClose } = await openDialog({ onConfirm: writeControls.write })
 	await waitFor(() => expect(document.activeElement).toBe(button('Keep')))
 
 	await press('Trash')
@@ -315,21 +315,21 @@ test('greys both buttons, spins and refuses Escape while a promise runs, then cl
 	expect(onClose).not.toHaveBeenCalled()
 	expect(dialog()).not.toBeNull()
 
-	await act(async () => held.end())
+	await act(async () => writeControls.end())
 
 	expect(onClose).toHaveBeenCalledOnce()
 	expect(dialog()).toBeNull()
 })
 
 test('sends once on a second press while a promise runs', async () => {
-	const held = heldWrite()
-	const { onConfirm } = await openDialog({ onConfirm: held.write })
+	const writeControls = pendingWrite()
+	const { onConfirm } = await openDialog({ onConfirm: writeControls.write })
 
 	await press('Trash')
 	await press('Trash')
 
 	expect(onConfirm).toHaveBeenCalledOnce()
-	await act(async () => held.end())
+	await act(async () => writeControls.end())
 })
 
 test('spins for a thenable that is not a promise', async () => {
@@ -349,11 +349,11 @@ test('spins for a thenable that is not a promise', async () => {
 })
 
 test('stays and shows the words of a promise that ends with an error, and a retry clears them', async () => {
-	const held = heldWrite()
-	const { onClose } = await openDialog({ onConfirm: held.write })
+	const writeControls = pendingWrite()
+	const { onClose } = await openDialog({ onConfirm: writeControls.write })
 
 	await press('Trash')
-	await act(async () => held.end({ error: FAILURE }))
+	await act(async () => writeControls.end({ error: FAILURE }))
 
 	expect(screen.getByText(FAILURE)).not.toBeNull()
 	expect(spinning()).toBe(false)
@@ -362,16 +362,16 @@ test('stays and shows the words of a promise that ends with an error, and a retr
 	await press('Trash')
 
 	expect(screen.queryByText(FAILURE)).toBeNull()
-	await act(async () => held.end())
+	await act(async () => writeControls.end())
 	expect(onClose).toHaveBeenCalledOnce()
 })
 
 test('stays on a promise that ends with a plain stay', async () => {
-	const held = heldWrite()
-	const { onClose } = await openDialog({ onConfirm: held.write })
+	const writeControls = pendingWrite()
+	const { onClose } = await openDialog({ onConfirm: writeControls.write })
 
 	await press('Trash')
-	await act(async () => held.end({ close: false }))
+	await act(async () => writeControls.end({ close: false }))
 
 	expect(spinning()).toBe(false)
 	expect(onClose).not.toHaveBeenCalled()
@@ -379,11 +379,11 @@ test('stays on a promise that ends with a plain stay', async () => {
 })
 
 test('closes with no crash on a write that ends with an object in its error', async () => {
-	const held = heldWrite()
-	const { onClose } = await openDialog({ onConfirm: held.write })
+	const writeControls = pendingWrite()
+	const { onClose } = await openDialog({ onConfirm: writeControls.write })
 
 	await press('Trash')
-	await act(async () => held.end({ data: null, error: { message: FAILURE } }))
+	await act(async () => writeControls.end({ data: null, error: { message: FAILURE } }))
 
 	expect(onClose).toHaveBeenCalledOnce()
 	expect(dialog()).toBeNull()
@@ -394,11 +394,11 @@ test('stays on a rejection with the spinner ended, and hands it on to the app on
 	const reasons = heardRejections()
 	const logged = vi.spyOn(console, 'error')
 	onTestFinished(() => logged.mockRestore())
-	const held = heldWrite()
-	const { onClose } = await openDialog({ onConfirm: held.write })
+	const writeControls = pendingWrite()
+	const { onClose } = await openDialog({ onConfirm: writeControls.write })
 
 	await press('Trash')
-	await act(async () => held.fail(thrown))
+	await act(async () => writeControls.fail(thrown))
 
 	await waitFor(() => expect(reasons).toEqual([thrown]))
 	expect(logged).not.toHaveBeenCalled()
@@ -552,12 +552,12 @@ test.each([
 })
 
 test('changes nothing on an answer the write gives once the time-out showed', async () => {
-	const held = heldWrite()
-	const { onClose } = await openDialog({ onConfirm: held.write }, SHORT_LIMIT)
+	const writeControls = pendingWrite()
+	const { onClose } = await openDialog({ onConfirm: writeControls.write }, SHORT_LIMIT)
 	await press('Trash')
 	await screen.findByText(NO_RESPONSE)
 
-	await act(async () => held.end())
+	await act(async () => writeControls.end())
 
 	expect(onClose).not.toHaveBeenCalled()
 	expect(dialog()).not.toBeNull()

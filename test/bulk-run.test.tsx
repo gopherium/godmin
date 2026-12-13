@@ -79,31 +79,31 @@ interface Settling {
  * @returns The page with its list.
  */
 function TrashScreen({ bench }: { bench: Bench }) {
-	const { run, region, refreshing } = useListRun('post publish', () => {})
-	const bulk = useBulkRun<Post>(run, bench.refresh)
-	const write = useDialogRun<Post>(run, bench.refresh)
-	bench.reloads.push(refreshing)
+	const { run, listRef, isRefreshing } = useListRun('post publish', () => {})
+	const bulkRun = useBulkRun<Post>(run, bench.refresh)
+	const dialogRun = useDialogRun<Post>(run, bench.refresh)
+	bench.reloads.push(isRefreshing)
 	return (
 		<Page
 			title="Posts"
 			isList
 			listLabel="Posts"
-			listRef={region}
+			listRef={listRef}
 			actions={
-				<div inert={bench.inertHeader && refreshing}>
+				<div inert={bench.inertHeader && isRefreshing}>
 					<button type="button">Add Post</button>
 				</div>
 			}
 		>
 			<input type="search" aria-label="Search posts" />
 			<p>Hello</p>
-			<div inert={bench.inertFooter && refreshing}>
-				<button type="button" onClick={() => bench.runs.push(bulk(bench.items, bench.call, bench.words))}>
+			<div inert={bench.inertFooter && isRefreshing}>
+				<button type="button" onClick={() => bench.runs.push(bulkRun(bench.items, bench.call, bench.words))}>
 					Trash
 				</button>
 				<button
 					type="button"
-					onClick={() => bench.answers.push(write(bench.items, bench.call, bench.words, bench.signal))}
+					onClick={() => bench.answers.push(dialogRun(bench.items, bench.call, bench.words, bench.signal))}
 				>
 					Rename
 				</button>
@@ -191,39 +191,39 @@ function watch(run: Promise<unknown>): Settling {
  * Returns a refresh the test ends or fails by hand.
  * @returns The refresh spy, the function that ends the reload it started and the one that fails it.
  */
-function heldRefresh() {
-	let reload = () => {}
-	let fail = (_reason: Error) => {}
+function pendingRefresh() {
+	let resolveRefresh = () => {}
+	let rejectRefresh = (_reason: Error) => {}
 	const refresh = vi.fn(
 		async () =>
-			new Promise<void>((done, failed) => {
-				reload = done
-				fail = failed
+			new Promise<void>((resolve, reject) => {
+				resolveRefresh = resolve
+				rejectRefresh = reject
 			}),
 	)
-	return { refresh, reload: () => reload(), fail: (reason: Error) => fail(reason) }
+	return { refresh, reload: () => resolveRefresh(), fail: (reason: Error) => rejectRefresh(reason) }
 }
 
 /**
  * Returns a call the test ends by hand, for every item at once or for one item at a time.
  * @returns The call spy, the function that finishes every call made so far, and the one that ends one item's call.
  */
-function heldCalls() {
-	const waiting = new Map<Post, { done: () => void; failed: (reason: Error) => void }>()
+function pendingCalls() {
+	const settlersByPost = new Map<Post, { resolve: () => void; reject: (reason: Error) => void }>()
 	const call = vi.fn(
 		async (post: Post) =>
-			new Promise<void>((done, failed) => {
-				waiting.set(post, { done, failed })
+			new Promise<void>((resolve, reject) => {
+				settlersByPost.set(post, { resolve, reject })
 			}),
 	)
 	const finish = () => {
-		for (const { done } of waiting.values()) {
-			done()
+		for (const { resolve } of settlersByPost.values()) {
+			resolve()
 		}
 	}
-	const end = async (post: Post, worked = true) => {
-		const held = waiting.get(post)
-		await act(async () => (worked ? held?.done() : held?.failed(new Error('refused'))))
+	const end = async (post: Post, isSuccess = true) => {
+		const settlers = settlersByPost.get(post)
+		await act(async () => (isSuccess ? settlers?.resolve() : settlers?.reject(new Error('refused'))))
 		await drain()
 	}
 	return { call, finish, end }
@@ -347,16 +347,16 @@ function ConfirmedTrash({
 	onClose,
 	reloads,
 }: Pick<Bench, 'call' | 'refresh' | 'reloads'> & { onClose: () => void }) {
-	const { run, region, refreshing } = useListRun('post publish', () => {})
-	const bulk = useBulkRun<Post>(run, refresh)
-	reloads.push(refreshing)
+	const { run, listRef, isRefreshing } = useListRun('post publish', () => {})
+	const bulkRun = useBulkRun<Post>(run, refresh)
+	reloads.push(isRefreshing)
 	return (
-		<Page title="Posts" isList listLabel="Posts" listRef={region}>
+		<Page title="Posts" isList listLabel="Posts" listRef={listRef}>
 			<ConfirmDialog
 				title="Move these posts to the trash?"
 				confirmLabel="Trash"
 				cancelLabel="Cancel"
-				onConfirm={async () => bulk(POSTS, call, WORDS)}
+				onConfirm={async () => bulkRun(POSTS, call, WORDS)}
 				onClose={onClose}
 			/>
 		</Page>
@@ -364,32 +364,32 @@ function ConfirmedTrash({
 }
 
 test('holds a confirm over a run busy until its last call ends, then closes it before the reload ends', async () => {
-	const calls = heldCalls()
-	const held = heldRefresh()
+	const calls = pendingCalls()
+	const refreshControls = pendingRefresh()
 	const onClose = vi.fn()
 	const reloads: boolean[] = []
 	renderAdmin(
 		<Toaster>
-			<ConfirmedTrash call={calls.call} refresh={held.refresh} onClose={onClose} reloads={reloads} />
+			<ConfirmedTrash call={calls.call} refresh={refreshControls.refresh} onClose={onClose} reloads={reloads} />
 		</Toaster>,
 	)
-	const confirm = await screen.findByRole('button', { name: 'Trash' })
+	const confirmButton = await screen.findByRole('button', { name: 'Trash' })
 
 	await act(async () => {
-		fireEvent.click(confirm)
+		fireEvent.click(confirmButton)
 	})
 	await calls.end(POSTS[0])
 
 	expect(reloads.at(-1), 'the list after the first call').toBe(true)
 	expect(onClose, 'the close after the first call').not.toHaveBeenCalled()
-	expect(confirm.getAttribute('aria-disabled'), 'the button after the first call').toBe('true')
+	expect(confirmButton.getAttribute('aria-disabled'), 'the button after the first call').toBe('true')
 
 	await calls.end(POSTS[1])
 
 	expect(onClose, 'the close after the last call').toHaveBeenCalledOnce()
-	expect(held.refresh, 'the reload after the last call').toHaveBeenCalledOnce()
+	expect(refreshControls.refresh, 'the reload after the last call').toHaveBeenCalledOnce()
 	expect(reloads.at(-1), 'the list after the last call').toBe(true)
-	await act(async () => held.reload())
+	await act(async () => refreshControls.reload())
 })
 
 test('runs one call per item, shows one toast in the given words, then refreshes the list', async () => {
@@ -449,7 +449,7 @@ test('shows no toast for a run handed no items', async () => {
 })
 
 test('focuses the list once an item finished, and leaves the focus alone when every item failed', async () => {
-	const { refresh, reload } = heldRefresh()
+	const { refresh, reload } = pendingRefresh()
 	await trash(renderTrash({ call: failHello, refresh }))
 	expect(document.activeElement).toBe(listGroup())
 	await act(async () => reload())
@@ -460,7 +460,7 @@ test('focuses the list once an item finished, and leaves the focus alone when ev
 })
 
 test('shows its toast and settles the run as the calls end, while the refresh still runs', async () => {
-	const { refresh, reload } = heldRefresh()
+	const { refresh, reload } = pendingRefresh()
 	renderTrash({ call: failHello, refresh })
 
 	pressTrash()
@@ -473,18 +473,18 @@ test('shows its toast and settles the run as the calls end, while the refresh st
 })
 
 test('marks the list reloading while refresh runs, and no longer once it ends', async () => {
-	const { refresh, reload } = heldRefresh()
+	const { refresh, reload } = pendingRefresh()
 	const bench = renderTrash({ refresh })
-	const before = bench.reloads.at(-1)
+	const isReloadingBeforeRun = bench.reloads.at(-1)
 
 	pressTrash()
 	await drain()
-	const during = bench.reloads.at(-1)
+	const isReloadingDuringRefresh = bench.reloads.at(-1)
 	await act(async () => reload())
 	await drain()
 
 	expect(refresh).toHaveBeenCalledOnce()
-	expect([before, during, bench.reloads.at(-1)]).toEqual([false, true, false])
+	expect([isReloadingBeforeRun, isReloadingDuringRefresh, bench.reloads.at(-1)]).toEqual([false, true, false])
 })
 
 test('ends the reload it marked when refresh settles at once', async () => {
@@ -498,25 +498,25 @@ test('ends the reload it marked when refresh settles at once', async () => {
 })
 
 test('marks the list again for a second run on the same list', async () => {
-	const { refresh, reload } = heldRefresh()
+	const { refresh, reload } = pendingRefresh()
 	const bench = renderTrash({ refresh })
 	pressTrash()
 	await drain()
-	const first = bench.reloads.at(-1)
+	const isReloadingAfterFirstRun = bench.reloads.at(-1)
 	await act(async () => reload())
 	await drain()
-	const between = bench.reloads.at(-1)
+	const isReloadingBetweenRuns = bench.reloads.at(-1)
 
 	pressTrash()
 	await drain()
 
-	expect([first, between, bench.reloads.at(-1)]).toEqual([true, false, true])
+	expect([isReloadingAfterFirstRun, isReloadingBetweenRuns, bench.reloads.at(-1)]).toEqual([true, false, true])
 	expect(refresh).toHaveBeenCalledTimes(2)
 	await act(async () => reload())
 })
 
 test('leaves the list unmarked when every call failed, and still refreshes it', async () => {
-	const { refresh, reload } = heldRefresh()
+	const { refresh, reload } = pendingRefresh()
 	const bench = renderTrash({ call: failAll, refresh })
 
 	pressTrash()
@@ -556,17 +556,17 @@ test('hands the failure words the error each call rejected or answered with, and
 })
 
 test('marks the list reloading as its first call that works ends, while the other calls still run', async () => {
-	const calls = heldCalls()
-	const { refresh, reload } = heldRefresh()
+	const calls = pendingCalls()
+	const { refresh, reload } = pendingRefresh()
 	const bench = renderTrash({ call: calls.call, refresh })
 	pressTrash()
 	const run = watch(bench.runs[0])
 	await drain()
-	const before = bench.reloads.at(-1)
+	const isReloadingBeforeFirstCall = bench.reloads.at(-1)
 
 	await calls.end(POSTS[0])
 
-	expect([before, bench.reloads.at(-1)]).toEqual([false, true])
+	expect([isReloadingBeforeFirstCall, bench.reloads.at(-1)]).toEqual([false, true])
 	expect(run.state).toBe('pending')
 	expect(refresh).not.toHaveBeenCalled()
 	await calls.end(POSTS[1])
@@ -574,8 +574,8 @@ test('marks the list reloading as its first call that works ends, while the othe
 })
 
 test('shows its toast, settles and resolves only once the last call ended, the list already reloading', async () => {
-	const calls = heldCalls()
-	const { refresh, reload } = heldRefresh()
+	const calls = pendingCalls()
+	const { refresh, reload } = pendingRefresh()
 	const bench = renderTrash({ call: calls.call, refresh })
 	pressTrash()
 	const run = watch(bench.runs[0])
@@ -592,34 +592,34 @@ test('shows its toast, settles and resolves only once the last call ended, the l
 })
 
 test('marks the list once however many calls work, so it is no longer marked once refresh ends', async () => {
-	const calls = heldCalls()
-	const { refresh, reload } = heldRefresh()
+	const calls = pendingCalls()
+	const { refresh, reload } = pendingRefresh()
 	const bench = renderTrash({ items: THREE, call: calls.call, refresh })
 	pressTrash()
-	const marked: (boolean | undefined)[] = []
+	const reloadFlagsPerCall: (boolean | undefined)[] = []
 	for (const post of THREE) {
 		await calls.end(post)
-		marked.push(bench.reloads.at(-1))
+		reloadFlagsPerCall.push(bench.reloads.at(-1))
 	}
 
 	await act(async () => reload())
 	await drain()
 
-	expect(marked).toEqual([true, true, true])
+	expect(reloadFlagsPerCall).toEqual([true, true, true])
 	expect(bench.reloads.at(-1)).toBe(false)
 })
 
 test('marks the list reloading at the first call that works after earlier calls failed', async () => {
-	const calls = heldCalls()
-	const { refresh, reload } = heldRefresh()
+	const calls = pendingCalls()
+	const { refresh, reload } = pendingRefresh()
 	const bench = renderTrash({ items: THREE, call: calls.call, refresh })
 	pressTrash()
 
 	await calls.end(THREE[0], false)
-	const afterFailure = bench.reloads.at(-1)
+	const isReloadingAfterFailure = bench.reloads.at(-1)
 	await calls.end(THREE[1])
 
-	expect([afterFailure, bench.reloads.at(-1)]).toEqual([false, true])
+	expect([isReloadingAfterFailure, bench.reloads.at(-1)]).toEqual([false, true])
 	expect(toasts()).toEqual([])
 	await calls.end(THREE[2])
 	expect(toasts()).toEqual(['Not moved to the trash: 1 of 3.'])
@@ -627,25 +627,25 @@ test('marks the list reloading at the first call that works after earlier calls 
 })
 
 test('focuses the list at the last call when the focus fell to the page as the list went inert mid run', async () => {
-	const calls = heldCalls()
-	const { refresh, reload } = heldRefresh()
+	const calls = pendingCalls()
+	const { refresh, reload } = pendingRefresh()
 	const bench = renderTrash({ call: calls.call, refresh })
 	pressTrash()
 	await calls.end(POSTS[0])
-	const marked = bench.reloads.at(-1)
+	const isReloadingMidRun = bench.reloads.at(-1)
 	act(() => (document.activeElement as HTMLElement).blur())
-	const fell = document.activeElement
+	const focusAfterBlur = document.activeElement
 
 	await calls.end(POSTS[1])
 
-	expect([marked, fell]).toEqual([true, document.body])
+	expect([isReloadingMidRun, focusAfterBlur]).toEqual([true, document.body])
 	expect(document.activeElement).toBe(listGroup())
 	await act(async () => reload())
 })
 
 test('moves the focus to the list group as the first call that works makes its part inert, mid run', async () => {
-	const calls = heldCalls()
-	const { refresh, reload } = heldRefresh()
+	const calls = pendingCalls()
+	const { refresh, reload } = pendingRefresh()
 	const bench = renderTrash({ call: calls.call, refresh, inertFooter: true })
 	pressTrash()
 	const run = watch(bench.runs[0])
@@ -659,39 +659,39 @@ test('moves the focus to the list group as the first call that works makes its p
 })
 
 test('leaves a focus outside the list group where it is as a run marks the list reloading', async () => {
-	const calls = heldCalls()
-	const { refresh, reload } = heldRefresh()
+	const calls = pendingCalls()
+	const { refresh, reload } = pendingRefresh()
 	renderTrash({ call: calls.call, refresh, inertFooter: true })
 	pressTrash()
-	const outside = screen.getByRole('button', { name: 'Add Post' })
-	act(() => outside.focus())
+	const addPostButton = screen.getByRole('button', { name: 'Add Post' })
+	act(() => addPostButton.focus())
 
 	await calls.end(POSTS[0])
 
-	expect(document.activeElement).toBe(outside)
+	expect(document.activeElement).toBe(addPostButton)
 	await calls.end(POSTS[1])
 	await act(async () => reload())
 })
 
 test('never pulls a focus from an inert part outside the list group into the list as a run marks it', async () => {
-	const calls = heldCalls()
-	const { refresh, reload } = heldRefresh()
+	const calls = pendingCalls()
+	const { refresh, reload } = pendingRefresh()
 	renderTrash({ call: calls.call, refresh, inertHeader: true })
 	pressTrash()
-	const outside = screen.getByRole('button', { name: 'Add Post' })
-	act(() => outside.focus())
+	const addPostButton = screen.getByRole('button', { name: 'Add Post' })
+	act(() => addPostButton.focus())
 
 	await calls.end(POSTS[0])
 
-	expect(outside.closest('[inert]'), 'the header part is inert').not.toBeNull()
-	expect(document.activeElement).toBe(outside)
+	expect(addPostButton.closest('[inert]'), 'the header part is inert').not.toBeNull()
+	expect(document.activeElement).toBe(addPostButton)
 	await calls.end(POSTS[1])
 	await act(async () => reload())
 })
 
 test('leaves the focus on the list group as a run marks the list reloading', async () => {
-	const calls = heldCalls()
-	const { refresh, reload } = heldRefresh()
+	const calls = pendingCalls()
+	const { refresh, reload } = pendingRefresh()
 	renderTrash({ call: calls.call, refresh, inertFooter: true })
 	pressTrash()
 	act(() => listGroup().focus())
@@ -704,8 +704,8 @@ test('leaves the focus on the list group as a run marks the list reloading', asy
 })
 
 test('leaves a focus in a part of the list that stays live, such as its search field, as a run marks it', async () => {
-	const calls = heldCalls()
-	const { refresh, reload } = heldRefresh()
+	const calls = pendingCalls()
+	const { refresh, reload } = pendingRefresh()
 	renderTrash({ call: calls.call, refresh, inertFooter: true })
 	pressTrash()
 	const search = screen.getByRole('searchbox', { name: 'Search posts' })
@@ -719,18 +719,18 @@ test('leaves a focus in a part of the list that stays live, such as its search f
 })
 
 test('resolves as the toast shows, before refresh ends', async () => {
-	const calls = heldCalls()
-	const { refresh, reload } = heldRefresh()
+	const calls = pendingCalls()
+	const { refresh, reload } = pendingRefresh()
 	const bench = renderTrash({ call: calls.call, refresh })
 	pressTrash()
 	const run = watch(bench.runs[0])
 	await drain()
-	const whileCalling = run.state
+	const runStateWhileCalling = run.state
 
 	await act(async () => calls.finish())
 	await drain()
 
-	expect([whileCalling, run.state]).toEqual(['pending', 'resolved'])
+	expect([runStateWhileCalling, run.state]).toEqual(['pending', 'resolved'])
 	expect(toasts()).toEqual(['Moved to the trash: 2.'])
 	expect(refresh).toHaveBeenCalledOnce()
 	expect(bench.reloads.at(-1)).toBe(true)
@@ -739,46 +739,49 @@ test('resolves as the toast shows, before refresh ends', async () => {
 
 test('ends the reload when refresh rejects, with no unhandled rejection, and stays resolved', async () => {
 	const reasons = heardRejections()
-	const { refresh, fail } = heldRefresh()
+	const { refresh, fail } = pendingRefresh()
 	const bench = renderTrash({ call: failHello, refresh })
 
 	pressTrash()
 	const run = watch(bench.runs[0])
 	await drain()
-	const during = bench.reloads.at(-1)
+	const isReloadingBeforeFailure = bench.reloads.at(-1)
 	await act(async () => fail(new Error('offline')))
 	await drain()
 	await drain()
 
 	expect(run).toEqual({ state: 'resolved' })
 	expect(toasts()).toEqual(['Not moved to the trash: 1 of 2.'])
-	expect([during, bench.reloads.at(-1)]).toEqual([true, false])
+	expect([isReloadingBeforeFailure, bench.reloads.at(-1)]).toEqual([true, false])
 	expect(reasons).toEqual([])
 })
 
 test('puts the focus back on the pressed control when the reload fails', async () => {
-	const { refresh, fail } = heldRefresh()
+	const { refresh, fail } = pendingRefresh()
 	renderTrash({ call: failHello, refresh })
 	pressTrash()
 	await drain()
-	const during = document.activeElement
+	const focusDuringReload = document.activeElement
 
 	await act(async () => fail(new Error('offline')))
 	await drain()
 
-	expect([during, document.activeElement]).toEqual([listGroup(), screen.getByRole('button', { name: 'Trash' })])
+	expect([focusDuringReload, document.activeElement]).toEqual([
+		listGroup(),
+		screen.getByRole('button', { name: 'Trash' }),
+	])
 })
 
 test('still refreshes and ends the reload when the words throw, settles, then hands the error on', async () => {
-	const thrown = new Error('no words')
-	const { refresh, reload } = heldRefresh()
+	const wordsError = new Error('no words')
+	const { refresh, reload } = pendingRefresh()
 	const bench = renderTrash({
 		call: failHello,
 		refresh,
 		words: {
 			...WORDS,
 			failed: () => {
-				throw thrown
+				throw wordsError
 			},
 		},
 	})
@@ -786,13 +789,13 @@ test('still refreshes and ends the reload when the words throw, settles, then ha
 	pressTrash()
 	const run = watch(bench.runs[0])
 	await drain()
-	const during = bench.reloads.at(-1)
+	const isReloadingDuringRefresh = bench.reloads.at(-1)
 	await act(async () => reload())
 	await drain()
 
-	expect(run).toEqual({ state: 'rejected', reason: thrown })
+	expect(run).toEqual({ state: 'rejected', reason: wordsError })
 	expect(refresh).toHaveBeenCalledExactlyOnceWith(POSTS)
-	expect([during, bench.reloads.at(-1)]).toEqual([true, false])
+	expect([isReloadingDuringRefresh, bench.reloads.at(-1)]).toEqual([true, false])
 })
 
 /** A hook that hands a run over a list, for a bulk action or for a dialog. */
@@ -860,8 +863,8 @@ async function rename(bench: Bench): Promise<DialogAnswer | undefined> {
 }
 
 test('answers nothing for one item that worked, toasts, focuses the list and marks it reloading', async () => {
-	const held = heldRefresh()
-	const bench = renderTrash({ items: [POSTS[0]], refresh: held.refresh })
+	const refreshControls = pendingRefresh()
+	const bench = renderTrash({ items: [POSTS[0]], refresh: refreshControls.refresh })
 
 	const answer = await rename(bench)
 
@@ -869,7 +872,7 @@ test('answers nothing for one item that worked, toasts, focuses the list and mar
 	expect(toasts()).toEqual(['"Hello" moved to the trash.'])
 	expect(document.activeElement).toBe(listGroup())
 	expect(bench.reloads.at(-1)).toBe(true)
-	await act(async () => held.reload())
+	await act(async () => refreshControls.reload())
 })
 
 test('answers the failure words for one item that failed, with no toast, the focus and list left alone', async () => {
@@ -908,18 +911,18 @@ test('hands the failure words of one item the error object its call answered, as
 })
 
 test('answers its dialog before the reload ends', async () => {
-	const held = heldRefresh()
-	const bench = renderTrash({ items: [POSTS[0]], refresh: held.refresh })
+	const refreshControls = pendingRefresh()
+	const bench = renderTrash({ items: [POSTS[0]], refresh: refreshControls.refresh })
 	const button = screen.getByRole('button', { name: 'Rename' })
 	button.focus()
 	fireEvent.click(button)
 
-	const answering = watch(bench.answers[0])
+	const answerWatch = watch(bench.answers[0])
 	await drain()
 
-	expect(answering.state).toBe('resolved')
-	expect(held.refresh).toHaveBeenCalledOnce()
-	await act(async () => held.reload())
+	expect(answerWatch.state).toBe('resolved')
+	expect(refreshControls.refresh).toHaveBeenCalledOnce()
+	await act(async () => refreshControls.reload())
 })
 
 test('asks a dialog run for the signal as its last argument, and leaves the bulk run as it was', () => {
@@ -933,7 +936,7 @@ test('asks a dialog run for the signal as its last argument, and leaves the bulk
  * Returns a signal the test fires by hand, as a dialog fires it once its write ran past the time limit.
  * @returns The signal, and what fires it with the time-out reason and lets the run answer.
  */
-function handFired() {
+function manualAbortSignal() {
 	const controller = new AbortController()
 	const fire = async () => {
 		await act(async () => controller.abort(TIME_OUT))
@@ -955,10 +958,10 @@ async function neverEnds(): Promise<unknown> {
  * @param signal - The signal the call listens to.
  * @returns The call.
  */
-function honouring(signal: AbortSignal): () => Promise<unknown> {
+function callStoppingOnAbort(signal: AbortSignal): () => Promise<unknown> {
 	return () =>
-		new Promise((_, fail) => {
-			signal.addEventListener('abort', () => fail(new DOMException('The call stopped.', 'AbortError')))
+		new Promise((_, reject) => {
+			signal.addEventListener('abort', () => reject(new DOMException('The call stopped.', 'AbortError')))
 		})
 }
 
@@ -987,38 +990,43 @@ function recordingWords(errors: unknown[]): BulkWords<Post> {
 }
 
 test('fails one item still running as the signal fires with its reason, and answers the failure words', async () => {
-	const fired = handFired()
+	const abortControls = manualAbortSignal()
 	const errors: unknown[] = []
-	const bench = renderTrash({ items: [POSTS[0]], call: neverEnds, words: recordingWords(errors), signal: fired.signal })
+	const bench = renderTrash({
+		items: [POSTS[0]],
+		call: neverEnds,
+		words: recordingWords(errors),
+		signal: abortControls.signal,
+	})
 	pressRename()
-	const answering = watch(bench.answers[0])
+	const answerWatch = watch(bench.answers[0])
 	await drain()
-	const before = answering.state
+	const answerStateBeforeAbort = answerWatch.state
 
-	await fired.fire()
+	await abortControls.fire()
 
-	expect([before, answering.state]).toEqual(['pending', 'resolved'])
+	expect([answerStateBeforeAbort, answerWatch.state]).toEqual(['pending', 'resolved'])
 	expect(await bench.answers[0]).toEqual({ error: 'Not moved to the trash: 1 of 1.' })
 	expect(errors.map(isTimeOut)).toEqual([true])
 	expect(toasts()).toEqual([])
 })
 
 test('counts a call that honours the signal and one that ignores it both as failed, and toasts both', async () => {
-	const fired = handFired()
+	const abortControls = manualAbortSignal()
 	const errors: unknown[] = []
-	const honours = honouring(fired.signal)
+	const stoppingCall = callStoppingOnAbort(abortControls.signal)
 	const bench = renderTrash({
-		call: async (post) => (post === POSTS[0] ? honours() : neverEnds()),
+		call: async (post) => (post === POSTS[0] ? stoppingCall() : neverEnds()),
 		words: recordingWords(errors),
-		signal: fired.signal,
+		signal: abortControls.signal,
 	})
 	pressRename()
-	const answering = watch(bench.answers[0])
+	const answerWatch = watch(bench.answers[0])
 	await drain()
 
-	await fired.fire()
+	await abortControls.fire()
 
-	expect(answering.state).toBe('resolved')
+	expect(answerWatch.state).toBe('resolved')
 	expect(await bench.answers[0]).toBeUndefined()
 	expect(toasts()).toEqual(['Not moved to the trash: 2 of 2.'])
 	expect(errors.map(isTimeOut)).toEqual([true, true])
@@ -1026,43 +1034,43 @@ test('counts a call that honours the signal and one that ignores it both as fail
 })
 
 test('fails a call that rejects with its own abort as the signal fires with the signal reason', async () => {
-	const fired = handFired()
+	const abortControls = manualAbortSignal()
 	const errors: unknown[] = []
 	const bench = renderTrash({
 		items: [POSTS[0]],
-		call: honouring(fired.signal),
+		call: callStoppingOnAbort(abortControls.signal),
 		words: recordingWords(errors),
-		signal: fired.signal,
+		signal: abortControls.signal,
 	})
 	pressRename()
 	await drain()
 
-	await fired.fire()
+	await abortControls.fire()
 
 	expect(errors.map(isTimeOut)).toEqual([true])
 	expect(await bench.answers[0]).toEqual({ error: 'Not moved to the trash: 1 of 1.' })
 })
 
 test('ends the reload of a run the signal stopped, and a call that answers late changes nothing', async () => {
-	const fired = handFired()
-	const calls = heldCalls()
-	const held = heldRefresh()
-	const bench = renderTrash({ call: calls.call, refresh: held.refresh, signal: fired.signal })
+	const abortControls = manualAbortSignal()
+	const calls = pendingCalls()
+	const refreshControls = pendingRefresh()
+	const bench = renderTrash({ call: calls.call, refresh: refreshControls.refresh, signal: abortControls.signal })
 	pressRename()
-	const answering = watch(bench.answers[0])
+	const answerWatch = watch(bench.answers[0])
 	await calls.end(POSTS[0])
-	const marked = bench.reloads.at(-1)
+	const isReloadingAfterFirstCall = bench.reloads.at(-1)
 
-	await fired.fire()
-	const answered = answering.state
-	await act(async () => held.reload())
+	await abortControls.fire()
+	const answerStateAfterAbort = answerWatch.state
+	await act(async () => refreshControls.reload())
 	await drain()
 	await calls.end(POSTS[1])
 
-	expect([marked, answered, bench.reloads.at(-1)]).toEqual([true, 'resolved', false])
+	expect([isReloadingAfterFirstCall, answerStateAfterAbort, bench.reloads.at(-1)]).toEqual([true, 'resolved', false])
 	expect(await bench.answers[0]).toBeUndefined()
 	expect(toasts()).toEqual(['Not moved to the trash: 1 of 2.'])
-	expect(held.refresh).toHaveBeenCalledExactlyOnceWith(POSTS)
+	expect(refreshControls.refresh).toHaveBeenCalledExactlyOnceWith(POSTS)
 })
 
 test('fails each call at once and starts none when the run is handed a signal that already fired', async () => {
@@ -1070,10 +1078,10 @@ test('fails each call at once and starts none when the run is handed a signal th
 	const errors: unknown[] = []
 	const bench = renderTrash({ call, words: recordingWords(errors), signal: AbortSignal.abort(TIME_OUT) })
 	pressRename()
-	const answering = watch(bench.answers[0])
+	const answerWatch = watch(bench.answers[0])
 	await drain()
 
-	expect(answering.state).toBe('resolved')
+	expect(answerWatch.state).toBe('resolved')
 	expect(toasts()).toEqual(['Not moved to the trash: 2 of 2.'])
 	expect(errors.map(isTimeOut)).toEqual([true, true])
 	expect(call).not.toHaveBeenCalled()
@@ -1081,25 +1089,25 @@ test('fails each call at once and starts none when the run is handed a signal th
 
 test('fails a call that throws with what it threw, and hears no rejection as the signal fires later', async () => {
 	const reasons = heardRejections()
-	const thrown = new Error('rejected')
-	const fired = handFired()
+	const callError = new Error('rejected')
+	const abortControls = manualAbortSignal()
 	const errors: unknown[] = []
 	const bench = renderTrash({
 		call: (post) => {
 			if (post === POSTS[0]) {
-				throw thrown
+				throw callError
 			}
 			return Promise.resolve()
 		},
 		words: recordingWords(errors),
-		signal: fired.signal,
+		signal: abortControls.signal,
 	})
 
 	await rename(bench)
-	await fired.fire()
+	await abortControls.fire()
 	await drain()
 
-	expect(errors).toEqual([thrown])
+	expect(errors).toEqual([callError])
 	expect(toasts()).toEqual(['Not moved to the trash: 1 of 2.'])
 	expect(reasons).toEqual([])
 })
@@ -1120,15 +1128,15 @@ interface Timed {
  * @returns The page with the confirm.
  */
 function TimedTrash({ items, call, onClose }: Timed) {
-	const { run, region } = useListRun('post publish', () => {})
-	const write = useDialogRun<Post>(run, async () => undefined)
+	const { run, listRef } = useListRun('post publish', () => {})
+	const dialogRun = useDialogRun<Post>(run, async () => undefined)
 	return (
-		<Page title="Posts" isList listLabel="Posts" listRef={region}>
+		<Page title="Posts" isList listLabel="Posts" listRef={listRef}>
 			<ConfirmDialog
 				title="Move these posts to the trash?"
 				confirmLabel="Trash"
 				cancelLabel="Cancel"
-				onConfirm={async (signal) => write(items, async (post) => call(post, signal), WORDS, signal)}
+				onConfirm={async (signal) => dialogRun(items, async (post) => call(post, signal), WORDS, signal)}
 				onClose={onClose}
 			/>
 		</Page>

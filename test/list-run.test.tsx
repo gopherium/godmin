@@ -47,7 +47,7 @@ function ListScreen({
 		onTicks(selection)
 		setTickedIds(selection)
 	})
-	const { run, region: listRef } = state
+	const { run, listRef } = state
 	log.states.push(state)
 	log.runs.push(run)
 	log.selections.push(tickedIds)
@@ -173,7 +173,7 @@ test('holds no failure above the list, since a run shows its failure in a toast'
 
 	settle(log.settles[0], false)
 
-	expect(Object.keys(log.states.at(-1) as ListRunState).sort()).toEqual(['refreshing', 'region', 'run'])
+	expect(Object.keys(log.states.at(-1) as ListRunState).sort()).toEqual(['isRefreshing', 'listRef', 'run'])
 	expect(screen.queryByRole('alert')).toBeNull()
 })
 
@@ -310,7 +310,7 @@ const keepTicks = () => {}
  */
 function TrashScreen({ hasOpener, settles }: { hasOpener: boolean; settles: RunSettled[] }) {
 	const [isConfirmOpen, setIsConfirmOpen] = useState(false)
-	const { run, region: listRef } = useListRun('post trash', keepTicks)
+	const { run, listRef } = useListRun('post trash', keepTicks)
 	const emptyTrash = () => {
 		settles.push(run.onStart())
 	}
@@ -734,10 +734,10 @@ function endReload(end: () => void): void {
 /**
  * Reports whether the list reloads on its latest render.
  * @param log - What the list screen recorded.
- * @returns The refreshing flag of the latest render.
+ * @returns The isRefreshing flag of the latest render.
  */
 function isReloading(log: ListScreenLog): boolean {
-	return (log.states.at(-1) as ListRunState).refreshing
+	return (log.states.at(-1) as ListRunState).isRefreshing
 }
 
 test('reports no reload before a run starts one', () => {
