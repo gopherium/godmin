@@ -149,7 +149,7 @@ function localeName(locale: string, words: string): string {
  * @param locale - The language the reader settled on, such as es-ES.
  * @param timeZone - The IANA time zone dates show, the browser's own when left out.
  */
-export function startListDates(locale: string, timeZone?: string): void {
+export function startDates(locale: string, timeZone?: string): void {
 	const currentSettings = getSettings()
 	const catalogL10n = {
 		months: monthNames(),

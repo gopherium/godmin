@@ -5,7 +5,7 @@ import { resetLocaleData, setLocaleData } from '@wordpress/i18n'
 import moment from 'moment'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
-import { bylineDate, startListDates } from '../src/dates'
+import { bylineDate, startDates } from '../src/dates'
 import { LIST_CHROME_DOMAIN, listChromeCatalogFor } from '../src/index'
 
 /** The date settings the date package starts with, restored after each test. */
@@ -52,39 +52,39 @@ afterEach(() => {
 })
 
 test('writes a moment under 30 days old in relative words, as a WordPress byline does', () => {
-	startListDates('en-US', 'Europe/Madrid')
+	startDates('en-US', 'Europe/Madrid')
 
 	expect(bylineDate(TWO_DAYS_AGO)).toBe('2 days ago')
 })
 
 test('writes a moment under a minute old as a second ago, as WordPress words it', () => {
-	startListDates('en-US', 'Europe/Madrid')
+	startDates('en-US', 'Europe/Madrid')
 
 	expect(bylineDate(TEN_SECONDS_AGO)).toBe('a second ago')
 })
 
 test('writes a moment ahead of the clock in relative words, however far ahead', () => {
-	startListDates('en-US', 'Europe/Madrid')
+	startDates('en-US', 'Europe/Madrid')
 
 	expect(bylineDate(TWO_DAYS_AHEAD)).toBe('2 days from now')
 	expect(bylineDate(FOUR_HUNDRED_DAYS_AHEAD)).toBe('a year from now')
 })
 
 test('writes the date from 30 days on, and a month ago just under it', () => {
-	startListDates('en-US', 'Europe/Madrid')
+	startDates('en-US', 'Europe/Madrid')
 
 	expect(bylineDate(THIRTY_DAYS_AGO)).toBe('October 31, 2026')
 	expect(bylineDate(JUST_UNDER_THIRTY_DAYS_AGO)).toBe('a month ago')
 })
 
 test('writes the date on the clock of the zone it booted', () => {
-	startListDates('en-US', 'Pacific/Kiritimati')
+	startDates('en-US', 'Pacific/Kiritimati')
 
 	expect(bylineDate(THIRTY_DAYS_AGO)).toBe('November 1, 2026')
 })
 
 test('writes a Date and the text a server stored alike', () => {
-	startListDates('en-US', 'Europe/Madrid')
+	startDates('en-US', 'Europe/Madrid')
 
 	for (const dateTime of [new Date(TWO_DAYS_AGO), TWO_DAYS_AGO, '2026-11-28T12:00:00.123456Z']) {
 		expect(bylineDate(dateTime), String(dateTime)).toBe('2 days ago')
@@ -94,7 +94,7 @@ test('writes a Date and the text a server stored alike', () => {
 test('reads the relative words and the date format from the loaded catalogue', () => {
 	setLocaleData(SPANISH_RELATIVE_TIME, LIST_CHROME_DOMAIN)
 
-	startListDates('es-ES', 'Europe/Madrid')
+	startDates('es-ES', 'Europe/Madrid')
 
 	expect(bylineDate(TWO_DAYS_AGO)).toBe('hace 2 días')
 	expect(bylineDate(THIRTY_DAYS_AGO)).toBe('31 de octubre de 2026')
@@ -109,7 +109,7 @@ test.each([
 ])('writes a byline as WordPress es_ES does for a Spanish reader: $dateTime', async ({ dateTime, byline }) => {
 	setLocaleData(await listChromeCatalogFor('es-ES'), LIST_CHROME_DOMAIN)
 
-	startListDates('es-ES', 'Europe/Madrid')
+	startDates('es-ES', 'Europe/Madrid')
 
 	expect(bylineDate(dateTime)).toBe(byline)
 })
@@ -123,7 +123,7 @@ test.each([
 ])('writes a byline in the WordPress French words for a French reader: $dateTime', async ({ dateTime, byline }) => {
 	setLocaleData(await listChromeCatalogFor('fr-FR'), LIST_CHROME_DOMAIN)
 
-	startListDates('fr-FR', 'Europe/Madrid')
+	startDates('fr-FR', 'Europe/Madrid')
 
 	expect(bylineDate(dateTime)).toBe(byline)
 })

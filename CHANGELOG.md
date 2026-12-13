@@ -26,7 +26,7 @@ minor releases may break. Releases are tagged `vX.Y.Z` and publish from CI.
 
 ### Changed
 
-- `startListDates` also hands `@wordpress/date` the relative time words and the date format of the loaded catalogue, and sets the language moment speaks, as WordPress does.
+- `startDates` also hands `@wordpress/date` the relative time words and the date format of the loaded catalogue, and sets the language moment speaks, as WordPress does.
 - `godminDedupe` lists `moment`.
 - A list item of a narrow `godmin-table` has a 24px first line and 24px buttons, 85px with one line of values, as a DataViews list item, with the small WPDS button size.
 - A `godmin-table` draws its body cells in the weak text colour, as the DataViews table does.
@@ -37,6 +37,7 @@ minor releases may break. Releases are tagged `vX.Y.Z` and publish from CI.
 - **Breaking.** `@wordpress/compose` is a required peer, since `CopyButton` copies through its `useCopyToClipboard`.
 - **Breaking.** `@wordpress/is-shallow-equal` is a new required peer, in the window `>=6.1.0 <7.0.0`. Add it next to godmin.
 - **Breaking.** The fields of a `godmin-form__row` line up at their top and sit 16px apart, as the DataForm row draws them, so a message under one moves no other. A submit beside labelled fields now sits at their top, so put it after the row.
+- **Breaking.** `startListDates` is now `startDates`, since it starts every date the dates entry writes.
 
 ### Fixed
 

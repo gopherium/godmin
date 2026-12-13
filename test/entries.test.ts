@@ -126,11 +126,12 @@ test('the i18n package brings no moment, so translating the main entry loads non
 })
 
 test('the dates entry hands out the list and byline date functions', async () => {
-	const dates = (await import(join(source, 'dates.ts'))) as Record<string, unknown>
+	const datesModule = (await import(join(source, 'dates.ts'))) as Record<string, unknown>
 
-	expect(typeof dates.startListDates).toBe('function')
-	expect(typeof dates.listDate).toBe('function')
-	expect(typeof dates.bylineDate).toBe('function')
+	expect(typeof datesModule.startDates).toBe('function')
+	expect(datesModule).not.toHaveProperty('startListDates')
+	expect(typeof datesModule.listDate).toBe('function')
+	expect(typeof datesModule.bylineDate).toBe('function')
 })
 
 test('the package publishes the dates entry beside the main one', () => {

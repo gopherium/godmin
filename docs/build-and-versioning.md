@@ -153,6 +153,11 @@ record page editable while it saves. Change your code in these places:
   check, and a failed save in a notice at the top of the main work. A
   test that saved and left with no `ignoreBlocker` and met the confirm
   now finds the next page.
+- Call `startDates` where you called `startListDates`. It takes the
+  same arguments.
+
+TypeScript points at `startListDates`. The rest changes what the
+reader sees, what a test meets and what your app installs.
 
 ## Upgrading from godmin 0.33.0
 

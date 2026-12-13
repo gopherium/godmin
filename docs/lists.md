@@ -1652,19 +1652,19 @@ Set the list dates up once the catalogues load, before the first list
 renders. `startLocale` answers the language it settled on:
 
 ```ts
-import { startListDates } from '@gopherium/godmin/dates'
+import { startDates } from '@gopherium/godmin/dates'
 
 const locale = await startLocale(resolveLocale, [
 	{ domain: 'myapp', load: myappCatalog },
 	{ domain: LIST_CHROME_DOMAIN, load: listChromeCatalogFor },
 ])
-startListDates(locale)
+startDates(locale)
 ```
 
 Until then `listDate` and `bylineDate` write English on the UTC
 clock.
 
-`startListDates` takes the month and weekday names, am and pm, the
+`startDates` takes the month and weekday names, am and pm, the
 relative time words, the date format, the two date-and-time formats
 and the first weekday from the loaded catalogue, as WordPress does.
 The same moment then reads:
@@ -1682,7 +1682,7 @@ them too.
 
 Dates show on the reader's clock, the browser's time zone. Pass a
 time zone to show another one, such as
-`startListDates(locale, 'Europe/Madrid')`. Text with no offset, such
+`startDates(locale, 'Europe/Madrid')`. Text with no offset, such
 as `2026-10-13T17:04`, is read as a time on that clock.
 
 The same call sets the calendar language and the clock that the
@@ -1719,7 +1719,7 @@ A `date` field reads `formats.date` instead, the catalogue's form of
 `F j, Y` after the call. Give it `date: getSettings().formats.date`
 the same way.
 
-Call `startListDates` again when the reader changes language, once
+Call `startDates` again when the reader changes language, once
 the new catalogues load. Then build the fields again, so their
 `format` follows.
 
@@ -1744,7 +1744,7 @@ import { bylineDate } from '@gopherium/godmin/dates'
 ```
 
 It takes a `Date` or the text a server stored, as `listDate` does,
-and `startListDates` sets it up too. The same moments then read:
+and `startDates` sets it up too. The same moments then read:
 
 | Reader | 2 days ago | 2 days ahead | 30 days ago |
 | --- | --- | --- | --- |
@@ -1761,7 +1761,7 @@ The words are WordPress core's, such as `%s ago` and `%d days`, and
 the date format is `F j, Y`, so your own catalogue for the `default`
 domain can answer them too.
 
-`startListDates` also sets the language moment speaks, as WordPress
+`startDates` also sets the language moment speaks, as WordPress
 does, so `humanTimeDiff` from `@wordpress/date` writes the same
 words. That is why the dates entry needs `moment` installed next to
 `@wordpress/date`.

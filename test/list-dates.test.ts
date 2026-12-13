@@ -5,7 +5,7 @@ import { resetLocaleData, setLocaleData } from '@wordpress/i18n'
 import moment from 'moment'
 import { afterEach, expect, test, vi } from 'vitest'
 
-import { listDate, startListDates } from '../src/dates'
+import { listDate, startDates } from '../src/dates'
 import { LIST_CHROME_DOMAIN, listChromeCatalogFor } from '../src/index'
 
 /** The date settings the date package starts with, restored after each test. */
@@ -126,32 +126,32 @@ afterEach(() => {
 })
 
 test('writes a summer moment as WordPress lists do, on the Madrid clock', () => {
-	startListDates('en-US', 'Europe/Madrid')
+	startDates('en-US', 'Europe/Madrid')
 
 	expect(listDate(new Date(SUMMER))).toBe('Oct 13, 2026 5:04 pm')
 })
 
 test('writes a winter moment an hour closer to UTC, as Madrid keeps standard time', () => {
-	startListDates('en-US', 'Europe/Madrid')
+	startDates('en-US', 'Europe/Madrid')
 
 	expect(listDate(new Date(WINTER))).toBe('Jan 5, 2026 9:09 am')
 })
 
 test('shows the moment in the time zone it is given', () => {
-	startListDates('en-US', 'Asia/Kolkata')
+	startDates('en-US', 'Asia/Kolkata')
 	expect(listDate(new Date(SUMMER))).toBe('Oct 13, 2026 8:34 pm')
 
-	startListDates('en-US', 'America/St_Johns')
+	startDates('en-US', 'America/St_Johns')
 	expect(listDate(new Date(SUMMER))).toBe('Oct 13, 2026 12:34 pm')
 })
 
 test('describes the zone it is given as WordPress does', () => {
 	vi.useFakeTimers({ toFake: ['Date'], now: new Date(SUMMER) })
 
-	startListDates('en-US', 'Asia/Kolkata')
+	startDates('en-US', 'Asia/Kolkata')
 	expect(getSettings().timezone).toEqual({ offset: 5.5, offsetFormatted: '5:30', string: 'Asia/Kolkata', abbr: 'IST' })
 
-	startListDates('en-US', 'America/St_Johns')
+	startDates('en-US', 'America/St_Johns')
 	expect(getSettings().timezone).toEqual({
 		offset: -2.5,
 		offsetFormatted: '-2:30',
@@ -159,7 +159,7 @@ test('describes the zone it is given as WordPress does', () => {
 		abbr: 'NDT',
 	})
 
-	startListDates('en-US', 'Asia/Kathmandu')
+	startDates('en-US', 'Asia/Kathmandu')
 	expect(getSettings().timezone).toEqual({
 		offset: 5.75,
 		offsetFormatted: '5:45',
@@ -167,15 +167,15 @@ test('describes the zone it is given as WordPress does', () => {
 		abbr: '+0545',
 	})
 
-	startListDates('en-US', 'Europe/Madrid')
+	startDates('en-US', 'Europe/Madrid')
 	expect(getSettings().timezone).toEqual({ offset: 2, offsetFormatted: '2', string: 'Europe/Madrid', abbr: 'CEST' })
 
 	vi.setSystemTime(new Date(WINTER))
-	startListDates('en-US', 'Europe/Madrid')
+	startDates('en-US', 'Europe/Madrid')
 	expect(getSettings().timezone).toEqual({ offset: 1, offsetFormatted: '1', string: 'Europe/Madrid', abbr: 'CET' })
 
 	vi.setSystemTime(new Date(BEFORE_1946))
-	startListDates('en-US', 'Pacific/Chatham')
+	startDates('en-US', 'Pacific/Chatham')
 	expect(getSettings().timezone).toEqual({
 		offset: 12.25,
 		offsetFormatted: '12:15',
@@ -187,34 +187,34 @@ test('describes the zone it is given as WordPress does', () => {
 test('takes the browser time zone when it is given none', () => {
 	vi.stubEnv('TZ', 'Europe/Madrid')
 
-	startListDates('en-US')
+	startDates('en-US')
 
 	expect(getSettings().timezone.string).toBe('Europe/Madrid')
 	expect(listDate(new Date(WINTER))).toBe('Jan 5, 2026 9:09 am')
 })
 
 test('writes a Date and the text a server stored alike', () => {
-	startListDates('en-US', 'Europe/Madrid')
+	startDates('en-US', 'Europe/Madrid')
 
-	for (const at of [new Date(SUMMER), '2026-10-13T15:04:00Z', '2026-10-13T15:04:05.123456Z']) {
-		expect(listDate(at), String(at)).toBe('Oct 13, 2026 5:04 pm')
+	for (const dateTime of [new Date(SUMMER), '2026-10-13T15:04:00Z', '2026-10-13T15:04:05.123456Z']) {
+		expect(listDate(dateTime), String(dateTime)).toBe('Oct 13, 2026 5:04 pm')
 	}
 })
 
 test('reads text with no offset on the clock of the zone it booted', () => {
-	startListDates('en-US', 'Europe/Madrid')
+	startDates('en-US', 'Europe/Madrid')
 
 	expect(listDate('2026-10-13T17:04')).toBe('Oct 13, 2026 5:04 pm')
 })
 
 test('keeps the time format, which nothing reads', () => {
-	startListDates('en-US', 'Europe/Madrid')
+	startDates('en-US', 'Europe/Madrid')
 
 	expect(getSettings().formats.time).toBe('g:i a')
 })
 
 test('hands the date package the WordPress relative time and date format in English when no catalogue answers', () => {
-	startListDates('en-US', 'Europe/Madrid')
+	startDates('en-US', 'Europe/Madrid')
 
 	expect(getSettings().l10n.relative).toEqual(WORDPRESS_RELATIVE_TIME)
 	expect(getSettings().formats.date).toBe('F j, Y')
@@ -223,7 +223,7 @@ test('hands the date package the WordPress relative time and date format in Engl
 test('reads the relative time and the date format from the loaded catalogue', () => {
 	loadCatalogue(SPANISH_RELATIVE_TIME)
 
-	startListDates('es-ES', 'Europe/Madrid')
+	startDates('es-ES', 'Europe/Madrid')
 
 	expect(getSettings().l10n.relative).toMatchObject({ past: 'hace %s', dd: '%d días' })
 	expect(getSettings().formats.date).toBe(String.raw`j \d\e F \d\e Y`)
@@ -233,7 +233,7 @@ test('makes the booted language the one moment speaks, so relative time from the
 	vi.useFakeTimers({ toFake: ['Date'], now: new Date(NOW) })
 	loadCatalogue(SPANISH_RELATIVE_TIME)
 
-	startListDates('es-ES', 'Europe/Madrid')
+	startDates('es-ES', 'Europe/Madrid')
 
 	expect(humanTimeDiff(TWO_DAYS_AGO)).toBe('hace 2 días')
 })
@@ -241,30 +241,30 @@ test('makes the booted language the one moment speaks, so relative time from the
 test('writes the relative time of a second boot whose month words did not change', () => {
 	vi.useFakeTimers({ toFake: ['Date'], now: new Date(NOW) })
 
-	startListDates('es-ES', 'Europe/Madrid')
+	startDates('es-ES', 'Europe/Madrid')
 	expect(humanTimeDiff(TWO_DAYS_AGO)).toBe('2 days ago')
 
 	loadCatalogue({ '%s ago': ['hace %s'], '%d days': ['%d días'] })
-	startListDates('es-ES', 'Europe/Madrid')
+	startDates('es-ES', 'Europe/Madrid')
 	expect(humanTimeDiff(TWO_DAYS_AGO)).toBe('hace 2 días')
 
 	resetLocaleData()
-	startListDates('es-ES', 'Europe/Madrid')
+	startDates('es-ES', 'Europe/Madrid')
 	expect(humanTimeDiff(TWO_DAYS_AGO)).toBe('2 days ago')
 })
 
 test('hands the calendars the reader language', () => {
-	startListDates('de-DE')
+	startDates('de-DE')
 
 	expect(new Intl.Locale(getSettings().l10n.locale).baseName).toBe('de-DE')
 })
 
 test('writes the catalogue words when the language name was registered before with other words', () => {
-	const monthsShort = SPANISH_CALENDAR.monthsShort.map((short) => short.toLowerCase())
+	const monthsShort = SPANISH_CALENDAR.monthsShort.map((abbreviation) => abbreviation.toLowerCase())
 	setSettings({ ...DATE_DEFAULTS, l10n: { ...DATE_DEFAULTS.l10n, locale: 'es-MX', monthsShort } })
 	loadCatalogue(SPANISH_WORDS)
 
-	startListDates('es-MX', 'Europe/Madrid')
+	startDates('es-MX', 'Europe/Madrid')
 
 	expect(listDate(new Date(WINTER))).toBe('5 Ene 2026 09:09')
 })
@@ -272,7 +272,7 @@ test('writes the catalogue words when the language name was registered before wi
 test('reads the month and weekday words and the formats from the loaded catalogue', () => {
 	loadCatalogue(SPANISH_WORDS)
 
-	startListDates('es-ES', 'Europe/Madrid')
+	startDates('es-ES', 'Europe/Madrid')
 
 	expect(listDate(new Date(WINTER))).toBe('5 Ene 2026 09:09')
 	expect(getSettings().l10n.weekdays).toEqual([
@@ -289,7 +289,7 @@ test('reads the month and weekday words and the formats from the loaded catalogu
 test('hands the date filters the full date and time format of the catalogue', () => {
 	loadCatalogue({ 'F j, Y g:i a': ['j \\d\\e F \\d\\e Y H:i'], October: ['octubre'] })
 
-	startListDates('es-ES', 'Europe/Madrid')
+	startDates('es-ES', 'Europe/Madrid')
 
 	expect(dateI18n(getSettings().formats.datetime, SUMMER)).toBe('13 de octubre de 2026 17:04')
 })
@@ -297,7 +297,7 @@ test('hands the date filters the full date and time format of the catalogue', ()
 test('writes am and pm in the words of the catalogue', () => {
 	loadCatalogue({ pm: ['p. m.'] })
 
-	startListDates('es-ES', 'Europe/Madrid')
+	startDates('es-ES', 'Europe/Madrid')
 
 	expect(listDate(new Date(SUMMER))).toBe('Oct 13, 2026 5:04 p. m.')
 })
@@ -305,62 +305,67 @@ test('writes am and pm in the words of the catalogue', () => {
 test('writes the morning and afternoon words of the catalogue in either case', () => {
 	loadCatalogue({ am: ['a. m.'], pm: ['p. m.'], AM: ['A. M.'], PM: ['P. M.'] })
 
-	startListDates('es-ES', 'Europe/Madrid')
+	startDates('es-ES', 'Europe/Madrid')
 
 	expect(dateI18n('a A', WINTER)).toBe('a. m. A. M.')
 	expect(dateI18n('a A', SUMMER)).toBe('p. m. P. M.')
 })
 
 test.each([
-	{ named: undefined, first: 1 },
-	{ named: '0', first: 0 },
-	{ named: '6', first: 6 },
-	{ named: 'lunes', first: 1 },
-])('starts the weeks on the day the catalogue names, Monday when it names none: $named', ({ named, first }) => {
-	loadCatalogue(named === undefined ? {} : { 'start of week\u00041': [named] })
+	{ startOfWeekTranslation: undefined, startOfWeek: 1 },
+	{ startOfWeekTranslation: '0', startOfWeek: 0 },
+	{ startOfWeekTranslation: '6', startOfWeek: 6 },
+	{ startOfWeekTranslation: 'lunes', startOfWeek: 1 },
+])(
+	'starts the weeks on the day the catalogue names, Monday when it names none: $startOfWeekTranslation',
+	({ startOfWeekTranslation, startOfWeek }) => {
+		loadCatalogue(
+			startOfWeekTranslation === undefined ? {} : { 'start of week\u00041': [startOfWeekTranslation] },
+		)
 
-	startListDates('es-ES', 'Europe/Madrid')
+		startDates('es-ES', 'Europe/Madrid')
 
-	expect(getSettings().l10n.startOfWeek).toBe(first)
-})
+		expect(getSettings().l10n.startOfWeek).toBe(startOfWeek)
+	},
+)
 
 test('follows a language change after boot', () => {
-	startListDates('en-US', 'Europe/Madrid')
+	startDates('en-US', 'Europe/Madrid')
 	expect(listDate(new Date(WINTER))).toBe('Jan 5, 2026 9:09 am')
 
 	loadCatalogue(SPANISH_WORDS)
-	startListDates('es-ES', 'Europe/Madrid')
+	startDates('es-ES', 'Europe/Madrid')
 	expect(listDate(new Date(WINTER))).toBe('5 Ene 2026 09:09')
 
 	resetLocaleData()
-	startListDates('en-US', 'Europe/Madrid')
+	startDates('en-US', 'Europe/Madrid')
 	expect(listDate(new Date(WINTER))).toBe('Jan 5, 2026 9:09 am')
 })
 
 test('writes the words of a second boot of the same language', () => {
-	startListDates('es-ES', 'Europe/Madrid')
+	startDates('es-ES', 'Europe/Madrid')
 	expect(listDate(new Date(WINTER))).toBe('Jan 5, 2026 9:09 am')
 
 	loadCatalogue(SPANISH_WORDS)
-	startListDates('es-ES', 'Europe/Madrid')
+	startDates('es-ES', 'Europe/Madrid')
 	expect(listDate(new Date(WINTER))).toBe('5 Ene 2026 09:09')
 
 	resetLocaleData()
-	startListDates('es-ES', 'Europe/Madrid')
+	startDates('es-ES', 'Europe/Madrid')
 	expect(listDate(new Date(WINTER))).toBe('Jan 5, 2026 9:09 am')
 })
 
 test.each([
-	{ at: SUMMER, written: '13 Oct 2026 17:04' },
-	{ at: AUGUST, written: '16 Ago 2026 14:00' },
-	{ at: WINTER, written: '5 Ene 2026 09:09' },
-	{ at: DECEMBER, written: '1 Dic 2026 17:30' },
-])('writes a moment as WordPress es_ES lists do for a Spanish reader: $at', async ({ at, written }) => {
+	{ dateTime: SUMMER, dateText: '13 Oct 2026 17:04' },
+	{ dateTime: AUGUST, dateText: '16 Ago 2026 14:00' },
+	{ dateTime: WINTER, dateText: '5 Ene 2026 09:09' },
+	{ dateTime: DECEMBER, dateText: '1 Dic 2026 17:30' },
+])('writes a moment as WordPress es_ES lists do for a Spanish reader: $dateTime', async ({ dateTime, dateText }) => {
 	setLocaleData(await listChromeCatalogFor('es-ES'), LIST_CHROME_DOMAIN)
 
-	startListDates('es-ES', 'Europe/Madrid')
+	startDates('es-ES', 'Europe/Madrid')
 
-	expect(listDate(new Date(at))).toBe(written)
+	expect(listDate(new Date(dateTime))).toBe(dateText)
 })
 
 test.each([
@@ -369,20 +374,20 @@ test.each([
 ])('hands the date package every calendar word it ships, in calendar order: $locale', async ({ locale, calendar }) => {
 	setLocaleData(await listChromeCatalogFor(locale), LIST_CHROME_DOMAIN)
 
-	startListDates(locale, 'Europe/Madrid')
+	startDates(locale, 'Europe/Madrid')
 
 	expect(getSettings().l10n).toMatchObject(calendar)
 })
 
 test.each([
-	{ at: SUMMER, written: '13 octobre 2026 17h04' },
-	{ at: AUGUST, written: '16 août 2026 14h00' },
-	{ at: WINTER, written: '05 janvier 2026 9h09' },
-	{ at: DECEMBER, written: '01 décembre 2026 17h30' },
-])('writes a moment in the French words and format for a French reader: $at', async ({ at, written }) => {
+	{ dateTime: SUMMER, dateText: '13 octobre 2026 17h04' },
+	{ dateTime: AUGUST, dateText: '16 août 2026 14h00' },
+	{ dateTime: WINTER, dateText: '05 janvier 2026 9h09' },
+	{ dateTime: DECEMBER, dateText: '01 décembre 2026 17h30' },
+])('writes a moment in the French words and format for a French reader: $dateTime', async ({ dateTime, dateText }) => {
 	setLocaleData(await listChromeCatalogFor('fr-FR'), LIST_CHROME_DOMAIN)
 
-	startListDates('fr-FR', 'Europe/Madrid')
+	startDates('fr-FR', 'Europe/Madrid')
 
-	expect(listDate(new Date(at))).toBe(written)
+	expect(listDate(new Date(dateTime))).toBe(dateText)
 })
