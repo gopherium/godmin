@@ -523,9 +523,9 @@ in a `godmin-form__row` to set them side by side as well.
 <RepeatRows
 	rows={visits}
 	onChange={setVisits}
-	blank={() => ({ date: '', note: '' })}
+	newRow={() => ({ date: '', note: '' })}
 	renderRow={(visit, update) => <VisitFields visit={visit} onChange={update} />}
-	rowLabel={(at) => `Visit ${at + 1}`}
+	rowLabel={(index) => `Visit ${index + 1}`}
 	labels={{ add: 'Add visit', empty: 'No visits yet.', moveUp: 'Move up', moveDown: 'Move down', remove: 'Remove' }}
 	max={10}
 />
@@ -553,7 +553,7 @@ is the hook underneath, for a list that needs its own add step. The
 trash sits a little apart from the arrows, so a press that lands
 slightly off does not remove a row.
 
-`RowControls` with `movable={false}` draws the trash alone, for a
+`RowControls` with `isMovable={false}` draws the trash alone, for a
 list whose order means nothing, such as the rules of a condition. It
 then needs only the `remove` word in `labels` and `onRemove`, and its
 props are `RowControlsWithoutMoveProps`. Name each trash after its
@@ -604,7 +604,7 @@ function FieldTable({ fields, reload }: FieldTableProps) {
 							<td className="godmin-table__actions">
 								<div className="godmin-table__cell">
 									<RowControls
-										at={index}
+										index={index}
 										count={order.rows.length}
 										labels={{
 											moveUp: `Move ${field.label} up`,
@@ -861,12 +861,12 @@ interface Field {
 
 interface FieldRowsProps {
 	field: Field
-	at: number
+	rowIndex: number
 	count: number
 	open: boolean
-	onOpen: (key: string, open: boolean) => void
-	onMove: (at: number, offset: number) => void
-	onRemove: (at: number) => void
+	onOpenChange: (key: string, isOpen: boolean) => void
+	onMove: (rowIndex: number, offset: number) => void
+	onRemove: (rowIndex: number) => void
 }
 
 function focusToggleFrom(part: HTMLDivElement | null, toggle: HTMLButtonElement | null) {
@@ -875,14 +875,14 @@ function focusToggleFrom(part: HTMLDivElement | null, toggle: HTMLButtonElement 
 	}
 }
 
-function FieldRows({ field, at, count, open, onOpen, onMove, onRemove }: FieldRowsProps) {
-	const toggle = useRef<HTMLButtonElement>(null)
-	const part = useRef<HTMLDivElement>(null)
-	const change = (next: boolean) => {
-		if (!next) {
-			focusToggleFrom(part.current, toggle.current)
+function FieldRows({ field, rowIndex, count, open, onOpenChange, onMove, onRemove }: FieldRowsProps) {
+	const toggleRef = useRef<HTMLButtonElement>(null)
+	const detailBodyRef = useRef<HTMLDivElement>(null)
+	const setRowOpen = (isOpen: boolean) => {
+		if (!isOpen) {
+			focusToggleFrom(detailBodyRef.current, toggleRef.current)
 		}
-		onOpen(field.key, next)
+		onOpenChange(field.key, isOpen)
 	}
 	const labels = {
 		moveUp: `Move ${field.label} up`,
@@ -890,11 +890,11 @@ function FieldRows({ field, at, count, open, onOpen, onMove, onRemove }: FieldRo
 		remove: `Remove ${field.label}`,
 	}
 	return (
-		<Collapsible.Root render={<tbody />} open={open} onOpenChange={change}>
+		<Collapsible.Root render={<tbody />} open={open} onOpenChange={setRowOpen}>
 			<tr>
 				<td className="godmin-table__title">
 					<div className="godmin-table__cell">
-						<Collapsible.Trigger ref={toggle} className="godmin-table__toggle">
+						<Collapsible.Trigger ref={toggleRef} className="godmin-table__toggle">
 							<Icon icon={chevronDown} className="godmin-table__toggle-icon" />
 							{field.label}
 						</Collapsible.Trigger>
@@ -913,11 +913,11 @@ function FieldRows({ field, at, count, open, onOpen, onMove, onRemove }: FieldRo
 				<td className="godmin-table__actions">
 					<div className="godmin-table__cell">
 						<RowControls
-							at={at}
+							index={rowIndex}
 							count={count}
 							labels={labels}
-							onMove={(offset) => onMove(at, offset)}
-							onRemove={() => onRemove(at)}
+							onMove={(offset) => onMove(rowIndex, offset)}
+							onRemove={() => onRemove(rowIndex)}
 						/>
 					</div>
 				</td>
@@ -926,13 +926,13 @@ function FieldRows({ field, at, count, open, onOpen, onMove, onRemove }: FieldRo
 				<td colSpan={4}>
 					<div className="godmin-table__detail-motion">
 						<div>
-							<div ref={part} className="godmin-table__detail-body">
+							<div ref={detailBodyRef} className="godmin-table__detail-body">
 								<Stack direction="column" gap="md">
 									<form className="godmin-form" onSubmit={(event) => event.preventDefault()}>
 										<InputControl label="Help text" defaultValue={field.help} />
 									</form>
 									<div>
-										<Button variant="outline" size="compact" onClick={() => change(false)}>
+										<Button variant="outline" size="compact" onClick={() => setRowOpen(false)}>
 											Close field
 										</Button>
 									</div>
@@ -992,16 +992,16 @@ interface FieldTableProps extends Pick<FieldRowsProps, 'onMove' | 'onRemove'> {
 }
 
 function FieldTable({ fields, onMove, onRemove }: FieldTableProps) {
-	const [opened, setOpened] = useState<ReadonlySet<string>>(() => new Set())
-	const onOpen = (key: string, open: boolean) =>
-		setOpened((before) => {
-			const after = new Set(before)
-			if (open) {
-				after.add(key)
+	const [openKeys, setOpenKeys] = useState<ReadonlySet<string>>(() => new Set())
+	const onOpenChange = (key: string, isOpen: boolean) =>
+		setOpenKeys((previousKeys) => {
+			const nextKeys = new Set(previousKeys)
+			if (isOpen) {
+				nextKeys.add(key)
 			} else {
-				after.delete(key)
+				nextKeys.delete(key)
 			}
-			return after
+			return nextKeys
 		})
 	return (
 		<div className="godmin-table-scroll" role="region" aria-label="Fields" tabIndex={0}>
@@ -1016,14 +1016,14 @@ function FieldTable({ fields, onMove, onRemove }: FieldTableProps) {
 						</th>
 					</tr>
 				</thead>
-				{fields.map((field, at) => (
+				{fields.map((field, rowIndex) => (
 					<FieldRows
 						key={field.key}
 						field={field}
-						at={at}
+						rowIndex={rowIndex}
 						count={fields.length}
-						open={opened.has(field.key)}
-						onOpen={onOpen}
+						open={openKeys.has(field.key)}
+						onOpenChange={onOpenChange}
 						onMove={onMove}
 						onRemove={onRemove}
 					/>

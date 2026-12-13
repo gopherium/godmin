@@ -48,7 +48,7 @@ const pages = new Map(
 
 /** What the screens page says of a list built on `RowControls` with no arrows, each by its section and its words. */
 const ROWS_WITHOUT_ARROWS: [string, string][] = [
-	['RepeatRows', '`RowControls` with `movable={false}` draws the trash alone'],
+	['RepeatRows', '`RowControls` with `isMovable={false}` draws the trash alone'],
 	['RepeatRows', '`RowControlsWithoutMoveProps`'],
 	['RepeatRows', '`onRemove`'],
 	['RepeatRows', '`godmin-rows__line`'],

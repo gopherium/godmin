@@ -91,7 +91,9 @@ interface Field {
 
 /** Renders a row's buttons: the row controls, a text button before them, or many buttons with no wrap of their own. */
 function Buttons({ hasManyButtons, hasTextButton }: Pick<Field, 'hasManyButtons' | 'hasTextButton'>) {
-	const rowControls = <RowControls at={1} count={3} labels={ROW_CONTROL_LABELS} onMove={() => {}} onRemove={() => {}} />
+	const rowControls = (
+		<RowControls index={1} count={3} labels={ROW_CONTROL_LABELS} onMove={() => {}} onRemove={() => {}} />
+	)
 	if (hasTextButton) {
 		return (
 			<Stack direction="row" gap="xs">

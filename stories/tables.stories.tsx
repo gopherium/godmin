@@ -191,7 +191,7 @@ function FieldRows({ field, rowIndex, count, openRows, onMove }: FieldRowsProps)
 				</td>
 				<td className="godmin-table__actions">
 					<div className="godmin-table__cell">
-						<RowControls at={rowIndex} count={count} labels={rowLabelsOf(field)} onMove={onMove} onRemove={() => {}} />
+						<RowControls index={rowIndex} count={count} labels={rowLabelsOf(field)} onMove={onMove} onRemove={() => {}} />
 					</div>
 				</td>
 			</tr>

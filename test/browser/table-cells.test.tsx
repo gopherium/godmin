@@ -22,14 +22,14 @@ const SLACK = 1
 /** How many parts a row measures: one in each of its six cells before the actions, and the three row controls. */
 const PARTS = 9
 
-/** The words of the controls of a row. */
-const WORDS = { moveUp: 'Move Phone up', moveDown: 'Move Phone down', remove: 'Remove Phone' }
+/** The labels of the controls of a row. */
+const ROW_CONTROL_LABELS = { moveUp: 'Move Phone up', moveDown: 'Move Phone down', remove: 'Remove Phone' }
 
 /** The rows of the table: one line wrapped as the docs ask, tall and wrapped, and tall with every cell left bare. */
 type Row = 'short' | 'tall' | 'bare'
 
 /** Wraps what a body cell holds in the box that centres it, unless the row leaves its cells bare. */
-function Held({ row, children }: { row: Row; children: ReactNode }) {
+function CellBox({ row, children }: { row: Row; children: ReactNode }) {
 	return row === 'bare' ? children : <div className="godmin-table__cell">{children}</div>
 }
 
@@ -39,12 +39,12 @@ function FieldRow({ row }: { row: Row }) {
 		<Collapsible.Root render={<tbody />}>
 			<tr data-row={row}>
 				<td className="godmin-table__title">
-					<Held row={row}>
+					<CellBox row={row}>
 						<Collapsible.Trigger className="godmin-table__toggle" data-line="">
 							<Icon icon={chevronDown} className="godmin-table__toggle-icon" />
 							Phone
 						</Collapsible.Trigger>
-					</Held>
+					</CellBox>
 					{row === 'short' ? null : (
 						<>
 							<div>Shown on the edit screen</div>
@@ -53,43 +53,43 @@ function FieldRow({ row }: { row: Row }) {
 					)}
 				</td>
 				<td>
-					<Held row={row}>
+					<CellBox row={row}>
 						<Badge intent="stable" data-line="">
 							Text
 						</Badge>
-					</Held>
+					</CellBox>
 				</td>
 				<td>
-					<Held row={row}>
+					<CellBox row={row}>
 						<code data-line="">billing_phone</code>
-					</Held>
+					</CellBox>
 				</td>
 				<td>
-					<Held row={row}>
+					<CellBox row={row}>
 						<a href="#help" data-line="">
 							Help
 						</a>{' '}
 						on this field
-					</Held>
+					</CellBox>
 				</td>
 				<th scope="row">
-					<Held row={row}>
+					<CellBox row={row}>
 						<span data-line="">Account</span>
-					</Held>
+					</CellBox>
 				</th>
 				<td>
-					<Held row={row}>
+					<CellBox row={row}>
 						<Stack direction="row" gap="xs" data-line="" data-block="">
 							<Button variant="outline" size="compact">
 								Duplicate
 							</Button>
 						</Stack>
-					</Held>
+					</CellBox>
 				</td>
 				<td className="godmin-table__actions">
-					<Held row={row}>
-						<RowControls at={0} count={2} labels={WORDS} onMove={() => {}} onRemove={() => {}} />
-					</Held>
+					<CellBox row={row}>
+						<RowControls index={0} count={2} labels={ROW_CONTROL_LABELS} onMove={() => {}} onRemove={() => {}} />
+					</CellBox>
 				</td>
 			</tr>
 		</Collapsible.Root>

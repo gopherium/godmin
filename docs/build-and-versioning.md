@@ -141,6 +141,9 @@ record page editable while it saves. Change your code in these places:
 - List `@wordpress/is-shallow-equal` next to godmin, in the window
   `>=6.1.0 <7.0.0`. `useRowOrder` compares two orders with it. Your app
   already installs it through `@wordpress/compose`.
+- Pass `index`, `isMovable` and `isRemovable` to `RowControls` where
+  you passed `at`, `movable` and `removable`, and `newRow` to
+  `RepeatRows` where you passed `blank`.
 - If a `godmin-form__row` holds a submit beside labelled fields, move
   the submit after the row. A button beside fields that hide their
   label can stay.

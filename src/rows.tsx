@@ -25,13 +25,13 @@ export interface RowLabels {
 /** What the controls of one row need. */
 export interface RowControlsProps {
 	/** The row's place in the list. */
-	at: number
+	index: number
 	/** How many rows the list holds. */
 	count: number
 	/** Whether the row shows the arrows that move it, true by default. */
-	movable?: true
+	isMovable?: true
 	/** Whether the row may be taken away, true by default. */
-	removable?: boolean
+	isRemovable?: boolean
 	/** The words the controls show. */
 	labels: Pick<RowLabels, 'moveUp' | 'moveDown' | 'remove'>
 	/** What to call with the offset a move asks for. */
@@ -43,9 +43,9 @@ export interface RowControlsProps {
 /** What the controls of one row need in a list whose order means nothing: the trash alone. */
 export interface RowControlsWithoutMoveProps {
 	/** Draws no arrows. */
-	movable: false
+	isMovable: false
 	/** Whether the row may be taken away, true by default. A row that may not go shows its trash held back. */
-	removable?: boolean
+	isRemovable?: boolean
 	/** The word the trash shows. */
 	labels: Pick<RowLabels, 'remove'>
 	/** What to call when the row is taken away. */
@@ -59,11 +59,11 @@ export interface RepeatRowsProps<T> extends RowBounds {
 	/** What to call with a copy of the rows a change leaves, set right away and never in a transition. */
 	onChange: (rows: T[]) => void
 	/** Returns the row an added row starts as. */
-	blank: () => T
+	newRow: () => T
 	/** Renders the inputs of one row, with what to call when the row changes and the row's place in the list. */
-	renderRow: (row: T, update: (row: T) => void, at: number) => ReactNode
+	renderRow: (row: T, update: (row: T) => void, index: number) => ReactNode
 	/** Returns the name a row's group is announced by. */
-	rowLabel: (at: number) => string
+	rowLabel: (index: number) => string
 	/** The words the editor shows. */
 	labels: RowLabels
 }
@@ -72,10 +72,10 @@ export interface RepeatRowsProps<T> extends RowBounds {
 type FocusTarget = number | 'add' | undefined
 
 /** What holds focus: nothing, the add button, or anything else. */
-type Holder = 'none' | 'add' | 'other'
+type FocusHolder = 'none' | 'add' | 'other'
 
 /** The row that last took focus and the element in it that did. */
-interface Entered {
+interface LastFocus {
 	key: number
 	target: EventTarget
 }
@@ -83,27 +83,27 @@ interface Entered {
 /** What changed between two commits of a rows editor, as focus sees it. */
 interface FocusChange {
 	/** The keys shown before the change. */
-	before: readonly number[]
+	previousKeys: readonly number[]
 	/** The keys shown now. */
 	keys: readonly number[]
 	/** The key of the row that held focus as it went, or null. */
-	lost: number | null
+	lostFocusKey: number | null
 	/** Whether the add button was pressed since the last commit. */
-	adding: boolean
+	isAddPressed: boolean
 	/** What holds focus now. */
-	holder: Holder
+	focusHolder: FocusHolder
 }
 
 /** The refs and handlers that keep keyboard focus in a rows editor as rows come and go. */
 interface RowFocus {
 	/** Registers the group of the row holding a key, or lets it go. */
-	register: (key: number, element: HTMLDivElement | null) => void
+	registerGroup: (key: number, element: HTMLDivElement | null) => void
 	/** Records that an element in the row holding a key took focus. */
-	entered: (key: number, target: EventTarget) => void
+	recordFocus: (key: number, target: EventTarget) => void
 	/** Records that the add button was pressed. */
-	pressed: () => void
+	recordAddPress: () => void
 	/** The ref of the add button. */
-	adder: RefObject<HTMLButtonElement | null>
+	addButtonRef: RefObject<HTMLButtonElement | null>
 }
 
 /** What one row of a rows editor needs. */
@@ -113,17 +113,17 @@ interface RowGroupProps<T> {
 	/** The row. */
 	row: T
 	/** The row's place in the list. */
-	at: number
+	index: number
 	/** How many rows the list holds. */
 	count: number
 	/** Whether the row may be taken away. */
-	removable: boolean
+	isRemovable: boolean
 	/** The words the row's controls show. */
 	labels: RowLabels
 	/** Renders the inputs of the row. */
 	renderRow: RepeatRowsProps<T>['renderRow']
 	/** Returns the name the row's group is announced by. */
-	rowLabel: (at: number) => string
+	rowLabel: (index: number) => string
 	/** Replaces the row holding a key. */
 	update: RowKeys<T>['update']
 	/** Moves the row holding a key. */
@@ -131,9 +131,9 @@ interface RowGroupProps<T> {
 	/** Takes away the row holding a key. */
 	remove: RowKeys<T>['remove']
 	/** Registers the group of the row holding a key, or lets it go. */
-	register: RowFocus['register']
+	registerGroup: RowFocus['registerGroup']
 	/** Records that an element in the row holding a key took focus. */
-	entered: RowFocus['entered']
+	recordFocus: RowFocus['recordFocus']
 }
 
 /**
@@ -141,7 +141,9 @@ interface RowGroupProps<T> {
  * @param props - The row's place, the list's length, the words and what to call with a move.
  * @returns The two arrow buttons.
  */
-function MoveButtons({ at, count, labels, onMove }: Pick<RowControlsProps, 'at' | 'count' | 'labels' | 'onMove'>) {
+function MoveButtons({
+	index, count, labels, onMove,
+}: Pick<RowControlsProps, 'index' | 'count' | 'labels' | 'onMove'>) {
 	return (
 		<>
 			<IconButton
@@ -150,7 +152,7 @@ function MoveButtons({ at, count, labels, onMove }: Pick<RowControlsProps, 'at' 
 				size="compact"
 				variant="minimal"
 				tone="neutral"
-				disabled={at === 0}
+				disabled={index === 0}
 				onClick={() => onMove(-1)}
 			/>
 			<IconButton
@@ -159,7 +161,7 @@ function MoveButtons({ at, count, labels, onMove }: Pick<RowControlsProps, 'at' 
 				size="compact"
 				variant="minimal"
 				tone="neutral"
-				disabled={at === count - 1}
+				disabled={index === count - 1}
 				onClick={() => onMove(1)}
 			/>
 		</>
@@ -172,10 +174,10 @@ function MoveButtons({ at, count, labels, onMove }: Pick<RowControlsProps, 'at' 
  * @returns The controls element.
  */
 export function RowControls(props: RowControlsProps | RowControlsWithoutMoveProps) {
-	const { removable = true, labels, onRemove } = props
+	const { isRemovable = true, labels, onRemove } = props
 	return (
 		<Stack direction="row" gap="xs" align="center" className="godmin-rows__controls">
-			{props.movable === false ? null : <MoveButtons {...props} />}
+			{props.isMovable === false ? null : <MoveButtons {...props} />}
 			<IconButton
 				icon={trash}
 				label={labels.remove}
@@ -184,7 +186,7 @@ export function RowControls(props: RowControlsProps | RowControlsWithoutMoveProp
 				size="compact"
 				variant="minimal"
 				tone="neutral"
-				disabled={!removable}
+				disabled={!isRemovable}
 				onClick={onRemove}
 			/>
 		</Stack>
@@ -193,79 +195,79 @@ export function RowControls(props: RowControlsProps | RowControlsWithoutMoveProp
 
 /**
  * Returns where focus goes after the rows shown change.
- * @param change - The keys before and after, the row that held focus as it went, the add press and the holder.
+ * @param change - The keys before and after, the row that held focus as it went, the add press and the focus holder.
  * @returns The key of the row to focus, the add button, or undefined to leave focus alone.
  */
-function focusTarget({ before, keys, lost, adding, holder }: FocusChange): FocusTarget {
-	if (holder === 'none' && lost !== null) {
-		return keys[Math.min(before.indexOf(lost), keys.length - 1)] ?? 'add'
+function focusTarget({ previousKeys, keys, lostFocusKey, isAddPressed, focusHolder }: FocusChange): FocusTarget {
+	if (focusHolder === 'none' && lostFocusKey !== null) {
+		return keys[Math.min(previousKeys.indexOf(lostFocusKey), keys.length - 1)] ?? 'add'
 	}
-	if (holder !== 'add' || !adding) {
+	if (focusHolder !== 'add' || !isAddPressed) {
 		return undefined
 	}
-	const fresh = keys.filter((key) => !before.includes(key))
-	return fresh.length > 0 ? Math.max(...fresh) : undefined
+	const newKeys = keys.filter((key) => !previousKeys.includes(key))
+	return newKeys.length > 0 ? Math.max(...newKeys) : undefined
 }
 
 /**
  * Returns what holds focus now.
- * @param adder - The add button.
+ * @param addButton - The add button.
  * @returns Nothing, the add button, or anything else.
  */
-function holderOf(adder: HTMLElement | null): Holder {
-	const active = document.activeElement
-	if (active === null || active === document.body) {
+function focusHolderOf(addButton: HTMLElement | null): FocusHolder {
+	const activeElement = document.activeElement
+	if (activeElement === null || activeElement === document.body) {
 		return 'none'
 	}
-	return active === adder ? 'add' : 'other'
+	return activeElement === addButton ? 'add' : 'other'
 }
 
 /**
  * Scrolls the focused element into view when the row holding it changed place.
- * @param before - The keys shown before the change.
+ * @param previousKeys - The keys shown before the change.
  * @param keys - The keys shown now.
- * @param entered - The row that last took focus and the element in it that did.
+ * @param lastFocus - The row that last took focus and the element in it that did.
  */
-function keepInView(before: readonly number[], keys: readonly number[], entered: Entered | null): void {
-	if (entered === null || entered.target !== document.activeElement) {
+function keepInView(previousKeys: readonly number[], keys: readonly number[], lastFocus: LastFocus | null): void {
+	if (lastFocus === null || lastFocus.target !== document.activeElement) {
 		return
 	}
-	if (before.indexOf(entered.key) !== keys.indexOf(entered.key)) {
-		const focused = entered.target as HTMLElement
-		focused.scrollIntoView?.({ block: 'nearest' })
+	if (previousKeys.indexOf(lastFocus.key) !== keys.indexOf(lastFocus.key)) {
+		const focusedElement = lastFocus.target as HTMLElement
+		focusedElement.scrollIntoView?.({ block: 'nearest' })
 	}
 }
 
 /**
  * Returns the handlers that record the row groups, the focus inside them and the add press.
- * @param groups - The group of each row shown, by key.
- * @param record - The row that last took focus and the element in it that did.
- * @param lost - The key of the row that held focus as it went.
- * @param adding - Whether the add button was pressed since the last commit.
+ * @param groupsRef - The group of each row shown, by key.
+ * @param lastFocusRef - The row that last took focus and the element in it that did.
+ * @param lostFocusKeyRef - The key of the row that held focus as it went.
+ * @param isAddPressedRef - Whether the add button was pressed since the last commit.
  * @returns The handlers.
  */
 function focusHandlers(
-	groups: RefObject<Map<number, HTMLDivElement>>,
-	record: RefObject<Entered | null>,
-	lost: RefObject<number | null>,
-	adding: RefObject<boolean>,
-): Omit<RowFocus, 'adder'> {
+	groupsRef: RefObject<Map<number, HTMLDivElement>>,
+	lastFocusRef: RefObject<LastFocus | null>,
+	lostFocusKeyRef: RefObject<number | null>,
+	isAddPressedRef: RefObject<boolean>,
+): Omit<RowFocus, 'addButtonRef'> {
 	return {
-		register: (key, element) => {
+		registerGroup: (key, element) => {
 			if (element !== null) {
-				groups.current.set(key, element)
+				groupsRef.current.set(key, element)
 				return
 			}
-			if (record.current?.key === key && record.current.target === document.activeElement) {
-				lost.current = key
+			if (lastFocusRef.current?.key === key && lastFocusRef.current.target === document.activeElement) {
+				lostFocusKeyRef.current = key
 			}
-			groups.current.delete(key)
+			groupsRef.current.delete(key)
 		},
-		entered: (key, target) => {
-			record.current = { key, target }
+		recordFocus: (key, target) => {
+			lastFocusRef.current = { key, target }
 		},
-		pressed: () => {
-			adding.current = true
+		recordAddPress: () => {
+			isAddPressedRef.current = true
 		},
 	}
 }
@@ -276,27 +278,33 @@ function focusHandlers(
  * @returns The refs and handlers to wire into the rows and the add button.
  */
 function useRowFocus(keys: readonly number[]): RowFocus {
-	const groups = useRef(new Map<number, HTMLDivElement>())
-	const adder = useRef<HTMLButtonElement>(null)
-	const record = useRef<Entered | null>(null)
-	const lost = useRef<number | null>(null)
-	const adding = useRef(false)
-	const placed = useRef(keys)
-	const [handlers] = useState(() => focusHandlers(groups, record, lost, adding))
+	const groupsRef = useRef(new Map<number, HTMLDivElement>())
+	const addButtonRef = useRef<HTMLButtonElement>(null)
+	const lastFocusRef = useRef<LastFocus | null>(null)
+	const lostFocusKeyRef = useRef<number | null>(null)
+	const isAddPressedRef = useRef(false)
+	const keysOnScreenRef = useRef(keys)
+	const [handlers] = useState(() => focusHandlers(groupsRef, lastFocusRef, lostFocusKeyRef, isAddPressedRef))
 	useLayoutEffect(() => {
-		const holder = holderOf(adder.current)
-		const before = placed.current
-		const target = focusTarget({ before, keys, lost: lost.current, adding: adding.current, holder })
-		placed.current = keys
-		lost.current = null
-		adding.current = false
+		const focusHolder = focusHolderOf(addButtonRef.current)
+		const previousKeys = keysOnScreenRef.current
+		const target = focusTarget({
+			previousKeys,
+			keys,
+			lostFocusKey: lostFocusKeyRef.current,
+			isAddPressed: isAddPressedRef.current,
+			focusHolder,
+		})
+		keysOnScreenRef.current = keys
+		lostFocusKeyRef.current = null
+		isAddPressedRef.current = false
 		if (target === undefined) {
-			keepInView(before, keys, record.current)
+			keepInView(previousKeys, keys, lastFocusRef.current)
 		} else {
-			(target === 'add' ? adder.current : groups.current.get(target))?.focus()
+			(target === 'add' ? addButtonRef.current : groupsRef.current.get(target))?.focus()
 		}
 	})
-	return { ...handlers, adder }
+	return { ...handlers, addButtonRef }
 }
 
 /**
@@ -305,25 +313,25 @@ function useRowFocus(keys: readonly number[]): RowFocus {
  * @returns The row's group element.
  */
 function RowGroup<T>({
-	rowKey, row, at, count, removable, labels, renderRow, rowLabel, update, move, remove, register, entered,
+	rowKey, row, index, count, isRemovable, labels, renderRow, rowLabel, update, move, remove, registerGroup, recordFocus,
 }: RowGroupProps<T>) {
-	const changed = useCallback((next: T) => update(rowKey, next), [update, rowKey])
-	const ref = useCallback((element: HTMLDivElement | null) => register(rowKey, element), [register, rowKey])
+	const updateRow = useCallback((nextRow: T) => update(rowKey, nextRow), [update, rowKey])
+	const ref = useCallback((element: HTMLDivElement | null) => registerGroup(rowKey, element), [registerGroup, rowKey])
 	return (
 		<div
 			ref={ref}
 			role="group"
-			aria-label={rowLabel(at)}
+			aria-label={rowLabel(index)}
 			tabIndex={-1}
 			className="godmin-rows__row"
-			onFocus={(event) => entered(rowKey, event.target)}
+			onFocus={(event) => recordFocus(rowKey, event.target)}
 		>
 			<div className="godmin-rows__line">
-				<div className="godmin-rows__inputs">{renderRow(row, changed, at)}</div>
+				<div className="godmin-rows__inputs">{renderRow(row, updateRow, index)}</div>
 				<RowControls
-					at={at}
+					index={index}
 					count={count}
-					removable={removable}
+					isRemovable={isRemovable}
 					labels={labels}
 					onMove={(offset) => move(rowKey, offset)}
 					onRemove={() => remove(rowKey)}
@@ -342,39 +350,39 @@ const Row = memo(RowGroup) as typeof RowGroup
  * @returns The rows editor element.
  */
 export function RepeatRows<T>({
-	rows, onChange, blank, renderRow, rowLabel, labels, min, max,
+	rows, onChange, newRow, renderRow, rowLabel, labels, min, max,
 }: RepeatRowsProps<T>) {
 	const { keys, canAdd, canRemove, add, update, move, remove } = useRowKeys(rows, onChange, { min, max })
-	const focus = useRowFocus(keys)
+	const rowFocus = useRowFocus(keys)
 	return (
 		<Stack direction="column" gap="md" className="godmin-rows">
 			{rows.length === 0 ? <Text>{labels.empty}</Text> : null}
-			{keys.map((key, at) => (
+			{keys.map((key, index) => (
 				<Row
 					key={key}
 					rowKey={key}
-					row={rows[at]}
-					at={at}
+					row={rows[index]}
+					index={index}
 					count={rows.length}
-					removable={canRemove}
+					isRemovable={canRemove}
 					labels={labels}
 					renderRow={renderRow}
 					rowLabel={rowLabel}
 					update={update}
 					move={move}
 					remove={remove}
-					register={focus.register}
-					entered={focus.entered}
+					registerGroup={rowFocus.registerGroup}
+					recordFocus={rowFocus.recordFocus}
 				/>
 			))}
 			<div>
 				<Button
-					ref={focus.adder}
+					ref={rowFocus.addButtonRef}
 					variant="outline"
 					disabled={!canAdd}
 					onClick={() => {
-						focus.pressed()
-						add(blank())
+						rowFocus.recordAddPress()
+						add(newRow())
 					}}
 				>
 					{labels.add}

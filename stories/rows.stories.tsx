@@ -75,24 +75,30 @@ function ruleName(at: number): string {
 /** Renders one rule as a line of its three selects and the trash named after it, in the group the focus lands on. */
 function RuleRow({
 	rule,
-	at,
-	group,
+	index,
+	groupRef,
 	onRemove,
 }: {
 	rule: Rule
-	at: number
-	group: (element: HTMLDivElement | null) => void
+	index: number
+	groupRef: (element: HTMLDivElement | null) => void
 	onRemove: () => void
 }) {
 	return (
-		<div ref={group} role="group" aria-label={`Rule ${at + 1} of ${SET}`} tabIndex={-1} className="godmin-rows__row">
+		<div
+			ref={groupRef}
+			role="group"
+			aria-label={`Rule ${index + 1} of ${SET}`}
+			tabIndex={-1}
+			className="godmin-rows__row"
+		>
 			<div className="godmin-rows__line">
 				<div className="godmin-rows__inputs">
 					<div className="godmin-form__row">
 						{PARTS.map((part) => (
 							<SelectControl
 								key={part.key}
-								label={`${part.label} of ${ruleName(at)}`}
+								label={`${part.label} of ${ruleName(index)}`}
 								hideLabelFromVision
 								items={part.choices}
 								defaultValue={rule[part.key]}
@@ -100,7 +106,7 @@ function RuleRow({
 						))}
 					</div>
 				</div>
-				<RowControls movable={false} labels={{ remove: `Remove ${ruleName(at)}` }} onRemove={onRemove} />
+				<RowControls isMovable={false} labels={{ remove: `Remove ${ruleName(index)}` }} onRemove={onRemove} />
 			</div>
 		</div>
 	)
@@ -125,20 +131,20 @@ function useFocusAfter() {
 }
 
 /** Renders the sample set of rules with its add button under it, the focus moved in godmin's order on a change. */
-function RuleSet({ first }: { first: Rule[] }) {
-	const [rules, setRules] = useState(first)
+function RuleSet({ initialRules }: { initialRules: Rule[] }) {
+	const [rules, setRules] = useState(initialRules)
 	const { groups, adder, after } = useFocusAfter()
-	const remove = (at: number) => {
-		const left = rules.filter((_, index) => index !== at)
-		after((left[at] ?? left[at - 1])?.id ?? 'add')
-		setRules(left)
+	const remove = (index: number) => {
+		const remainingRules = rules.filter((_, ruleIndex) => ruleIndex !== index)
+		after((remainingRules[index] ?? remainingRules[index - 1])?.id ?? 'add')
+		setRules(remainingRules)
 	}
 	const add = () => {
 		const rule = { id: Math.max(0, ...rules.map(({ id }) => id)) + 1, field: null, operator: null, value: null }
 		after(rule.id)
 		setRules([...rules, rule])
 	}
-	const group = (id: number) => (element: HTMLDivElement | null) => {
+	const groupRefFor = (id: number) => (element: HTMLDivElement | null) => {
 		if (element === null) {
 			groups.current.delete(id)
 		} else {
@@ -149,8 +155,8 @@ function RuleSet({ first }: { first: Rule[] }) {
 		<Stack direction="column" gap="md" className="godmin-rows" role="group" aria-labelledby="rule-set-1">
 			<SectionTitle id="rule-set-1">Set 1</SectionTitle>
 			{rules.length === 0 ? <Text>No rules yet.</Text> : null}
-			{rules.map((rule, at) => (
-				<RuleRow key={rule.id} rule={rule} at={at} group={group(rule.id)} onRemove={() => remove(at)} />
+			{rules.map((rule, index) => (
+				<RuleRow key={rule.id} rule={rule} index={index} groupRef={groupRefFor(rule.id)} onRemove={() => remove(index)} />
 			))}
 			<div>
 				<Button ref={adder} variant="outline" onClick={add}>
@@ -166,7 +172,7 @@ function FieldRules({ count }: { count: number }) {
 	return (
 		<Admin>
 			<Page title="Field rules">
-				<RuleSet first={RULES.slice(0, count)} />
+				<RuleSet initialRules={RULES.slice(0, count)} />
 			</Page>
 		</Admin>
 	)
