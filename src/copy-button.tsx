@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { speak } from '@wordpress/a11y'
-import { useCopyToClipboard } from '@wordpress/compose'
+import { useCopyToClipboard, useEvent } from '@wordpress/compose'
 import { __ } from '@wordpress/i18n'
 import { check, copy, error } from '@wordpress/icons'
 import { IconButton } from '@wordpress/ui'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 /** How long the check or the error icon stays after a copy, in milliseconds. */
 const FEEDBACK_TIMEOUT = 2000
@@ -39,6 +39,7 @@ export interface CopyButtonProps {
 export function CopyButton({ text }: CopyButtonProps) {
 	const [feedback, setFeedback] = useState(IDLE_FEEDBACK)
 	const [previousText, setPreviousText] = useState(text)
+	const pendingCopyTextsRef = useRef<string[]>([])
 	if (text !== previousText) {
 		setPreviousText(text)
 		setFeedback(IDLE_FEEDBACK)
@@ -50,12 +51,19 @@ export function CopyButton({ text }: CopyButtonProps) {
 		const timeoutId = setTimeout(() => setFeedback(IDLE_FEEDBACK), FEEDBACK_TIMEOUT)
 		return () => clearTimeout(timeoutId)
 	}, [feedback])
-	const reportResult = (result: Exclude<CopyResult, 'idle'>, message: string) => {
-		setFeedback((currentFeedback) => ({ result, id: currentFeedback.id + 1 }))
+	const queueCopyText = useEvent(() => {
+		pendingCopyTextsRef.current.push(text)
+		return text
+	})
+	const reportResult = useEvent((result: Exclude<CopyResult, 'idle'>, message: string) => {
+		const textOfCopy = pendingCopyTextsRef.current.shift()
+		if (textOfCopy === text) {
+			setFeedback((currentFeedback) => ({ result, id: currentFeedback.id + 1 }))
+		}
 		speak(message)
-	}
+	})
 	const copyRef = useCopyToClipboard<HTMLButtonElement>(
-		text,
+		queueCopyText,
 		() => reportResult('copied', __('Copied to clipboard')),
 		() => reportResult('error', __("Couldn't copy to clipboard.")),
 	)

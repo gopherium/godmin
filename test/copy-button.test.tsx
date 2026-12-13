@@ -98,6 +98,21 @@ function stubClipboardWrite(isRejected = false) {
 }
 
 /**
+ * Holds the next clipboard write until the test finishes it.
+ * @param writeText - The spy on the clipboard write.
+ * @returns What finishes that write as one that worked.
+ */
+function holdClipboardWrite(writeText: ReturnType<typeof stubClipboardWrite>['writeText']): () => void {
+	let finishWrite: () => void = () => {}
+	writeText.mockReturnValueOnce(
+		new Promise<void>((resolve) => {
+			finishWrite = resolve
+		}),
+	)
+	return finishWrite
+}
+
+/**
  * Takes the Clipboard API away from the page until the test ends, as on plain http from another host.
  */
 function removeClipboardApi(): void {
@@ -244,12 +259,7 @@ test(
 	'still tells a screen reader how the copy went when the button left the page before the copy ended',
 	async () => {
 		const { user, writeText } = stubClipboardWrite()
-		let finishWrite: () => void = () => {}
-		writeText.mockReturnValue(
-			new Promise<void>((resolve) => {
-				finishWrite = resolve
-			}),
-		)
+		const finishWrite = holdClipboardWrite(writeText)
 		const { unmount } = renderCopyButton()
 
 		await user.click(copyButton())
@@ -315,6 +325,44 @@ test('goes back to the copy icon at once when its text changes', async () => {
 	rerender(<CopyButton text="billing@example.com" />)
 
 	expect(buttonIconPath()).toBe(copyPath)
+})
+
+test('keeps the copy icon when its text changes before the copy ends, and still speaks how the copy went', async () => {
+	const copyPath = iconPath(copy)
+	const { user, writeText } = stubClipboardWrite()
+	const finishWrite = holdClipboardWrite(writeText)
+	const { rerender } = renderCopyButton()
+	await user.click(copyButton())
+
+	rerender(<CopyButton text="billing@example.com" />)
+	await act(async () => {
+		finishWrite()
+	})
+
+	await waitFor(() => expect(speak).toHaveBeenCalledWith(COPY_SUCCESS_MESSAGE))
+	expect(buttonIconPath()).toBe(copyPath)
+})
+
+test('shows a result only once the copy of the text it shows ends, when two copies are on their way', async () => {
+	const [copyPath, checkPath] = [iconPath(copy), iconPath(check)]
+	const { user, writeText } = stubClipboardWrite()
+	const finishFirstWrite = holdClipboardWrite(writeText)
+	const finishSecondWrite = holdClipboardWrite(writeText)
+	const { rerender } = renderCopyButton()
+	await user.click(copyButton())
+	rerender(<CopyButton text="billing@example.com" />)
+	await user.click(copyButton())
+
+	await act(async () => {
+		finishFirstWrite()
+	})
+	await waitFor(() => expect(speak).toHaveBeenCalledOnce())
+	expect(buttonIconPath()).toBe(copyPath)
+	await act(async () => {
+		finishSecondWrite()
+	})
+
+	await waitFor(() => expect(buttonIconPath()).toBe(checkPath))
 })
 
 test('names the button and speaks in Spanish once the Spanish catalogue is loaded', async () => {
