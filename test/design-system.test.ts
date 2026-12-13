@@ -456,6 +456,9 @@ const DRAWER_MOTION = '@media not (prefers-reduced-motion) {\n\t\t.godmin-layout
 /** The rule that lets the backdrop of the phone drawer follow a finger that drags the drawer. */
 const BACKDROP_SWIPING = "[role='presentation'][data-swiping]:has(+ * > .godmin-layout__drawer)"
 
+/** The rule that lets a bleed canvas scroll the not found screen it shows. */
+const BLEED_CANVAS_WITH_NOT_FOUND = '.godmin-layout__canvas--bleed:has(> .godmin-not-found)'
+
 /** Each frame value the frame page gives. */
 const FRAME: ValueTable = { page: 'frame.md', values: valuesOf([
 	['.godmin-sidebar__identity', 'padding', 'The menu', 'The block is padded'],
@@ -480,6 +483,7 @@ const FRAME: ValueTable = { page: 'frame.md', values: valuesOf([
 	['.godmin-layout__drawer[data-ending-style]', 'transition-duration', 'The drawer', 'lets go'],
 	[BACKDROP_SWIPING, 'transition-duration', 'The drawer', 'drags'],
 	['.godmin-layout', 'height', 'The frame on a phone', 'the browser leaves'],
+	[BLEED_CANVAS_WITH_NOT_FOUND, 'overflow-y', 'The not found screen', 'A bleed canvas hides'],
 	['.godmin-not-found__header', 'padding', 'The not found screen', 'The band is padded'],
 	['.godmin-not-found__header', 'border-block-end', 'The not found screen', 'A line runs under the band'],
 	['.godmin-not-found__header', 'background-color', 'The not found screen', 'Behind the band'],

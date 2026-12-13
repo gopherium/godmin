@@ -138,6 +138,12 @@ test('cancels the canvas gutters so the band reaches the canvas edges, keeping t
 	expect(ruleOf(':where(.godmin-layout__notices) + .godmin-not-found')).toContain('margin-block-start: 0;')
 })
 
+test('lets a bleed canvas scroll the not found screen as a padded canvas does, and hide any other overflow', () => {
+	expect(ruleOf('.godmin-layout__canvas--bleed:has(> .godmin-not-found)').trim()).toBe('overflow-y: auto;')
+	expect(ruleOf('.godmin-layout__canvas')).toContain('overflow-y: auto;')
+	expect(ruleOf('.godmin-layout__canvas--bleed')).toContain('overflow: hidden;')
+})
+
 test('pads the content 16px by 24px and cuts the title to one line with an ellipsis', () => {
 	const title = ruleOf('.godmin-not-found__title')
 
