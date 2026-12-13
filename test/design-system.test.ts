@@ -626,6 +626,7 @@ test.each([
 	'accessibility.md',
 	'custom-properties.md',
 	'toasts.md',
+	'notices.md',
 	'loading.md',
 	'lists.md',
 	'record-pages.md',

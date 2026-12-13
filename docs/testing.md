@@ -67,6 +67,23 @@ assertively, so a test that moves to another screen and then reads
 [what a screen reader hears when the screen changes](./design-system/frame.md#what-a-screen-reader-hears-when-the-screen-changes)
 says.
 
+A notice in a `Notice.List` is not spoken through `@wordpress/a11y`,
+so `getAnnouncement()` never holds it. The list speaks through two
+hidden regions of its own. Read the `status` role for a notice
+spoken politely and the `alert` role for one spoken at once, as
+[what a screen reader hears](./design-system/notices.md#what-a-screen-reader-hears)
+says:
+
+```tsx
+const politeRegion = screen.getByRole('status')
+await waitFor(() =>
+	expect(politeRegion.textContent).toBe('Storage space is running low. Free up space to keep new files.'),
+)
+```
+
+The list joins the title and the message with a full stop and a
+space, unless the title already ends a sentence.
+
 ## Rendering inside the host
 
 `renderAdmin` renders a tree wrapped in `AdminRoot`, so components
