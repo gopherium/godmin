@@ -75,11 +75,15 @@ spoken politely and the `alert` role for one spoken at once, as
 says:
 
 ```tsx
-const politeRegion = screen.getByRole('status')
 await waitFor(() =>
-	expect(politeRegion.textContent).toBe('Storage space is running low. Free up space to keep new files.'),
+	expect(screen.getAllByRole('status').map((region) => region.textContent)).toContain(
+		'Storage space is running low. Free up space to keep new files.',
+	),
 )
 ```
+
+A screen can hold other `status` regions, such as the one of a
+`LoadingScreen`, so read them all and look for the notice among them.
 
 The list joins the title and the message with a full stop and a
 space, unless the title already ends a sentence.
