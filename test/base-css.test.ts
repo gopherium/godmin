@@ -284,18 +284,27 @@ test('darkens a page tab under the pointer or the keyboard, and leaves the curre
 	)
 })
 
-test('shades a page tab under the pointer or the keyboard, 4px past its label, as the WordPress tabs do', () => {
-	const shade = ruleOf(`${restingTab}:is(:hover, :active)::after,\n\t.godmin-page-tabs__tab:focus-visible::after`)
-	const area = ruleOf('.godmin-page-tabs__tab::after')
+test('shades a page tab under the pointer or the keyboard, 32px tall and 4px past its label, as WordPress does', () => {
+	const shadeRule = ruleOf(`${restingTab}:is(:hover, :active)::after,\n\t.godmin-page-tabs__tab:focus-visible::after`)
+	const shadeBoxRule = ruleOf('.godmin-page-tabs__tab::after')
 
-	expect(shade).toMatch(/background-color:\s*var\(--wpds-color-background-interactive-neutral-weak-active\)/)
-	expect(shade).toContain(
+	expect(shadeRule).toMatch(/background-color:\s*var\(--wpds-color-background-interactive-neutral-weak-active\)/)
+	expect(shadeRule).toContain(
 		'box-shadow: 0 0 0 var(--wpds-dimension-padding-xs) var(--wpds-color-background-interactive-neutral-weak-active)',
 	)
-	expect(shade).toMatch(/opacity:\s*1/)
-	expect(area).toContain('inset-block: calc(var(--wpds-dimension-padding-md) + var(--wpds-dimension-padding-xs))')
-	expect(area).toMatch(/inset-inline:\s*0/)
-	expect(area).toMatch(/outline-offset:\s*var\(--wpds-dimension-padding-xs\)/)
+	expect(shadeRule).toMatch(/opacity:\s*1/)
+	expect(shadeBoxRule).toContain(
+		'inset-block: calc((48px - var(--wpds-dimension-size-md)) / 2 + var(--wpds-dimension-padding-xs))',
+	)
+	expect(shadeBoxRule).toMatch(/inset-inline:\s*0/)
+	expect(shadeBoxRule).toMatch(/border-radius:\s*0/)
+	expect(shadeBoxRule).toContain(
+		'clip-path: inset(calc(-1 * var(--wpds-dimension-padding-xs)) round var(--wpds-border-radius-sm))',
+	)
+	expect(shadeBoxRule).toContain(
+		'outline-offset: calc(var(--wpds-dimension-padding-xs) - var(--wpds-border-width-focus))',
+	)
+	expect(shadeBoxRule).not.toMatch(/outline:/)
 })
 
 test('sets the shade and the ring behind the label, faded in unless the reader asks for less motion', () => {
@@ -343,13 +352,17 @@ test('underlines the tab godmin marks current, not every link a router marks act
 	])
 })
 
-test('rings a focused page tab around its label, as the WordPress tabs do', () => {
-	const parts = ruleOf('.godmin-page-tabs__tab::after,\n\t.godmin-page-tabs__tab::before')
+test('rings a focused page tab inside the edge of its shade, as the WordPress tabs do', () => {
+	const ringRule = ruleOf('.godmin-page-tabs .godmin-page-tabs__tab::before')
 
-	expect(parts).toMatch(/outline:\s*var\(--wpds-border-width-focus\) solid transparent/)
-	expect(ruleOf('.godmin-page-tabs__tab:focus-visible::after')).toMatch(
-		/outline-color:\s*var\(--wpds-color-stroke-focus\)/,
-	)
+	expect(ruleOf('.godmin-page-tabs__tab::after,\n\t.godmin-page-tabs__tab::before')).not.toMatch(/outline/)
+	expect(ringRule).toMatch(/content:\s*''/)
+	expect(ringRule).toMatch(/z-index:\s*0/)
+	expect(ringRule).toContain('inset-block: calc((48px - var(--wpds-dimension-size-md)) / 2)')
+	expect(ringRule).toContain('inset-inline: calc(-1 * var(--wpds-dimension-padding-xs))')
+	expect(ringRule).toMatch(/outline:\s*var\(--wpds-border-width-focus\) solid var\(--wpds-color-stroke-focus\)/)
+	expect(ringRule).toContain('outline-offset: calc(-1 * var(--wpds-border-width-focus))')
+	expect(ruleOf('.godmin-page-tabs__tab:focus-visible::before')).toMatch(/opacity:\s*1/)
 	expect(ruleOf('.godmin-page-tabs__tab:focus-visible')).toMatch(/outline:\s*none/)
 })
 
@@ -358,18 +371,8 @@ test('lets a page tab row that fits show the shade and the ring past its ends', 
 })
 
 test('moves the ring inside a tab of a row that scrolls, since the row clips what runs past it', () => {
-	const ring = ruleOf('.godmin-page-tabs--scrolling .godmin-page-tabs__tab::before')
-	const focused = ruleOf('.godmin-page-tabs--scrolling .godmin-page-tabs__tab:focus-visible::before')
-
-	expect(ring).toMatch(/content:\s*''/)
-	expect(ring).toMatch(/inset-block:\s*var\(--wpds-dimension-padding-md\)/)
-	expect(ring).toMatch(/inset-inline:\s*round\(up, var\(--wpds-border-width-focus\), 1px\)/)
-	expect(ring).toMatch(/z-index:\s*0/)
-	expect(focused).toMatch(/opacity:\s*1/)
-	expect(focused).toMatch(/outline-color:\s*var\(--wpds-color-stroke-focus\)/)
-	expect(ruleOf('.godmin-page-tabs--scrolling .godmin-page-tabs__tab:focus-visible::after')).toMatch(
-		/outline-color:\s*transparent/,
-	)
+	expect(ruleOf('.godmin-page-tabs--scrolling .godmin-page-tabs__tab::before')).toMatch(/inset-inline:\s*0;/)
+	expect(base).not.toContain('.godmin-page-tabs--scrolling .godmin-page-tabs__tab:focus-visible')
 })
 
 test('draws a 1px weak divider under the page tabs out to the canvas edges', () => {

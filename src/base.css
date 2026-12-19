@@ -981,7 +981,6 @@ body {
 		position: absolute;
 		z-index: -1;
 		border-radius: var(--wpds-border-radius-sm);
-		outline: var(--wpds-border-width-focus) solid transparent;
 		opacity: 0;
 		pointer-events: none;
 	}
@@ -995,13 +994,11 @@ body {
 
 	.godmin-page-tabs__tab::after {
 		content: '';
-		inset-block: calc(var(--wpds-dimension-padding-md) + var(--wpds-dimension-padding-xs));
+		inset-block: calc((48px - var(--wpds-dimension-size-md)) / 2 + var(--wpds-dimension-padding-xs));
 		inset-inline: 0;
-		outline-offset: var(--wpds-dimension-padding-xs);
-	}
-
-	.godmin-page-tabs__tab:focus-visible::after {
-		outline-color: var(--wpds-color-stroke-focus);
+		border-radius: 0;
+		clip-path: inset(calc(-1 * var(--wpds-dimension-padding-xs)) round var(--wpds-border-radius-sm));
+		outline-offset: calc(var(--wpds-dimension-padding-xs) - var(--wpds-border-width-focus));
 	}
 
 	.godmin-page-tabs__tab:not(.godmin-page-tabs__tab--current):is(:hover, :active)::after,
@@ -1011,20 +1008,21 @@ body {
 		opacity: 1;
 	}
 
-	.godmin-page-tabs--scrolling .godmin-page-tabs__tab::before {
+	.godmin-page-tabs .godmin-page-tabs__tab::before {
 		content: '';
 		z-index: 0;
-		inset-block: var(--wpds-dimension-padding-md);
-		inset-inline: round(up, var(--wpds-border-width-focus), 1px);
+		inset-block: calc((48px - var(--wpds-dimension-size-md)) / 2);
+		inset-inline: calc(-1 * var(--wpds-dimension-padding-xs));
+		outline: var(--wpds-border-width-focus) solid var(--wpds-color-stroke-focus);
+		outline-offset: calc(-1 * var(--wpds-border-width-focus));
 	}
 
-	.godmin-page-tabs--scrolling .godmin-page-tabs__tab:focus-visible::before {
-		outline-color: var(--wpds-color-stroke-focus);
+	.godmin-page-tabs__tab:focus-visible::before {
 		opacity: 1;
 	}
 
-	.godmin-page-tabs--scrolling .godmin-page-tabs__tab:focus-visible::after {
-		outline-color: transparent;
+	.godmin-page-tabs--scrolling .godmin-page-tabs__tab::before {
+		inset-inline: 0;
 	}
 
 	.godmin-page-tabs__line {
