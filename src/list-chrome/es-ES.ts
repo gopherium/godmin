@@ -221,6 +221,7 @@ const catalog: DefaultDomainCatalog = {
 	'Scrollable section': ['Sección desplazable'],
 	Search: ['Buscar'],
 	'Search items': ['Buscar elementos'],
+	'Select %s': ['Seleccionar %s'],
 	'Select all': ['Seleccionar todo'],
 	'Separate with commas or the Enter key.': ['Separar con comas o la tecla Intro.'],
 	'Separate with commas, spaces, or the Enter key.': ['Separar con comas, espacios o la tecla Intro.'],

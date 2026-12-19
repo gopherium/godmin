@@ -702,9 +702,10 @@ Once the list reloaded, while the region still holds the focus,
   rows, or when the first control of the row is a primary action from
   `actions`.
 
-DataViews names a row's checkbox after the field the view names as its
-`titleField`, and with no `titleField` every checkbox says "(no title)".
-So after a row left, a screen reader says the title of the row now in
+DataViews names a row's checkbox "Select" and the field the view names
+as its `titleField`, such as "Select Report 2", and with no
+`titleField` every checkbox says "Select (no title)". So after a row
+left, a screen reader says "Select" and the title of the row now in
 its place, then checkbox and its state, checked or not checked, and a
 second Enter does nothing, since Enter does not tick a checkbox.
 
@@ -728,13 +729,12 @@ button, which the menu gives the focus back to as it closes. After a
 run started from the keyboard, while the region shows its ring, the
 rows scroll to that control when it is out of view. After a mouse
 click the region shows no ring and the rows stay where the reader left
-them. A checkbox, a `Button`, a title or a grid card's media button
-still draws WordPress's own focus style, which it draws on any focus,
-a mouse click included. An item of the list layout shows only its row
-tint and a table media button shows nothing, since those two show a
-focus style only on a keyboard focus. Once a control takes the focus,
-a screen reader has a name to say, and the next Tab goes on from it.
-A reload that fails leaves the old rows, so
+them. A checkbox, a `Button`, a title or a media button still draws
+WordPress's own focus style, which it draws on any focus, a mouse
+click included. An item of the list layout shows only its row tint,
+since it shows a focus style only on a keyboard focus. Once a control
+takes the focus, a screen reader has a name to say, and the next Tab
+goes on from it. A reload that fails leaves the old rows, so
 the focus goes back to the control they pressed. A focus the reader
 moved while the list reloaded stays where they put it, and a change
 of the list on show forgets where they were. A reload that also moves
