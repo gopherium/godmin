@@ -60,10 +60,12 @@ are. `Page` marks such a list region `godmin-page__list--wide`.
   DataViews draws both.
 - Wider than `EDGE_BREAKPOINT`, a table with checkboxes keeps the
   checkbox column and the title column frozen at the start edge, as
-  in Jetpack Forms. The checkbox column is 40px wide, as DataViews
-  draws it: `--wpds-dimension-padding-2xl` (24px) plus
-  `--wpds-dimension-size-2xs` (16px). The title starts there, so it
-  lines up with the title of a table that fits.
+  in Jetpack Forms. DataViews keeps `--wpds-dimension-padding-2xl`
+  (24px) free at the start of each row, and the checkbox column after
+  it is `--wpds-dimension-size-2xs` (16px) wide, as DataViews draws
+  it. The title starts after them, so it lines up with the title of
+  a table that fits. The frozen cells paint over the fade DataViews
+  draws at the start edge once the rows scroll.
 - The title column keeps at least 280px and
   `--wpds-dimension-padding-2xl` free at its end, where a line
   `--wpds-border-width-xs` (1px) wide in
@@ -71,7 +73,7 @@ are. `Page` marks such a list region `godmin-page__list--wide`.
 - The frozen cells paint the list background,
   `--wpds-color-background-surface-neutral-strong` unless your app
   sets `--wp-dataviews-color-background`, and on a selected row its
-  tint, `--wpds-color-background-interactive-brand-weak-active`. So
+  tint, `--wpds-color-background-interactive-neutral-weak-active`. So
   the cells that scroll pass under them.
 - The frozen header cells stay over the rest of the header row, and
   the header row stays over the frozen cells of the rows that scroll

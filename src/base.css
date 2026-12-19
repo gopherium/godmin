@@ -90,27 +90,24 @@ body {
 
 /* Freezes the checkbox and title of a wide DataViews table on a list page wider than 782px, as Jetpack Forms does. */
 @media (width > 782px) {
-	/* Sets where the frozen title starts, the width of the checkbox column. */
+	/* Sets where the frozen title starts, after the start gutter DataViews keeps and the checkbox column. */
 	.godmin-page__list--wide:has(td .dataviews-title-field) .dataviews-view-table.has-bulk-actions {
 		--godmin-list-frozen-start: calc(var(--wpds-dimension-padding-2xl) + var(--wpds-dimension-size-2xs));
 	}
 
-	/* Sizes the checkbox column to the width where the frozen title starts. */
-	.godmin-page__list--wide:has(td .dataviews-title-field) .dataviews-view-table.has-bulk-actions col.dataviews-view-table__col-checkbox.dataviews-view-table__col-checkbox {
-		inline-size: var(--godmin-list-frozen-start);
-	}
-
-	/* Freezes the checkbox column at the start edge, on the list background. */
+	/* Freezes the checkbox column after the start gutter, on the list background, over the fade DataViews draws there. */
 	.godmin-page__list--wide:has(td .dataviews-title-field) .dataviews-view-table.has-bulk-actions .dataviews-view-table__checkbox-column {
 		position: sticky;
-		inset-inline-start: 0;
+		inset-inline-start: var(--wpds-dimension-padding-2xl);
+		z-index: 1;
 		background-color: var(--wp-dataviews-color-background, var(--wpds-color-background-surface-neutral-strong));
 	}
 
-	/* Freezes the title column after the checkbox column, on the list background. */
+	/* Freezes the title column after the checkbox column, on the list background, over the fade DataViews draws there. */
 	.godmin-page__list--wide:has(td .dataviews-title-field) .dataviews-view-table.has-bulk-actions .dataviews-view-table__checkbox-column + * {
 		position: sticky;
 		inset-inline-start: var(--godmin-list-frozen-start);
+		z-index: 1;
 		padding-inline-end: var(--wpds-dimension-padding-2xl);
 		min-inline-size: 280px;
 		background-color: var(--wp-dataviews-color-background, var(--wpds-color-background-surface-neutral-strong));
@@ -128,7 +125,7 @@ body {
 
 	/* Repeats the tint of a selected row on its frozen cells, which paint over the row. */
 	.godmin-page__list--wide:has(td .dataviews-title-field) .dataviews-view-table.has-bulk-actions .dataviews-view-table__row.is-selected > :is(.dataviews-view-table__checkbox-column, .dataviews-view-table__checkbox-column + *) {
-		background-color: var(--wpds-color-background-interactive-brand-weak-active);
+		background-color: var(--wpds-color-background-interactive-neutral-weak-active);
 	}
 
 	/* Keeps the frozen header cells over the rest of their row as it scrolls under them. */

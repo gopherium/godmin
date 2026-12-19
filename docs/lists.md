@@ -233,9 +233,9 @@ scroll under them, as
 nothing for it.
 
 Draw a muted cell with a weak text color, such as
-`--wpds-color-foreground-content-neutral-weak`, never with `opacity`.
-A cell with less than full opacity paints over the frozen columns as
-it scrolls under them.
+`--wpds-color-foreground-content-neutral-weak`. The frozen columns
+paint over the cells that scroll under them, a cell drawn with
+`opacity` included.
 
 At `EDGE_BREAKPOINT` and below, DataViews puts the bulk actions in
 one Actions menu, each by its label. A bulk action needs no `icon`.

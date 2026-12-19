@@ -5,6 +5,7 @@ import { render, within } from '@testing-library/react'
 import { expect, test } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 
+import { EDGE_BREAKPOINT } from '../../src/breakpoints.js'
 import * as stories from '../../stories/lists.stories.js'
 import { backgroundOf, boxOf, edgesOf, find, middleAcross, middleDown, onTop } from '../../stories/measure.js'
 
@@ -18,6 +19,9 @@ const SCROLLER = '.godmin-page__list .dataviews-layout__container'
 
 /** The window widths a list opens on the same columns at, from the widest. */
 const WIDTHS = [1920, 1280, 783, 782]
+
+/** The window widths past EDGE_BREAKPOINT a wide table freezes its checkbox and title at. */
+const FROZEN_WIDTHS = WIDTHS.filter((width) => width > EDGE_BREAKPOINT)
 
 /** Returns the list region once GodMin marks it wide, failing when it never does. */
 async function wideRegion(): Promise<Element> {
@@ -80,26 +84,66 @@ test('keeps the checkbox and title frozen and the actions pinned at 1920', async
 	render(<WideTable />)
 	await wideRegion()
 	expect(overflow()).toBeGreaterThan(SHIFT)
-	const canvas = boxOf('.godmin-layout__canvas')
-	const before = edgesOf('Report 1')
-	near(before.checkbox.box.left, canvas.left, 'the list starts at the canvas edge')
-	near(before.actions.box.right, canvas.right, 'the list ends at the canvas edge')
+	const canvasBox = boxOf('.godmin-layout__canvas')
+	const edgesBeforeScroll = edgesOf('Report 1')
+	const rowBox = (edgesBeforeScroll.checkbox.cell.parentElement as HTMLElement).getBoundingClientRect()
+	near(rowBox.left, canvasBox.left, 'the list starts at the canvas edge')
+	near(edgesBeforeScroll.actions.box.right, canvasBox.right, 'the list ends at the canvas edge')
 
 	find(SCROLLER).scrollLeft = SHIFT
-	const after = edgesOf('Report 1')
-	const ticked = edgesOf('Report 2')
-	const list = backgroundOf(find('.godmin-page__list .dataviews-wrapper'))
-	const tint = backgroundOf(ticked.title.cell.parentElement as HTMLElement)
+	const edgesAfterScroll = edgesOf('Report 1')
+	const tickedRowEdges = edgesOf('Report 2')
+	const listBackground = backgroundOf(find('.godmin-page__list .dataviews-wrapper'))
+	const tickedRowTint = backgroundOf(tickedRowEdges.title.cell.parentElement as HTMLElement)
+	const titleAfterScroll = edgesAfterScroll.title
+	const actionsAfterScroll = edgesAfterScroll.actions
 
-	near(after.checkbox.box.left, before.checkbox.box.left, 'the checkbox stays')
-	near(after.title.box.left, before.title.box.left, 'the title stays')
-	near(after.titleHeader.box.left, before.titleHeader.box.left, 'the title header stays')
-	near(after.actions.box.right, before.actions.box.right, 'the actions stay')
-	near(after.first.box.left, before.first.box.left - SHIFT, 'the other columns move')
-	expect(onTop(after.title.cell, after.title.box.right - 2, middleDown(after.title.box))).toBe(true)
-	expect(onTop(after.actions.cell, after.actions.box.left + 2, middleDown(after.actions.box))).toBe(true)
-	expect([backgroundOf(after.checkbox.cell), backgroundOf(after.title.cell)]).toEqual([list, list])
-	expect([backgroundOf(ticked.checkbox.cell), backgroundOf(ticked.title.cell)]).toEqual([tint, tint])
+	near(edgesAfterScroll.checkbox.box.left, edgesBeforeScroll.checkbox.box.left, 'the checkbox stays')
+	near(titleAfterScroll.box.left, edgesBeforeScroll.title.box.left, 'the title stays')
+	near(edgesAfterScroll.titleHeader.box.left, edgesBeforeScroll.titleHeader.box.left, 'the title header stays')
+	near(actionsAfterScroll.box.right, edgesBeforeScroll.actions.box.right, 'the actions stay')
+	near(edgesAfterScroll.first.box.left, edgesBeforeScroll.first.box.left - SHIFT, 'the other columns move')
+	expect(onTop(titleAfterScroll.cell, titleAfterScroll.box.right - 2, middleDown(titleAfterScroll.box))).toBe(true)
+	expect(onTop(actionsAfterScroll.cell, actionsAfterScroll.box.left + 2, middleDown(actionsAfterScroll.box))).toBe(
+		true,
+	)
+	expect([backgroundOf(edgesAfterScroll.checkbox.cell), backgroundOf(titleAfterScroll.cell)]).toEqual([
+		listBackground,
+		listBackground,
+	])
+	expect([backgroundOf(tickedRowEdges.checkbox.cell), backgroundOf(tickedRowEdges.title.cell)]).toEqual([
+		tickedRowTint,
+		tickedRowTint,
+	])
+})
+
+test('paints the frozen title over a cell drawn with opacity that scrolls under it at 1920', async () => {
+	await page.viewport(1920, 1080)
+	render(<WideTable />)
+	await wideRegion()
+	const halfOpacityContent = edgesOf('Report 1').first.cell.firstElementChild as HTMLElement
+	halfOpacityContent.style.opacity = '0.5'
+
+	find(SCROLLER).scrollLeft = SHIFT
+	const titleAfterScroll = edgesOf('Report 1').title
+	const overlapX = titleAfterScroll.box.right - 2
+
+	expect(halfOpacityContent.getBoundingClientRect().left, 'the cell reaches under the title').toBeLessThan(overlapX)
+	expect(onTop(titleAfterScroll.cell, overlapX, middleDown(titleAfterScroll.box))).toBe(true)
+})
+
+test('draws the checkbox column of a wide table 16px wide after the 24px gutter at 1920, 1280 and 783', async () => {
+	render(<WideTable />)
+
+	for (const width of FROZEN_WIDTHS) {
+		await page.viewport(width, 800)
+		await wideRegion()
+		const checkboxEdge = edgesOf('Report 1').checkbox
+		const rowBox = (checkboxEdge.cell.parentElement as HTMLElement).getBoundingClientRect()
+
+		near(checkboxEdge.box.width, 16, `the checkbox column at ${width}`)
+		near(checkboxEdge.box.left - rowBox.left, 24, `the start gutter at ${width}`)
+	}
 })
 
 test('starts the frozen title at 1920 where a table that fits starts it, before and after a scroll', async () => {
