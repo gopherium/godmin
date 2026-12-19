@@ -83,7 +83,7 @@ from the `@wordpress/theme` your app installs.
 
 Each godmin release supports one design system window, written out
 in full in its peer ranges as the first version it accepts and the
-first one it rejects, such as `>=0.26.0 <0.27.0`. The window moves
+first one it rejects, such as `>=0.28.0 <0.29.0`. The window moves
 forward with the design system and never widens, so no release
 accepts two incompatible generations at once.
 
@@ -103,7 +103,7 @@ of godmin's `package.json`.
 translates godmin's own words. `@wordpress/compose` is a required peer
 too, because `CopyButton` copies through its `useCopyToClipboard`.
 `@wordpress/is-shallow-equal` is a required peer, in the window
-`>=6.1.0 <7.0.0`, because `useRowOrder` compares two orders with it.
+`>=6.3.0 <7.0.0`, because `useRowOrder` compares two orders with it.
 Every app already installs both through `@wordpress/ui`.
 `@wordpress/date` is an optional peer, needed only by
 `@gopherium/godmin/dates`. Install it next to godmin when you use
@@ -118,7 +118,7 @@ by `@gopherium/godmin/stylelint`. Its window is in the same peer
 ranges.
 
 `@wordpress/dataviews` is an optional peer as well, in the window
-`>=22.0.0 <23.0.0`. Only `@gopherium/godmin/settings-form` imports it,
+`>=22.2.0 <23.0.0`. Only `@gopherium/godmin/settings-form` imports it,
 and `offeredView` follows the filter rules of that DataViews release.
 Install it next to godmin when you use that entry, and load its
 stylesheet and the one of `@wordpress/components`, as a DataViews list
@@ -138,8 +138,8 @@ record page editable while it saves. Change your code in these places:
   release. `CopyButton` copies through its `useCopyToClipboard`. Your
   app already installs it through `@wordpress/ui`, so nothing new
   lands in your bundle.
-- List `@wordpress/is-shallow-equal` next to godmin, in the window
-  `>=6.1.0 <7.0.0`. `useRowOrder` compares two orders with it. Your app
+- List `@wordpress/is-shallow-equal` next to godmin, 6.1.0 or a later
+  6.x release. `useRowOrder` compares two orders with it. Your app
   already installs it through `@wordpress/compose`.
 - Pass `index`, `isMovable` and `isRemovable` to `RowControls` where
   you passed `at`, `movable` and `removable`, and `newRow` to
