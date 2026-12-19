@@ -104,6 +104,34 @@ test('treats the same file seen twice as one copy', () => {
 	expect(duplicateCopies([REACT_A, REACT_A], godminDedupe).size).toBe(0)
 })
 
+test('reports a watched package installed inside another watched package as a copy of its own', () => {
+	const compose = '/app/node_modules/@wordpress/compose/build-module/index.mjs'
+	const element = '/app/node_modules/@wordpress/element/build-module/index.mjs'
+	const elementUnderCompose = '/app/node_modules/@wordpress/compose/node_modules/@wordpress/element/index.mjs'
+
+	const found = duplicateCopies([compose, element, elementUnderCompose], godminDedupe)
+
+	expect([...found.keys()]).toEqual(['@wordpress/element'])
+	expect(found.get('@wordpress/element')).toEqual([
+		'/app/node_modules/@wordpress/element/',
+		'/app/node_modules/@wordpress/compose/node_modules/@wordpress/element/',
+	])
+})
+
+test('leaves a package it does not watch, installed inside a watched one, out of that package', () => {
+	const compose = '/app/node_modules/@wordpress/compose/build-module/index.mjs'
+	const clsxUnderCompose = '/app/node_modules/@wordpress/compose/node_modules/clsx/dist/clsx.mjs'
+	const composeElsewhere = '/app/node_modules/.pnpm/@wordpress+compose@9.3.0/node_modules/@wordpress/compose/index.mjs'
+
+	const found = duplicateCopies([compose, clsxUnderCompose, composeElsewhere], godminDedupe)
+
+	expect(duplicateCopies([compose, clsxUnderCompose], godminDedupe).size).toBe(0)
+	expect(found.get('@wordpress/compose')).toEqual([
+		'/app/node_modules/@wordpress/compose/',
+		'/app/node_modules/.pnpm/@wordpress+compose@9.3.0/node_modules/@wordpress/compose/',
+	])
+})
+
 test('builds a vite plugin that fails the build on a duplicate', () => {
 	const plugin = godminSingleCopy()
 	const context = { getModuleIds: () => [REACT_A, REACT_B][Symbol.iterator]() }

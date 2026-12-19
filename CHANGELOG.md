@@ -29,6 +29,7 @@ minor releases may break. Releases are tagged `vX.Y.Z` and publish from CI.
 - A selected row of a wide list tints its frozen cells grey, as DataViews 22.2 tints the row.
 - The Spanish list chrome translates "Select %s", the name DataViews 22.2 gives a row checkbox, so a Spanish list no longer says it in English.
 - A server's rejection of a list setting describes its token input, so a screen reader reads the message when the focus lands, as DataViews 22.1 does.
+- `godminSingleCopy()` catches a watched package installed inside another watched one, such as a second `@wordpress/element` under `@wordpress/compose`.
 
 ## [0.35.0] - 2026-12-13
 
