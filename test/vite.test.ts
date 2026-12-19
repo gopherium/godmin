@@ -32,6 +32,10 @@ test('watches the announcer, whose live region and last message a second copy wo
 	expect(godminDedupe).toContain('@wordpress/a11y')
 })
 
+test('watches the compose hooks, whose focus return and viewport width a second copy would not share', () => {
+	expect(godminDedupe).toContain('@wordpress/compose')
+})
+
 test('watches the date package, whose settings a second copy would not share', () => {
 	expect(godminDedupe).toContain('@wordpress/date')
 })

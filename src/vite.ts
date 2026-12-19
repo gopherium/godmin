@@ -7,6 +7,7 @@ export const godminDedupe = [
 	'react',
 	'react-dom',
 	'@wordpress/a11y',
+	'@wordpress/compose',
 	'@wordpress/date',
 	'moment',
 	'@wordpress/element',
