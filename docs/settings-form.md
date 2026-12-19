@@ -64,6 +64,9 @@ shows its key.
 - A count and a duration are required while the reader may change
   them. DataForm marks the required fields, or the optional ones when
   they are fewer.
+- A required field the reader empties and leaves shows no message
+  yet. The message shows under it once Save is pressed, as DataForm
+  does.
 - A count typed below its least or above its greatest turns into that
   bound when the reader leaves the box, and Save sends the bound, as
   DataForm's number box does.
@@ -275,9 +278,6 @@ function PluginSettingsPage({ firstAnswer }: { firstAnswer: SettingsAnswer }) {
   to the failed save notice instead.
 - Nothing is announced. The message describes its control, and a
   screen reader reads it when the focus lands, as DataForm does.
-- A list is the one exception on DataViews 22.0. Its message
-  describes a hidden check input, not the token input that takes the
-  focus, so a screen reader does not read it when the focus lands.
 
 ## Spanish and French
 
