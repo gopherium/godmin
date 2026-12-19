@@ -435,55 +435,58 @@ test.each([
 	{
 		route: 'a row button',
 		ask: async () => askByKey(rowControl('Report 3', 'button', 'Restore')),
-		pressed: () => rowControl('Report 3', 'button', 'Restore'),
+		pressedControl: () => rowControl('Report 3', 'button', 'Restore'),
 		ids: ['3'],
-		landing: () => rowControl('Report 4', 'checkbox', 'Report 4'),
+		landingControl: () => rowControl('Report 4', 'checkbox', 'Select Report 4'),
 	},
 	{
 		route: 'a row menu by key',
 		ask: askFromMenuByKey,
-		pressed: () => rowControl('Report 3', 'button', 'Actions'),
+		pressedControl: () => rowControl('Report 3', 'button', 'Actions'),
 		ids: ['3'],
-		landing: () => rowControl('Report 4', 'checkbox', 'Report 4'),
+		landingControl: () => rowControl('Report 4', 'checkbox', 'Select Report 4'),
 	},
 	{
 		route: 'a row menu by mouse',
 		ask: askFromMenuByMouse,
-		pressed: () => rowControl('Report 3', 'button', 'Actions'),
+		pressedControl: () => rowControl('Report 3', 'button', 'Actions'),
 		ids: ['3'],
-		landing: () => rowControl('Report 4', 'checkbox', 'Report 4'),
+		landingControl: () => rowControl('Report 4', 'checkbox', 'Select Report 4'),
 	},
 	{
 		route: 'the bulk bar',
 		ask: async () => askByKey(bulkButton()),
-		pressed: bulkButton,
+		pressedControl: bulkButton,
 		ids: ['1', '2'],
-		landing: bulkButton,
+		landingControl: bulkButton,
 	},
-])('puts the focus back on the control that asked from $route, then lands it once the run reloaded', async (shape) => {
-	const writes = renderList()
-	await shape.ask()
-	const cancelled = await dialogInFocus('Change them')
-	await userEvent.keyboard('{Escape}')
-	await left(cancelled.popup)
-	expect(document.activeElement, 'the focus after Escape').toBe(shape.pressed())
+])(
+	'puts the focus back on the control that asked from $route, then lands it once the run reloaded',
+	async (routeCase) => {
+		const writes = renderList()
+		await routeCase.ask()
+		const cancelledDialog = await dialogInFocus('Change them')
+		await userEvent.keyboard('{Escape}')
+		await left(cancelledDialog.popup)
+		expect(document.activeElement, 'the focus after Escape').toBe(routeCase.pressedControl())
 
-	await shape.ask()
-	const { popup, confirm } = await dialogInFocus('Change them')
-	confirm.focus()
-	await userEvent.keyboard('{Enter}')
-	await expect.poll(() => writes.ended.size).toBe(shape.ids.length)
-	writes.ended.forEach((end) => end())
-	await left(popup)
-	expect(document.activeElement, 'the focus while the list reloads').toBe(
-		screen.getByRole('region', { name: 'Reports' }),
-	)
+		await routeCase.ask()
+		const { popup, confirm } = await dialogInFocus('Change them')
+		confirm.focus()
+		await userEvent.keyboard('{Enter}')
+		await expect.poll(() => writes.ended.size).toBe(routeCase.ids.length)
+		writes.ended.forEach((end) => end())
+		await left(popup)
+		expect(document.activeElement, 'the focus while the list reloads').toBe(
+			screen.getByRole('region', { name: 'Reports' }),
+		)
 
-	writes.reloaded([shape.ids[0]])
-	await expect.poll(rowsInert).toBe(false)
-	await frames(3)
-	expect(document.activeElement, 'the focus once the list reloaded').toBe(shape.landing())
-})
+		writes.reloaded([routeCase.ids[0]])
+		await expect.poll(rowsInert).toBe(false)
+		await frames(3)
+		expect(document.activeElement, 'the focus once the list reloaded').toBe(routeCase.landingControl())
+	},
+)
 
 test.each([
 	{ way: 'key', ask: askFromBulkMenuByKey },

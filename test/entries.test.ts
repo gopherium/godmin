@@ -163,40 +163,40 @@ test('the settings form entry reaches DataViews and React alone', () => {
 })
 
 test('the date package is an optional peer, needed only by the dates entry', () => {
-	const meta = manifest.peerDependenciesMeta as Record<string, { optional?: boolean } | undefined>
+	const peerMeta = manifest.peerDependenciesMeta as Record<string, { optional?: boolean } | undefined>
 
-	expect(meta[datePackage]?.optional).toBe(true)
+	expect(peerMeta[datePackage]?.optional).toBe(true)
 })
 
 test('moment is an optional peer, needed only by the dates entry', () => {
-	const meta = manifest.peerDependenciesMeta as Record<string, { optional?: boolean } | undefined>
+	const peerMeta = manifest.peerDependenciesMeta as Record<string, { optional?: boolean } | undefined>
 	const peers: Record<string, string> = manifest.peerDependencies
 
 	expect(peers[momentPackage]).toBe('>=2.31.0 <3.0.0')
-	expect(meta[momentPackage]?.optional).toBe(true)
+	expect(peerMeta[momentPackage]?.optional).toBe(true)
 })
 
 test('the compose package is a required peer, which every app already has through the design system', () => {
-	const meta = manifest.peerDependenciesMeta as Record<string, { optional?: boolean } | undefined>
+	const peerMeta = manifest.peerDependenciesMeta as Record<string, { optional?: boolean } | undefined>
 	const peers: Record<string, string> = manifest.peerDependencies
 
-	expect(peers[composePackage]).toBe('>=9.1.0 <10.0.0')
-	expect(meta[composePackage]).toBeUndefined()
+	expect(peers[composePackage]).toBe('>=9.3.0 <10.0.0')
+	expect(peerMeta[composePackage]).toBeUndefined()
 })
 
 test('the is-shallow-equal package is a required peer, which every app already has through compose', () => {
-	const meta = manifest.peerDependenciesMeta as Record<string, { optional?: boolean } | undefined>
+	const peerMeta = manifest.peerDependenciesMeta as Record<string, { optional?: boolean } | undefined>
 	const peers: Record<string, string> = manifest.peerDependencies
 
-	expect(peers[shallowEqualPackage]).toBe('>=6.1.0 <7.0.0')
-	expect(meta[shallowEqualPackage]).toBeUndefined()
+	expect(peers[shallowEqualPackage]).toBe('>=6.3.0 <7.0.0')
+	expect(peerMeta[shallowEqualPackage]).toBeUndefined()
 })
 
 test('the i18n package is a required peer, which every app already has through the design system', () => {
-	const meta = manifest.peerDependenciesMeta as Record<string, { optional?: boolean } | undefined>
+	const peerMeta = manifest.peerDependenciesMeta as Record<string, { optional?: boolean } | undefined>
 
-	expect(manifest.peerDependencies[i18nPackage]).toBe('>=7.1.0 <8.0.0')
-	expect(meta[i18nPackage]).toBeUndefined()
+	expect(manifest.peerDependencies[i18nPackage]).toBe('>=7.3.0 <8.0.0')
+	expect(peerMeta[i18nPackage]).toBeUndefined()
 })
 
 test('no source file reaches the components package, so no entry ever loads the WordPress components', () => {
@@ -213,9 +213,9 @@ test('the main entry reaches no DataViews package, so importing it never loads D
 test(
 	'the DataViews package is an optional peer, needed by the settings form entry and followed by the view guard',
 	() => {
-		const meta = manifest.peerDependenciesMeta as Record<string, { optional?: boolean } | undefined>
+		const peerMeta = manifest.peerDependenciesMeta as Record<string, { optional?: boolean } | undefined>
 
-		expect(meta[dataviewsPackage]?.optional).toBe(true)
+		expect(peerMeta[dataviewsPackage]?.optional).toBe(true)
 	},
 )
 
@@ -347,10 +347,10 @@ test('the router peer starts at a release whose route matching runs no route con
 
 test('the components package is no peer, since no source file reaches it', () => {
 	const peers = manifest.peerDependencies as Record<string, string | undefined>
-	const meta = manifest.peerDependenciesMeta as Record<string, { optional?: boolean } | undefined>
+	const peerMeta = manifest.peerDependenciesMeta as Record<string, { optional?: boolean } | undefined>
 
 	expect(peers[componentsPackage]).toBeUndefined()
-	expect(meta[componentsPackage]).toBeUndefined()
+	expect(peerMeta[componentsPackage]).toBeUndefined()
 })
 
 test('the main entry hands out the intent of a severity and the hook that keeps a close, but no notice part', () => {

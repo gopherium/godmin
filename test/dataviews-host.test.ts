@@ -9,6 +9,9 @@ import { base, dataviews, installedFile } from './styles.js'
 /** The installed DataViews module that draws the table, its rows, its checkbox cells and its actions. */
 const tableModule = installedFile('@wordpress/dataviews/build-module/components/dataviews-layouts/table/index.mjs')
 
+/** The cells DataViews draws before every row, and after a row with no actions, to keep its gutter. */
+const gutterCellsSelector = '.dataviews-view-table tr::before, .dataviews-view-table:not(.has-actions) tr::after'
+
 /** The installed DataViews module that draws the title, the media and the description of a row. */
 const primaryModule = installedFile(
 	'@wordpress/dataviews/build-module/components/dataviews-layouts/table/column-primary.mjs',
@@ -49,13 +52,11 @@ test('sets the background variable DataViews paints its list with', () => {
 })
 
 test('bleeds a list by the 24px gutter DataViews pads its toolbar, table and footer with', () => {
-	const gutter = /var\(--wpds-dimension-padding-2xl, 24px\)/
+	const gutterPattern = /var\(--wpds-dimension-padding-2xl, 24px\)/
 
-	expect(ruleIn(dataviews, '.dataviews__view-actions,\n.dataviews-filters__container')).toMatch(gutter)
-	expect(ruleIn(dataviews, '.dataviews-footer')).toMatch(gutter)
-	expect(ruleIn(dataviews, '.dataviews-view-table tr td:first-child,\n.dataviews-view-table tr th:first-child')).toMatch(
-		gutter,
-	)
+	expect(ruleIn(dataviews, '.dataviews__view-actions,\n.dataviews-filters__container')).toMatch(gutterPattern)
+	expect(ruleIn(dataviews, '.dataviews-footer')).toMatch(gutterPattern)
+	expect(ruleIn(dataviews, gutterCellsSelector)).toMatch(gutterPattern)
 	expect(ruleIn(base, '.godmin-layout__canvas')).toMatch(/--godmin-canvas-gutter:\s*24px/)
 })
 
@@ -86,17 +87,23 @@ test('names only DataViews classes the installed table modules draw, the title c
 })
 
 test('leaves the actions column to DataViews, which pins it at the end and draws its own 1px line', () => {
-	const cells = (state: string) =>
-		`.dataviews-view-table td.dataviews-view-table__actions-column--${state},\n` +
-		`.dataviews-view-table th.dataviews-view-table__actions-column--${state}`
-	const pinned = ruleIn(dataviews, cells('sticky'))
-	const line = ruleIn(dataviews, cells('stuck').replaceAll(',', '::after,') + '::after')
+	const actionsCellSelector = (pseudoElement: string) =>
+		`.dataviews-view-table td.dataviews-view-table__actions-column${pseudoElement},\n` +
+		`.dataviews-view-table th.dataviews-view-table__actions-column${pseudoElement}`
+	const actionsCellRule = ruleIn(dataviews, actionsCellSelector(''))
+	const actionsLineRule = ruleIn(dataviews, actionsCellSelector('::after'))
+	const actionsEdgeRuleWithColumnsAfter = ruleIn(
+		dataviews,
+		'.dataviews-view-table.has-columns-after .dataviews-view-table__actions-column::before, ' +
+			'.dataviews-view-table.has-columns-after .dataviews-view-table__actions-column::after',
+	)
 
 	expect(base).not.toMatch(/__actions-column/)
-	expect(pinned).toMatch(/position:\s*sticky/)
-	expect(pinned).toMatch(/right:\s*0/)
-	expect(line).toMatch(/width:\s*1px/)
-	expect(line).toMatch(/background-color:\s*var\(--wpds-color-stroke-surface-neutral-weak,/)
+	expect(actionsCellRule).toMatch(/position:\s*sticky/)
+	expect(actionsCellRule).toMatch(/inset-inline-end:\s*0/)
+	expect(actionsLineRule).toMatch(/width:\s*var\(--wpds-border-width-xs, 1px\)/)
+	expect(actionsLineRule).toMatch(/background-color:\s*var\(--wpds-color-stroke-surface-neutral-weak,/)
+	expect(actionsEdgeRuleWithColumnsAfter).toMatch(/opacity:\s*1/)
 })
 
 test('lets DataViews take its accents from the WordPress admin colour the root provider sets', () => {
@@ -123,8 +130,15 @@ test('pads and divides the table rows like the DataViews rows', () => {
 	)
 	expect(ruleIn(base, '.godmin-table th,\n\t.godmin-table td')).toMatch(/padding:\s*var\(--wpds-dimension-padding-md\)/)
 	expect(ruleIn(dataviews, '.dataviews-view-table tr')).toMatch(
-		/border-top:\s*1px solid var\(--wpds-color-stroke-surface-neutral-weak,/,
+		/--dataviews-view-table-row-stroke:\s*var\(--wpds-color-stroke-surface-neutral-weak,/,
 	)
+	expect(
+		ruleIn(
+			dataviews,
+			'.dataviews-view-table tbody tr > *,\n.dataviews-view-table tbody tr::before, ' +
+				'.dataviews-view-table:not(.has-actions) tbody tr::after',
+		),
+	).toMatch(/background-size:\s*100% var\(--wpds-border-width-xs, 1px\)/)
 	expect(ruleIn(base, '.godmin-table tbody tr')).toMatch(
 		/border-block-start:\s*var\(--wpds-border-width-xs\) solid var\(--wpds-color-stroke-surface-neutral-weak\)/,
 	)

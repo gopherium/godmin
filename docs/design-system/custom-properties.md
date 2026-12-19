@@ -58,9 +58,9 @@ do not read or set them in your app.
   `--godmin-page-tabs-fade-width`, `--godmin-page-tabs-fade` and
   `--godmin-page-tabs-fade-both` fade an end of a `PageTabs` row where
   more tabs sit out of view. They are set on the row itself.
-- `--godmin-list-frozen-start` holds the width of the checkbox column
-  of a wide list table, where its frozen title starts. It is set on
-  the table.
+- `--godmin-list-frozen-start` holds where the frozen title of a wide
+  list table starts, after the start gutter and the checkbox column.
+  It is set on the table.
 - `--godmin-page-stacked` tells the columns of a record page whether
   they sit side by side. It stays far below zero while they fit and
   rises far above the height of any record once they do not. It is

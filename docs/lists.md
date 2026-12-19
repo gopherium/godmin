@@ -233,9 +233,9 @@ scroll under them, as
 nothing for it.
 
 Draw a muted cell with a weak text color, such as
-`--wpds-color-foreground-content-neutral-weak`, never with `opacity`.
-A cell with less than full opacity paints over the frozen columns as
-it scrolls under them.
+`--wpds-color-foreground-content-neutral-weak`. The frozen columns
+paint over the cells that scroll under them, a cell drawn with
+`opacity` included.
 
 At `EDGE_BREAKPOINT` and below, DataViews puts the bulk actions in
 one Actions menu, each by its label. A bulk action needs no `icon`.
@@ -702,9 +702,10 @@ Once the list reloaded, while the region still holds the focus,
   rows, or when the first control of the row is a primary action from
   `actions`.
 
-DataViews names a row's checkbox after the field the view names as its
-`titleField`, and with no `titleField` every checkbox says "(no title)".
-So after a row left, a screen reader says the title of the row now in
+DataViews names a row's checkbox "Select" and the field the view names
+as its `titleField`, such as "Select Report 2", and with no
+`titleField` every checkbox says "Select (no title)". So after a row
+left, a screen reader says "Select" and the title of the row now in
 its place, then checkbox and its state, checked or not checked, and a
 second Enter does nothing, since Enter does not tick a checkbox.
 
@@ -728,13 +729,12 @@ button, which the menu gives the focus back to as it closes. After a
 run started from the keyboard, while the region shows its ring, the
 rows scroll to that control when it is out of view. After a mouse
 click the region shows no ring and the rows stay where the reader left
-them. A checkbox, a `Button`, a title or a grid card's media button
-still draws WordPress's own focus style, which it draws on any focus,
-a mouse click included. An item of the list layout shows only its row
-tint and a table media button shows nothing, since those two show a
-focus style only on a keyboard focus. Once a control takes the focus,
-a screen reader has a name to say, and the next Tab goes on from it.
-A reload that fails leaves the old rows, so
+them. A checkbox, a `Button`, a title or a media button still draws
+WordPress's own focus style, which it draws on any focus, a mouse
+click included. An item of the list layout shows only its row tint,
+since it shows a focus style only on a keyboard focus. Once a control
+takes the focus, a screen reader has a name to say, and the next Tab
+goes on from it. A reload that fails leaves the old rows, so
 the focus goes back to the control they pressed. A focus the reader
 moved while the list reloaded stays where they put it, and a change
 of the list on show forgets where they were. A reload that also moves
@@ -1404,7 +1404,7 @@ every other one is an outline compact button:
 The frame seeds the canvas with the design system default background,
 which [the three seeds](./design-system/color.md#the-three-seeds)
 gives. The canvas then paints white, the row lines are `#f0f0f0` and
-the muted text `#707070`, as in WordPress. The canvas also sets
+the muted text `#6e6e6e`, as in WordPress. The canvas also sets
 `--wp-dataviews-color-background`, so the list, its sticky header and
 its footer stay the same white as the page around them. You do
 nothing.

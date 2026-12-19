@@ -51,7 +51,13 @@ const uiBuild = join(dirname(besideDataViews.resolve('@wordpress/ui/package.json
 const a11yBuild = join(dirname(require.resolve('@wordpress/a11y/package.json')), 'build-module')
 
 const QUOTED = String.raw`"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'`
-const CALL = new RegExp(String.raw`\b(__|_x|_n)\(\s*(${QUOTED})(?:\s*,\s*(${QUOTED}))?`, 'g')
+/** The space before an argument of a gettext call, with any translator comment the build keeps there. */
+const SPACE_BEFORE_ARGUMENT = String.raw`\s*(?:\/\*[\s\S]*?\*\/\s*)*`
+/** A gettext call with its first quoted argument and any second one. */
+const GETTEXT_CALL = new RegExp(
+	String.raw`\b(__|_x|_n)\(${SPACE_BEFORE_ARGUMENT}(${QUOTED})(?:\s*,${SPACE_BEFORE_ARGUMENT}(${QUOTED}))?`,
+	'g',
+)
 const FIELD = /^(msgctxt|msgid_plural|msgid|msgstr)(?:\[(\d+)\])? (".*")$/
 const MARK = /%(?:\d+\$)?[ds]|<\/?[A-Za-z]+(?: \/)?>/g
 
@@ -455,7 +461,9 @@ const SETTINGS_FORM_DATAVIEWS_MODULES = [
 const SOURCE_MESSAGES = new Map(
 	readdirSync(resolve('src'), { recursive: true, encoding: 'utf8' })
 		.filter((path) => /\.tsx?$/.test(path))
-		.map((path) => [path, [...readFileSync(resolve('src', path), 'utf8').matchAll(CALL)].map(callOf)] as const),
+		.map(
+			(path) => [path, [...readFileSync(resolve('src', path), 'utf8').matchAll(GETTEXT_CALL)].map(callOf)] as const,
+		),
 )
 
 const SPANISH = shippedCatalogueOf('es-ES', spanish)
@@ -607,14 +615,14 @@ function compiledCatalogueOf(catalogue: ShippedCatalogue): Record<string, unknow
 
 /**
  * Returns the messages the modules of a build ask gettext for.
- * @param root - The build folder.
- * @param within - Whether a module path counts.
+ * @param buildFolder - The build folder.
+ * @param isCountedModule - Whether a module path counts.
  * @returns The messages in module order.
  */
-function messagesIn(root: string, within: (path: string) => boolean): Message[] {
-	return readdirSync(root, { recursive: true, encoding: 'utf8' })
-		.filter((path) => path.endsWith('.mjs') && within(path))
-		.flatMap((path) => [...readFileSync(join(root, path), 'utf8').matchAll(CALL)])
+function messagesIn(buildFolder: string, isCountedModule: (path: string) => boolean): Message[] {
+	return readdirSync(buildFolder, { recursive: true, encoding: 'utf8' })
+		.filter((path) => path.endsWith('.mjs') && isCountedModule(path))
+		.flatMap((path) => [...readFileSync(join(buildFolder, path), 'utf8').matchAll(GETTEXT_CALL)])
 		.map(callOf)
 }
 

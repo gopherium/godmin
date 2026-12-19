@@ -13,7 +13,7 @@ export function tokenAround(element: Element, token: string): string {
 /**
  * Returns the colour a stylesheet value of one design token takes on the nearest theme around an element.
  * @param element - The element the theme wraps.
- * @param value - The value as the stylesheet writes it, such as `var(--wpds-color-background-thumb-brand)`.
+ * @param value - The value as the stylesheet writes it, such as `var(--wpds-color-background-indicator-brand)`.
  * @returns The colour the nearest theme sets for the token.
  */
 export function tokenColor(element: Element, value: string | undefined): string {

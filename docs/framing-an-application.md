@@ -327,11 +327,11 @@ gives the token each region paints with.
 
 The theme provider works out every grey from the background you
 give it. With the default chrome color, the sidebar and the top bar
-come out `#1d2428`, one step from the WordPress admin bar, `#1d2327`.
+come out `#1f2325`, one step from the WordPress admin bar, `#1d2327`.
 
 With the default canvas color, the canvas comes out white, like a
 WordPress page, with the exact WordPress greys, row lines `#f0f0f0`
-and muted text `#707070`. A white canvas `background` moves every
+and muted text `#6e6e6e`. A white canvas `background` moves every
 grey a step lighter.
 
 Dialogs, drawers, menus, popovers and selects you open inside the

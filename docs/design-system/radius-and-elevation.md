@@ -8,8 +8,9 @@ seems to sit above the page. A shadow is what shows it. WordPress
 uses both words, and so does this page.
 
 godmin takes most of its corners from the design tokens, the named
-values `@wordpress/theme` ships. The tokens hold no shadows, so godmin
-writes each shadow out in full.
+values `@wordpress/theme` ships. It writes each of its shadows out in
+full, beside the four outer shadows the tokens hold, from
+`--wpds-shadow-outer-xs` to `--wpds-shadow-outer-lg`.
 
 ## Corners from the tokens
 

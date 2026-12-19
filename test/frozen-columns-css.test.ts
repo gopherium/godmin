@@ -15,10 +15,16 @@ const frozenQuery = `@media (width > ${EDGE_BREAKPOINT}px)`
 /** The two frozen cells of a row, the checkbox cell and the title cell after it. */
 const frozenCells = ':is(.dataviews-view-table__checkbox-column, .dataviews-view-table__checkbox-column + *)'
 
-/** The selector DataViews sizes every column but the first data column with. */
-const dataviewsColumns =
-	'.dataviews-view-table col[class^=dataviews-view-table__col-]:not(.dataviews-view-table__col-first-data)' +
-	':not(.dataviews-view-table__col-expand)'
+/** The cells DataViews draws before every row, and after a row with no actions, to keep its gutter. */
+const dataviewsGutterCells = '.dataviews-view-table tr::before, .dataviews-view-table:not(.has-actions) tr::after'
+
+/** The first cell of every DataViews row, the checkbox cell in a table with checkboxes. */
+const dataviewsFirstCells = '.dataviews-view-table tr td:first-child,\n.dataviews-view-table tr th:first-child'
+
+/** The checkbox cells of a DataViews table. */
+const dataviewsCheckboxCells =
+	'.dataviews-view-table td.dataviews-view-table__checkbox-column,\n' +
+	'.dataviews-view-table th.dataviews-view-table__checkbox-column'
 
 /**
  * Returns the declarations of a rule of the frozen columns block, given what its selector adds to the gate.
@@ -37,19 +43,6 @@ function frozen(rest: string): string {
 function selectorsIn(block: string): string[] {
 	const preludes = [...block.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{/g)].map((found) => found[1])
 	return preludes.flatMap((prelude) => prelude.split(/,(?![^(]*\))/).map((selector) => selector.trim()))
-}
-
-/**
- * Returns the specificity of a selector whose functional pseudo-classes each hold one selector, as one number.
- * @param selector - The selector.
- * @returns The ids, the classes and the types, weighted so a higher number wins.
- */
-function weightOf(selector: string): number {
-	const flat = selector.replace(/:(?:not|is|has)\(([^()]*)\)/g, ' $1')
-	const count = (pattern: RegExp) => flat.match(pattern)?.length ?? 0
-	const classes = count(/\.[\w-]+|\[[^\]]+\]|(?<!:):[\w-]+/g)
-	const types = count(/(?:^|[\s>+~])[a-z][\w-]*/g) + count(/::[\w-]+/g)
-	return count(/#[\w-]+/g) * 10_000 + classes * 100 + types
 }
 
 /**
@@ -72,12 +65,15 @@ test(
 	},
 )
 
-test('freezes the checkbox column at the start edge on the list background', () => {
-	const checkbox = frozen(' .dataviews-view-table__checkbox-column')
+test('freezes the checkbox column after the 24px start gutter DataViews keeps, on the list background', () => {
+	const checkboxRule = frozen(' .dataviews-view-table__checkbox-column')
 
-	expect(checkbox).toMatch(/position:\s*sticky/)
-	expect(checkbox).toMatch(/inset-inline-start:\s*0;/)
-	expect(checkbox).toMatch(
+	expect(checkboxRule).toMatch(/position:\s*sticky/)
+	expect(checkboxRule).toMatch(/inset-inline-start:\s*var\(--wpds-dimension-padding-2xl\);/)
+	expect(ruleOf('.dataviews-view-table tr::before', dataviews)).toMatch(/inset-inline-start:\s*0;/)
+	expect(ruleOf(dataviewsGutterCells, dataviews)).toMatch(/position:\s*sticky;/)
+	expect(ruleOf(dataviewsGutterCells, dataviews)).toMatch(/width:\s*var\(--wpds-dimension-padding-2xl, 24px\);/)
+	expect(checkboxRule).toMatch(
 		/background-color:\s*var\(--wp-dataviews-color-background, var\(--wpds-color-background-surface-neutral-strong\)\)/,
 	)
 })
@@ -110,26 +106,32 @@ test('keeps a frozen title at least 280px wide, with the 2xl padding at its end 
 	expect(line).toMatch(/background-color:\s*var\(--wpds-color-stroke-surface-neutral-weak\)/)
 })
 
-test('sizes the checkbox column 40px as DataViews draws it, more specific than the DataViews column width rule', () => {
-	const column = ' col.dataviews-view-table__col-checkbox.dataviews-view-table__col-checkbox'
-
+test('starts the frozen title after the DataViews 24px gutter and 16px checkbox column, sizing no column', () => {
 	expect(ruleOf(frozenGate, blockOf(frozenQuery))).toMatch(
 		/--godmin-list-frozen-start:\s*calc\(var\(--wpds-dimension-padding-2xl\) \+ var\(--wpds-dimension-size-2xs\)\)/,
 	)
-	expect(frozen(column)).toMatch(/inline-size:\s*var\(--godmin-list-frozen-start\)/)
-	expect(ruleOf(dataviewsColumns, dataviews)).toMatch(/width:\s*1%/)
-	expect(weightOf(`${frozenGate}${column}`)).toBeGreaterThan(weightOf(dataviewsColumns))
+	expect(ruleOf(dataviewsGutterCells, dataviews)).toMatch(/width:\s*var\(--wpds-dimension-padding-2xl, 24px\);/)
+	expect(ruleOf(dataviewsFirstCells, dataviews)).toMatch(/padding-inline-start:\s*0;/)
+	expect(ruleOf(dataviewsCheckboxCells, dataviews)).toMatch(/padding-inline-end:\s*0;/)
+	expect(base).not.toMatch(/dataviews-view-table__col-/)
 })
 
-test('repeats the selected row tint on both frozen cells', () => {
+test('repeats the neutral tint DataViews paints a selected row with on both frozen cells', () => {
 	expect(frozen(` .dataviews-view-table__row.is-selected > ${frozenCells}`)).toMatch(
-		/background-color:\s*var\(--wpds-color-background-interactive-brand-weak-active\)/,
+		/background-color:\s*var\(--wpds-color-background-interactive-neutral-weak-active\)/,
+	)
+	expect(ruleOf('.dataviews-view-table tr.is-selected', dataviews)).toMatch(
+		/--dataviews-view-table-row-background:\s*var\(--wpds-color-background-interactive-neutral-weak-active,/,
 	)
 })
 
-test('lifts the frozen header cells over their row and leaves the frozen body cells under the header row', () => {
+test('lifts the frozen cells to the z-index of the DataViews start gutter they follow, under the header row', () => {
+	expect(frozen(' .dataviews-view-table__checkbox-column')).toMatch(/z-index:\s*1;/)
+	expect(frozen(' .dataviews-view-table__checkbox-column + *')).toMatch(/z-index:\s*1;/)
 	expect(frozen(` thead .dataviews-view-table__row > ${frozenCells}`)).toMatch(/z-index:\s*2/)
-	expect(propertiesIn(blockOf(frozenQuery)).filter((property) => property === 'z-index')).toHaveLength(1)
+	expect(propertiesIn(blockOf(frozenQuery)).filter((property) => property === 'z-index')).toHaveLength(3)
+	expect(ruleOf('.dataviews-view-table tr::before', dataviews)).toMatch(/z-index:\s*1;/)
+	expect(ruleOf('.dataviews-view-table thead', dataviews)).toMatch(/z-index:\s*2;/)
 })
 
 test('writes the frozen columns with logical properties only', () => {

@@ -60,10 +60,12 @@ are. `Page` marks such a list region `godmin-page__list--wide`.
   DataViews draws both.
 - Wider than `EDGE_BREAKPOINT`, a table with checkboxes keeps the
   checkbox column and the title column frozen at the start edge, as
-  in Jetpack Forms. The checkbox column is 40px wide, as DataViews
-  draws it: `--wpds-dimension-padding-2xl` (24px) plus
-  `--wpds-dimension-size-2xs` (16px). The title starts there, so it
-  lines up with the title of a table that fits.
+  in Jetpack Forms. DataViews keeps `--wpds-dimension-padding-2xl`
+  (24px) free at the start of each row, and the checkbox column after
+  it is `--wpds-dimension-size-2xs` (16px) wide, as DataViews draws
+  it. The title starts after them, so it lines up with the title of
+  a table that fits. The frozen cells paint over the fade DataViews
+  draws at the start edge once the rows scroll.
 - The title column keeps at least 280px and
   `--wpds-dimension-padding-2xl` free at its end, where a line
   `--wpds-border-width-xs` (1px) wide in
@@ -71,7 +73,7 @@ are. `Page` marks such a list region `godmin-page__list--wide`.
 - The frozen cells paint the list background,
   `--wpds-color-background-surface-neutral-strong` unless your app
   sets `--wp-dataviews-color-background`, and on a selected row its
-  tint, `--wpds-color-background-interactive-brand-weak-active`. So
+  tint, `--wpds-color-background-interactive-neutral-weak-active`. So
   the cells that scroll pass under them.
 - The frozen header cells stay over the rest of the header row, and
   the header row stays over the frozen cells of the rows that scroll
@@ -183,8 +185,8 @@ shows:
   row now in its place, its checkbox in a list with bulk actions, such
   as the next row's checkbox, or the last row's when fewer came back.
   In a grid it goes to the first control of the card in that place.
-  DataViews names the checkbox after its row, so a screen reader says
-  the title of that row. In a list with no bulk actions the row draws
+  DataViews names the checkbox "Select" and the title of its row, so a
+  screen reader says both. A row of a list with no bulk actions draws
   no checkbox. Its title takes the focus when the title opens the
   item, and its actions menu button takes it when that comes first,
   since Enter there only opens a menu. When the first control of the
@@ -199,13 +201,12 @@ shows:
   After a run from the keyboard the ring shows on the control and the
   rows scroll to it when it is out of view. After a mouse click the
   region shows no ring and the rows stay where the reader left them.
-  A checkbox, a `Button`, a title or a grid card's media button still
-  draws WordPress's own focus style, which it draws on any focus. An
-  item of the list layout shows only its row tint and a table media
-  button shows nothing, since those two show a focus style only on a
-  keyboard focus. Here godmin goes beyond WordPress, which leaves the
-  focus on the page, where nothing shows. So the reader keeps their
-  place and a keyboard reader sees it.
+  A checkbox, a `Button`, a title or a media button still draws
+  WordPress's own focus style, which it draws on any focus. An item
+  of the list layout shows only its row tint, since it shows a focus
+  style only on a keyboard focus. Here godmin goes beyond WordPress,
+  which leaves the focus on the page, where nothing shows. So the
+  reader keeps their place and a keyboard reader sees it.
 - When every call failed, the list shows no reload, as WordPress
   reloads only after a write that worked.
 - No toast says that a write is still running. WordPress shows none

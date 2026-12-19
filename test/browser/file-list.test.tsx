@@ -152,8 +152,8 @@ test('shows Download in a tooltip when the link takes focus', async () => {
 	expect(tooltip.checkVisibility()).toBe(true)
 })
 
-test('paints the tile #f4f4f4 on the default canvas seed', async () => {
+test('paints the tile #f3f3f3 on the default canvas seed', async () => {
 	const { tile } = await renderFileRowAt(1280)
 
-	expect(getComputedStyle(tile).backgroundColor).toBe('rgb(244, 244, 244)')
+	expect(getComputedStyle(tile).backgroundColor).toBe('rgb(243, 243, 243)')
 })

@@ -150,6 +150,7 @@ const REJECTED_SETTING_CONTROLS: [type: string, key: string, control: () => HTML
 	['count', 'messages_per_page', countBox],
 	['flag', 'send_copy', () => screen.getByRole('checkbox', { name: /^Send a copy to the sender/ })],
 	['choice', 'order', () => screen.getByRole('combobox', { name: /^Order/ })],
+	['lines', 'notify', () => screen.getByRole('combobox', { name: /^Notify these addresses/ })],
 ]
 
 test.each(REJECTED_SETTING_CONTROLS)(
@@ -165,15 +166,34 @@ test.each(REJECTED_SETTING_CONTROLS)(
 	},
 )
 
-test('moves the focus to the token input of a rejected list and shows the message', async () => {
-	const { rerender } = render(<SettingsPage />)
-	const tokenInput = screen.getByRole('combobox', { name: /^Notify these addresses/ })
+test('shows nothing under an emptied duration the reader leaves, and its message once Save is pressed', async () => {
+	render(<SettingsPage />)
 
-	rerender(<SettingsPage rejection={{ key: 'notify', message: REJECTION_MESSAGE }} />)
+	await userEvent.clear(durationBox())
+	await userEvent.tab()
+	await new Promise((done) => requestAnimationFrame(done))
+	await new Promise((done) => requestAnimationFrame(done))
 
-	await expect.poll(() => document.activeElement).toBe(tokenInput)
-	expect(tokenInput.checkVisibility()).toBe(true)
-	expect(screen.getByText(REJECTION_MESSAGE).checkVisibility()).toBe(true)
+	expect(document.activeElement).not.toBe(durationBox())
+	expect(durationBox().validationMessage).not.toBe('')
+	expect(descriptionOf(durationBox())).not.toContain(durationBox().validationMessage)
+
+	await userEvent.click(saveButton())
+
+	await expect.poll(() => descriptionOf(durationBox())).toContain(durationBox().validationMessage)
+})
+
+test('shows the message under a duration the reader leaves filled, comes back to and empties', async () => {
+	render(<SettingsPage />)
+
+	await userEvent.click(durationBox())
+	await userEvent.tab()
+	await userEvent.clear(durationBox())
+	await userEvent.tab()
+
+	expect(document.activeElement).not.toBe(durationBox())
+	expect(durationBox().validationMessage).not.toBe('')
+	await expect.poll(() => descriptionOf(durationBox())).toContain(durationBox().validationMessage)
 })
 
 test('moves the focus to an emptied duration when Save is pressed, shows why and sends nothing', async () => {

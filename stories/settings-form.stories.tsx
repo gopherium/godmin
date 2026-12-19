@@ -23,13 +23,6 @@ const LABELS: SettingsFormLabels = {
 	durationHint: 'Write a number and a unit, such as 30s, 15m or 2h.',
 }
 
-/** Leaves the unnamed check input of a DataViews 22.0 token field out of the label check alone. */
-const TOKEN_FIELD_A11Y = {
-	config: {
-		rules: [{ id: 'label', selector: 'input:not(.dataviews-validated-control__error-delegate), textarea' }],
-	},
-}
-
 /** The column the card sits in, capped at the width of WordPress's settings page pattern. */
 const SETTINGS_COLUMN_STYLE = {
 	inlineSize: '100%',
@@ -250,7 +243,6 @@ const meta = {
 	parameters: {
 		layout: 'fullscreen',
 		argos: { fitToContent: false },
-		a11y: TOKEN_FIELD_A11Y,
 	},
 } satisfies Meta<typeof SettingsFormPage>
 

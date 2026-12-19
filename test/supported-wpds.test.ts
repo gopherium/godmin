@@ -43,8 +43,8 @@ function asksFor(name: string): { ask: string; lowest: string | undefined }[] {
 }
 
 test('names the design system window this build was tested against', () => {
-	expect(SUPPORTED_WPDS['@wordpress/ui']).toBe('>=0.26.0 <0.27.0')
-	expect(SUPPORTED_WPDS['@wordpress/theme']).toBe('>=4.0.0 <5.0.0')
+	expect(SUPPORTED_WPDS['@wordpress/ui']).toBe('>=0.28.0 <0.29.0')
+	expect(SUPPORTED_WPDS['@wordpress/theme']).toBe('>=5.1.0 <6.0.0')
 })
 
 test('every declared window is the peer range the package asks for', async () => {
@@ -58,10 +58,10 @@ test('every declared window is the peer range the package asks for', async () =>
 test('the build tools package is an optional peer, needed only by the stylelint entry', async () => {
 	const manifest = await import('../package.json')
 	const peers: Record<string, string> = manifest.default.peerDependencies
-	const meta = manifest.default.peerDependenciesMeta as Record<string, { optional?: boolean } | undefined>
+	const peerMeta = manifest.default.peerDependenciesMeta as Record<string, { optional?: boolean } | undefined>
 
-	expect(peers['@wordpress/theme-build-tools']).toBe('>=1.0.0 <2.0.0')
-	expect(meta['@wordpress/theme-build-tools']?.optional).toBe(true)
+	expect(peers['@wordpress/theme-build-tools']).toBe('>=1.2.0 <2.0.0')
+	expect(peerMeta['@wordpress/theme-build-tools']?.optional).toBe(true)
 })
 
 test('every declared window is a longhand range rather than a caret', () => {

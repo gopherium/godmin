@@ -470,7 +470,7 @@ The tile is 32px (`--wpds-dimension-size-md`) with an 18px icon,
 8px below the top of the row, up to 782px wide. From 783px it is
 40px (`--wpds-dimension-size-lg`) with a 24px icon, level with the
 top. It is painted `--wpds-color-background-surface-neutral-weak`
-(#f4f4f4). Rows sit 12px apart (`--wpds-dimension-gap-md`).
+(#f3f3f3). Rows sit 12px apart (`--wpds-dimension-gap-md`).
 
 A long name with no spaces wraps, so the Download link always stays
 in the row.
