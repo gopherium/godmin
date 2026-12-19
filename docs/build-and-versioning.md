@@ -125,6 +125,45 @@ stylesheet and the one of `@wordpress/components`, as a DataViews list
 already does. A list built on another release gets a peer warning when
 it installs godmin.
 
+## Upgrading from godmin 0.35.0
+
+This release moves godmin to the WordPress packages of 2 December.
+Change your code in these places:
+
+- Move the `@wordpress` packages your app installs to the releases of
+  2 December: `@wordpress/dataviews` 22.2, `@wordpress/icons` 21.1,
+  `@wordpress/style-runtime` 0.17, `@wordpress/theme` 5.1 and
+  `@wordpress/ui` 0.28, with `@wordpress/components` 45.1, which
+  DataViews 22.2 asks for. Move `@wordpress/a11y` to 5.3 or later,
+  `@wordpress/compose` to 9.3 or later, `@wordpress/date` to 6.3 or
+  later, `@wordpress/i18n` to 7.3 or later and
+  `@wordpress/is-shallow-equal` to 6.3 or later too, since ui 0.28,
+  compose 9.3 and DataViews 22.2 ask for them.
+  [Design system versions](#design-system-versions) gives each window.
+- If you lint your stylesheets, move `@wordpress/theme-build-tools` in
+  your `devDependencies` to 1.2 or later, which takes theme 5.
+- DataViews 22.2 changes what a test of a list meets. A row checkbox
+  is named "Select" and the row's title, such as "Select Report 2", or
+  "Select (no title)" with no `titleField`, so find it by that name. A
+  table media button draws a focus outline on any focus, a mouse click
+  included. A selected row is tinted grey. The classes
+  `dataviews-view-table__actions-column--stuck` and
+  `dataviews-view-table__actions-column--sticky` are gone, so a rule
+  that reads them reads `dataviews-view-table__actions-column` now.
+- Apart from a date field, a required DataForm field the reader
+  empties and leaves shows its message only once the form is sent. The
+  `@wordpress/ui` fields that check their value do the same. A test
+  that left such a field and read its message sends the form first,
+  such as with a press on Save.
+- `@wordpress/theme` 5.1 moves its default greys a step. The chrome
+  is `#1f2325` in place of `#1d2428`, and on the canvas the muted text
+  is `#6e6e6e` in place of `#707070`. A test or a shot that reads a
+  grey meets the new one.
+
+Nothing here renames a godmin name, so TypeScript points at nothing.
+Each change is in what the reader sees, what a test meets and what
+your app installs.
+
 ## Upgrading from godmin 0.34.0
 
 godmin 0.35.0 asks for packages next to godmin that 0.34.0 did not
