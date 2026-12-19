@@ -83,7 +83,7 @@ type DialogSection = 'Size and place' | 'Inside the card' | 'Motion' | 'A failed
 const DIALOG_SHEET: [DialogSection, string, RegExp][] = [
 	['Size and place', 'from each window edge', /--viewport-inset:var\((--wpds-[\w-]+)/],
 	['Size and place', 'never narrower', /\bmin-width:var\((--wpds-[\w-]+)/],
-	['Size and place', 'its floor', /@media \(min-width:480px\)\{min-width:var\((--wpds-[\w-]+)/],
+	['Size and place', 'its floor', /@media \(min-width:480px\)\{\.[\w-]+__popup\{min-width:var\((--wpds-[\w-]+)/],
 	['Inside the card', 'The corners', /__popup\{[^{]*?border-radius:var\((--wpds-[\w-]+)/],
 	['Inside the card', 'border sits inside', /__popup\{[^{]*?border:var\((--wpds-[\w-]+)/],
 	['Inside the card', 'The body text', /__popup\{[^{]*?font-size:var\((--wpds-[\w-]+)/],
@@ -124,7 +124,7 @@ const DIALOG_LOOKS = ['Confirming an action', 'Renaming an item', 'A form dialog
 )
 
 /** The rule of the installed DataViews sheet that draws the line beside the pinned actions of a header cell. */
-const STUCK_LINE = '.dataviews-view-table th.dataviews-view-table__actions-column--stuck::after'
+const ACTIONS_LINE_SELECTOR = '.dataviews-view-table th.dataviews-view-table__actions-column::after'
 
 /** The selector every frozen column rule of a wide list table starts with. */
 const WIDE_TABLE = '.godmin-page__list--wide:has(td .dataviews-title-field) .dataviews-view-table.has-bulk-actions'
@@ -927,17 +927,17 @@ test('the toast and error notice sections send a failed record save to the Savin
 })
 
 test('the lists page names the line DataViews draws beside its pinned actions, as the installed sheet sets it', () => {
-	const line = ruleOf(STUCK_LINE, dataviews)
-	const given = [
-		groupOf(/^\s*width: (\d+px);/m.exec(line)),
-		`\`${groupOf(/^\s*background-color: var\((--wpds-[\w-]+)/m.exec(line))}\``,
+	const actionsLineRule = ruleOf(ACTIONS_LINE_SELECTOR, dataviews)
+	const lineValues = [
+		groupOf(/^\s*width: var\(--wpds-[\w-]+, (\d+px)\);/m.exec(actionsLineRule)),
+		`\`${groupOf(/^\s*background-color: var\((--wpds-[\w-]+)/m.exec(actionsLineRule))}\``,
 	]
-	const pinned = passagesOf(sections.get('lists.md')?.get('A wide table')).find((passage) =>
+	const pinnedActionsPassage = passagesOf(sections.get('lists.md')?.get('A wide table')).find((passage) =>
 		passage.includes('actions column stays pinned'),
 	)
 
-	expect(pinned, 'the A wide table section says the actions column stays pinned').toBeDefined()
-	expect(given.filter((part) => !(pinned ?? '').includes(part))).toEqual([])
+	expect(pinnedActionsPassage, 'the A wide table section says the actions column stays pinned').toBeDefined()
+	expect(lineValues.filter((lineValue) => !(pinnedActionsPassage ?? '').includes(lineValue))).toEqual([])
 })
 
 test('the lists page gives the empty state values the installed design system sets', () => {
@@ -1113,19 +1113,25 @@ test('the dialogs page says the dimmed layer appears at once, as the installed s
 })
 
 test('the dialogs page gives the floor width at the width the sheet switches', () => {
-	const width = groupOf(/@media \(min-width:(\d+)px\)\{min-width:var\(--wpds-/.exec(installedFile(CONFIRM_MODULE)))
-
-	expect(dialogPassage('Size and place', 'its floor')).toContain(`From ${width}px wide`)
-})
-
-test('the dialogs page gives the shadow as the installed sheet paints it', () => {
-	const elevation = groupOf(/--_wp-ui-elevation-lg:([^;]+);/.exec(installedFile(CONFIRM_MODULE)))
-	const layers = [...elevation.matchAll(/(0 \d+px \d+px) rgba\(0,0,0,\.(\d+)\)/g)].map(
-		([, offsets, alpha]) => `\`${offsets}\` at ${Number(alpha)}%`,
+	const switchWidth = groupOf(
+		/@media \(min-width:(\d+)px\)\{\.[\w-]+__popup\{min-width:var\(--wpds-/.exec(installedFile(CONFIRM_MODULE)),
 	)
 
+	expect(dialogPassage('Size and place', 'its floor')).toContain(`From ${switchWidth}px wide`)
+})
+
+test('the dialogs page gives the shadow token and its layers as the installed sheet paints them', () => {
+	const sheet = installedFile(CONFIRM_MODULE)
+	const shadowToken = groupOf(/box-shadow:var\((--wpds-[\w-]+),/.exec(sheet))
+	const shadowFallback = groupOf(/box-shadow:var\(--wpds-[\w-]+,([^)]+)\)/.exec(sheet))
+	const layers = [...shadowFallback.matchAll(/(0 \d+px \d+px) #000000([0-9a-f]{2})/g)].map(
+		([, offsets, alpha]) => `\`${offsets}\` at ${Math.round((Number.parseInt(alpha, 16) / 255) * 100)}%`,
+	)
+	const shadowPassage = dialogPassage('Inside the card', 'shadow')
+
 	expect(layers).toHaveLength(4)
-	expect(layers.filter((layer) => !dialogPassage('Inside the card', 'shadow').includes(layer))).toEqual([])
+	expect(shadowPassage).toContain(`\`${shadowToken}\``)
+	expect(layers.filter((layer) => !shadowPassage.includes(layer))).toEqual([])
 })
 
 test('the dialogs page gives the gap between the buttons of a confirm, as the installed alert dialog sets it', () => {
@@ -1154,18 +1160,18 @@ const VARIANT_OF: Record<ConfirmText, RegExp> = {
 }
 
 /** Returns the variant the installed alert dialog gives a text of a confirm, and that variant's font size token. */
-function textOf(text: ConfirmText): { variant: string; size: string } {
+function textStyleOf(text: ConfirmText): { variant: string; sizeToken: string } {
 	const variant = groupOf(VARIANT_OF[text].exec(installedFile(CONFIRM_MODULE)))
-	const rule = new RegExp(`__${variant}\\{[^}]*?--_gcd-p-font-size:var\\((--wpds-[\\w-]+)`)
-	return { variant, size: groupOf(rule.exec(installedFile(TEXT_MODULE))) }
+	const fontSizePattern = new RegExp(`__${variant}\\{[^}]*?--_wp-ui-text-font-size:var\\((--wpds-[\\w-]+)`)
+	return { variant, sizeToken: groupOf(fontSizePattern.exec(installedFile(TEXT_MODULE))) }
 }
 
 test('the dialogs page gives the text sizes of a confirm, as the installed alert dialog draws them', () => {
-	const [title, body, failure] = (['title', 'description', 'failure'] as const).map(textOf)
+	const [title, body, failure] = (['title', 'description', 'failure'] as const).map(textStyleOf)
 
-	expect(dialogPassage('Inside the card', 'The title is')).toContain(`\`${title.variant}\`, at \`${title.size}\``)
-	expect(dialogPassage('Inside the card', 'The body text')).toContain(`The body text is at \`${body.size}\``)
-	expect(dialogPassage('A failed write', 'under the buttons')).toContain(`\`${failure.size}\``)
+	expect(dialogPassage('Inside the card', 'The title is')).toContain(`\`${title.variant}\`, at \`${title.sizeToken}\``)
+	expect(dialogPassage('Inside the card', 'The body text')).toContain(`The body text is at \`${body.sizeToken}\``)
+	expect(dialogPassage('A failed write', 'under the buttons')).toContain(`\`${failure.sizeToken}\``)
 })
 
 test('the dialogs page gives the width of the one size the installed alert dialog draws', () => {

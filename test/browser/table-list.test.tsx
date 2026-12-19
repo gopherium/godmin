@@ -34,7 +34,7 @@ const VALUE_GAP = 12
 
 /** The size and colour of the values under the first line, as the DataViews list draws its fields. */
 const VALUE_SIZE = '12px'
-const VALUE_COLOUR = 'rgb(112, 112, 112)'
+const VALUE_COLOUR = 'rgb(110, 110, 110)'
 
 /** The height of the first line of a list item, a small control, as the DataViews list draws its title and actions. */
 const FIRST_LINE = 24
