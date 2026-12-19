@@ -183,6 +183,19 @@ test('shows nothing under an emptied duration the reader leaves, and its message
 	await expect.poll(() => descriptionOf(durationBox())).toContain(durationBox().validationMessage)
 })
 
+test('shows the message under a duration the reader leaves filled, comes back to and empties', async () => {
+	render(<SettingsPage />)
+
+	await userEvent.click(durationBox())
+	await userEvent.tab()
+	await userEvent.clear(durationBox())
+	await userEvent.tab()
+
+	expect(document.activeElement).not.toBe(durationBox())
+	expect(durationBox().validationMessage).not.toBe('')
+	await expect.poll(() => descriptionOf(durationBox())).toContain(durationBox().validationMessage)
+})
+
 test('moves the focus to an emptied duration when Save is pressed, shows why and sends nothing', async () => {
 	const onSave = vi.fn()
 	render(<SettingsPage onSave={onSave} />)

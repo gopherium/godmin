@@ -20,7 +20,7 @@ minor releases may break. Releases are tagged `vX.Y.Z` and publish from CI.
 - `PageTabs` draws the hover shade and the focus ring of the ui 0.28 tabs, both 32px tall and 4px past each side of the label.
 - The default chrome is `#1f2325` in place of `#1d2428`, and the canvas greys move a step, such as muted text `#6e6e6e` in place of `#707070`, as theme 5.1 draws them.
 - A table media button that takes the focus back after a run draws the focus style DataViews 22.2 gives it, as a grid card's media button does.
-- A required setting the reader empties and leaves shows its message only once Save is pressed, as DataForm does since DataViews 22.1.
+- A required setting the reader empties before first leaving it shows its message only once Save is pressed, as DataForm does since DataViews 22.1.
 
 ### Fixed
 
