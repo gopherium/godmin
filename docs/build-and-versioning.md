@@ -146,10 +146,14 @@ Change your code in these places:
   is named "Select" and the row's title, such as "Select Report 2", or
   "Select (no title)" with no `titleField`, so find it by that name. A
   table media button draws a focus outline on any focus, a mouse click
-  included. A selected row is tinted grey. The classes
-  `dataviews-view-table__actions-column--stuck` and
-  `dataviews-view-table__actions-column--sticky` are gone, so a rule
-  that reads them reads `dataviews-view-table__actions-column` now.
+  included. A selected row is tinted grey. The two classes of the
+  actions column are gone. A rule that read
+  `dataviews-view-table__actions-column--sticky`, which every actions
+  cell had, reads `dataviews-view-table__actions-column` now. A rule
+  that read `dataviews-view-table__actions-column--stuck`, which marked
+  columns still to scroll to, reads
+  `.dataviews-view-table.has-columns-after .dataviews-view-table__actions-column`
+  now.
 - Apart from a date field, a required DataForm field the reader
   empties and leaves shows its message only once the form is sent. The
   `@wordpress/ui` fields that check their value do the same. A test
