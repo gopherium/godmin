@@ -144,11 +144,11 @@ test('gives the number the weight of its label, as WordPress sets none on its co
 })
 
 test(
-	'fills the count with the brand thumb of the scheme and draws the digit in the neutral strong text over it',
+	'fills the count with the brand indicator of the scheme and draws the digit in the neutral strong text over it',
 	() => {
 		const badge = countBadge()
 
-		expect(declaredValue(badge, 'background-color')).toBe('var(--wpds-color-background-thumb-brand)')
+		expect(declaredValue(badge, 'background-color')).toBe('var(--wpds-color-background-indicator-brand)')
 		expect(declaredValue(badge, 'color')).toBe('var(--wpds-color-foreground-interactive-neutral-strong)')
 		expect(declaredValue(badge, 'background')).toBeUndefined()
 	},

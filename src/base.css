@@ -284,7 +284,7 @@ body {
 		padding-block: 0;
 		padding-inline: 5px;
 		border-radius: calc(var(--godmin-menu-count-size) / 2);
-		background-color: var(--wpds-color-background-thumb-brand);
+		background-color: var(--wpds-color-background-indicator-brand);
 		color: var(--wpds-color-foreground-interactive-neutral-strong);
 		font-size: var(--wpds-typography-font-size-xs);
 		font-weight: inherit;

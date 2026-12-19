@@ -43,7 +43,7 @@ The [frame](./layout.md#the-frame) sets two themes. A theme is the set of token 
 | Current sidebar row | `--wpds-color-foreground-interactive-neutral-weak-active` on `--wpds-color-background-interactive-neutral-weak-active` |
 | Menu button of the top bar | `--wpds-color-foreground-content-neutral`, and `--wpds-color-foreground-interactive-brand` on `--wpds-color-background-interactive-neutral-weak-active` under the pointer or with keyboard focus |
 | Focus ring | `--wpds-color-stroke-focus` |
-| Count pill | a `--wpds-color-foreground-interactive-neutral-strong` digit on `--wpds-color-background-thumb-brand` |
+| Count pill | a `--wpds-color-foreground-interactive-neutral-strong` digit on `--wpds-color-background-indicator-brand` |
 
 The count pill is the small number beside a sidebar row, as [a count beside a row](../framing-an-application.md#a-count-beside-a-row) shows. Page tabs and the `godmin-table` paint with design tokens too. [PageTabs](../screens.md#pagetabs) and [Stylesheet helpers](../screens.md#stylesheet-helpers) describe how they look.
 
