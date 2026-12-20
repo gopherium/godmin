@@ -8,10 +8,27 @@ minor releases may break. Releases are tagged `vX.Y.Z` and publish from CI.
 
 ### Added
 
+- The menu and the phone drawer open with the app name over the host the admin is served at, as WordPress's new admin heads its menu.
+- `MenuItem` takes `group`, typed `MenuGroup`, which sets a row under the Content, Design or Manage label.
+- `--godmin-nav-drawer-width` sizes the phone drawer, 300px.
+- The phone menu button shows its name in a tooltip painted in the frame's chrome colours.
+- The Spanish and French catalogues translate "Admin", "Menu" and the three section labels.
 - `docs/build-and-versioning.md` lists every change an app upgrading from 0.36.0 makes.
 
 ### Changed
 
+- The phone menu button paints with the minimal neutral roles of `@wordpress/ui`, and rings inside its slot on any focus except while pressed.
+- The phone menu button tells a screen reader whether the drawer is open, and no longer says it opens a dialog.
+- The phone drawer closes when the window widens past 781px.
+- A sub menu's title row has a 24px Back and a 15px title, as WordPress's new admin draws it.
+- The menu keeps no space for a scrollbar.
+- **Breaking.** `SIDEBAR_BREAKPOINT` is gone and `SMALL_VIEWPORT` reads `(max-width: 781px)`, so the menu folds into the drawer below 782px.
+- **Breaking.** `--godmin-nav-sidebar-width` is 240px and no longer sizes the drawer.
+- **Breaking.** `Frame.Sidebar` no longer takes `brand`, and throws outside a `Frame.Root`.
+- **Breaking.** `Navigation` no longer takes `title`, and the main menu screen draws no title row.
+- **Breaking.** `Frame.Sidebar` draws the menu as a navigation named "Admin" and the drawer as a dialog of that name, in place of "Navigation".
+- **Breaking.** `menuLabel` names the menu button "Menu" by default, in place of "Open navigation panel".
+- **Breaking.** Menu rows are 32px tall and 4px apart in the neutral text role, the current row is bold with no fill, and `godmin-navigation-item--with-suffix` is gone.
 - **Breaking.** The actions column of a `godmin-table` keeps 36px at its start and sets what it holds at its end, as the DataViews 22.2 actions column does. A `Stack` of buttons fills its cell, so give it `justify="flex-end"`.
 - The title link of a `godmin-table` and the label that opens one of its rows are underlined under the pointer, no longer blue, as DataViews 22.2 draws its titles.
 - The focus ring of both sits as far out as it is wide, with `--wpds-border-radius-sm` corners, as DataViews 22.2 draws it.
@@ -22,6 +39,7 @@ minor releases may break. Releases are tagged `vX.Y.Z` and publish from CI.
 
 ### Fixed
 
+- A page picked in the phone drawer moves no focus, as the focus table already says.
 - The text of a `godmin-table` starts at the right in a right-to-left language, as in the DataViews table.
 - The Spanish and French catalogues hold the words WordPress writes today, such as "(obligatorio)" in lower case after the label of a required field in Spanish, and "Dans 2 jours" for "2 days from now" in French.
 
@@ -99,33 +117,8 @@ minor releases may break. Releases are tagged `vX.Y.Z` and publish from CI.
 - **Breaking.** `startListDates` is now `startDates`, since it starts every date the dates entry writes.
 - **Breaking.** `listChromeCatalogFor`, `LIST_CHROME_DOMAIN` and the type `ListChromeCatalog` are now `defaultDomainCatalogFor`, `DEFAULT_TEXT_DOMAIN` and `DefaultDomainCatalog`, since the catalogue holds every word godmin speaks.
 
-### Added
-
-- The menu and the phone drawer open with the app name over the host the admin is served at, as WordPress's new admin heads its menu.
-- `MenuItem` takes `group`, typed `MenuGroup`, which sets a row under the Content, Design or Manage label.
-- `--godmin-nav-drawer-width` sizes the phone drawer, 300px.
-- The phone menu button shows its name in a tooltip painted in the frame's chrome colours.
-- The Spanish and French catalogues translate "Admin", "Menu" and the three section labels.
-- `docs/build-and-versioning.md` lists every change an app upgrading from 0.34.0 makes.
-
-### Changed
-
-- The phone menu button paints with the minimal neutral roles of `@wordpress/ui`, and rings inside its slot on any focus except while pressed.
-- The phone menu button tells a screen reader whether the drawer is open, and no longer says it opens a dialog.
-- The phone drawer closes when the window widens past 781px.
-- A sub menu's title row has a 24px Back and a 15px title, as WordPress's new admin draws it.
-- The menu keeps no space for a scrollbar.
-- **Breaking.** `SIDEBAR_BREAKPOINT` is gone and `SMALL_VIEWPORT` reads `(max-width: 781px)`, so the menu folds into the drawer below 782px.
-- **Breaking.** `--godmin-nav-sidebar-width` is 240px and no longer sizes the drawer.
-- **Breaking.** `Frame.Sidebar` no longer takes `brand`, and throws outside a `Frame.Root`.
-- **Breaking.** `Navigation` no longer takes `title`, and the main menu screen draws no title row.
-- **Breaking.** `Frame.Sidebar` draws the menu as a navigation named "Admin" and the drawer as a dialog of that name, in place of "Navigation".
-- **Breaking.** `menuLabel` names the menu button "Menu" by default, in place of "Open navigation panel".
-- **Breaking.** Menu rows are 32px tall and 4px apart in the neutral text role, the current row is bold with no fill, and `godmin-navigation-item--with-suffix` is gone.
-
 ### Fixed
 
-- A page picked in the phone drawer moves no focus, as the focus table already says.
 - On a list page the open part of a `godmin-table` row lines up with the 24px outer edge of its rows in a `godmin-table-scroll` box 640px or wider, and a table nested in it keeps its own cell padding.
 - In a `godmin-table-scroll` box under 640px wide, a note after the `godmin-table__cell` box of a value takes a line of its own and no longer widens its cell.
 
