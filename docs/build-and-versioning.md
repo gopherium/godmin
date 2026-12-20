@@ -83,7 +83,7 @@ from the `@wordpress/theme` your app installs.
 
 Each godmin release supports one design system window, written out
 in full in its peer ranges as the first version it accepts and the
-first one it rejects, such as `>=0.28.0 <0.29.0`. The window moves
+first one it rejects, such as `>=0.29.1 <0.30.0`. The window moves
 forward with the design system and never widens, so no release
 accepts two incompatible generations at once.
 
@@ -103,7 +103,7 @@ of godmin's `package.json`.
 translates godmin's own words. `@wordpress/compose` is a required peer
 too, because `CopyButton` copies through its `useCopyToClipboard`.
 `@wordpress/is-shallow-equal` is a required peer, in the window
-`>=6.3.0 <7.0.0`, because `useRowOrder` compares two orders with it.
+`>=6.4.1 <7.0.0`, because `useRowOrder` compares two orders with it.
 Every app already installs both through `@wordpress/ui`.
 `@wordpress/date` is an optional peer, needed only by
 `@gopherium/godmin/dates`. Install it next to godmin when you use
@@ -118,7 +118,7 @@ by `@gopherium/godmin/stylelint`. Its window is in the same peer
 ranges.
 
 `@wordpress/dataviews` is an optional peer as well, in the window
-`>=22.2.0 <23.0.0`. Only `@gopherium/godmin/settings-form` imports it,
+`>=22.3.1 <23.0.0`. Only `@gopherium/godmin/settings-form` imports it,
 and `offeredView` follows the filter rules of that DataViews release.
 Install it next to godmin when you use that entry, and load its
 stylesheet and the one of `@wordpress/components`, as a DataViews list

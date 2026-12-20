@@ -195,8 +195,8 @@ test('announces each message once, politely, when a screen raises it', () => {
 test('asks the application for the announcer, so the page keeps one live region', () => {
 	const peers: Record<string, string> = manifest.peerDependencies
 
-	expect(peers['@wordpress/a11y']).toBe('>=5.3.0 <6.0.0')
-	expect(manifest.devDependencies['@wordpress/a11y']).toBe('5.3.0')
+	expect(peers['@wordpress/a11y']).toBe('>=5.4.1 <6.0.0')
+	expect(manifest.devDependencies['@wordpress/a11y']).toBe('5.4.1')
 })
 
 test('leaves the toast region silent, since the live region already spoke', () => {
