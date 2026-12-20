@@ -3,7 +3,7 @@
 import { expect, test } from 'vitest'
 
 import { blockOf, ruleOf } from './css-rules.js'
-import { DRAWER_BACKDROP, base, drawerModule } from './styles.js'
+import { DRAWER_BACKDROP, base, drawerPopupWithStyles } from './styles.js'
 
 test('names the sidebar width once, as the Site Editor names it, and sizes the sidebar with it', () => {
 	expect(ruleOf(':root')).toMatch(/--godmin-nav-sidebar-width:\s*300px/)
@@ -60,7 +60,7 @@ test('dims the page under the drawer black at 0.5 with the pointer cursor, as th
 })
 
 test('sets the backdrop opacity @wordpress/ui fades its black backdrop to, so the fade in and out stay', () => {
-	const backdrop = /\.[\w-]+__backdrop\{([^}]*)\}/.exec(drawerModule)?.[1]
+	const backdrop = /\.[\w-]+__backdrop\{([^}]*)\}/.exec(drawerPopupWithStyles)?.[1]
 
 	expect(backdrop, 'the @wordpress/ui drawer draws no backdrop rule').toBeDefined()
 	expect(backdrop).toContain('background-color:#000')

@@ -10,12 +10,6 @@ const packageFile = createRequire(import.meta.url).resolve
 /** The stylesheet godmin ships. */
 export const base = readFileSync(resolve(import.meta.dirname, '../src/base.css'), 'utf8')
 
-/** The module the @wordpress/ui drawer draws its backdrop and popup from, its stylesheet inside. */
-export const drawerModule = readFileSync(
-	join(dirname(packageFile('@wordpress/ui/package.json')), 'build-module/drawer/popup.mjs'),
-	'utf8',
-)
-
 /** The selector godmin paints the backdrop of its phone drawer with: the layer just before the drawer's viewport. */
 export const DRAWER_BACKDROP = "[role='presentation']:has(+ * > .godmin-layout__drawer)"
 
@@ -25,11 +19,32 @@ const tokens = readFileSync(packageFile('@wordpress/theme/design-tokens.css'), '
 /** The stylesheet the WordPress modal draws with. */
 export const components = readFileSync(packageFile('@wordpress/components/build-style/style.css'), 'utf8')
 
+/** Returns the path of a file inside an installed scoped package, such as `@wordpress/ui/build-module/index.mjs`. */
+function installedPath(file: string): string {
+	const [scope, name, ...path] = file.split('/')
+	return join(dirname(packageFile(`${scope}/${name}/package.json`)), ...path)
+}
+
 /** Returns the text of a file inside an installed scoped package, such as `@wordpress/ui/build-module/index.mjs`. */
 export function installedFile(file: string): string {
-	const [scope, name, ...path] = file.split('/')
-	return readFileSync(join(dirname(packageFile(`${scope}/${name}/package.json`)), ...path), 'utf8')
+	return readFileSync(installedPath(file), 'utf8')
 }
+
+/** The import line of a style module, such as `import styles from "./style.module.scss.mjs"`, its path captured. */
+const STYLE_IMPORT = /^import \w+ from "(\.[^"]+\.module\.s?css\.mjs)";$/gm
+
+/** Returns the text of an installed module followed by the text of each style module it imports. */
+export function installedModuleWithStyles(file: string): string {
+	const modulePath = installedPath(file)
+	const moduleText = readFileSync(modulePath, 'utf8')
+	const styleTexts = [...moduleText.matchAll(STYLE_IMPORT)].map(([, stylePath]) =>
+		readFileSync(resolve(dirname(modulePath), stylePath), 'utf8'),
+	)
+	return [moduleText, ...styleTexts].join('\n')
+}
+
+/** The @wordpress/ui drawer popup module and the stylesheets it imports, the backdrop rule among them. */
+export const drawerPopupWithStyles = installedModuleWithStyles('@wordpress/ui/build-module/drawer/popup.mjs')
 
 /** The stylesheet DataViews draws its lists with. */
 export const dataviews = installedFile('@wordpress/dataviews/build-style/style.css')
