@@ -205,8 +205,7 @@ the words WordPress writes today. Change your code in these places:
   `PageBreadcrumbs` straight to `breadcrumbs`, with no element of your
   own around it, or the trail loses its look in the box.
 - The title box sits outside any form in the page, so a submit button
-  in `actions` names its form with `form`, the `id` of that form. A
-  record page with no `aside` keeps Save at the end of its form, as
+  in `actions` names its form with `form`, the `id` of that form, as
   [saving](./design-system/record-pages.md#saving) says.
 - In a frame with a bar, actions mount again when the window crosses
   782px, so an action keeps no state it cannot lose. Hold a dialog's
