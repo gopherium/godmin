@@ -39,7 +39,7 @@ const DESKTOP = { viewport: { value: 'desktop', isRotated: false } }
 function MessageCard({ message, isOpen = false }: { message: Message; isOpen?: boolean }) {
 	return (
 		<CollapsibleCard.Root defaultOpen={isOpen}>
-			<CollapsibleCard.Header role="heading" aria-level={3}>
+			<CollapsibleCard.Header role="heading" aria-level={2}>
 				<Card.Title>{`${message.sender}, ${message.date}`}</Card.Title>
 			</CollapsibleCard.Header>
 			<CollapsibleCard.Content>
@@ -56,7 +56,7 @@ function Thread() {
 	const middleMessages = MESSAGES.slice(1, -1)
 	return (
 		<Admin>
-			<Page title="Quote for the new lamp" headingLevel={2}>
+			<Page title="Quote for the new lamp">
 				<Stack direction="column" gap="lg">
 					<MessageCard message={MESSAGES[0]} />
 					{isEveryMessageShown ? (
@@ -85,7 +85,7 @@ async function expectSeparatorAndCardHeadings() {
 	await expect(row.previousElementSibling).toHaveTextContent('Maria Perez, Nov 19')
 	await expect(row.nextElementSibling).toHaveTextContent('Sales desk, Nov 21')
 	await meets(middleAcross(button.getBoundingClientRect()), middleAcross(row.getBoundingClientRect()), 'across')
-	await expect(document.querySelectorAll('[role="heading"][aria-level="3"] [role="button"]')).toHaveLength(2)
+	await expect(document.querySelectorAll('[role="heading"][aria-level="2"] [role="button"]')).toHaveLength(2)
 }
 
 const meta = {
