@@ -127,21 +127,26 @@ it installs godmin.
 
 ## Upgrading from godmin 0.35.0
 
-This release moves godmin to the WordPress packages of 2 December.
+This release moves godmin to the WordPress packages of 16 December.
 Change your code in these places:
 
 - Move the `@wordpress` packages your app installs to the releases of
-  2 December: `@wordpress/dataviews` 22.2, `@wordpress/icons` 21.1,
-  `@wordpress/style-runtime` 0.17, `@wordpress/theme` 5.1 and
-  `@wordpress/ui` 0.28, with `@wordpress/components` 45.1, which
-  DataViews 22.2 asks for. Move `@wordpress/a11y` to 5.3 or later,
-  `@wordpress/compose` to 9.3 or later, `@wordpress/date` to 6.3 or
-  later, `@wordpress/i18n` to 7.3 or later and
-  `@wordpress/is-shallow-equal` to 6.3 or later too, since ui 0.28,
-  compose 9.3 and DataViews 22.2 ask for them.
+  16 December: `@wordpress/dataviews` 22.3.1, `@wordpress/icons`
+  21.2.1, `@wordpress/style-runtime` 0.18.1, `@wordpress/theme` 5.2.1
+  and `@wordpress/ui` 0.29.1, with `@wordpress/components` 45.2.1,
+  which DataViews 22.3 asks for. Move `@wordpress/a11y` to 5.4.1 or
+  later, `@wordpress/compose` to 9.4.1 or later, `@wordpress/date` to
+  6.4.1 or later, `@wordpress/i18n` to 7.4.1 or later and
+  `@wordpress/is-shallow-equal` to 6.4.1 or later too, since ui 0.29,
+  compose 9.4 and DataViews 22.3 ask for them. Each package came out
+  twice that day, and only the second release, the one ending in .1,
+  matches what the others ask for.
   [Design system versions](#design-system-versions) gives each window.
 - If you lint your stylesheets, move `@wordpress/theme-build-tools` in
-  your `devDependencies` to 1.2 or later, which takes theme 5.
+  your `devDependencies` to 1.3.1 or later, which takes theme 5.
+  godmin now accepts `stylelint` 16, 17 or 18, as that release does.
+  `stylelint` 18 runs on Node 22 from 22.22.2, Node 24 from 24.15.0,
+  and Node 26 or later.
 - DataViews 22.2 changes what a test of a list meets. A row checkbox
   is named "Select" and the row's title, such as "Select Report 2", or
   "Select (no title)" with no `titleField`, so find it by that name. A
@@ -154,6 +159,16 @@ Change your code in these places:
   columns still to scroll to, reads
   `.dataviews-view-table.has-columns-after .dataviews-view-table__actions-column`
   now.
+- DataViews 22.3 clamps a long value in a table to three lines, with a
+  Show more button under it once the value runs past them. A test in
+  a real browser that reads such a value meets the clamp and the
+  button.
+- The label of a required or an optional field is now one message
+  with its mark, "%s (Required)" or "%s (Optional)", in ui 0.29 and
+  DataViews 22.3. godmin's Spanish and French catalogues hold both. If
+  your app loads a `default` domain catalogue of its own for another
+  language, translate those two messages where it translated
+  "Required" and "Optional".
 - Apart from a date field, a required DataForm field the reader
   empties before first leaving it shows its message only once the form
   is sent. The `@wordpress/ui` fields that check their value do the
@@ -165,6 +180,24 @@ Change your code in these places:
   is `#1f2325` in place of `#1d2428`, and on the canvas the muted text
   is `#6e6e6e` in place of `#707070`. A test or a shot that reads a
   grey meets the new one.
+- A toast draws as the snackbar of `@wordpress/components` 45.2 does,
+  on the theme surface with a 1px line round it, its text in the
+  content color and its action in the link color, where it was a
+  see-through black box with white text. Its corners now follow the
+  `cornerRadius` of `AdminRoot`. A test or a shot that reads the
+  colors or the corners of a toast meets the new ones.
+- A tooltip of `@wordpress/ui` 0.29 draws on the theme surface with a
+  line round it, in the colors of `AdminRoot`, where it was dark. A
+  neutral `Link`, such as a breadcrumb of `PageBreadcrumbs`, draws its
+  underline in its text color. A shot that shows either meets the new
+  look.
+- `installTestEnvironment` from `@gopherium/godmin/testing` installs
+  its own `window.matchMedia` over any your test setup or jsdom
+  brings, as the Gutenberg test setup does, and gives that one back
+  after the last test of the file. jsdom 31 brings one that answers
+  for a fixed screen 1024px wide. A test that set its own
+  `matchMedia` before the install meets godmin's, so set the width
+  with `setViewport` instead.
 
 Nothing here renames a godmin name, so TypeScript points at nothing.
 Each change is in what the reader sees, what a test meets and what

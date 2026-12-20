@@ -12,15 +12,20 @@ minor releases may break. Releases are tagged `vX.Y.Z` and publish from CI.
 
 ### Changed
 
-- **Breaking.** The peer windows move to the `@wordpress` packages of 2 December: dataviews 22.2, icons 21.1, style-runtime 0.17, theme 5.1 and ui 0.28.
-- **Breaking.** `@wordpress/a11y` starts at 5.3.0, `@wordpress/compose` at 9.3.0, `@wordpress/date` at 6.3.0, `@wordpress/i18n` at 7.3.0 and `@wordpress/is-shallow-equal` at 6.3.0, as ui 0.28, compose 9.3 and DataViews 22.2 ask.
-- **Breaking.** `@wordpress/theme-build-tools` starts at 1.2.0, a release that takes theme 5.
+- **Breaking.** The peer windows move to the `@wordpress` packages of 16 December: dataviews 22.3.1, icons 21.2.1, style-runtime 0.18.1, theme 5.2.1 and ui 0.29.1.
+- **Breaking.** `@wordpress/a11y` starts at 5.4.1, `@wordpress/compose` at 9.4.1, `@wordpress/date` at 6.4.1, `@wordpress/i18n` at 7.4.1 and `@wordpress/is-shallow-equal` at 6.4.1, as ui 0.29, compose 9.4 and DataViews 22.3 ask.
+- **Breaking.** `@wordpress/theme-build-tools` starts at 1.3.1, a release that takes theme 5.
+- **Breaking.** `installTestEnvironment` installs godmin's `window.matchMedia` over any one the test setup or jsdom brings, and gives it back after the file's tests, so `setViewport` decides every media query.
+- The `stylelint` peer takes 18 too, as `@wordpress/theme-build-tools` 1.3 does.
 - `godminDedupe` lists `@wordpress/compose`, so `godminSingleCopy()` catches a second copy.
 - The sidebar count badge fills with `--wpds-color-background-indicator-brand`, which gives the same colour as the handle token it replaces.
 - `PageTabs` draws the hover shade and the focus ring of the ui 0.28 tabs, both 32px tall and 4px past each side of the label.
 - The default chrome is `#1f2325` in place of `#1d2428`, and the canvas greys move a step, such as muted text `#6e6e6e` in place of `#707070`, as theme 5.1 draws them.
 - A table media button that takes the focus back after a run draws the focus style DataViews 22.2 gives it, as a grid card's media button does.
 - A required setting the reader empties before first leaving it shows its message only once Save is pressed, as DataForm does since DataViews 22.1.
+- A toast draws on the theme surface with a 1px line, its text in the content colour and its action in the link colour, as the snackbar of components 45.2 does.
+- A toast and the ring of its action take the corner preset of `AdminRoot`, as the snackbar of components 45.2 does.
+- A focused toast with no action draws the focus ring inside its edge, as the snackbar of components 45.2 does.
 
 ### Fixed
 
@@ -28,6 +33,8 @@ minor releases may break. Releases are tagged `vX.Y.Z` and publish from CI.
 - A cell drawn with `opacity` scrolls under a wide list's frozen columns, no longer over them.
 - A selected row of a wide list tints its frozen cells grey, as DataViews 22.2 tints the row.
 - The Spanish list chrome translates "Select %s", the name DataViews 22.2 gives a row checkbox, so a Spanish list no longer says it in English.
+- The Spanish list chrome translates "Show more" and "Show less", the button DataViews 22.3 puts under a long table value.
+- The Spanish and French catalogues translate "%s (Required)" and "%s (Optional)", the labels ui 0.29 and DataViews 22.3 give a required and an optional field.
 - A server's rejection of a list setting describes its token input, so a screen reader reads the message when the focus lands, as DataViews 22.1 does.
 - `godminSingleCopy()` catches a watched package installed inside another watched one, such as a second `@wordpress/element` under `@wordpress/compose`.
 
