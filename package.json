@@ -86,7 +86,7 @@
 		"@wordpress/ui": ">=0.28.0 <0.29.0",
 		"moment": ">=2.31.0 <3.0.0",
 		"react": "^19.2.0",
-		"stylelint": "^16 || ^17",
+		"stylelint": "^16 || ^17 || ^18",
 		"vitest": "^4.1.10 || ^5.0.0"
 	},
 	"peerDependenciesMeta": {
@@ -157,7 +157,7 @@
 		"react": "^19.2.8",
 		"react-dom": "^19.2.8",
 		"storybook": "10.6.3",
-		"stylelint": "^17.0.0",
+		"stylelint": "^18.2.0",
 		"typescript": "~6.0.2",
 		"typescript-eslint": "^8.65.0",
 		"vitest": "^5.0.3"
