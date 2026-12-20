@@ -1598,7 +1598,8 @@ module, so a bundler loads it only for a reader who needs it.
 
 The Spanish one covers every word DataViews shows around a list: the
 search box, the view options, the filters, the column menus, the
-paging and the bulk bar. It also covers the two words
+paging, the bulk bar and the Show more button under a long value in a
+table. It also covers the two words
 `@wordpress/components` shows inside a list, the search reset button
 and the modal close button. Of DataForm it covers only the controls
 `SettingsForm` draws. Both catalogues also cover Notifications, the hidden text `@wordpress/a11y`

@@ -131,9 +131,7 @@ const WORDPRESS_DATE_FILTER_WORDS: Record<string, string> = {
 	'Date time': 'Fecha y hora',
 	'Navigation bar': 'Barra de navegación',
 	'Next month': 'Mes siguiente',
-	Optional: 'Opcional',
 	'Previous month': 'Mes anterior',
-	Required: 'Obligatorio',
 	'Timezone: %s': 'Zona horaria: %s',
 	'Today, %s': 'Hoy, %s',
 	'Today, %s, selected': 'Hoy, %s, seleccionado',
@@ -149,6 +147,8 @@ const WORDPRESS_LIST_WORDS: Record<string, string> = {
 	'Navigate to item': 'Navegar hasta el elemento',
 	'No results': 'No hay resultados',
 	'Reset view': 'Restablecer vista',
+	'Show less': 'Ver menos',
+	'Show more': 'Ver más',
 	'View is used as a noun\u0004View options': 'Ver opciones',
 	'menu item requiring further input\u0004%s…': '%s…',
 }
@@ -344,9 +344,7 @@ const WORDPRESS_DATAFORM_TRANSLATIONS: Record<string, Record<string, string[]>> 
 		'Min.': ['Mín.'],
 		'No items found': ['No se han encontrado elementos'],
 		'No results.': ['No hay resultados.'],
-		Optional: ['Opcional'],
 		'Remove item': ['Eliminar el elemento'],
-		Required: ['Obligatorio'],
 		Reset: ['Restablecer'],
 		'Separate with commas or the Enter key.': ['Separar con comas o la tecla Intro.'],
 		'Separate with commas, spaces, or the Enter key.': ['Separar con comas, espacios o la tecla Intro.'],
@@ -388,9 +386,7 @@ const WORDPRESS_DATAFORM_TRANSLATIONS: Record<string, Record<string, string[]>> 
 		'Min.': ['Min.'],
 		'No items found': ['Aucun élément trouvé'],
 		'No results.': ['Aucun résultat.'],
-		Optional: ['Facultatif'],
 		'Remove item': ['Retirer l’élément'],
-		Required: ['Nécessaire'],
 		Reset: ['Réinitialiser'],
 		'Separate with commas or the Enter key.': ['Séparez avec une virgule ou avec la touche entrée.'],
 		'Separate with commas, spaces, or the Enter key.': ['Séparez avec une virgule, un espace, ou avec la touche entrée.'],
@@ -418,6 +414,18 @@ const WORDPRESS_DATAFORM_TRANSLATIONS: Record<string, Record<string, string[]>> 
 		'Value must be an integer.': ['La valeur doit être un nombre entier.'],
 		'Value must be one of the elements.': ['La valeur doit être l’un des éléments.'],
 	},
+}
+
+/** The label patterns of a required and an optional field, in no WordPress catalogue, by the word each takes. */
+const FIELD_LABEL_WORDS: Record<string, 'Required' | 'Optional'> = {
+	'%s (Optional)': 'Optional',
+	'%s (Required)': 'Required',
+}
+
+/** The words for Required and Optional as the WordPress Spanish and French catalogues give them. */
+const WORDPRESS_REQUIRED_AND_OPTIONAL_WORDS: Record<string, Record<'Required' | 'Optional', string>> = {
+	'es-ES': { Optional: 'Opcional', Required: 'Obligatorio' },
+	'fr-FR': { Optional: 'Facultatif', Required: 'Nécessaire' },
 }
 
 /** The close button and the four kind words of a notice as the WordPress Spanish and French catalogues give them. */
@@ -977,9 +985,20 @@ test('words the DataForm controls of the settings form as the WordPress Spanish 
 	const askedKeys = new Set(SETTINGS_FORM_MESSAGES.map(keyOf))
 	for (const catalogue of CATALOGUES) {
 		const translations = WORDPRESS_DATAFORM_TRANSLATIONS[catalogue.locale]
-		expect(new Set(Object.keys(translations)), catalogue.locale).toEqual(askedKeys)
+		expect(new Set([...Object.keys(translations), ...Object.keys(FIELD_LABEL_WORDS)]), catalogue.locale).toEqual(
+			askedKeys,
+		)
 		for (const [key, forms] of Object.entries(translations)) {
 			expect(catalogue.module[key], `${catalogue.locale} ${key}`).toEqual(forms)
+		}
+	}
+})
+
+test('words the label of a required or an optional field with the WordPress word for Required or Optional', () => {
+	for (const catalogue of CATALOGUES) {
+		for (const [label, wordKey] of Object.entries(FIELD_LABEL_WORDS)) {
+			const word = WORDPRESS_REQUIRED_AND_OPTIONAL_WORDS[catalogue.locale][wordKey]
+			expect(catalogue.module[label], `${catalogue.locale} ${label}`).toEqual([`%s (${word})`])
 		}
 	}
 })
@@ -1064,10 +1083,10 @@ test('reads every kind of gettext call the DataViews list chrome makes', () => {
 })
 
 test('knows the WordPress Spanish words of every message the DataViews filters ask for', () => {
-	const asked = new Set(messagesIn(dataviewsBuild, drawsFilters).map(keyOf))
+	const askedKeys = new Set(messagesIn(dataviewsBuild, drawsFilters).map(keyOf))
 
-	expect(asked.size, 'the reader found no filter message in the build').toBeGreaterThan(40)
-	expect(new Set(Object.keys(WORDPRESS_FILTER_WORDS))).toEqual(asked)
+	expect(askedKeys.size, 'the reader found no filter message in the build').toBeGreaterThan(40)
+	expect(new Set(Object.keys(WORDPRESS_FILTER_WORDS))).toEqual(askedKeys)
 })
 
 test('words every list filter as the WordPress Spanish catalogue does', () => {
@@ -1077,12 +1096,12 @@ test('words every list filter as the WordPress Spanish catalogue does', () => {
 })
 
 test('knows the WordPress Spanish words of every message the date filter popover asks for', () => {
-	const asked = new Set(
+	const askedKeys = new Set(
 		[...messagesIn(dataviewsBuild, drawsDateControl), ...messagesIn(uiBuild, drawsCalendar)].map(keyOf),
 	)
 
-	expect(asked.size, 'the reader found no date filter message in the build').toBeGreaterThan(10)
-	expect(new Set(Object.keys(WORDPRESS_DATE_FILTER_WORDS))).toEqual(asked)
+	expect(askedKeys.size, 'the reader found no date filter message in the build').toBeGreaterThan(10)
+	expect(new Set([...Object.keys(WORDPRESS_DATE_FILTER_WORDS), ...Object.keys(FIELD_LABEL_WORDS)])).toEqual(askedKeys)
 })
 
 test('words the date filter popover as the WordPress Spanish catalogue does', () => {

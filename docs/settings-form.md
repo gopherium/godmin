@@ -284,7 +284,9 @@ function PluginSettingsPage({ firstAnswer }: { firstAnswer: SettingsAnswer }) {
 
 The Spanish and French catalogues that `defaultDomainCatalogFor` returns
 hold WordPress's words for every DataForm control the form draws, such
-as "Show password", "(Required)" and the check messages under a field.
+as "Show password" and the check messages under a field. The
+"(Required)" after the label of a required field takes WordPress's
+word for Required, as no WordPress catalogue holds the whole label.
 Load the catalogue as
 [the list chrome in Spanish](./lists.md#the-list-chrome-in-spanish)
 shows, and the form speaks the reader's language with no word of your
