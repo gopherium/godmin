@@ -236,16 +236,16 @@ test('paints the canvas from the default WordPress palette when no colour is giv
 
 	expect(tokenAround(canvas, '--wpds-color-background-surface-neutral-strong')).toBe('#fff')
 	expect(tokenAround(canvas, '--wpds-color-stroke-surface-neutral-weak')).toBe('#f0f0f0')
-	expect(tokenAround(canvas, '--wpds-color-stroke-interactive-neutral-strong')).toBe('#6e6e6e')
-	expect(tokenAround(canvas, '--wpds-color-stroke-interactive-neutral')).toBe('#8d8d8d')
-	expect(tokenAround(canvas, '--wpds-color-foreground-content-neutral-weak')).toBe('#707070')
+	expect(tokenAround(canvas, '--wpds-color-stroke-interactive-neutral-strong')).toBe('#6c6c6c')
+	expect(tokenAround(canvas, '--wpds-color-stroke-interactive-neutral')).toBe('#8b8b8b')
+	expect(tokenAround(canvas, '--wpds-color-foreground-content-neutral-weak')).toBe('#6e6e6e')
 })
 
 test('paints the sidebar and the top bar one step from the WordPress admin bar grey when no colour is given', () => {
 	renderFrame()
-	const token = '--wpds-color-background-surface-neutral-weak'
+	const weakSurfaceToken = '--wpds-color-background-surface-neutral-weak'
 
-	expect(tokenAround(document.querySelector('.godmin-layout') as Element, token)).toBe('#1d2428')
+	expect(tokenAround(document.querySelector('.godmin-layout') as Element, weakSurfaceToken)).toBe('#1f2325')
 })
 
 test('keeps the canvas on the default WordPress palette when only the chrome colour is given', () => {
@@ -268,10 +268,10 @@ test('paints the chrome and the canvas from the colours an application gives', (
 			</Frame.Canvas>
 		</Frame.Root>,
 	)
-	const token = '--wpds-color-background-surface-neutral-weak'
+	const weakSurfaceToken = '--wpds-color-background-surface-neutral-weak'
 
-	expect(tokenAround(document.querySelector('.godmin-layout') as Element, token)).toBe('#171717')
-	expect(tokenAround(screen.getByRole('main'), '--wpds-color-stroke-surface-neutral-weak')).toBe('#f3f3f3')
+	expect(tokenAround(document.querySelector('.godmin-layout') as Element, weakSurfaceToken)).toBe('#161616')
+	expect(tokenAround(screen.getByRole('main'), '--wpds-color-stroke-surface-neutral-weak')).toBe('#f2f2f2')
 })
 
 /**

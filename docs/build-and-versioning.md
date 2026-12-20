@@ -83,7 +83,7 @@ from the `@wordpress/theme` your app installs.
 
 Each godmin release supports one design system window, written out
 in full in its peer ranges as the first version it accepts and the
-first one it rejects, such as `>=0.26.0 <0.27.0`. The window moves
+first one it rejects, such as `>=0.28.0 <0.29.0`. The window moves
 forward with the design system and never widens, so no release
 accepts two incompatible generations at once.
 
@@ -103,7 +103,7 @@ of godmin's `package.json`.
 translates godmin's own words. `@wordpress/compose` is a required peer
 too, because `CopyButton` copies through its `useCopyToClipboard`.
 `@wordpress/is-shallow-equal` is a required peer, in the window
-`>=6.1.0 <7.0.0`, because `useRowOrder` compares two orders with it.
+`>=6.3.0 <7.0.0`, because `useRowOrder` compares two orders with it.
 Every app already installs both through `@wordpress/ui`.
 `@wordpress/date` is an optional peer, needed only by
 `@gopherium/godmin/dates`. Install it next to godmin when you use
@@ -118,12 +118,57 @@ by `@gopherium/godmin/stylelint`. Its window is in the same peer
 ranges.
 
 `@wordpress/dataviews` is an optional peer as well, in the window
-`>=22.0.0 <23.0.0`. Only `@gopherium/godmin/settings-form` imports it,
+`>=22.2.0 <23.0.0`. Only `@gopherium/godmin/settings-form` imports it,
 and `offeredView` follows the filter rules of that DataViews release.
 Install it next to godmin when you use that entry, and load its
 stylesheet and the one of `@wordpress/components`, as a DataViews list
 already does. A list built on another release gets a peer warning when
 it installs godmin.
+
+## Upgrading from godmin 0.35.0
+
+This release moves godmin to the WordPress packages of 2 December.
+Change your code in these places:
+
+- Move the `@wordpress` packages your app installs to the releases of
+  2 December: `@wordpress/dataviews` 22.2, `@wordpress/icons` 21.1,
+  `@wordpress/style-runtime` 0.17, `@wordpress/theme` 5.1 and
+  `@wordpress/ui` 0.28, with `@wordpress/components` 45.1, which
+  DataViews 22.2 asks for. Move `@wordpress/a11y` to 5.3 or later,
+  `@wordpress/compose` to 9.3 or later, `@wordpress/date` to 6.3 or
+  later, `@wordpress/i18n` to 7.3 or later and
+  `@wordpress/is-shallow-equal` to 6.3 or later too, since ui 0.28,
+  compose 9.3 and DataViews 22.2 ask for them.
+  [Design system versions](#design-system-versions) gives each window.
+- If you lint your stylesheets, move `@wordpress/theme-build-tools` in
+  your `devDependencies` to 1.2 or later, which takes theme 5.
+- DataViews 22.2 changes what a test of a list meets. A row checkbox
+  is named "Select" and the row's title, such as "Select Report 2", or
+  "Select (no title)" with no `titleField`, so find it by that name. A
+  table media button draws a focus outline on any focus, a mouse click
+  included. A selected row is tinted grey. The two classes of the
+  actions column are gone. A rule that read
+  `dataviews-view-table__actions-column--sticky`, which every actions
+  cell had, reads `dataviews-view-table__actions-column` now. A rule
+  that read `dataviews-view-table__actions-column--stuck`, which marked
+  columns still to scroll to, reads
+  `.dataviews-view-table.has-columns-after .dataviews-view-table__actions-column`
+  now.
+- Apart from a date field, a required DataForm field the reader
+  empties before first leaving it shows its message only once the form
+  is sent. The `@wordpress/ui` fields that check their value do the
+  same. A field the reader once left filled shows its message as soon
+  as it is emptied and left. A test that emptied such a field before
+  leaving it and read its message sends the form first, such as with a
+  press on Save.
+- `@wordpress/theme` 5.1 moves its default greys a step. The chrome
+  is `#1f2325` in place of `#1d2428`, and on the canvas the muted text
+  is `#6e6e6e` in place of `#707070`. A test or a shot that reads a
+  grey meets the new one.
+
+Nothing here renames a godmin name, so TypeScript points at nothing.
+Each change is in what the reader sees, what a test meets and what
+your app installs.
 
 ## Upgrading from godmin 0.34.0
 
@@ -138,8 +183,8 @@ record page editable while it saves. Change your code in these places:
   release. `CopyButton` copies through its `useCopyToClipboard`. Your
   app already installs it through `@wordpress/ui`, so nothing new
   lands in your bundle.
-- List `@wordpress/is-shallow-equal` next to godmin, in the window
-  `>=6.1.0 <7.0.0`. `useRowOrder` compares two orders with it. Your app
+- List `@wordpress/is-shallow-equal` next to godmin, 6.1.0 or a later
+  6.x release. `useRowOrder` compares two orders with it. Your app
   already installs it through `@wordpress/compose`.
 - Pass `index`, `isMovable` and `isRemovable` to `RowControls` where
   you passed `at`, `movable` and `removable`, and `newRow` to

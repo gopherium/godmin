@@ -200,38 +200,52 @@ function AfterTheWriteStory() {
 	)
 }
 
-/** Checks the list starts and ends at the canvas edges, its checkbox and actions cells at them. */
+/** Checks the list starts and ends at the canvas edges, its row at the start and its actions cell at the end. */
 async function meetsTheCanvas() {
-	const canvas = boxOf('.godmin-layout__canvas')
-	const edges = edgesOf('Report 1')
-	await meets(edges.checkbox.box.left, canvas.left, 'the list starts at the canvas edge')
-	await meets(edges.actions.box.right, canvas.right, 'the list ends at the canvas edge')
+	const canvasBox = boxOf('.godmin-layout__canvas')
+	const reportOneEdges = edgesOf('Report 1')
+	const rowBox = (reportOneEdges.checkbox.cell.parentElement as HTMLElement).getBoundingClientRect()
+	await meets(rowBox.left, canvasBox.left, 'the list starts at the canvas edge')
+	await meets(reportOneEdges.actions.box.right, canvasBox.right, 'the list ends at the canvas edge')
 }
 
 /** Scrolls a wide table sideways and checks what stays and what moves. */
 async function scrollsUnderTheFrozenColumns() {
 	const scroller = find(SCROLLER)
-	const before = edgesOf('Report 1')
+	const edgesBeforeScroll = edgesOf('Report 1')
 	scroller.scrollLeft = SHIFT
-	const after = edgesOf('Report 1')
-	await meets(after.checkbox.box.left, before.checkbox.box.left, 'the checkbox stays')
-	await meets(after.title.box.left, before.title.box.left, 'the title stays')
-	await meets(after.titleHeader.box.left, before.titleHeader.box.left, 'the title header stays')
-	await meets(after.actions.box.right, before.actions.box.right, 'the actions stay')
-	await meets(after.first.box.left, before.first.box.left - SHIFT, 'the other columns move')
-	const { title, actions } = after
-	await expect(onTop(title.cell, title.box.right - 2, middleDown(title.box)), 'the title paints over').toBe(true)
-	await expect(onTop(actions.cell, actions.box.left + 2, middleDown(actions.box)), 'the actions paint over').toBe(true)
+	const edgesAfterScroll = edgesOf('Report 1')
+	const titleAfterScroll = edgesAfterScroll.title
+	const actionsAfterScroll = edgesAfterScroll.actions
+	await meets(edgesAfterScroll.checkbox.box.left, edgesBeforeScroll.checkbox.box.left, 'the checkbox stays')
+	await meets(titleAfterScroll.box.left, edgesBeforeScroll.title.box.left, 'the title stays')
+	await meets(edgesAfterScroll.titleHeader.box.left, edgesBeforeScroll.titleHeader.box.left, 'the title header stays')
+	await meets(actionsAfterScroll.box.right, edgesBeforeScroll.actions.box.right, 'the actions stay')
+	await meets(edgesAfterScroll.first.box.left, edgesBeforeScroll.first.box.left - SHIFT, 'the other columns move')
+	await expect(
+		onTop(titleAfterScroll.cell, titleAfterScroll.box.right - 2, middleDown(titleAfterScroll.box)),
+		'the title paints over',
+	).toBe(true)
+	await expect(
+		onTop(actionsAfterScroll.cell, actionsAfterScroll.box.left + 2, middleDown(actionsAfterScroll.box)),
+		'the actions paint over',
+	).toBe(true)
 }
 
-/** Checks the frozen cells paint the list background on a plain row and the row tint on a ticked one. */
+/** Checks the frozen cells paint the list background on an unticked row and the row tint on a ticked one. */
 async function coverTheCellsUnder() {
-	const list = backgroundOf(find('.godmin-page__list .dataviews-wrapper'))
-	const plain = edgesOf('Report 1')
-	const ticked = edgesOf('Report 2')
-	const tint = backgroundOf(ticked.title.cell.parentElement as HTMLElement)
-	await expect([backgroundOf(plain.checkbox.cell), backgroundOf(plain.title.cell)]).toEqual([list, list])
-	await expect([backgroundOf(ticked.checkbox.cell), backgroundOf(ticked.title.cell)]).toEqual([tint, tint])
+	const listBackground = backgroundOf(find('.godmin-page__list .dataviews-wrapper'))
+	const untickedRowEdges = edgesOf('Report 1')
+	const tickedRowEdges = edgesOf('Report 2')
+	const tickedRowTint = backgroundOf(tickedRowEdges.title.cell.parentElement as HTMLElement)
+	await expect([backgroundOf(untickedRowEdges.checkbox.cell), backgroundOf(untickedRowEdges.title.cell)]).toEqual([
+		listBackground,
+		listBackground,
+	])
+	await expect([backgroundOf(tickedRowEdges.checkbox.cell), backgroundOf(tickedRowEdges.title.cell)]).toEqual([
+		tickedRowTint,
+		tickedRowTint,
+	])
 }
 
 /** Checks a wide table freezes its checkbox and title and pins its actions as it scrolls sideways. */
@@ -242,11 +256,7 @@ async function staysFrozen() {
 	await meetsTheCanvas()
 	await scrollsUnderTheFrozenColumns()
 	await coverTheCellsUnder()
-	await waitFor(() =>
-		expect(find('thead .dataviews-view-table__actions-column')).toHaveClass(
-			'dataviews-view-table__actions-column--stuck',
-		),
-	)
+	await waitFor(() => expect(find('.dataviews-view-table')).toHaveClass('has-columns-after'))
 }
 
 /** Checks the empty state pads nothing and sits in the middle of the box from the toolbar to the canvas bottom. */
@@ -263,13 +273,15 @@ async function centredUnderTheToolbar() {
 /** Checks the list region holds a keyboard focus and draws its ring, not the browser's, over its sticky header row. */
 async function ringsTheList() {
 	const region = find('.godmin-page__list')
-	const ring = getComputedStyle(region, '::after')
-	const header = getComputedStyle(find('.dataviews-view-table thead'))
+	const ringStyle = getComputedStyle(region, '::after')
+	const tableStyle = getComputedStyle(find('.dataviews-view-table'))
 	await expect(region).toHaveFocus()
 	await expect(region.matches(':focus-visible'), 'a keyboard focus').toBe(true)
-	await expect(ring.outlineStyle, 'the region draws its ring').toBe('solid')
+	await expect(ringStyle.outlineStyle, 'the region draws its ring').toBe('solid')
 	await expect(getComputedStyle(region).outlineStyle, 'the browser ring is off').toBe('none')
-	await expect(Number(ring.zIndex), 'the ring paints over the header row').toBeGreaterThan(Number(header.zIndex))
+	await expect(tableStyle.isolation, 'the table stacks its header row inside itself').toBe('isolate')
+	await expect(tableStyle.zIndex, 'the table takes no z-index of its own').toBe('auto')
+	await expect(Number(ringStyle.zIndex), 'the ring paints over the table and its header row').toBeGreaterThan(0)
 }
 
 /** Ends every toast animation and waits until no toast is leaving. */

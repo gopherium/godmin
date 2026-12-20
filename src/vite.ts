@@ -7,6 +7,7 @@ export const godminDedupe = [
 	'react',
 	'react-dom',
 	'@wordpress/a11y',
+	'@wordpress/compose',
 	'@wordpress/date',
 	'moment',
 	'@wordpress/element',
@@ -17,14 +18,34 @@ export const godminDedupe = [
 	'@gopherium/godmin',
 ]
 
+const NODE_MODULES = '/node_modules/'
+
 /**
- * Returns the package a resolved module id belongs to.
+ * The package that holds a resolved module, and the folder it is installed in.
+ */
+interface OwningPackage {
+	name: string
+	root: string
+}
+
+/**
+ * Returns the innermost installed package of a resolved module id, when it is one of the given packages.
  * @param id - The resolved module id to inspect.
  * @param packages - The package names to look for.
- * @returns The matching package name, or nothing when the id belongs to none.
+ * @returns The package name and its folder, or nothing when the innermost package is not given.
  */
-function packageOf(id: string, packages: string[]): string | undefined {
-	return packages.find((name) => id.includes(`/node_modules/${name}/`))
+function owningPackage(id: string, packages: string[]): OwningPackage | undefined {
+	const nodeModulesStart = id.lastIndexOf(NODE_MODULES)
+	if (nodeModulesStart === -1) {
+		return undefined
+	}
+	const nameStart = nodeModulesStart + NODE_MODULES.length
+	const [scopeOrName, nameInScope] = id.slice(nameStart).split('/')
+	const name = scopeOrName.startsWith('@') ? `${scopeOrName}/${nameInScope}` : scopeOrName
+	if (!packages.includes(name)) {
+		return undefined
+	}
+	return { name, root: id.slice(0, nameStart + name.length + 1) }
 }
 
 /**
@@ -34,21 +55,20 @@ function packageOf(id: string, packages: string[]): string | undefined {
  * @returns A map of package name to the distinct roots it resolved to.
  */
 export function duplicateCopies(moduleIds: Iterable<string>, packages: string[]): Map<string, string[]> {
-	const roots = new Map<string, Set<string>>()
+	const rootsByPackage = new Map<string, Set<string>>()
 	for (const id of moduleIds) {
-		const name = packageOf(id, packages)
-		if (name === undefined) {
+		const owner = owningPackage(id, packages)
+		if (owner === undefined) {
 			continue
 		}
-		const root = id.slice(0, id.indexOf(`/node_modules/${name}/`) + `/node_modules/${name}/`.length)
-		const seen = roots.get(name) ?? new Set<string>()
-		seen.add(root)
-		roots.set(name, seen)
+		const packageRoots = rootsByPackage.get(owner.name) ?? new Set<string>()
+		packageRoots.add(owner.root)
+		rootsByPackage.set(owner.name, packageRoots)
 	}
 	const duplicates = new Map<string, string[]>()
-	for (const [name, seen] of roots) {
-		if (seen.size > 1) {
-			duplicates.set(name, [...seen])
+	for (const [name, packageRoots] of rootsByPackage) {
+		if (packageRoots.size > 1) {
+			duplicates.set(name, [...packageRoots])
 		}
 	}
 	return duplicates

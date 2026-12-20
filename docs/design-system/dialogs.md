@@ -61,9 +61,9 @@ page gives every value of how they look and behave.
   [the corner radius setting](./radius-and-elevation.md#the-corner-radius-setting).
 - A `--wpds-border-width-xs` (1px) border sits inside the width, and
   it is transparent over the dimmed page.
-- A shadow of four layers sits under the card: `0 5px 15px` at 8%
-  black, `0 15px 27px` at 7%, `0 30px 36px` at 4% and `0 50px 43px` at
-  2%.
+- A shadow of four layers, `--wpds-shadow-outer-lg`, sits under the
+  card: `0 5px 15px` at 8% black, `0 15px 27px` at 7%, `0 30px 36px`
+  at 4% and `0 50px 43px` at 2%.
 - The page behind is dimmed with `rgba(0, 0, 0, 0.35)`.
 - The card keeps `--wpds-dimension-padding-2xl` (24px) inside that
   border at each edge.

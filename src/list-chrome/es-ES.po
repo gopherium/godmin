@@ -751,6 +751,10 @@ msgid "Search items"
 msgstr "Buscar elementos"
 
 #, fuzzy
+msgid "Select %s"
+msgstr "Seleccionar %s"
+
+#, fuzzy
 msgid "Select all"
 msgstr "Seleccionar todo"
 

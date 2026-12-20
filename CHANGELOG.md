@@ -4,6 +4,33 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 versioning follows [Semantic Versioning](https://semver.org/). While at 0.x,
 minor releases may break. Releases are tagged `vX.Y.Z` and publish from CI.
 
+## [Unreleased]
+
+### Added
+
+- `docs/build-and-versioning.md` lists every change an app upgrading from 0.35.0 makes.
+
+### Changed
+
+- **Breaking.** The peer windows move to the `@wordpress` packages of 2 December: dataviews 22.2, icons 21.1, style-runtime 0.17, theme 5.1 and ui 0.28.
+- **Breaking.** `@wordpress/a11y` starts at 5.3.0, `@wordpress/compose` at 9.3.0, `@wordpress/date` at 6.3.0, `@wordpress/i18n` at 7.3.0 and `@wordpress/is-shallow-equal` at 6.3.0, as ui 0.28, compose 9.3 and DataViews 22.2 ask.
+- **Breaking.** `@wordpress/theme-build-tools` starts at 1.2.0, a release that takes theme 5.
+- `godminDedupe` lists `@wordpress/compose`, so `godminSingleCopy()` catches a second copy.
+- The sidebar count badge fills with `--wpds-color-background-indicator-brand`, which gives the same colour as the handle token it replaces.
+- `PageTabs` draws the hover shade and the focus ring of the ui 0.28 tabs, both 32px tall and 4px past each side of the label.
+- The default chrome is `#1f2325` in place of `#1d2428`, and the canvas greys move a step, such as muted text `#6e6e6e` in place of `#707070`, as theme 5.1 draws them.
+- A table media button that takes the focus back after a run draws the focus style DataViews 22.2 gives it, as a grid card's media button does.
+- A required setting the reader empties before first leaving it shows its message only once Save is pressed, as DataForm does since DataViews 22.1.
+
+### Fixed
+
+- A wide list's frozen checkbox and title stay in place as the rows scroll, after the 24px gutter DataViews 22.2 keeps at the start of each row, and paint over its fade.
+- A cell drawn with `opacity` scrolls under a wide list's frozen columns, no longer over them.
+- A selected row of a wide list tints its frozen cells grey, as DataViews 22.2 tints the row.
+- The Spanish list chrome translates "Select %s", the name DataViews 22.2 gives a row checkbox, so a Spanish list no longer says it in English.
+- A server's rejection of a list setting describes its token input, so a screen reader reads the message when the focus lands, as DataViews 22.1 does.
+- `godminSingleCopy()` catches a watched package installed inside another watched one, such as a second `@wordpress/element` under `@wordpress/compose`.
+
 ## [0.35.0] - 2026-12-13
 
 ### Added
