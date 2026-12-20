@@ -75,8 +75,10 @@ const PULSING = [
 	'.dataviews-view-table__bulk-actions-overlay.is-refreshing > .dataviews-bulk-actions',
 ].join(', ')
 
-/** The style Argos adds to a shot: no motion, spinners at rest, the list pulse dim, no pointer. */
+/** The style Argos adds to a shot: no motion, spinners at rest, the list pulse dim, no pointer, example.com as the host. */
 const SHOT_STYLE = [
+	'.godmin-sidebar__address { font-size: 0 !important; line-height: 0 !important; }',
+	'.godmin-sidebar__address::after { content: "example.com"; display: block; font-size: 12px; line-height: 16px; }',
 	'.godmin-toasts__item, .godmin-toast { animation: none; }',
 	'.godmin-loading-screen path, .components-spinner path { animation: none; }',
 	`${PULSING} { animation: none !important; opacity: 0.5 !important; }`,
@@ -87,7 +89,13 @@ const SHOT_STYLE = [
 ].join(' ')
 
 /** The browser tests that run in Chromium, Firefox and WebKit. */
-const ENGINE_TESTS = ['test/browser/settings-form.test.tsx']
+const ENGINE_TESTS = [
+	'test/browser/frame-menu.test.tsx',
+	'test/browser/menu-head.test.tsx',
+	'test/browser/menu-rows.test.tsx',
+	'test/browser/menu-sections.test.tsx',
+	'test/browser/settings-form.test.tsx',
+]
 
 /** Returns a fresh headless Chromium setup with grayscale text and no font hinting, its default arguments less any left out. */
 function chromium(leftOut: string[] = []) {
