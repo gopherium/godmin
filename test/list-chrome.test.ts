@@ -208,14 +208,16 @@ const WORDPRESS_SIDEBAR_WORDS: Record<string, Record<string, string>> = {
 	'es-ES': {
 		Back: 'Volver',
 		'Close navigation panel': 'Cerrar el panel de navegación',
-		Navigation: 'Navegación',
-		'Open navigation panel': 'Abrir el panel de navegación',
+		Content: 'Contenido',
+		Design: 'Diseño',
+		Menu: 'Menú',
 	},
 	'fr-FR': {
 		Back: 'Retour',
 		'Close navigation panel': 'Fermer le panneau de navigation',
-		Navigation: 'Navigation',
-		'Open navigation panel': 'Ouvrir le panneau de navigation',
+		Content: 'Contenu',
+		Design: 'Conception',
+		Menu: 'Menu',
 	},
 }
 
@@ -479,7 +481,7 @@ const SPANISH = shippedCatalogueOf('es-ES', spanish)
 const CATALOGUES = [SPANISH, shippedCatalogueOf('fr-FR', french)]
 const LIST_DATE_MESSAGES = SOURCE_MESSAGES.get('list-dates.ts') ?? []
 const NO_RESULTS_MESSAGES = SOURCE_MESSAGES.get('list-empty.tsx') ?? []
-const SIDEBAR_MESSAGES = ['frame.tsx', 'navigation.tsx', 'navigation-screen.tsx'].flatMap(
+const SIDEBAR_MESSAGES = ['frame.tsx', 'navigation.tsx', 'navigation-screen.tsx', 'navigation-list.tsx'].flatMap(
 	(path) => SOURCE_MESSAGES.get(path) ?? [],
 )
 const FRAME_MESSAGES = ['screen-title.ts', 'route-not-found.tsx'].flatMap((path) => SOURCE_MESSAGES.get(path) ?? [])
@@ -841,9 +843,9 @@ test('words a dialog, its buttons and its close icon as the WordPress Spanish an
 	}
 })
 
-test('reads Back, Navigation and the open and close panel words from the sidebar parts that speak them', () => {
+test('reads Admin, Back, Menu, the close panel words and the section names from the sidebar parts', () => {
 	expect(new Set(SIDEBAR_MESSAGES.map(keyOf))).toEqual(
-		new Set(['Back', 'Close navigation panel', 'Navigation', 'Open navigation panel']),
+		new Set(['Admin', 'Back', 'Close navigation panel', 'Content', 'Design', 'Manage', 'Menu']),
 	)
 })
 

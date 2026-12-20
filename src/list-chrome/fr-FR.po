@@ -84,6 +84,10 @@ msgid "Add item"
 msgstr "Ajouter un élément"
 
 #, fuzzy
+msgid "Admin"
+msgstr "Administration"
+
+#, fuzzy
 msgctxt "April abbreviation"
 msgid "Apr"
 msgstr "Avr"
@@ -114,6 +118,10 @@ msgid "Close navigation panel"
 msgstr "Fermer le panneau de navigation"
 
 #, fuzzy
+msgid "Content"
+msgstr "Contenu"
+
+#, fuzzy
 msgid "Copied to clipboard"
 msgstr "Copié dans le presse-papier"
 
@@ -141,6 +149,10 @@ msgstr "Déc"
 #, fuzzy
 msgid "December"
 msgstr "décembre"
+
+#, fuzzy
+msgid "Design"
+msgstr "Conception"
 
 #, fuzzy
 msgid "Dismiss"
@@ -247,6 +259,10 @@ msgid "M j, Y g:i a"
 msgstr "d F Y G\\hi"
 
 #, fuzzy
+msgid "Manage"
+msgstr "Gérer"
+
+#, fuzzy
 msgctxt "March abbreviation"
 msgid "Mar"
 msgstr "Mar"
@@ -269,6 +285,10 @@ msgid "May"
 msgstr "Mai"
 
 #, fuzzy
+msgid "Menu"
+msgstr "Menu"
+
+#, fuzzy
 msgid "Min."
 msgstr "Min."
 
@@ -279,10 +299,6 @@ msgstr "lun"
 #, fuzzy
 msgid "Monday"
 msgstr "lundi"
-
-#, fuzzy
-msgid "Navigation"
-msgstr "Navigation"
 
 #, fuzzy
 msgid "No items found"
@@ -321,10 +337,6 @@ msgstr "Oct"
 #, fuzzy
 msgid "October"
 msgstr "octobre"
-
-#, fuzzy
-msgid "Open navigation panel"
-msgstr "Ouvrir le panneau de navigation"
 
 #, fuzzy
 msgid "PM"
