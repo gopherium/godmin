@@ -30,6 +30,18 @@ function avatarFor(name: string): HTMLElement {
 	return container.querySelector('.godmin-avatar') as HTMLElement
 }
 
+/** Returns the avatar elements drawn for some names in one admin, in the order of the names. */
+function avatarsFor(names: string[]): HTMLElement[] {
+	const { container } = renderAdmin(
+		<>
+			{names.map((name) => (
+				<InitialsAvatar key={name} name={name} />
+			))}
+		</>,
+	)
+	return [...container.querySelectorAll<HTMLElement>('.godmin-avatar')]
+}
+
 /**
  * Returns a colour written as rgb() in the #rrggbb form.
  * @param rgb - The colour as the browser reports it.
@@ -103,9 +115,11 @@ test('paints the same name the same colour every time, whatever its case', () =>
 
 test('spreads different names over every colour of the palette', () => {
 	const names = Array.from({ length: 60 }, (_, index) => `user${index}@example.com`)
-	const used = new Set(names.map((name) => hexOf(avatarFor(name).style.backgroundColor)))
+	const avatars = avatarsFor(names)
+	const avatarBackgrounds = new Set(avatars.map((avatar) => hexOf(avatar.style.backgroundColor)))
 
-	expect([...used].sort()).toEqual(backgrounds().sort())
+	expect(avatars).toHaveLength(names.length)
+	expect([...avatarBackgrounds].sort()).toEqual(backgrounds().sort())
 })
 
 test('keeps every colour of the palette at 4.5 to 1 or more against its letter', () => {

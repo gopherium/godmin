@@ -148,7 +148,7 @@
 		"eslint-plugin-storybook": "10.6.3",
 		"eslint-plugin-tsdoc": "^0.5.2",
 		"github-slugger": "2.0.0",
-		"jsdom": "^30.1.2",
+		"jsdom": "^31.3.0",
 		"mdast-util-from-markdown": "2.0.3",
 		"mdast-util-to-string": "4.0.0",
 		"moment": "2.31.0",
