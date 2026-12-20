@@ -4,7 +4,7 @@ import { cleanup, configure, render } from '@testing-library/react'
 import type { RenderOptions, RenderResult } from '@testing-library/react'
 import { Badge, Button, Text } from '@wordpress/ui'
 import type { ComponentProps, ReactElement, ReactNode } from 'react'
-import { afterEach, vi } from 'vitest'
+import { afterAll, afterEach, vi } from 'vitest'
 import type { MockInstance } from 'vitest'
 
 import { AdminRoot } from './admin-root.js'
@@ -199,16 +199,18 @@ function mediaQueryList(media: string): MediaQueryList {
 }
 
 /**
- * Provides the media query API jsdom leaves out.
+ * Installs godmin's media query API over any the environment has, and gives its own back once the tests end.
  */
 function installMediaQueries(): void {
-	if (typeof window.matchMedia !== 'function') {
-		window.matchMedia = mediaQueryList
-	}
+	const environmentMatchMedia = window.matchMedia
+	window.matchMedia = mediaQueryList
+	afterAll(() => {
+		window.matchMedia = environmentMatchMedia
+	})
 }
 
 /**
- * Provides the feature detection API jsdom leaves out.
+ * Provides the feature detection API where the environment has none.
  */
 function installFeatureDetection(): void {
 	if (typeof globalThis.CSS !== 'object' || globalThis.CSS === null) {

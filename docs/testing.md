@@ -20,14 +20,19 @@ dependencies, needed only for this entry point.
 
 ## What it installs
 
-Three browser APIs jsdom leaves out, each of which throws when a
-component calls it:
+Three browser APIs a component may call. jsdom leaves some of them
+out, and a component that calls a missing one throws:
 
 - `window.matchMedia`, used by any component that reads a media
-  query.
+  query. godmin always installs its own, even over one the test
+  environment brings, so that `setViewport` decides every answer.
+  The environment's own comes back after the last test of the file.
 - `CSS.supports`, called while a dialog locks body scroll. Without
   it, opening a menu that leads to a dialog throws.
 - `ResizeObserver`, the element resize API.
+
+The last two are installed only when the environment has none, so
+an environment that brings its own keeps it.
 
 It also clears the rendered tree after each test. A runner
 configured without globals never registers that cleanup itself, so
@@ -121,8 +126,8 @@ says what the dialog shows and frees.
 
 ## Simulating a small screen
 
-jsdom evaluates no media queries, so a component asking "is this a
-small screen?" always hears no. `setViewport` changes the answer:
+godmin's media queries match nothing at first, so a component asking
+"is this a small screen?" hears no. `setViewport` changes the answer:
 
 ```ts
 import { setViewport } from '@gopherium/godmin/testing'

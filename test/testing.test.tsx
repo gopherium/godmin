@@ -5,7 +5,7 @@ import { render, screen } from '@testing-library/react'
 import { Badge, Button, Text } from '@wordpress/ui'
 import { useContext } from 'react'
 import type { ReactElement } from 'react'
-import { afterEach, beforeAll, expect, onTestFinished, test, vi } from 'vitest'
+import { afterEach, beforeAll, describe, expect, onTestFinished, test, vi } from 'vitest'
 
 import { WriteTimeoutContext, answered } from '../src/dialog-open.js'
 import {
@@ -17,6 +17,7 @@ import {
 	getAnnouncement,
 	installTestEnvironment,
 	renderAdmin,
+	setViewport,
 	stubLayout,
 	textClasses,
 } from '../src/testing'
@@ -168,7 +169,7 @@ test('reports an element build that cannot be imported at all, keeping the impor
 		.rejects.toMatchObject({ message: '@wordpress/element could not be imported', cause: failure })
 })
 
-test('provides the media query API jsdom lacks', () => {
+test('provides the media query API', () => {
 	expect(typeof window.matchMedia).toBe('function')
 
 	const query = window.matchMedia('(min-width: 600px)')
@@ -282,10 +283,30 @@ test('takes the layout box away once the test ends', () => {
 	expect(vi.isMockFunction(Element.prototype.getClientRects)).toBe(false)
 })
 
-test('leaves an existing media query implementation alone', () => {
-	const existing = window.matchMedia
+/** Returns a media query list that never matches, the stand-in for a media query API an environment brings. */
+function environmentMatchMedia(media: string): MediaQueryList {
+	return { media, matches: false } as MediaQueryList
+}
 
+describe('over a media query implementation the environment brings', () => {
+	window.matchMedia = environmentMatchMedia
 	installTestEnvironment()
 
-	expect(window.matchMedia).toBe(existing)
+	test('answers media queries with its own implementation', () => {
+		expect(window.matchMedia).not.toBe(environmentMatchMedia)
+	})
+
+	test('lets setViewport drive the media queries', () => {
+		setViewport({ width: 500 })
+
+		expect(window.matchMedia('(max-width: 599px)').matches).toBe(true)
+
+		setViewport({ width: 700 })
+
+		expect(window.matchMedia('(max-width: 599px)').matches).toBe(false)
+	})
+})
+
+test('gives the environment its own media query implementation back once the tests end', () => {
+	expect(window.matchMedia).toBe(environmentMatchMedia)
 })
