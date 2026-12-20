@@ -58,7 +58,7 @@ function NoticesScreen() {
 	const [shownNotices, setShownNotices] = useState(SAMPLE_NOTICES)
 	return (
 		<Admin>
-			<Page title="Dashboard" headingLevel={2}>
+			<Page title="Dashboard">
 				<Notice.List>
 					{shownNotices.map((notice) => (
 						<ConditionNoticeView
