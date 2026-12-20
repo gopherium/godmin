@@ -204,13 +204,22 @@ const TOASTS: ValueTable = { page: 'toasts.md', values: valuesOf([
 	['.godmin-toast', 'max-width', 'Size', 'as wide as its message'],
 	['.godmin-toast', 'padding', 'Size', 'above and below'],
 	['.godmin-toast', 'background', 'Colors, corners and shadow', 'The box is'],
-	['.godmin-toast', 'color', 'Colors, corners and shadow', 'The text and the action'],
-	['.godmin-toast--plain:focus-visible', 'box-shadow', 'Colors, corners and shadow', 'A focused toast with no action'],
+	['.godmin-toast', 'border', 'Colors, corners and shadow', 'runs around its edge'],
+	['.godmin-toast', 'color', 'Colors, corners and shadow', 'The text is'],
+	['.godmin-toast--plain:focus-visible', 'outline', 'Colors, corners and shadow', 'A focused toast with no action'],
+	[
+		'.godmin-toast--plain:focus-visible',
+		'outline-offset',
+		'Colors, corners and shadow',
+		'A focused toast with no action',
+	],
 	['.godmin-toast', 'border-radius', 'Colors, corners and shadow', 'The corners'],
 	['.godmin-toast', 'box-shadow', 'Colors, corners and shadow', 'The shadow'],
 	['.godmin-toast', 'font-family', 'Text', 'The message takes'],
 	['.godmin-toast', 'font-size', 'Text', 'The message takes'],
 	['.godmin-toast', 'line-height', 'Text', 'The message takes'],
+	['.godmin-toast__action', 'color', 'Text', 'The action is a link'],
+	['.godmin-toast__action:active', 'color', 'Text', 'The action is a link'],
 	['.godmin-toast__action', 'margin-inline-start', 'Text', 'first line'],
 	['.godmin-toast__action', 'text-underline-offset', 'Text', 'underlined'],
 	['.godmin-toasts__item', 'animation', 'Motion', 'grows its space'],
@@ -219,7 +228,7 @@ const TOASTS: ValueTable = { page: 'toasts.md', values: valuesOf([
 	['.godmin-toasts__item--leaving', 'animation', 'Motion', 'closes over'],
 	['.godmin-toast', 'cursor', 'Clearing a toast', 'The pointer'],
 	['.godmin-toast__action::after', 'inset', 'Clearing a toast', 'past its words'],
-	['.godmin-toast--plain:focus-visible', 'box-shadow', 'Keyboard', 'one button'],
+	['.godmin-toast--plain:focus-visible', 'outline', 'Keyboard', 'one button'],
 	['.godmin-toast__action:focus-visible', 'outline', 'Keyboard', 'focus ring of the action'],
 	['.godmin-toast__action:focus-visible', 'outline-offset', 'Keyboard', 'focus ring of the action'],
 	['.godmin-toast__action:focus-visible', 'border-radius', 'Keyboard', 'focus ring of the action'],
@@ -518,18 +527,6 @@ function toastHint(): string {
 	return toasterValue('DISMISS_LABEL').slice(1, -1)
 }
 
-/**
- * Returns the corner preset the toaster holds its region at, as the toaster sets it.
- * @returns The preset, such as `subtle`.
- */
-function toastCorners(): string {
-	const found = /cornerRadius="([a-z]+)"/.exec(toaster)
-	if (found === null) {
-		throw new Error('the toaster sets no corner preset')
-	}
-	return found[1]
-}
-
 /** A value with what its page and the stylesheet give for it. */
 interface ValueGiven extends PageValue {
 	/** The file name of the page. */
@@ -786,21 +783,26 @@ test('the motion page leaves every loading value to the loading page', () => {
 	expect(LOADING_NUMBERS.filter((value) => value.test(section))).toEqual([])
 })
 
-test('the toasts page gives the corner preset every toast corner keeps, as the toaster sets it', () => {
-	const corners = valuesGiven(TOASTS).filter((given) => given.property === 'border-radius')
+test('the toasts page says each toast corner follows the corner radius setting, as the toaster sets no preset', () => {
+	const toastCorners = valuesGiven(TOASTS).filter((given) => given.property === 'border-radius')
 
-	expect(corners.map((given) => given.selector)).toEqual(['.godmin-toast', '.godmin-toast__action:focus-visible'])
-	expect(corners.filter((given) => !given.passage.includes(`\`${toastCorners()}\``))).toEqual([])
+	expect(toaster, 'the toaster sets no corner preset of its own').not.toMatch(/cornerRadius=/)
+	expect(toastCorners.map((given) => given.selector)).toEqual(['.godmin-toast', '.godmin-toast__action:focus-visible'])
+	expect(toastCorners.filter((given) => !given.passage.includes('corner radius setting'))).toEqual([])
 })
 
-test('the motion and corner pages leave every toast timing and the toast preset to the toasts page', () => {
-	const tokens = (pages.get('motion.md') ?? '').split('\n').filter((line) => /^\| `--wpds-motion-/.test(line))
-	const toastTokens = tokens.filter((row) => /toast/i.test(row))
-	const corners = (pages.get('radius-and-elevation.md') ?? '').split('\n\n').filter((passage) => /toast/i.test(passage))
+test('the motion page leaves the toast timings to the toasts page, and the corner page fixes no toast corner', () => {
+	const motionTokenRows = (pages.get('motion.md') ?? '').split('\n').filter((line) => /^\| `--wpds-motion-/.test(line))
+	const toastMotionRows = motionTokenRows.filter((row) => /toast/i.test(row))
+	const toastCornerPassages = (pages.get('radius-and-elevation.md') ?? '')
+		.split('\n\n')
+		.filter((passage) => /toast/i.test(passage))
 
-	expect(toastTokens.length, 'the motion page names the tokens of the toast motion').toBeGreaterThan(0)
-	expect(toastTokens.filter((row) => !row.endsWith('| Toast motion, see [Motion](./toasts.md#motion) |'))).toEqual([])
-	expect(corners.filter((passage) => passage.includes(`\`${toastCorners()}\``))).toEqual([])
+	expect(toastMotionRows.length, 'the motion page names the tokens of the toast motion').toBeGreaterThan(0)
+	expect(toastMotionRows.filter((row) => !row.endsWith('| Toast motion, see [Motion](./toasts.md#motion) |'))).toEqual(
+		[],
+	)
+	expect(toastCornerPassages.filter((passage) => /every preset|keeps? the corners/.test(passage))).toEqual([])
 })
 
 test('the toasts page gives the hint a plain toast speaks, as the toaster sets it', () => {

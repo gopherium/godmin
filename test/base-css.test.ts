@@ -8,7 +8,7 @@ import { expect, test } from 'vitest'
 
 import { DENSE_BREAKPOINT, EDGE_BREAKPOINT, SHEET_BREAKPOINT } from '../src/breakpoints.js'
 import { atRuleBodies, blockOf, blocksOf, ruleOf, unlayered } from './css-rules.js'
-import { DRAWER_BACKDROP, base, ruleValue } from './styles.js'
+import { DRAWER_BACKDROP, base, components, ruleValue } from './styles.js'
 
 const dataviewsManifest = createRequire(import.meta.url).resolve('@wordpress/dataviews/package.json')
 
@@ -1015,12 +1015,25 @@ test('lets clicks through the toast region but not through a toast', () => {
 	expect(ruleOf('.godmin-toast')).toMatch(/pointer-events:\s*auto/)
 })
 
-test('draws a toast as a dark see-through box with white text', () => {
-	const toast = ruleOf('.godmin-toast')
+/** Returns the design tokens the last declaration of a property in a rule names, those of its fallbacks included. */
+function tokensOf(rule: string, property: string): string[] {
+	const declarations = [...rule.matchAll(new RegExp(String.raw`(?:^|[\s;])${property}:([^;]*);`, 'g'))]
+	return declarations.at(-1)?.[1].match(/--wpds-[\w-]+/g) ?? []
+}
 
-	expect(toast).toMatch(/background:\s*rgb\(0 0 0 \/ 0\.85\)/)
-	expect(toast).toMatch(/backdrop-filter:\s*blur\(16px\) saturate\(180%\)/)
-	expect(toast).toMatch(/color:\s*#fff/)
+test.each(['background', 'border', 'border-radius', 'box-shadow', 'color', 'font-family', 'font-size'])(
+	'paints the %s of a toast with the tokens the installed snackbar names',
+	(property) => {
+		const snackbarTokens = tokensOf(ruleOf('.components-snackbar', components), property)
+
+		expect(snackbarTokens.length, `the snackbar names no token for its ${property}`).toBeGreaterThan(0)
+		expect(tokensOf(ruleOf('.godmin-toast'), property)).toEqual(snackbarTokens)
+	},
+)
+
+test('draws a toast with nothing blurred behind it, as the installed snackbar does', () => {
+	expect(ruleOf('.components-snackbar', components)).not.toMatch(/backdrop-filter/)
+	expect(ruleOf('.godmin-toast')).not.toMatch(/backdrop-filter/)
 })
 
 test('shapes a toast from the design tokens', () => {
@@ -1032,20 +1045,8 @@ test('shapes a toast from the design tokens', () => {
 	expect(toast).toMatch(/font-size:\s*var\(--wpds-typography-font-size-md\)/)
 })
 
-test('sets a toast line at 1.4 times its text, so one line makes a 42px toast like the WordPress snackbar', () => {
+test('sets a toast line at 1.4 times its text, so one line in its stroke makes a 44px toast, as the snackbar', () => {
 	expect(ruleOf('.godmin-toast')).toMatch(/line-height:\s*1\.4;/)
-})
-
-test('lifts a toast off the page with the small elevation the WordPress snackbar uses', () => {
-	const layers = [
-		'0 1px 2px rgb(0 0 0 / 0.05)',
-		'0 2px 3px rgb(0 0 0 / 0.04)',
-		'0 6px 6px rgb(0 0 0 / 0.03)',
-		'0 8px 8px rgb(0 0 0 / 0.02)',
-	]
-	const shadow = ruleOf('.godmin-toast').match(/box-shadow:([^;]*);/)?.[1] ?? ''
-
-	expect(shadow.split(',').map((layer) => layer.trim())).toEqual(layers)
 })
 
 test('sets the action of a toast on the first line of its message, as the snackbar does', () => {
@@ -1101,25 +1102,44 @@ test('leaves the toast width alone between 600px and 640px', () => {
 	expect(blockOf('@media (max-width: 639px)')).not.toMatch(/godmin-toast/)
 })
 
-test('draws the plain toast button like the rest of the snackbar', () => {
-	const plain = ruleOf('.godmin-toast--plain')
+test('draws the plain toast button like the rest of the snackbar, its stroke included', () => {
+	const plainToastRule = ruleOf('.godmin-toast--plain')
 
-	expect(plain).toMatch(/margin:\s*0/)
-	expect(plain).toMatch(/border:\s*0/)
-	expect(plain).toMatch(/text-align:\s*start/)
+	expect(plainToastRule).toMatch(/margin:\s*0/)
+	expect(plainToastRule, 'the plain toast keeps the stroke every toast draws').not.toMatch(/border/)
+	expect(plainToastRule).toMatch(/text-align:\s*start/)
 })
 
-test('draws the action as a white link that keeps its width', () => {
+test('draws the action as a link in the brand colour that keeps its width', () => {
 	const action = ruleOf('.godmin-toast__action')
 
 	expect(action).toMatch(/flex:\s*none/)
 	expect(action).toMatch(/padding:\s*0/)
 	expect(action).toMatch(/border:\s*0/)
 	expect(action).toMatch(/background:\s*none/)
-	expect(action).toMatch(/color:\s*inherit/)
+	expect(action).toMatch(/(?:^|\s)color:\s*var\(--wpds-color-foreground-interactive-brand\);/)
 	expect(action).toMatch(/font:\s*inherit/)
 	expect(action).toMatch(/text-decoration:\s*underline/)
 	expect(action).toMatch(/cursor:\s*var\(--wpds-cursor-control\)/)
+})
+
+test('draws the action in the colour of the installed link button, as the snackbar leaves its action', () => {
+	const snackbarAction = ruleOf(
+		'.components-snackbar__action.components-button,\n.components-snackbar__action.components-external-link',
+		components,
+	)
+	const linkButtonRule = ruleOf('.components-button.is-link', components)
+	const linkColour = /^\.components-button \{[^}]*?--_wp-components-button-foreground:\s*var\((--wpds-[\w-]+)/m.exec(
+		components,
+	)?.[1]
+
+	expect(linkButtonRule, 'the installed link button takes the button foreground').toMatch(
+		/(?:^|\s)color:\s*var\(--_wp-components-button-foreground\);/,
+	)
+	expect(linkColour, 'the installed button names no link colour').toBeDefined()
+
+	expect(snackbarAction, 'the snackbar gives its action no colour of its own').not.toMatch(/(?:^|\s)color:/)
+	expect(tokensOf(ruleOf('.godmin-toast__action'), 'color')).toEqual([linkColour])
 })
 
 test('sets the action underline 0.2em below the text at the font thickness, as a WordPress link button does', () => {
@@ -1151,24 +1171,48 @@ test('drops the action underline under the pointer, as the snackbar does', () =>
 	expect(ruleOf('.godmin-toast__action:hover')).toMatch(/text-decoration:\s*none/)
 })
 
-test('rings a focused plain toast with a white inner line and the focus colour, as the snackbar does', () => {
-	const ring = ruleOf('.godmin-toast--plain:focus-visible')
-
-	expect(ring).toMatch(
-		new RegExp(
-			String.raw`box-shadow:\s*inset 0 0 0 var\(--wpds-border-width-xs\) #fff,\s*` +
-				String.raw`0 0 0 var\(--wpds-border-width-focus\) var\(--wpds-color-stroke-focus\)`,
-		),
+test('turns the action the pressed colour of the installed button while pressed, as the snackbar leaves it', () => {
+	const pressedButtonRule = ruleOf(
+		'.components-button:not(:disabled, [aria-disabled=true], .is-pressed):active',
+		components,
 	)
-	expect(ring, 'the snackbar keeps the browser outline as well').not.toMatch(/outline/)
+	const pressedColourTokens = tokensOf(pressedButtonRule, 'color')
+	const linkButtonRules = [...components.matchAll(/^\.components-button(?:\.is-link)? \{([^}]*)\}/gm)].map(
+		(found) => found[1],
+	)
+
+	expect(pressedColourTokens, 'the installed button names no pressed colour').toHaveLength(1)
+	expect(linkButtonRules.length, 'the installed sheet has no button rule').toBeGreaterThan(0)
+	expect(
+		linkButtonRules.filter((rule) => rule.includes('--_wp-components-button-foreground-on-active:')),
+		'the link button sets its own pressed colour',
+	).toEqual([])
+	expect(tokensOf(ruleOf('.godmin-toast__action:active'), 'color')).toEqual(pressedColourTokens)
 })
 
-test('rings a focused action with the design system ring in white, as the snackbar action does', () => {
+test('rings a focused plain toast inside its stroke, as the installed snackbar rings itself', () => {
+	const snackbarRing = ruleOf('.components-snackbar:focus', components)
+	const ring = ruleOf('.godmin-toast--plain:focus-visible')
+
+	expect(ring).toMatch(/outline:\s*var\(--wpds-border-width-focus\) solid var\(--wpds-color-stroke-focus\);/)
+	expect(tokensOf(ring, 'outline')).toEqual(tokensOf(snackbarRing, 'outline'))
+	expect(ring).toMatch(
+		/outline-offset:\s*calc\(-1 \* \(var\(--wpds-border-width-xs\) \+ 2 \* var\(--wpds-border-width-focus\)\)\);/,
+	)
+	expect(tokensOf(ring, 'outline-offset')).toEqual(tokensOf(snackbarRing, 'outline-offset'))
+	expect(ring, 'the ring leaves the shadow of the toast alone').not.toMatch(/box-shadow/)
+})
+
+test('rings a focused action with the design system ring, as the installed link button of the snackbar does', () => {
+	const buttonRing = ruleOf('.components-button:focus:not(:active)', components)
+	const linkRing = ruleOf('.components-button.is-link:focus:not(:active)', components)
 	const ring = ruleOf('.godmin-toast__action:focus-visible')
 
-	expect(ring).toMatch(/outline:\s*var\(--wpds-border-width-focus\) solid #fff;/)
+	expect(ring).toMatch(/outline:\s*var\(--wpds-border-width-focus\) solid var\(--wpds-color-stroke-focus\);/)
+	expect(tokensOf(ring, 'outline')).toEqual(tokensOf(buttonRing, 'outline'))
 	expect(ring).toMatch(/outline-offset:\s*var\(--wpds-border-width-focus\);/)
 	expect(ring).toMatch(/border-radius:\s*var\(--wpds-border-radius-sm\)/)
+	expect(tokensOf(ring, 'border-radius')).toEqual(tokensOf(linkRing, 'border-radius'))
 	expect(ring).toMatch(/text-decoration:\s*none/)
 	expect(ring, 'the snackbar dropped its dotted outline').not.toMatch(/dotted/)
 })

@@ -1014,7 +1014,7 @@ test('keeps the toast region inside the application under an open dialog, as Wor
 })
 
 test.each(['none', 'moderate', 'pronounced'] as const)(
-	'keeps the snackbar corners on the toasts under the %s preset, and the preset on the rest of the app',
+	'gives the toasts the %s corner preset of the application, as the snackbar of components 45.2 takes it',
 	(preset) => {
 		renderAdmin(
 			<Toaster>
@@ -1026,11 +1026,12 @@ test.each(['none', 'moderate', 'pronounced'] as const)(
 
 		fireEvent.click(raise)
 
-		const corners = (element: Element) =>
+		const cornerPresetOf = (element: Element) =>
 			element.closest('[data-wpds-corner-radius]')?.getAttribute('data-wpds-corner-radius')
-		expect(corners(screen.getByRole('button', { name: 'Saved' }))).toBe('subtle')
-		expect(corners(region())).toBe('subtle')
-		expect(corners(raise)).toBe(preset)
+		expect(cornerPresetOf(screen.getByRole('button', { name: 'Saved' }))).toBe(preset)
+		expect(cornerPresetOf(region())).toBe(preset)
+		expect(cornerPresetOf(raise)).toBe(preset)
+		expect(region().closest('[data-wpds-corner-radius]')).toBe(raise.closest('[data-wpds-corner-radius]'))
 	},
 )
 

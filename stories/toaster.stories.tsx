@@ -113,12 +113,12 @@ async function focusUndo(canvasElement: HTMLElement) {
 	await expect(undo?.matches(':focus-visible')).toBe(true)
 }
 
-/** Checks the toast keeps its 4px corners and its focused action its 2px ring corners. */
-async function keepsCorners(canvasElement: HTMLElement) {
+/** Checks the toast and the ring of its focused action take the corners the preset the toolbar picked gives them. */
+async function takesPresetCorners(canvasElement: HTMLElement, toastCorner: string, ringCorner: string) {
 	const toast = toasts(canvasElement)[0]
 	const undo = toast.querySelector('.godmin-toast__action') as HTMLElement
-	await expect(getComputedStyle(toast).borderRadius).toBe('4px')
-	await expect(getComputedStyle(undo).borderRadius).toBe('2px')
+	await expect(getComputedStyle(toast).borderRadius).toBe(toastCorner)
+	await expect(getComputedStyle(undo).borderRadius).toBe(ringCorner)
 }
 
 /** Checks the action of the first toast starts on the first line of its message. */
@@ -214,7 +214,7 @@ export const PronouncedCorners: Story = {
 	globals: { cornerRadius: 'pronounced' },
 	play: async (context) => {
 		await FocusOnTheAction.play?.(context)
-		await keepsCorners(context.canvasElement)
+		await takesPresetCorners(context.canvasElement, '22px', '20px')
 		await expect(canvasCorners(context.canvasElement)).toBe('26px')
 	},
 }
@@ -224,7 +224,7 @@ export const NoCorners: Story = {
 	globals: { cornerRadius: 'none' },
 	play: async (context) => {
 		await FocusOnTheAction.play?.(context)
-		await keepsCorners(context.canvasElement)
+		await takesPresetCorners(context.canvasElement, '0px', '0px')
 		await expect(canvasCorners(context.canvasElement)).toBe('0px')
 	},
 }
