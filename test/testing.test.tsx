@@ -288,9 +288,15 @@ function environmentMatchMedia(media: string): MediaQueryList {
 	return { media, matches: false } as MediaQueryList
 }
 
+let hasMediaQuerySuiteRun = false
+
 describe('over a media query implementation the environment brings', () => {
 	window.matchMedia = environmentMatchMedia
 	installTestEnvironment()
+
+	beforeAll(() => {
+		hasMediaQuerySuiteRun = true
+	})
 
 	test('answers media queries with its own implementation', () => {
 		expect(window.matchMedia).not.toBe(environmentMatchMedia)
@@ -307,6 +313,8 @@ describe('over a media query implementation the environment brings', () => {
 	})
 })
 
-test('gives the environment its own media query implementation back once the tests end', () => {
+test('gives the environment its own media query implementation back once the tests end', ({ skip }) => {
+	skip(!hasMediaQuerySuiteRun, 'the suite that installs over it did not run')
+
 	expect(window.matchMedia).toBe(environmentMatchMedia)
 })
