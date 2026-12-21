@@ -707,7 +707,7 @@ function FieldTable({ fields, reload }: FieldTableProps) {
 		},
 	})
 	return (
-		<div className="godmin-table-scroll" role="region" aria-label="Fields" tabIndex={0}>
+		<div className="godmin-table-scroll" role="group" aria-label="Fields" tabIndex={0}>
 			<table className="godmin-table">
 				<tbody>
 					{order.rows.map((field, index) => (
