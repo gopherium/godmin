@@ -334,10 +334,10 @@ WordPress page, with the exact WordPress greys, row lines `#f0f0f0`
 and muted text `#6e6e6e`. A white canvas `background` moves every
 grey a step lighter.
 
-Dialogs, drawers, menus, popovers and selects you open inside the
-frame do not take these colors. They use the `AdminRoot` color
-instead. Tooltips still follow the frame colors. The navigation
-drawer is an exception and keeps `chromeColor`.
+Dialogs, drawers, menus, popovers, selects and tooltips you open
+inside the frame do not take these colors. They use the `AdminRoot`
+color instead. The navigation drawer is an exception and keeps
+`chromeColor`.
 
 ## Two canvas modes
 

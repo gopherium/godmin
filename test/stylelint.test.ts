@@ -1,12 +1,28 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import { resolve } from 'node:path'
 
 import stylelint from 'stylelint'
 import { expect, test } from 'vitest'
 
+import manifest from '../package.json'
 import config from '../src/stylelint'
+
+/** What the tests read of an installed package manifest. */
+interface InstalledManifest {
+	/** The installed version. */
+	version: string
+	/** The peer ranges the package asks for. */
+	peerDependencies?: Record<string, string>
+}
+
+/** Returns the version and the peer ranges of an installed package, read from its manifest. */
+function installedManifest(name: string): InstalledManifest {
+	const manifestPath = createRequire(import.meta.url).resolve(`${name}/package.json`)
+	return JSON.parse(readFileSync(manifestPath, 'utf8')) as InstalledManifest
+}
 
 /**
  * Returns the rule warnings stylelint reports for the given stylesheet.
@@ -60,4 +76,16 @@ test('passes the stylesheet this package ships', async () => {
 	const base = readFileSync(resolve('src/base.css'), 'utf8')
 
 	expect(await lint(base)).toEqual([])
+})
+
+test('asks for stylelint 16, 17 or 18, the majors the build tools package lints with', () => {
+	const buildToolsRange = installedManifest('@wordpress/theme-build-tools').peerDependencies?.stylelint
+
+	expect(manifest.peerDependencies.stylelint).toBe('^16 || ^17 || ^18')
+	expect(manifest.peerDependencies.stylelint).toBe(buildToolsRange)
+})
+
+test('develops against stylelint 18, the newest major it asks for', () => {
+	expect(manifest.devDependencies.stylelint).toBe('^18.2.0')
+	expect(installedManifest('stylelint').version).toMatch(/^18\./)
 })

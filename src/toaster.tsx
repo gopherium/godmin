@@ -1,7 +1,6 @@
 /* oxlint-disable react/only-export-components -- the region ships beside the
    hook that reaches it. */
 import { speak } from '@wordpress/a11y'
-import { ThemeProvider } from '@wordpress/theme'
 import {
 	createContext,
 	useCallback,
@@ -44,7 +43,7 @@ interface Toast {
 	id: number
 	message: string
 	action?: ToastAction
-	leaving: boolean
+	isLeaving: boolean
 }
 
 export interface ToasterHandle {
@@ -67,15 +66,20 @@ export function useToaster(): ToasterHandle {
 
 /**
  * Returns the toasts with a new one at the bottom and the oldest past the limit leaving.
- * @param held - The toasts on screen, oldest first.
- * @param arriving - The toast to add.
+ * @param currentToasts - The toasts on screen, oldest first.
+ * @param newToast - The toast to add.
  * @param limit - How many toasts may stay on screen.
  * @returns The toasts to show.
  */
-function admit(held: Toast[], arriving: Toast, limit: number): Toast[] {
-	const staying = held.filter((toast) => !toast.leaving)
-	const pushed = new Set(staying.slice(0, Math.max(staying.length + 1 - limit, 0)).map((toast) => toast.id))
-	return [...held.map((toast) => (pushed.has(toast.id) ? { ...toast, leaving: true } : toast)), arriving]
+function admit(currentToasts: Toast[], newToast: Toast, limit: number): Toast[] {
+	const stayingToasts = currentToasts.filter((toast) => !toast.isLeaving)
+	const pushedOutIds = new Set(
+		stayingToasts.slice(0, Math.max(stayingToasts.length + 1 - limit, 0)).map((toast) => toast.id),
+	)
+	return [
+		...currentToasts.map((toast) => (pushedOutIds.has(toast.id) ? { ...toast, isLeaving: true } : toast)),
+		newToast,
+	]
 }
 
 /**
@@ -92,33 +96,33 @@ function runningMotion(element: Element): Animation[] {
  * or at once when the toast was already leaving as it first showed.
  * @param toast - The toast the item holds.
  * @param region - The toast region taking the focus a leaving toast held.
- * @param onGone - The handler dropping a toast that finished leaving.
+ * @param onRemove - The handler dropping a toast that finished leaving.
  * @returns The ref to attach to the item element.
  */
 function useDeparture(
 	toast: Toast,
 	region: RefObject<HTMLDivElement | null>,
-	onGone: (id: number) => void,
+	onRemove: (id: number) => void,
 ): RefObject<HTMLDivElement | null> {
 	const ref = useRef<HTMLDivElement>(null)
-	const { id, leaving } = toast
-	const leavingAtMount = useRef(leaving)
+	const { id, isLeaving } = toast
+	const wasLeavingAtMount = useRef(isLeaving)
 	useLayoutEffect(() => {
-		if (!leaving) {
+		if (!isLeaving) {
 			return
 		}
 		const element = ref.current as HTMLDivElement
-		const holder = region.current as HTMLDivElement
+		const regionElement = region.current as HTMLDivElement
 		if (element.contains(document.activeElement)) {
-			holder.focus()
+			regionElement.focus()
 		}
-		const motion = leavingAtMount.current ? [] : runningMotion(element)
+		const motion = wasLeavingAtMount.current ? [] : runningMotion(element)
 		if (motion.length === 0) {
-			onGone(id)
+			onRemove(id)
 			return
 		}
-		Promise.allSettled(motion.map((animation) => animation.finished)).then(() => onGone(id))
-	}, [id, leaving, region, onGone])
+		Promise.allSettled(motion.map((animation) => animation.finished)).then(() => onRemove(id))
+	}, [id, isLeaving, region, onRemove])
 	return ref
 }
 
@@ -129,30 +133,30 @@ function useDeparture(
  * @param onLeave - The handler sending a toast away.
  */
 function useExpiry(toast: Toast, dismissAfter: number, onLeave: (id: number) => void): void {
-	const { id, leaving } = toast
+	const { id, isLeaving } = toast
 	useEffect(() => {
-		if (leaving) {
+		if (isLeaving) {
 			return
 		}
 		const timer = setTimeout(() => onLeave(id), dismissAfter)
 		return () => clearTimeout(timer)
-	}, [id, leaving, dismissAfter, onLeave])
+	}, [id, isLeaving, dismissAfter, onLeave])
 }
 
 /**
  * Returns the classes of a toast, with the leaving look while it fades out.
  * @param base - The classes the toast always carries.
- * @param leaving - Whether the toast is fading out.
+ * @param isLeaving - Whether the toast is fading out.
  * @returns The class list.
  */
-function toastClass(base: string, leaving: boolean): string {
-	return leaving ? `${base} godmin-toast--leaving` : base
+function toastClass(base: string, isLeaving: boolean): string {
+	return isLeaving ? `${base} godmin-toast--leaving` : base
 }
 
 interface ToastItemProps {
 	toast: Toast
 	region: RefObject<HTMLDivElement | null>
-	onGone: (id: number) => void
+	onRemove: (id: number) => void
 	children: ReactNode
 }
 
@@ -161,11 +165,11 @@ interface ToastItemProps {
  * @param props - The toast, the region, the handler dropping a toast that finished leaving, and the toast element.
  * @returns The item element.
  */
-function ToastItem({ toast, region, onGone, children }: ToastItemProps) {
-	const ref = useDeparture(toast, region, onGone)
-	const item = toast.leaving ? 'godmin-toasts__item godmin-toasts__item--leaving' : 'godmin-toasts__item'
+function ToastItem({ toast, region, onRemove, children }: ToastItemProps) {
+	const ref = useDeparture(toast, region, onRemove)
+	const itemClass = toast.isLeaving ? 'godmin-toasts__item godmin-toasts__item--leaving' : 'godmin-toasts__item'
 	return (
-		<div ref={ref} className={item}>
+		<div ref={ref} className={itemClass}>
 			<div className="godmin-toasts__item-inner">{children}</div>
 		</div>
 	)
@@ -194,11 +198,11 @@ interface LeavingProps {
 
 /**
  * Returns what a toast takes while it fades out.
- * @param leaving - Whether the toast is fading out.
+ * @param isLeaving - Whether the toast is fading out.
  * @returns The props, none for a toast that stays.
  */
-function leavingProps(leaving: boolean): LeavingProps {
-	return leaving ? { 'aria-hidden': true, tabIndex: -1, onMouseDown: holdFocus } : {}
+function leavingProps(isLeaving: boolean): LeavingProps {
+	return isLeaving ? { 'aria-hidden': true, tabIndex: -1, onMouseDown: holdFocus } : {}
 }
 
 /**
@@ -206,14 +210,14 @@ function leavingProps(leaving: boolean): LeavingProps {
  * @param props - The toast, how long it stays, the id of the dismiss hint and the handler clearing it.
  * @returns The toast element.
  */
-function PlainToast({ toast, dismissAfter, hint, onLeave }: ToastProps & { hint: string }) {
+function PlainToast({ toast, dismissAfter, hintId, onLeave }: ToastProps & { hintId: string }) {
 	useExpiry(toast, dismissAfter, onLeave)
 	return (
 		<button
 			type="button"
-			className={toastClass('godmin-toast godmin-toast--plain', toast.leaving)}
-			aria-describedby={hint}
-			{...leavingProps(toast.leaving)}
+			className={toastClass('godmin-toast godmin-toast--plain', toast.isLeaving)}
+			aria-describedby={hintId}
+			{...leavingProps(toast.isLeaving)}
 			onClick={() => onLeave(toast.id)}
 		>
 			{toast.message}
@@ -228,16 +232,16 @@ function PlainToast({ toast, dismissAfter, hint, onLeave }: ToastProps & { hint:
  */
 function ActionToast({ toast, action, dismissAfter, onLeave }: ToastProps & { action: ToastAction }) {
 	useExpiry(toast, dismissAfter, onLeave)
-	const { tabIndex, ...hidden } = leavingProps(toast.leaving)
+	const { tabIndex, ...hiddenProps } = leavingProps(toast.isLeaving)
 	return (
-		<div className={toastClass('godmin-toast', toast.leaving)} {...hidden} onClick={() => onLeave(toast.id)}>
+		<div className={toastClass('godmin-toast', toast.isLeaving)} {...hiddenProps} onClick={() => onLeave(toast.id)}>
 			<span className="godmin-toast__message">{toast.message}</span>
 			<button
 				type="button"
 				className="godmin-toast__action"
 				tabIndex={tabIndex}
 				onClick={() => {
-					if (toast.leaving) {
+					if (toast.isLeaving) {
 						return
 					}
 					onLeave(toast.id)
@@ -264,7 +268,7 @@ export interface ToasterProps {
 }
 
 /**
- * Renders the region holding raised messages around the given tree, under the snackbar corners at every preset.
+ * Renders the region holding raised messages around the given tree.
  * @param props - The tree the region wraps, the time of each kind of toast, the plain toast hint and how many stay.
  * @returns The wrapped tree with its region.
  */
@@ -278,55 +282,55 @@ export function Toaster({
 	const [toasts, setToasts] = useState<Toast[]>([])
 	const nextId = useRef(0)
 	const region = useRef<HTMLDivElement>(null)
-	const mounted = useRef(true)
+	const isMounted = useRef(true)
 	useLayoutEffect(() => {
-		mounted.current = true
+		isMounted.current = true
 		return () => {
-			mounted.current = false
+			isMounted.current = false
 		}
 	}, [])
 	const leave = useCallback((id: number) => {
-		setToasts((held) => held.map((toast) => (toast.id === id ? { ...toast, leaving: true } : toast)))
+		setToasts((currentToasts) =>
+			currentToasts.map((toast) => (toast.id === id ? { ...toast, isLeaving: true } : toast)),
+		)
 	}, [])
-	const gone = useCallback((id: number) => {
-		setToasts((held) => held.filter((toast) => toast.id !== id))
+	const removeToast = useCallback((id: number) => {
+		setToasts((currentToasts) => currentToasts.filter((toast) => toast.id !== id))
 	}, [])
 	const show = useCallback(
 		(message: string, action?: ToastAction) => {
-			if (!mounted.current) {
+			if (!isMounted.current) {
 				return
 			}
 			nextId.current += 1
 			const id = nextId.current
 			speak(message, 'polite')
-			setToasts((held) => admit(held, { id, message, action, leaving: false }, limit))
+			setToasts((currentToasts) => admit(currentToasts, { id, message, action, isLeaving: false }, limit))
 		},
 		[limit],
 	)
-	const handle = useMemo(() => ({ show }), [show])
-	const hint = useId()
+	const toasterHandle = useMemo(() => ({ show }), [show])
+	const hintId = useId()
 	return (
-		<ToasterContext.Provider value={handle}>
+		<ToasterContext.Provider value={toasterHandle}>
 			{children}
-			<ThemeProvider cornerRadius="subtle">
-				<div ref={region} className="godmin-toasts" tabIndex={-1}>
-					{toasts.map((toast) => (
-						<ToastItem key={toast.id} toast={toast} region={region} onGone={gone}>
-							{toast.action === undefined ? (
-								<PlainToast toast={toast} dismissAfter={dismissAfter} hint={hint} onLeave={leave} />
-							) : (
-								<ActionToast
-									toast={toast}
-									action={toast.action}
-									dismissAfter={actionDismissAfter}
-									onLeave={leave}
-								/>
-							)}
-						</ToastItem>
-					))}
-				</div>
-			</ThemeProvider>
-			<span id={hint} hidden>
+			<div ref={region} className="godmin-toasts" tabIndex={-1}>
+				{toasts.map((toast) => (
+					<ToastItem key={toast.id} toast={toast} region={region} onRemove={removeToast}>
+						{toast.action === undefined ? (
+							<PlainToast toast={toast} dismissAfter={dismissAfter} hintId={hintId} onLeave={leave} />
+						) : (
+							<ActionToast
+								toast={toast}
+								action={toast.action}
+								dismissAfter={actionDismissAfter}
+								onLeave={leave}
+							/>
+						)}
+					</ToastItem>
+				))}
+			</div>
+			<span id={hintId} hidden>
 				{dismissLabel}
 			</span>
 		</ToasterContext.Provider>

@@ -180,7 +180,7 @@ test('the compose package is a required peer, which every app already has throug
 	const peerMeta = manifest.peerDependenciesMeta as Record<string, { optional?: boolean } | undefined>
 	const peers: Record<string, string> = manifest.peerDependencies
 
-	expect(peers[composePackage]).toBe('>=9.3.0 <10.0.0')
+	expect(peers[composePackage]).toBe('>=9.4.1 <10.0.0')
 	expect(peerMeta[composePackage]).toBeUndefined()
 })
 
@@ -188,14 +188,14 @@ test('the is-shallow-equal package is a required peer, which every app already h
 	const peerMeta = manifest.peerDependenciesMeta as Record<string, { optional?: boolean } | undefined>
 	const peers: Record<string, string> = manifest.peerDependencies
 
-	expect(peers[shallowEqualPackage]).toBe('>=6.3.0 <7.0.0')
+	expect(peers[shallowEqualPackage]).toBe('>=6.4.1 <7.0.0')
 	expect(peerMeta[shallowEqualPackage]).toBeUndefined()
 })
 
 test('the i18n package is a required peer, which every app already has through the design system', () => {
 	const peerMeta = manifest.peerDependenciesMeta as Record<string, { optional?: boolean } | undefined>
 
-	expect(manifest.peerDependencies[i18nPackage]).toBe('>=7.3.0 <8.0.0')
+	expect(manifest.peerDependencies[i18nPackage]).toBe('>=7.4.1 <8.0.0')
 	expect(peerMeta[i18nPackage]).toBeUndefined()
 })
 

@@ -46,40 +46,47 @@ above a toast:
 - Below `SHEET_BREAKPOINT` (600px) it spans the column, so it keeps
   16px from each side of the window. It still stops at 560px.
 - It keeps `--wpds-dimension-padding-md` (12px) above and below its
-  text and `--wpds-dimension-padding-xl` (20px) on each side. A toast
-  of one line is 42px tall, with or without an action.
+  text and `--wpds-dimension-padding-xl` (20px) on each side, inside
+  the 1px line round its edge. A toast of one line is 44px tall, with
+  or without an action.
 - A long message wraps, even inside a long word. godmin never cuts a
   message or a name in it.
 
 ## Colors, corners and shadow
 
-These are the colors of the WordPress snackbar. They stay the same
-whatever seeds you pick.
+These are the colors of the WordPress snackbar. They come from the
+theme, so a toast follows the seeds you pick, as the snackbar does.
 
-- The box is `rgb(0 0 0 / 0.85)`, a black that lets the page show
-  through. The page behind it is blurred 16px and saturated to 180%.
-- The text and the action are `#fff`, and so is the ring around a
-  focused action.
-- A focused toast with no action has a `#fff` line
-  `--wpds-border-width-xs` (1px) wide inside its edge. Outside it sits
-  the usual focus ring, `--wpds-border-width-focus` (2px) of
-  `--wpds-color-stroke-focus`.
-- The corners take `--wpds-border-radius-md` under the `subtle`
-  preset, so they are 4px. The toast region keeps `subtle` whatever
+- The box is `--wpds-color-background-surface-neutral-strong`, the
+  surface a WordPress popover takes.
+- A line of `--wpds-color-stroke-surface-neutral`,
+  `--wpds-border-width-xs` (1px) wide, runs around its edge.
+- The text is `--wpds-color-foreground-content-neutral`.
+- A focused toast with no action draws the focus ring inside its
+  edge: `--wpds-border-width-focus` (2px) of
+  `--wpds-color-stroke-focus`, set in by the width of the line and
+  twice the width of the ring, `--wpds-border-width-xs` plus two
+  `--wpds-border-width-focus`. So the ring keeps its contrast over any
+  page, as the ring of the snackbar does.
+- The corners take `--wpds-border-radius-md`, so they follow the
   [corner radius setting](./radius-and-elevation.md#the-corner-radius-setting)
-  your app picks, as WordPress keeps the corners of its snackbar.
-- The shadow is the WordPress small elevation, in four layers:
-  `0 1px 2px rgb(0 0 0 / 0.05)`, `0 2px 3px rgb(0 0 0 / 0.04)`,
-  `0 6px 6px rgb(0 0 0 / 0.03)` and `0 8px 8px rgb(0 0 0 / 0.02)`.
+  your app picks, as the corners of the snackbar do. Under the default
+  `subtle` preset they are 4px.
+- The shadow is `--wpds-shadow-outer-sm`, the small elevation the
+  snackbar uses. The theme makes it stronger on a darker background.
 
 ## Text
 
 - The message takes `--wpds-typography-font-family-body` at
   `--wpds-typography-font-size-md` (13px), on a line 1.4 times its
   size.
-- The action is a link in the same text, underlined 0.2em below the
-  letters at the thickness the font sets. It loses its underline under
-  the pointer.
+- The action is a link in the same text, in
+  `--wpds-color-foreground-interactive-brand`, the link color of the
+  snackbar. While pressed it turns
+  `--wpds-color-foreground-interactive-neutral-active`, as the link
+  button of the snackbar does. It is underlined 0.2em below the
+  letters at the thickness the font sets, and loses its underline
+  under the pointer.
 - The action sits on the first line of the message, at least
   `--wpds-dimension-gap-2xl` (32px) after it. On a phone, where the
   toast spans the column, the spare room goes between the message and
@@ -90,7 +97,7 @@ whatever seeds you pick.
 - A toast with no action stays 6 seconds. `dismissAfter` changes it.
 - A toast with an action stays 10 seconds, time to read the message
   and then act. `actionDismissAfter` changes it.
-- WordPress's own snackbar in `@wordpress/components` 45.1.0 stays the
+- WordPress's own snackbar in `@wordpress/components` 45.2.1 stays the
   same 6 seconds with no action and 10 seconds with one.
 - Each toast keeps its own timer. So a toast a screen raises as it
   mounts leaves on time even under React strict mode, which mounts the
@@ -146,23 +153,22 @@ closes after it leaves, so the toasts above slide instead of jumping.
 ## Keyboard
 
 - A toast with no action is one button. Tab reaches it, and Enter or
-  Space clears it. Its focus ring is a white line
-  `--wpds-border-width-xs` wide inside the toast and a ring of
-  `--wpds-color-stroke-focus` `--wpds-border-width-focus` wide around
-  it, both drawn as a shadow. The browser's own ring shows too. In
-  Chrome it is a dark ring that mostly covers the white line and the
-  focus ring, as it does on the WordPress snackbar.
+  Space clears it. Its focus ring is `--wpds-border-width-focus` of
+  `--wpds-color-stroke-focus`, drawn inside its edge as
+  [colors, corners and shadow](#colors-corners-and-shadow) says, in
+  place of the browser's own ring, as on the WordPress snackbar.
 - In a toast with an action, only the action takes focus. The rest of
   the toast is no tab stop and no button. A keyboard reader runs the
   action, or lets the toast leave on its own when its time is up. So
   offer the same action somewhere else on the screen too, as
   [Toasts](../loading-and-feedback.md#toasts) says.
-- The focus ring of the action is the design system ring in white: a
-  solid `#fff` outline `--wpds-border-width-focus` wide, set
-  `--wpds-border-width-focus` away from the text, with
-  `--wpds-border-radius-sm` corners. They are 2px, because the toast
-  region keeps the `subtle` preset, as on the snackbar. The underline
-  goes while the ring shows.
+- The focus ring of the action is the design system ring: a solid
+  `--wpds-color-stroke-focus` outline `--wpds-border-width-focus`
+  wide, set `--wpds-border-width-focus` away from the text, with
+  `--wpds-border-radius-sm` corners, as the link button of the
+  snackbar draws it. The corners follow the corner radius setting, so
+  they are 2px under the default `subtle` preset. The underline goes
+  while the ring shows.
 - When a toast that holds focus leaves, focus moves to the toast
   region instead of falling back to the top of the page. The region
   draws no ring, and Tab never stops on it. The region comes after the

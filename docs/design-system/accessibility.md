@@ -15,8 +15,8 @@ rules when it draws with those parts and the design tokens.
 Text has to stand out from what sits behind it. The stylesheet paints
 text with design tokens, such as
 `--wpds-color-foreground-content-neutral`. The theme works out those
-tokens from the seed colors a product passes in. Only two parts keep
-fixed colors for their text, the toast and the initials avatar.
+tokens from the seed colors a product passes in. Only one part keeps
+fixed colors for its text, the initials avatar.
 [Contrast](./color.md#contrast) explains the contrast ratio, the
 minimums godmin's tests hold and the parts they check.
 [Avatars](../lists.md#avatars) gives the contrast of the avatar
@@ -31,8 +31,7 @@ calls `:focus-visible`. A mouse click draws none of them. A checkbox
 or a button from `@wordpress/components` draws WordPress's own focus
 style on any focus, a mouse click included.
 
-Except on a toast and a list region, every ring godmin draws is the
-same line,
+Except on a list region, every ring godmin draws is the same line,
 `outline: var(--wpds-border-width-focus) solid var(--wpds-color-stroke-focus)`.
 
 - `--wpds-border-width-focus` (2px) sets the width. On a high density
@@ -47,7 +46,7 @@ same line,
 | The menu button of the top bar | Inside the button |
 | The title link of a `godmin-table`, the label that opens one of its rows, a `godmin-table-scroll` box and a row of `RepeatRows` | 2px outside the part |
 | A page tab | Around its label, not around the whole height of the tab |
-| A toast | Its own rings, as [keyboard](./toasts.md#keyboard) on the toasts page shows. A plain toast keeps the browser's ring too |
+| A toast | Around the action, as far out as the ring is wide. Inside the edge of a toast with no action, as [keyboard](./toasts.md#keyboard) on the toasts page shows |
 | A list region a run focuses | Inside its edge, twice as wide, the ring WordPress draws on a region it focuses, as [after a write of your own](./lists.md#after-a-write-of-your-own) shows. The browser's ring is off, as in wp-admin |
 
 godmin turns the browser's own ring off in four places only. A page

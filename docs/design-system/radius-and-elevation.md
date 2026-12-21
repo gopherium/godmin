@@ -8,9 +8,9 @@ seems to sit above the page. A shadow is what shows it. WordPress
 uses both words, and so does this page.
 
 godmin takes most of its corners from the design tokens, the named
-values `@wordpress/theme` ships. It writes each of its shadows out in
-full, beside the four outer shadows the tokens hold, from
-`--wpds-shadow-outer-xs` to `--wpds-shadow-outer-lg`.
+values `@wordpress/theme` ships. The tokens also hold four outer
+shadows, from `--wpds-shadow-outer-xs` to `--wpds-shadow-outer-lg`. A
+toast takes one of them. godmin writes its other shadows out in full.
 
 ## Corners from the tokens
 
@@ -24,8 +24,8 @@ presets.
 | --- | --- | --- |
 | `--wpds-border-radius-xl` (12px) | Page and app shell surfaces | The canvas, the panel that shows the active screen |
 | `--wpds-border-radius-lg` (8px) | Cards, dialogs, notices and other larger containers | A `LogList`, the box of items shown one under the other, and the open part of a row that opens under a table row, `godmin-table__detail-body` |
-| `--wpds-border-radius-md` (4px) | Menus, popovers and other small overlays | A toast, which keeps its corners at every preset, as [toasts](./toasts.md#colors-corners-and-shadow) shows |
-| `--wpds-border-radius-sm` (2px) | Buttons, inputs and compact controls | A sidebar row, the Back button of a sidebar screen, the focus ring of a page tab, and the focus ring of a toast action, which keeps its corners at every preset |
+| `--wpds-border-radius-md` (4px) | Menus, popovers and other small overlays | A toast, as [toasts](./toasts.md#colors-corners-and-shadow) shows |
+| `--wpds-border-radius-sm` (2px) | Buttons, inputs and compact controls | A sidebar row, the Back button of a sidebar screen, the focus ring of a page tab, and the focus ring of a toast action |
 | `--wpds-border-radius-xs` (1px) | Elements nested inside controls | Nothing of godmin's own |
 
 A surface inside another takes a smaller step than the one around
@@ -90,10 +90,10 @@ notices take the same preset as the canvas around them.
 application](../framing-an-application.md#notices-for-the-whole-application)
 shows how to pass them.
 
-The toast region keeps the corners of the WordPress snackbar at every
-preset `AdminRoot` sets.
+Toasts take the preset `AdminRoot` sets, as the WordPress snackbar
+takes the preset of its theme.
 [Colors, corners and shadow](./toasts.md#colors-corners-and-shadow)
-gives them.
+gives their corners.
 
 `renderAdmin` from `@gopherium/godmin/testing` takes the same
 `cornerRadius`, so a test can draw a screen under any preset.
@@ -108,18 +108,12 @@ show depth:
 | Surface | Shadow |
 | --- | --- |
 | The canvas | `0 1px 2px rgb(0 0 0 / 0.08)`. None below `EDGE_BREAKPOINT` |
-| A toast | The WordPress small elevation, the one the snackbar uses. [Colors, corners and shadow](./toasts.md#colors-corners-and-shadow) writes out its four layers |
+| A toast | `--wpds-shadow-outer-sm`, the small elevation the snackbar uses, stronger on a darker background. [Colors, corners and shadow](./toasts.md#colors-corners-and-shadow) gives it |
 | The navigation drawer | `2px 0 8px rgba(0, 0, 0, 0.2)`, the shadow of the phone sidebar in WordPress's new admin. In a right-to-left language it turns to `-2px 0 8px rgba(0, 0, 0, 0.2)`, so it falls on the inner edge of the drawer, which opens at the right as [the drawer](./frame.md#the-drawer) says |
 
 A bleed canvas keeps the canvas shadow. The sidebar has no shadow.
 Dialogs, menus and popovers keep the shadow their design system
 package draws, because godmin sets none for them.
-
-One more shadow draws a line, not depth. A focused toast with no
-action draws its focus ring as a shadow, as
-[keyboard](./toasts.md#keyboard) on the toasts page shows.
-[The focus ring](./accessibility.md#the-focus-ring) covers the other
-focus rings.
 
 godmin also takes one shadow away. It drops the dark ring DataViews
 draws around its media box when the box holds an avatar.

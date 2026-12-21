@@ -76,10 +76,10 @@ afterEach(() => {
 })
 
 /** Returns a promise and the function that settles it. */
-function held<T = void>(): { promise: Promise<T>; release: (value: T) => void } {
+function promiseWithRelease<T = void>(): { promise: Promise<T>; release: (value: T) => void } {
 	let release: (value: T) => void = () => {}
-	const promise = new Promise<T>((done) => {
-		release = done
+	const promise = new Promise<T>((resolve) => {
+		release = resolve
 	})
 	return { promise, release }
 }
@@ -241,18 +241,18 @@ async function renderTitleApp(path: string, options: TitleAppOptions = {}) {
 /** Starts recording every message spoken assertively, and returns the reader of what was spoken so far. */
 function listenAssertive(): () => string[] {
 	const region = document.getElementById('a11y-speak-assertive') as HTMLElement
-	const spoken: string[] = []
-	const keep = (records: MutationRecord[]) => {
+	const messages: string[] = []
+	const collectMessages = (records: MutationRecord[]) => {
 		for (const record of records) {
-			record.addedNodes.forEach((node) => spoken.push((node.textContent ?? '').trim()))
+			record.addedNodes.forEach((node) => messages.push((node.textContent ?? '').trim()))
 		}
 	}
-	const watcher = new MutationObserver(keep)
+	const watcher = new MutationObserver(collectMessages)
 	watcher.observe(region, { childList: true })
 	watchers.push(watcher)
 	return () => {
-		keep(watcher.takeRecords())
-		return [...spoken]
+		collectMessages(watcher.takeRecords())
+		return [...messages]
 	}
 }
 
@@ -281,21 +281,21 @@ async function startMove(router: ReturnType<typeof titleAppRouter>, to: string):
 
 test('speaks the title of the Page a new path shows, once, assertive', async () => {
 	const router = await renderTitleApp('/contacts')
-	const spoken = listenAssertive()
+	const assertiveMessages = listenAssertive()
 
 	await moveTo(router, '/settings')
 
-	expect(spoken()).toEqual(['Settings'])
+	expect(assertiveMessages()).toEqual(['Settings'])
 	expect(getAnnouncement('assertive').trim()).toBe('Settings')
 	expect(getAnnouncement('polite')).toBe('')
 })
 
-test.each([false, true])('keeps the first path silent, StrictMode %s', async (strict) => {
-	const spoken = listenAssertive()
+test.each([false, true])('keeps the first path silent, StrictMode %s', async (isStrictMode) => {
+	const assertiveMessages = listenAssertive()
 
-	await renderTitleApp('/contacts', { strict })
+	await renderTitleApp('/contacts', { strict: isStrictMode })
 
-	expect(spoken()).toEqual([])
+	expect(assertiveMessages()).toEqual([])
 	expect(screen.getByRole('heading', { name: 'Contacts' })).not.toBeNull()
 })
 
@@ -304,16 +304,16 @@ test.each([
 	{ start: 'through a redirect before load', path: '/old' },
 	{ start: 'on a record', path: '/contacts/c1' },
 ])('keeps a first load $start silent', async ({ path }) => {
-	const spoken = listenAssertive()
+	const assertiveMessages = listenAssertive()
 
 	await renderTitleApp(path)
 
-	expect(spoken()).toEqual([])
+	expect(assertiveMessages()).toEqual([])
 })
 
 test('keeps a first load silent while its loader holds and once it is released', async () => {
-	const tools = held()
-	const spoken = listenAssertive()
+	const tools = promiseWithRelease()
+	const assertiveMessages = listenAssertive()
 	const router = titleAppRouter('/tools', { tools: tools.promise })
 	renderAdmin(<RouterProvider router={router} />)
 	await afterFrames()
@@ -324,15 +324,15 @@ test('keeps a first load silent while its loader holds and once it is released',
 	await screen.findByRole('heading', { name: 'Tools' })
 	await afterFrames()
 
-	expect(spoken()).toEqual([])
+	expect(assertiveMessages()).toEqual([])
 })
 
 test.each([false, true])(
 	'keeps a first load silent through a landing that shows a bare LoadingScreen, then replaces itself, StrictMode %s',
-	async (strict) => {
-		const landing = held()
-		const spoken = listenAssertive()
-		const router = await renderTitleApp('/landing', { landing: landing.promise, strict })
+	async (isStrictMode) => {
+		const landing = promiseWithRelease()
+		const assertiveMessages = listenAssertive()
+		const router = await renderTitleApp('/landing', { landing: landing.promise, strict: isStrictMode })
 
 		await act(async () => {
 			landing.release()
@@ -341,23 +341,23 @@ test.each([false, true])(
 		await afterFrames()
 
 		expect(router.state.location.pathname).toBe('/contacts')
-		expect(spoken()).toEqual([])
+		expect(assertiveMessages()).toEqual([])
 	},
 )
 
 test('keeps a first load silent through a gate that sends the reader home to a page', async () => {
-	const spoken = listenAssertive()
+	const assertiveMessages = listenAssertive()
 
 	await renderTitleApp('/gate', { strict: true })
 	await screen.findByRole('heading', { name: 'Dashboard' })
 	await afterFrames()
 
-	expect(spoken()).toEqual([])
+	expect(assertiveMessages()).toEqual([])
 })
 
 test('keeps a first load silent through a gate that sends the reader home to a landing', async () => {
-	const landing = held()
-	const spoken = listenAssertive()
+	const landing = promiseWithRelease()
+	const assertiveMessages = listenAssertive()
 	const router = await renderTitleApp('/gate', { home: 'landing', landing: landing.promise, strict: true })
 	expect(router.state.location.pathname).toBe('/')
 
@@ -367,109 +367,109 @@ test('keeps a first load silent through a gate that sends the reader home to a l
 	await screen.findByRole('heading', { name: 'Contacts' })
 	await afterFrames()
 
-	expect(spoken()).toEqual([])
+	expect(assertiveMessages()).toEqual([])
 })
 
 test('ends the first load once no move is in flight, so the move after a landing speaks', async () => {
-	const landing = held()
+	const landing = promiseWithRelease()
 	const router = await renderTitleApp('/landing', { landing: landing.promise })
 	await act(async () => {
 		landing.release()
 	})
 	await screen.findByRole('heading', { name: 'Contacts' })
 	await afterFrames()
-	const spoken = listenAssertive()
+	const assertiveMessages = listenAssertive()
 
 	await moveTo(router, '/settings')
 
-	expect(spoken()).toEqual(['Settings'])
+	expect(assertiveMessages()).toEqual(['Settings'])
 })
 
 test('keeps a move the reader makes before any title shows silent, and speaks the move after it', async () => {
-	const bare = held()
-	const router = await renderTitleApp('/bare', { bare: bare.promise })
-	const spoken = listenAssertive()
+	const bareScreen = promiseWithRelease()
+	const router = await renderTitleApp('/bare', { bare: bareScreen.promise })
+	const assertiveMessages = listenAssertive()
 
 	await moveTo(router, '/contacts')
-	expect(spoken()).toEqual([])
+	expect(assertiveMessages()).toEqual([])
 	await moveTo(router, '/settings')
 
-	expect(spoken()).toEqual(['Settings'])
+	expect(assertiveMessages()).toEqual(['Settings'])
 })
 
 test('speaks the target once on a later move through the landing', async () => {
 	const router = await renderTitleApp('/settings')
-	const spoken = listenAssertive()
+	const assertiveMessages = listenAssertive()
 
 	await moveTo(router, '/landing')
 	await screen.findByRole('heading', { name: 'Contacts' })
 	await afterFrames()
 
-	expect(spoken()).toEqual(['Contacts'])
+	expect(assertiveMessages()).toEqual(['Contacts'])
 })
 
 test('speaks the home title once on a later move through a gate', async () => {
 	const router = await renderTitleApp('/settings')
-	const spoken = listenAssertive()
+	const assertiveMessages = listenAssertive()
 
 	await moveTo(router, '/gate')
 	await screen.findByRole('heading', { name: 'Dashboard' })
 	await afterFrames()
 
-	expect(spoken()).toEqual(['Dashboard'])
+	expect(assertiveMessages()).toEqual(['Dashboard'])
 })
 
 test.each([
-	{ change: 'the search', more: { search: { search: 'maria' } } },
-	{ change: 'the page of the list', more: { search: { page: 2 } } },
-	{ change: 'the hash', more: { hash: 'notes' } },
-	{ change: 'nothing', more: {} },
-])('keeps a move that changes $change on the same path silent', async ({ more }) => {
+	{ change: 'the search', navigateOptions: { search: { search: 'maria' } } },
+	{ change: 'the page of the list', navigateOptions: { search: { page: 2 } } },
+	{ change: 'the hash', navigateOptions: { hash: 'notes' } },
+	{ change: 'nothing', navigateOptions: {} },
+])('keeps a move that changes $change on the same path silent', async ({ navigateOptions }) => {
 	const router = await renderTitleApp('/contacts')
-	const spoken = listenAssertive()
+	const assertiveMessages = listenAssertive()
 
-	await moveTo(router, '/contacts', more)
+	await moveTo(router, '/contacts', navigateOptions)
 
-	expect(spoken()).toEqual([])
+	expect(assertiveMessages()).toEqual([])
 })
 
 test('keeps a held loader silent until its release, then speaks its title once', async () => {
-	const tools = held()
+	const tools = promiseWithRelease()
 	const router = await renderTitleApp('/contacts', { tools: tools.promise })
-	const spoken = listenAssertive()
+	const assertiveMessages = listenAssertive()
 
 	await startMove(router, '/tools')
 	expect(router.state.location.pathname).toBe('/tools')
-	expect(spoken()).toEqual([])
+	expect(assertiveMessages()).toEqual([])
 	await act(async () => {
 		tools.release()
 	})
 	await screen.findByRole('heading', { name: 'Tools' })
 	await afterFrames()
 
-	expect(spoken()).toEqual(['Tools'])
+	expect(assertiveMessages()).toEqual(['Tools'])
 })
 
 test('keeps a held code chunk silent until it loads, then speaks its title once', async () => {
-	const chunk = held<Chunk>()
+	const chunk = promiseWithRelease<Chunk>()
 	const router = await renderTitleApp('/contacts', { later: chunk.promise })
-	const spoken = listenAssertive()
+	const assertiveMessages = listenAssertive()
 
 	await startMove(router, '/later')
-	expect(spoken()).toEqual([])
+	expect(assertiveMessages()).toEqual([])
 	await act(async () => {
 		chunk.release({ default: titled('Later') })
 	})
 	await screen.findByRole('heading', { name: 'Later' })
 	await afterFrames()
 
-	expect(spoken()).toEqual(['Later'])
+	expect(assertiveMessages()).toEqual(['Later'])
 })
 
 test('speaks only the screen the reader went to when they leave a held move', async () => {
-	const tools = held()
+	const tools = promiseWithRelease()
 	const router = await renderTitleApp('/contacts', { tools: tools.promise })
-	const spoken = listenAssertive()
+	const assertiveMessages = listenAssertive()
 
 	await startMove(router, '/tools')
 	await moveTo(router, '/settings')
@@ -478,125 +478,125 @@ test('speaks only the screen the reader went to when they leave a held move', as
 	})
 	await afterFrames()
 
-	expect(spoken()).toEqual(['Settings'])
+	expect(assertiveMessages()).toEqual(['Settings'])
 })
 
 test('speaks the same title twice for two paths that share it', async () => {
 	const router = await renderTitleApp('/settings')
-	const spoken = listenAssertive()
+	const assertiveMessages = listenAssertive()
 
 	await moveTo(router, '/contacts')
 	await moveTo(router, '/people')
 
-	expect(spoken()).toEqual(['Contacts', 'Contacts'])
+	expect(assertiveMessages()).toEqual(['Contacts', 'Contacts'])
 })
 
 test('keeps a screen with no Page silent, as the Page it left withdrew its title, until a Page mounts', async () => {
-	const bare = held()
-	const router = await renderTitleApp('/contacts', { bare: bare.promise })
-	const spoken = listenAssertive()
+	const bareScreen = promiseWithRelease()
+	const router = await renderTitleApp('/contacts', { bare: bareScreen.promise })
+	const assertiveMessages = listenAssertive()
 
 	await moveTo(router, '/bare')
-	expect(spoken()).toEqual([])
+	expect(assertiveMessages()).toEqual([])
 	await act(async () => {
-		bare.release()
+		bareScreen.release()
 	})
 	await screen.findByRole('heading', { name: 'Bare screen' })
 	await afterFrames()
 
-	expect(spoken()).toEqual(['Bare screen'])
+	expect(assertiveMessages()).toEqual(['Bare screen'])
 })
 
 test('keeps a screen that never draws a Page silent', async () => {
 	const router = await renderTitleApp('/contacts')
-	const spoken = listenAssertive()
+	const assertiveMessages = listenAssertive()
 
 	await moveTo(router, '/plain')
 
-	expect(spoken()).toEqual([])
+	expect(assertiveMessages()).toEqual([])
 })
 
 test('speaks the title of the deepest of two nested Pages', async () => {
 	const router = await renderTitleApp('/contacts')
-	const spoken = listenAssertive()
+	const assertiveMessages = listenAssertive()
 
 	await moveTo(router, '/nested')
 
-	expect(spoken()).toEqual(['General'])
+	expect(assertiveMessages()).toEqual(['General'])
 })
 
 test('speaks the Page around a screen that shows a bare LoadingScreen, and not the Page it draws later', async () => {
-	const bare = held()
-	const router = await renderTitleApp('/section/one', { bare: bare.promise })
-	const spoken = listenAssertive()
+	const bareScreen = promiseWithRelease()
+	const router = await renderTitleApp('/section/one', { bare: bareScreen.promise })
+	const assertiveMessages = listenAssertive()
 
 	await moveTo(router, '/section/two')
 	await act(async () => {
-		bare.release()
+		bareScreen.release()
 	})
 	await screen.findByRole('heading', { name: 'Bare screen' })
 	await afterFrames()
 
-	expect(spoken()).toEqual(['Section'])
+	expect(assertiveMessages()).toEqual(['Section'])
 })
 
 test('speaks the target of a redirect once', async () => {
 	const router = await renderTitleApp('/contacts')
-	const spoken = listenAssertive()
+	const assertiveMessages = listenAssertive()
 
 	await moveTo(router, '/old')
 
 	expect(router.state.location.pathname).toBe('/settings')
-	expect(spoken()).toEqual(['Settings'])
+	expect(assertiveMessages()).toEqual(['Settings'])
 })
 
 test('speaks the new record on a move from one record to another', async () => {
 	const router = await renderTitleApp('/contacts/c1')
-	const spoken = listenAssertive()
+	const assertiveMessages = listenAssertive()
 
 	await moveTo(router, '/contacts/$contactId', { params: { contactId: 'c2' } })
 
-	expect(spoken()).toEqual(['Second contact'])
+	expect(assertiveMessages()).toEqual(['Second contact'])
 })
 
 test('speaks Route not found for an address no route serves', async () => {
 	const router = await renderTitleApp('/contacts', { appName: 'Acme' })
-	const spoken = listenAssertive()
+	const assertiveMessages = listenAssertive()
 
 	await moveTo(router, '/gone')
 
-	expect(spoken()).toEqual(['Route not found'])
+	expect(assertiveMessages()).toEqual(['Route not found'])
 	expect(document.title).toBe('Route not found ‹ Acme')
 })
 
 test('speaks nothing in a frame given no shown path', async () => {
 	const router = await renderTitleApp('/contacts', { shownPath: false })
-	const spoken = listenAssertive()
+	const assertiveMessages = listenAssertive()
 
 	await moveTo(router, '/settings')
 
-	expect(spoken()).toEqual([])
+	expect(assertiveMessages()).toEqual([])
 })
 
 test('ends the first load on the first title in a frame given no location, and speaks the next move', async () => {
 	const router = await renderTitleApp('/contacts', { location: false })
-	const spoken = listenAssertive()
+	const assertiveMessages = listenAssertive()
 
 	await moveTo(router, '/settings')
 
-	expect(spoken()).toEqual(['Settings'])
+	expect(assertiveMessages()).toEqual(['Settings'])
 })
 
 test('moves no focus when it speaks', async () => {
 	const router = await renderTitleApp('/contacts')
-	const spoken = listenAssertive()
+	const assertiveMessages = listenAssertive()
 	const button = document.createElement('button')
 	document.body.append(button)
 	button.focus()
 
 	await moveTo(router, '/settings')
 
-	expect(spoken()).toEqual(['Settings'])
+	expect(assertiveMessages()).toEqual(['Settings'])
 	expect(document.activeElement).toBe(button)
 	button.remove()
 })
@@ -629,20 +629,20 @@ function runFrame(): void {
 
 test('speaks two frames after the new screen shows, not one', async () => {
 	const router = await renderTitleApp('/contacts')
-	const spoken = listenAssertive()
+	const assertiveMessages = listenAssertive()
 	holdFrames()
 
 	await act(() => router.navigate({ to: '/settings' }))
 	runFrame()
-	expect(spoken()).toEqual([])
+	expect(assertiveMessages()).toEqual([])
 	runFrame()
 
-	expect(spoken()).toEqual(['Settings'])
+	expect(assertiveMessages()).toEqual(['Settings'])
 })
 
 test('speaks only the second of two screens that show less than two frames apart', async () => {
 	const router = await renderTitleApp('/contacts')
-	const spoken = listenAssertive()
+	const assertiveMessages = listenAssertive()
 	holdFrames()
 
 	await act(() => router.navigate({ to: '/settings' }))
@@ -651,12 +651,12 @@ test('speaks only the second of two screens that show less than two frames apart
 	runFrame()
 	runFrame()
 
-	expect(spoken()).toEqual(['General'])
+	expect(assertiveMessages()).toEqual(['General'])
 })
 
 test('speaks both of two screens that show two frames apart, in order', async () => {
 	const router = await renderTitleApp('/contacts')
-	const spoken = listenAssertive()
+	const assertiveMessages = listenAssertive()
 	holdFrames()
 
 	await act(() => router.navigate({ to: '/settings' }))
@@ -666,45 +666,61 @@ test('speaks both of two screens that show two frames apart, in order', async ()
 	runFrame()
 	runFrame()
 
-	expect(spoken()).toEqual(['Settings', 'General'])
+	expect(assertiveMessages()).toEqual(['Settings', 'General'])
 })
 
 test('holds the title of a Page holding one LoadingScreen until its record loads, then speaks its name', async () => {
-	const record = held()
+	const record = promiseWithRelease()
 	const router = await renderTitleApp('/contacts', { records: { c1: record.promise } })
-	const spoken = listenAssertive()
+	const assertiveMessages = listenAssertive()
 
 	await moveTo(router, '/contacts/$contactId', { params: { contactId: 'c1' } })
 	expect(screen.getByRole('heading', { name: 'Contact' })).not.toBeNull()
-	expect(spoken()).toEqual([])
+	expect(assertiveMessages()).toEqual([])
 	await act(async () => {
 		record.release()
 	})
 	await afterFrames()
 
-	expect(spoken()).toEqual(['Maria Perez'])
+	expect(assertiveMessages()).toEqual(['Maria Perez'])
 })
 
 test.each(['beside content', 'beside an aside', 'wrapped'] as const)(
 	'speaks the placeholder at once for a LoadingScreen %s',
 	async (recordLayout) => {
-		const record = held()
+		const record = promiseWithRelease()
 		const router = await renderTitleApp('/contacts', { records: { c1: record.promise }, recordLayout })
-		const spoken = listenAssertive()
+		const assertiveMessages = listenAssertive()
 
 		await moveTo(router, '/contacts/$contactId', { params: { contactId: 'c1' } })
 
-		expect(spoken()).toEqual(['Contact'])
+		expect(assertiveMessages()).toEqual(['Contact'])
 	},
 )
 
-/** Moves to a record whose fetch holds, with the clock of the cap faked, and returns what is spoken. */
-async function moveToHeldRecord(record: Promise<void>, appName?: string) {
-	const router = await renderTitleApp('/contacts', { records: { c1: record, c2: new Promise(() => {}) }, appName })
-	const spoken = listenAssertive()
+/** Node's own timer functions, taken before any test fakes the clock. */
+const nodeSetTimeout = globalThis.setTimeout
+const nodeClearTimeout = globalThis.clearTimeout
+
+/** The time between two animation frames, as jsdom paces them. */
+const FRAME_INTERVAL = 1000 / 60
+
+/** Fakes the timeouts of the cap, and runs animation frames on Node's own clock instead of the faked one. */
+function fakeCapClock(): void {
+	vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) =>
+		nodeSetTimeout(() => callback(performance.now()), FRAME_INTERVAL),
+	)
+	vi.stubGlobal('cancelAnimationFrame', (frameTimer: ReturnType<typeof setTimeout>) => nodeClearTimeout(frameTimer))
 	vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+}
+
+/** Moves to a record whose fetch holds, with the clock of the cap faked, and returns what is spoken. */
+async function moveToLoadingRecord(recordFetch: Promise<void>, appName?: string) {
+	const router = await renderTitleApp('/contacts', { records: { c1: recordFetch, c2: new Promise(() => {}) }, appName })
+	const assertiveMessages = listenAssertive()
+	fakeCapClock()
 	await moveTo(router, '/contacts/$contactId', { params: { contactId: 'c1' } })
-	return { router, spoken }
+	return { router, assertiveMessages }
 }
 
 /** Moves the faked clock on, then waits for the frames a title owed then needs. */
@@ -714,52 +730,52 @@ async function advance(ms: number): Promise<void> {
 }
 
 test('speaks the placeholder of a held record at the cap, not a millisecond before, never its name', async () => {
-	const record = held()
-	const { spoken } = await moveToHeldRecord(record.promise)
+	const recordFetch = promiseWithRelease()
+	const { assertiveMessages } = await moveToLoadingRecord(recordFetch.promise)
 
 	await advance(TITLE_WAIT - 1)
-	expect(spoken()).toEqual([])
+	expect(assertiveMessages()).toEqual([])
 	await advance(1)
-	expect(spoken()).toEqual(['Contact'])
+	expect(assertiveMessages()).toEqual(['Contact'])
 	await act(async () => {
-		record.release()
+		recordFetch.release()
 	})
 	await afterFrames()
 
 	expect(screen.getByRole('heading', { name: 'Maria Perez' })).not.toBeNull()
-	expect(spoken()).toEqual(['Contact'])
+	expect(assertiveMessages()).toEqual(['Contact'])
 })
 
 test('holds the next record again after one that reached the cap', async () => {
-	const { router, spoken } = await moveToHeldRecord(new Promise(() => {}))
+	const { router, assertiveMessages } = await moveToLoadingRecord(new Promise(() => {}))
 	await advance(TITLE_WAIT)
 
 	await moveTo(router, '/contacts/$contactId', { params: { contactId: 'c2' } })
-	expect(spoken()).toEqual(['Contact'])
+	expect(assertiveMessages()).toEqual(['Contact'])
 	await advance(TITLE_WAIT - 1)
-	expect(spoken()).toEqual(['Contact'])
+	expect(assertiveMessages()).toEqual(['Contact'])
 	await advance(1)
 
-	expect(spoken()).toEqual(['Contact', 'Contact'])
+	expect(assertiveMessages()).toEqual(['Contact', 'Contact'])
 })
 
 test('holds a record again when the reader comes back to it after it reached the cap', async () => {
-	const { router, spoken } = await moveToHeldRecord(new Promise(() => {}))
+	const { router, assertiveMessages } = await moveToLoadingRecord(new Promise(() => {}))
 	await advance(TITLE_WAIT)
 	await moveTo(router, '/contacts')
-	expect(spoken()).toEqual(['Contact', 'Contacts'])
+	expect(assertiveMessages()).toEqual(['Contact', 'Contacts'])
 
 	await moveTo(router, '/contacts/$contactId', { params: { contactId: 'c1' } })
-	expect(spoken()).toEqual(['Contact', 'Contacts'])
+	expect(assertiveMessages()).toEqual(['Contact', 'Contacts'])
 	await advance(TITLE_WAIT)
 
-	expect(spoken()).toEqual(['Contact', 'Contacts', 'Contact'])
+	expect(assertiveMessages()).toEqual(['Contact', 'Contacts', 'Contact'])
 })
 
 test('holds the tab title of a second record after one that reached the cap, given no shown path', async () => {
 	const records = { c1: new Promise<void>(() => {}), c2: new Promise<void>(() => {}) }
 	const router = await renderTitleApp('/contacts', { shownPath: false, appName: 'Acme', records })
-	vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+	fakeCapClock()
 	await moveTo(router, '/contacts/$contactId', { params: { contactId: 'c1' } })
 	await advance(TITLE_WAIT)
 	expect(document.title).toBe('Contact ‹ Acme')
@@ -790,7 +806,7 @@ test('keeps the last tab title on a screen with no Page', async () => {
 })
 
 test('keeps the last tab title while a record waits, and sets the placeholder at the cap', async () => {
-	const { router } = await moveToHeldRecord(new Promise(() => {}), 'Acme')
+	const { router } = await moveToLoadingRecord(new Promise(() => {}), 'Acme')
 	expect(router.state.location.pathname).toBe('/contacts/c1')
 	expect(document.title).toBe('Contacts ‹ Acme')
 

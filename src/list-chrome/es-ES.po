@@ -61,6 +61,14 @@ msgid "%d years"
 msgstr "%d años"
 
 #, fuzzy
+msgid "%s (Optional)"
+msgstr "%s (Opcional)"
+
+#, fuzzy
+msgid "%s (Required)"
+msgstr "%s (Obligatorio)"
+
+#, fuzzy
 msgid "%s ago"
 msgstr "hace %s"
 
@@ -659,10 +667,6 @@ msgid "Open navigation panel"
 msgstr "Abrir el panel de navegación"
 
 #, fuzzy
-msgid "Optional"
-msgstr "Opcional"
-
-#, fuzzy
 msgid "Order"
 msgstr "Orden"
 
@@ -705,10 +709,6 @@ msgstr "Eliminar"
 #, fuzzy
 msgid "Remove item"
 msgstr "Eliminar el elemento"
-
-#, fuzzy
-msgid "Required"
-msgstr "Obligatorio"
 
 #, fuzzy
 msgid "Reset"
@@ -774,6 +774,14 @@ msgstr "Separar con comas, espacios o la tecla Intro."
 #, fuzzy
 msgid "September"
 msgstr "septiembre"
+
+#, fuzzy
+msgid "Show less"
+msgstr "Ver menos"
+
+#, fuzzy
+msgid "Show more"
+msgstr "Ver más"
 
 #, fuzzy
 msgid "Show password"

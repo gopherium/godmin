@@ -51,6 +51,14 @@ msgid "%d years"
 msgstr "%d ans"
 
 #, fuzzy
+msgid "%s (Optional)"
+msgstr "%s (Facultatif)"
+
+#, fuzzy
+msgid "%s (Required)"
+msgstr "%s (Nécessaire)"
+
+#, fuzzy
 msgid "%s ago"
 msgstr "il y a %s"
 
@@ -319,20 +327,12 @@ msgid "Open navigation panel"
 msgstr "Ouvrir le panneau de navigation"
 
 #, fuzzy
-msgid "Optional"
-msgstr "Facultatif"
-
-#, fuzzy
 msgid "PM"
 msgstr "PM"
 
 #, fuzzy
 msgid "Remove item"
 msgstr "Retirer l’élément"
-
-#, fuzzy
-msgid "Required"
-msgstr "Nécessaire"
 
 #, fuzzy
 msgid "Reset"

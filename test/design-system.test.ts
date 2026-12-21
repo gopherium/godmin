@@ -9,7 +9,7 @@ import { expect, test } from 'vitest'
 import * as breakpoints from '../src/breakpoints'
 import { TITLE_WAIT } from '../src/screen-title'
 import { blocksOf, ruleOf } from './css-rules.js'
-import { dataviews, installedFile, ruleValue } from './styles.js'
+import { dataviews, installedFile, installedModuleWithStyles, ruleValue } from './styles.js'
 
 /** The folder of Design System pages. */
 const folder = resolve(import.meta.dirname, '../docs/design-system')
@@ -52,10 +52,10 @@ const screensPage = readFileSync(resolve(import.meta.dirname, '../docs/screens.m
 /** The usage page of the frame, its sidebar menu and its routes. */
 const framingPage = readFileSync(resolve(import.meta.dirname, '../docs/framing-an-application.md'), 'utf8')
 
-/** The module of the installed design system whose stylesheet draws the empty state. */
+/** The module of the installed design system that draws the empty state, importing its stylesheet. */
 const EMPTY_STATE_MODULE = '@wordpress/ui/build-module/empty-state/root.mjs'
 
-/** The module of the installed design system that draws a confirm, the dialog stylesheet inside. */
+/** The module of the installed design system that draws a confirm, importing the dialog stylesheet. */
 const CONFIRM_MODULE = '@wordpress/ui/build-module/alert-dialog/popup.mjs'
 
 /** The module of the installed design system that draws the card of a form dialog. */
@@ -73,8 +73,11 @@ const dialogOpen = readFileSync(resolve(import.meta.dirname, '../src/dialog-open
 /** The module of the installed design system that turns the gap of a stack into a design token. */
 const STACK_MODULE = '@wordpress/ui/build-module/stack/stack.mjs'
 
-/** The module of the installed design system that gives each text variant its size. */
+/** The module of the installed design system that gives each text variant its size, importing its stylesheet. */
 const TEXT_MODULE = '@wordpress/ui/build-module/text/text.mjs'
+
+/** The module of the installed design system that draws the spinner, importing its stylesheet. */
+const UI_SPINNER_MODULE = '@wordpress/ui/build-module/spinner/spinner.mjs'
 
 /** A section of the dialogs page that gives a value of the installed design system. */
 type DialogSection = 'Size and place' | 'Inside the card' | 'Motion' | 'A failed write'
@@ -201,13 +204,22 @@ const TOASTS: ValueTable = { page: 'toasts.md', values: valuesOf([
 	['.godmin-toast', 'max-width', 'Size', 'as wide as its message'],
 	['.godmin-toast', 'padding', 'Size', 'above and below'],
 	['.godmin-toast', 'background', 'Colors, corners and shadow', 'The box is'],
-	['.godmin-toast', 'color', 'Colors, corners and shadow', 'The text and the action'],
-	['.godmin-toast--plain:focus-visible', 'box-shadow', 'Colors, corners and shadow', 'A focused toast with no action'],
+	['.godmin-toast', 'border', 'Colors, corners and shadow', 'runs around its edge'],
+	['.godmin-toast', 'color', 'Colors, corners and shadow', 'The text is'],
+	['.godmin-toast--plain:focus-visible', 'outline', 'Colors, corners and shadow', 'A focused toast with no action'],
+	[
+		'.godmin-toast--plain:focus-visible',
+		'outline-offset',
+		'Colors, corners and shadow',
+		'A focused toast with no action',
+	],
 	['.godmin-toast', 'border-radius', 'Colors, corners and shadow', 'The corners'],
 	['.godmin-toast', 'box-shadow', 'Colors, corners and shadow', 'The shadow'],
 	['.godmin-toast', 'font-family', 'Text', 'The message takes'],
 	['.godmin-toast', 'font-size', 'Text', 'The message takes'],
 	['.godmin-toast', 'line-height', 'Text', 'The message takes'],
+	['.godmin-toast__action', 'color', 'Text', 'The action is a link'],
+	['.godmin-toast__action:active', 'color', 'Text', 'The action is a link'],
 	['.godmin-toast__action', 'margin-inline-start', 'Text', 'first line'],
 	['.godmin-toast__action', 'text-underline-offset', 'Text', 'underlined'],
 	['.godmin-toasts__item', 'animation', 'Motion', 'grows its space'],
@@ -216,7 +228,7 @@ const TOASTS: ValueTable = { page: 'toasts.md', values: valuesOf([
 	['.godmin-toasts__item--leaving', 'animation', 'Motion', 'closes over'],
 	['.godmin-toast', 'cursor', 'Clearing a toast', 'The pointer'],
 	['.godmin-toast__action::after', 'inset', 'Clearing a toast', 'past its words'],
-	['.godmin-toast--plain:focus-visible', 'box-shadow', 'Keyboard', 'one button'],
+	['.godmin-toast--plain:focus-visible', 'outline', 'Keyboard', 'one button'],
 	['.godmin-toast__action:focus-visible', 'outline', 'Keyboard', 'focus ring of the action'],
 	['.godmin-toast__action:focus-visible', 'outline-offset', 'Keyboard', 'focus ring of the action'],
 	['.godmin-toast__action:focus-visible', 'border-radius', 'Keyboard', 'focus ring of the action'],
@@ -515,18 +527,6 @@ function toastHint(): string {
 	return toasterValue('DISMISS_LABEL').slice(1, -1)
 }
 
-/**
- * Returns the corner preset the toaster holds its region at, as the toaster sets it.
- * @returns The preset, such as `subtle`.
- */
-function toastCorners(): string {
-	const found = /cornerRadius="([a-z]+)"/.exec(toaster)
-	if (found === null) {
-		throw new Error('the toaster sets no corner preset')
-	}
-	return found[1]
-}
-
 /** A value with what its page and the stylesheet give for it. */
 interface ValueGiven extends PageValue {
 	/** The file name of the page. */
@@ -748,9 +748,9 @@ test('the loading page says the first load spinner of a list is the ui Spinner t
 })
 
 test('the loading page names the size and color the installed design system spinner draws with', () => {
-	const spinner = installedFile('@wordpress/ui/build-module/spinner/spinner.mjs')
-	const tokens = [/[{;]height:var\((--wpds-[\w-]+)/, /[{;]color:var\((--wpds-[\w-]+)/].map((found) =>
-		groupOf(found.exec(spinner)),
+	const spinner = installedModuleWithStyles(UI_SPINNER_MODULE)
+	const tokens = [/[{;]height:var\((--wpds-[\w-]+)/, /[{;]color:var\((--wpds-[\w-]+)/].map((pattern) =>
+		groupOf(pattern.exec(spinner)),
 	)
 
 	const screen = loading.get('A screen') ?? ''
@@ -783,21 +783,26 @@ test('the motion page leaves every loading value to the loading page', () => {
 	expect(LOADING_NUMBERS.filter((value) => value.test(section))).toEqual([])
 })
 
-test('the toasts page gives the corner preset every toast corner keeps, as the toaster sets it', () => {
-	const corners = valuesGiven(TOASTS).filter((given) => given.property === 'border-radius')
+test('the toasts page says each toast corner follows the corner radius setting, as the toaster sets no preset', () => {
+	const toastCorners = valuesGiven(TOASTS).filter((given) => given.property === 'border-radius')
 
-	expect(corners.map((given) => given.selector)).toEqual(['.godmin-toast', '.godmin-toast__action:focus-visible'])
-	expect(corners.filter((given) => !given.passage.includes(`\`${toastCorners()}\``))).toEqual([])
+	expect(toaster, 'the toaster sets no corner preset of its own').not.toMatch(/cornerRadius=/)
+	expect(toastCorners.map((given) => given.selector)).toEqual(['.godmin-toast', '.godmin-toast__action:focus-visible'])
+	expect(toastCorners.filter((given) => !given.passage.includes('corner radius setting'))).toEqual([])
 })
 
-test('the motion and corner pages leave every toast timing and the toast preset to the toasts page', () => {
-	const tokens = (pages.get('motion.md') ?? '').split('\n').filter((line) => /^\| `--wpds-motion-/.test(line))
-	const toastTokens = tokens.filter((row) => /toast/i.test(row))
-	const corners = (pages.get('radius-and-elevation.md') ?? '').split('\n\n').filter((passage) => /toast/i.test(passage))
+test('the motion page leaves the toast timings to the toasts page, and the corner page fixes no toast corner', () => {
+	const motionTokenRows = (pages.get('motion.md') ?? '').split('\n').filter((line) => /^\| `--wpds-motion-/.test(line))
+	const toastMotionRows = motionTokenRows.filter((row) => /toast/i.test(row))
+	const toastCornerPassages = (pages.get('radius-and-elevation.md') ?? '')
+		.split('\n\n')
+		.filter((passage) => /toast/i.test(passage))
 
-	expect(toastTokens.length, 'the motion page names the tokens of the toast motion').toBeGreaterThan(0)
-	expect(toastTokens.filter((row) => !row.endsWith('| Toast motion, see [Motion](./toasts.md#motion) |'))).toEqual([])
-	expect(corners.filter((passage) => passage.includes(`\`${toastCorners()}\``))).toEqual([])
+	expect(toastMotionRows.length, 'the motion page names the tokens of the toast motion').toBeGreaterThan(0)
+	expect(toastMotionRows.filter((row) => !row.endsWith('| Toast motion, see [Motion](./toasts.md#motion) |'))).toEqual(
+		[],
+	)
+	expect(toastCornerPassages.filter((passage) => /every preset|keeps? the corners/.test(passage))).toEqual([])
 })
 
 test('the toasts page gives the hint a plain toast speaks, as the toaster sets it', () => {
@@ -941,17 +946,17 @@ test('the lists page names the line DataViews draws beside its pinned actions, a
 })
 
 test('the lists page gives the empty state values the installed design system sets', () => {
-	const sheet = installedFile(EMPTY_STATE_MODULE)
+	const sheet = installedModuleWithStyles(EMPTY_STATE_MODULE)
 	const tokens = [
 		/[{;]max-width:var\((--wpds-[\w-]+)/,
 		/__icon\{background-color:var\((--wpds-[\w-]+)/,
 		/__root\{[^}]*?;gap:var\((--wpds-[\w-]+)/,
 		/[{;]margin-block-start:var\((--wpds-[\w-]+)/,
-	].map((found) => `\`${groupOf(found.exec(sheet))}\``)
-	const side = `side by side from ${groupOf(/@media \(min-width:(\d+px)\)/.exec(sheet))} wide`
+	].map((pattern) => `\`${groupOf(pattern.exec(sheet))}\``)
+	const sideBySidePhrase = `side by side from ${groupOf(/@media \(min-width:(\d+px)\)/.exec(sheet))} wide`
 	const section = (sections.get('lists.md')?.get('An empty list') ?? '').replace(/\s+/g, ' ')
 
-	expect([...tokens, side].filter((part) => !section.includes(part))).toEqual([])
+	expect([...tokens, sideBySidePhrase].filter((part) => !section.includes(part))).toEqual([])
 })
 
 test('the lists page names the breakpoint the frozen columns start above, as the stylesheet opens their block', () => {
@@ -1083,7 +1088,7 @@ test.each(DIALOG_SHEET)('the dialogs page gives in %s, beside "%s", the token %s
 	phrase,
 	pattern,
 ) => {
-	const token = groupOf(pattern.exec(installedFile(CONFIRM_MODULE)))
+	const token = groupOf(pattern.exec(installedModuleWithStyles(CONFIRM_MODULE)))
 	const passage = dialogPassage(heading, phrase)
 
 	expect(passage, `the ${heading} section says nothing with "${phrase}"`).not.toBe('')
@@ -1091,37 +1096,40 @@ test.each(DIALOG_SHEET)('the dialogs page gives in %s, beside "%s", the token %s
 })
 
 test('the dialogs page gives the dimmed layer as the installed sheet paints it', () => {
-	const alpha = groupOf(/__backdrop\{background-color:rgba\(0,0,0,\.(\d+)\)/.exec(installedFile(CONFIRM_MODULE)))
+	const alpha = groupOf(
+		/__backdrop\{background-color:rgba\(0,0,0,\.(\d+)\)/.exec(installedModuleWithStyles(CONFIRM_MODULE)),
+	)
 
 	expect(dialogPassage('Inside the card', 'dimmed with')).toContain(`\`rgba(0, 0, 0, 0.${alpha})\``)
 })
 
 test('the dialogs page gives the scale the card grows from', () => {
-	const scale = groupOf(/scale\(\.(\d)\)/.exec(installedFile(CONFIRM_MODULE)))
+	const scale = groupOf(/scale\(\.(\d)\)/.exec(installedModuleWithStyles(CONFIRM_MODULE)))
 
 	expect(dialogPassage('Motion', 'grows from')).toContain(`grows from 0.${scale} of its size`)
 })
 
 test('the dialogs page says the dimmed layer appears at once, as the installed sheet orders it', () => {
-	const sheet = installedFile(CONFIRM_MODULE)
+	const sheet = installedModuleWithStyles(CONFIRM_MODULE)
 	const backdrop = sheet.slice(sheet.indexOf('__backdrop{'), sheet.indexOf('__popup{'))
-	const starts = backdrop.indexOf('[data-starting-style]{opacity:0}')
+	const startingRuleAt = backdrop.indexOf('[data-starting-style]{opacity:0}')
 
-	expect(starts, 'the backdrop starts hidden').toBeGreaterThan(-1)
-	expect(backdrop.indexOf('[data-open]{opacity:1}'), 'the open rule wins as it comes later').toBeGreaterThan(starts)
+	expect(startingRuleAt, 'the backdrop starts hidden').toBeGreaterThan(-1)
+	expect(backdrop.indexOf('[data-open]{opacity:1}'), 'the open rule wins as it comes later').toBeGreaterThan(
+		startingRuleAt,
+	)
 	expect(dialogPassage('Motion', 'dimmed layer')).toContain('appears at once')
 })
 
 test('the dialogs page gives the floor width at the width the sheet switches', () => {
-	const switchWidth = groupOf(
-		/@media \(min-width:(\d+)px\)\{\.[\w-]+__popup\{min-width:var\(--wpds-/.exec(installedFile(CONFIRM_MODULE)),
-	)
+	const sheet = installedModuleWithStyles(CONFIRM_MODULE)
+	const switchWidth = groupOf(/@media \(min-width:(\d+)px\)\{\.[\w-]+__popup\{min-width:var\(--wpds-/.exec(sheet))
 
 	expect(dialogPassage('Size and place', 'its floor')).toContain(`From ${switchWidth}px wide`)
 })
 
 test('the dialogs page gives the shadow token and its layers as the installed sheet paints them', () => {
-	const sheet = installedFile(CONFIRM_MODULE)
+	const sheet = installedModuleWithStyles(CONFIRM_MODULE)
 	const shadowToken = groupOf(/box-shadow:var\((--wpds-[\w-]+),/.exec(sheet))
 	const shadowFallback = groupOf(/box-shadow:var\(--wpds-[\w-]+,([^)]+)\)/.exec(sheet))
 	const layers = [...shadowFallback.matchAll(/(0 \d+px \d+px) #000000([0-9a-f]{2})/g)].map(
@@ -1156,14 +1164,14 @@ type ConfirmText = 'title' | 'description' | 'failure'
 const VARIANT_OF: Record<ConfirmText, RegExp> = {
 	title: /variant: "([\w-]+)",\s*render: [^\n]*\b_?AlertDialog\.Title\b/,
 	description: /variant: "([\w-]+)",\s*render: [^\n]*\b_?AlertDialog\.Description\b/,
-	failure: /variant: "([\w-]+)",\s*className: style_\w+(?:\$\d+)?\["error-message"\]/,
+	failure: /variant: "([\w-]+)",\s*className: \w+\["error-message"\]/,
 }
 
 /** Returns the variant the installed alert dialog gives a text of a confirm, and that variant's font size token. */
 function textStyleOf(text: ConfirmText): { variant: string; sizeToken: string } {
 	const variant = groupOf(VARIANT_OF[text].exec(installedFile(CONFIRM_MODULE)))
 	const fontSizePattern = new RegExp(`__${variant}\\{[^}]*?--_wp-ui-text-font-size:var\\((--wpds-[\\w-]+)`)
-	return { variant, sizeToken: groupOf(fontSizePattern.exec(installedFile(TEXT_MODULE))) }
+	return { variant, sizeToken: groupOf(fontSizePattern.exec(installedModuleWithStyles(TEXT_MODULE))) }
 }
 
 test('the dialogs page gives the text sizes of a confirm, as the installed alert dialog draws them', () => {
@@ -1175,9 +1183,9 @@ test('the dialogs page gives the text sizes of a confirm, as the installed alert
 })
 
 test('the dialogs page gives the width of the one size the installed alert dialog draws', () => {
-	const popup = installedFile(CONFIRM_MODULE)
-	const classes = /className: clsx\(\s*style_\w+(?:\$\d+)?\.popup,\s*className,\s*style_\w+(?:\$\d+)?\["([\w-]+)"\]\s*\)/
-	const size = groupOf(classes.exec(popup))
+	const popup = installedModuleWithStyles(CONFIRM_MODULE)
+	const sizeClassPattern = /className: clsx\(\s*\w+\.popup,\s*className,\s*\w+\["([\w-]+)"\]\s*\)/
+	const size = groupOf(sizeClassPattern.exec(popup))
 	const token = groupOf(new RegExp(`__${size}\\{max-width:var\\((--wpds-[\\w-]+)`).exec(popup))
 
 	expect(dialogPassage('Size and place', 'A confirm is at most')).toContain(`\`${token}\``)
@@ -1191,12 +1199,11 @@ test('the dialogs page gives the gap between the fields of a form dialog, as the
 })
 
 test('the dialogs page gives a form dialog the width of a confirm, the default of the installed dialog', () => {
-	const sized =
-		/className: clsx\(\s*style_\w+(?:\$\d+)?\.popup,\s*className,\s*style_\w+(?:\$\d+)?\["is-([\w-]+)"\]\s*\)/
-	const confirm = groupOf(sized.exec(installedFile(CONFIRM_MODULE)))
+	const sizeClassPattern = /className: clsx\(\s*\w+\.popup,\s*className,\s*\w+\["is-([\w-]+)"\]\s*\)/
+	const confirmSize = groupOf(sizeClassPattern.exec(installedFile(CONFIRM_MODULE)))
 
 	expect(formDialog).not.toMatch(/<Dialog\.Popup[^>]*\bsize=/)
-	expect(groupOf(/\bsize = "(\w+)"/.exec(installedFile(DIALOG_MODULE)))).toBe(confirm)
+	expect(groupOf(/\bsize = "(\w+)"/.exec(installedFile(DIALOG_MODULE)))).toBe(confirmSize)
 	expect(dialogPassage('Size and place', 'A form dialog')).toContain('takes the same width')
 })
 

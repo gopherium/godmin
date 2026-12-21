@@ -43,8 +43,8 @@ function asksFor(name: string): { ask: string; lowest: string | undefined }[] {
 }
 
 test('names the design system window this build was tested against', () => {
-	expect(SUPPORTED_WPDS['@wordpress/ui']).toBe('>=0.28.0 <0.29.0')
-	expect(SUPPORTED_WPDS['@wordpress/theme']).toBe('>=5.1.0 <6.0.0')
+	expect(SUPPORTED_WPDS['@wordpress/ui']).toBe('>=0.29.1 <0.30.0')
+	expect(SUPPORTED_WPDS['@wordpress/theme']).toBe('>=5.2.1 <6.0.0')
 })
 
 test('every declared window is the peer range the package asks for', async () => {
@@ -60,7 +60,7 @@ test('the build tools package is an optional peer, needed only by the stylelint 
 	const peers: Record<string, string> = manifest.default.peerDependencies
 	const peerMeta = manifest.default.peerDependenciesMeta as Record<string, { optional?: boolean } | undefined>
 
-	expect(peers['@wordpress/theme-build-tools']).toBe('>=1.2.0 <2.0.0')
+	expect(peers['@wordpress/theme-build-tools']).toBe('>=1.3.1 <2.0.0')
 	expect(peerMeta['@wordpress/theme-build-tools']?.optional).toBe(true)
 })
 
