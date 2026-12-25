@@ -3,7 +3,7 @@
 import { expect, test } from 'vitest'
 
 import { blockOf, ruleOf } from './css-rules.js'
-import { DRAWER_BACKDROP, base, drawerPopupWithStyles, installedFile } from './styles.js'
+import { DRAWER_BACKDROP, base, drawerPopupWithStyles, installedModuleWithStyles } from './styles.js'
 
 test('names the sidebar width once, 240px as the new admin draws its menu, and sizes the sidebar with it', () => {
 	expect(ruleOf(':root')).toMatch(/--godmin-nav-sidebar-width:\s*240px/)
@@ -115,12 +115,12 @@ test('squares Menu from 782px as the WPDS icon button squares itself, keeping it
 })
 
 test('takes the square of Menu from the installed WPDS icon button, whose glyph sits 1px into the border', () => {
-	const iconButtonModule = installedFile('@wordpress/ui/build-module/icon-button/icon-button.mjs')
+	const iconButtonWithStyles = installedModuleWithStyles('@wordpress/ui/build-module/icon-button/icon-button.mjs')
 
-	expect(iconButtonModule).toContain(
+	expect(iconButtonWithStyles).toContain(
 		'--wp-ui-button-aspect-ratio:1;--wp-ui-button-padding-inline:0px;--wp-ui-button-min-width:unset',
 	)
-	expect(iconButtonModule).toMatch(/__icon\{margin:-1px\}/)
+	expect(iconButtonWithStyles).toMatch(/__icon\{margin:-1px\}/)
 })
 
 test('leaves the colours of Menu at every width to the WPDS minimal neutral button, with no state rule', () => {
