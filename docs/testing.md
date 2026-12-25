@@ -193,11 +193,13 @@ screen. The `Modal` of `@wordpress/components`, such as one your app
 draws itself or one DataViews opens for an action with a
 `RenderModal`, takes the focus itself, in a browser and in jsdom.
 Give it `focusOnMount="firstContentElement"`, or the action
-`modalFocusOnMount: 'firstContentElement'`, and a browser puts the
-cursor in its first field. jsdom finds no element on screen, so there
-the focus stays on the modal, and a test that checks the field fails.
-godmin's own dialogs need no box for that. `stubLayout` gives every
-element one small box, as a browser does for an element on screen:
+`modalFocusOnMount: 'firstContentElement'`, and a browser moves the
+focus to the first part of its content that Tab reaches. That is the
+first field, unless a link or a button comes before it. jsdom finds no
+element on screen, so there the modal itself takes the focus, and a
+test that checks the field fails. godmin's own dialogs need no box for
+that. `stubLayout` gives every element one small box, as a browser
+does for an element on screen:
 
 ```ts
 import { stubLayout } from '@gopherium/godmin/testing'
