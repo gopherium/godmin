@@ -47,7 +47,12 @@ up. This page gives every value of how a list looks.
   layout, the DataViews list layout, with the fields `phoneFields`
   names.
 - In a table the title column takes the free room. DataViews sets
-  every other column as wide as its content, on one line.
+  every other column as wide as its content, from 15 to 80 characters.
+  A longer value wraps, and past three lines it ends in an ellipsis
+  with a "Show more" button under it. That holds for the values
+  DataViews writes itself. What a field's own `render` returns stays
+  on one line and can run over the next column, so cut or wrap a long
+  text there.
 
 ## A wide table
 

@@ -138,6 +138,14 @@ const ACTIONS_LINE_SELECTOR = '.dataviews-view-table th.dataviews-view-table__ac
 /** The rule of the installed DataViews sheet that draws the edge at the end of a table with no row actions. */
 const NO_ACTIONS_EDGE_SELECTOR = '\n.dataviews-view-table:not(.has-actions) tr::after'
 
+/** The rule of the installed DataViews sheet that keeps a table column between two widths. */
+const COLUMN_WIDTH_SELECTOR =
+	'.dataviews-view-table__cell-content-wrapper:not(.dataviews-column-primary__media),\n' +
+	'.dataviews-view-table__primary-column-content:not(.dataviews-column-primary__media)'
+
+/** The rule of the installed DataViews sheet that cuts a long value of a table. */
+const LONG_VALUE_SELECTOR = '.dataviews-truncated-value__text:not(.is-expanded)'
+
 /** The selector every frozen column rule of a wide list table starts with. */
 const WIDE_TABLE = '.godmin-page__list--wide:has(td .dataviews-title-field) .dataviews-view-table.has-bulk-actions'
 
@@ -990,6 +998,23 @@ test('the lists page gives the edge a table with no row actions ends at, as the 
 	)
 
 	expect(listEdgesPassage).toContain(`\`${endEdgeToken}\``)
+})
+
+test('the lists page gives how wide a column draws and where a long value ends, as the installed sheet does', () => {
+	const columnWidthRule = ruleOf(COLUMN_WIDTH_SELECTOR, dataviews)
+	const columnWidths = [/min-width: (\d+)ch;/, /max-width: (\d+)ch;/].map((pattern) =>
+		groupOf(pattern.exec(columnWidthRule)),
+	)
+	const columnsPassage = passagesOf(sections.get('lists.md')?.get('Columns')).find((passage) =>
+		passage.includes('title column takes the free room'),
+	)
+
+	expect(ruleOf(LONG_VALUE_SELECTOR, dataviews), 'DataViews cuts a long value after three lines').toMatch(
+		/\sline-clamp: 3;/,
+	)
+	expect(columnsPassage).toContain(`from ${columnWidths.join(' to ')} characters`)
+	expect(columnsPassage).toContain('past three lines')
+	expect(columnsPassage).toContain('"Show more"')
 })
 
 test('the lists page gives the empty state values the installed design system sets', () => {
