@@ -169,13 +169,13 @@ Change your code in these places:
   your app loads a `default` domain catalogue of its own for another
   language, translate those two messages where it translated
   "Required" and "Optional".
-- Apart from a date field, a required DataForm field the reader
-  empties before first leaving it shows its message only once the form
-  is sent. The `@wordpress/ui` fields that check their value do the
-  same. A field the reader once left filled shows its message as soon
-  as it is emptied and left. A test that emptied such a field before
-  leaving it and read its message sends the form first, such as with a
-  press on Save.
+- Apart from a date field and a number field, a required DataForm
+  field the reader empties before first leaving it shows its message
+  only once the form is sent. The `@wordpress/ui` fields that check
+  their value do the same. A DataForm field the reader once left
+  filled shows its message as soon as it is emptied. A test that
+  emptied such a field before leaving it and read its message sends
+  the form first, such as with a press on Save.
 - `@wordpress/theme` 5.1 moves its default greys a step. The chrome
   is `#1f2325` in place of `#1d2428`, and on the canvas the muted text
   is `#6e6e6e` in place of `#707070`. A test or a shot that reads a
