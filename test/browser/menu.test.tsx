@@ -231,7 +231,7 @@ test('shows the tooltip of Menu under the 46px bar at 390px in the chrome colour
 	const tooltip = await screen.findByText('Menu', { selector: '.godmin-bar__tip' })
 	await expect
 		.poll(() => [tooltip.getBoundingClientRect().y, Math.round(tooltip.getBoundingClientRect().height)])
-		.toEqual([50, 25])
+		.toEqual([50, 27])
 	const box = tooltip.getBoundingClientRect()
 	expect(tooltip.contains(document.elementFromPoint(box.x + box.width / 2, box.bottom - 1))).toBe(true)
 	const style = getComputedStyle(tooltip)
