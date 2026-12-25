@@ -1551,10 +1551,10 @@ picture fails to load, the letter comes back.
 
 The bar's Account shows the reader with the WPDS `Avatar`. Give it
 the same address, as the `avatarUrl` of the bar's `account`, so a list
-and the bar show the same picture. While there is no picture to
-show, such as while it loads or after it fails, the bar shows WPDS's
-grey initials, such as "MP" for Maria Perez. A list shows its
-coloured letter there instead.
+and the bar show the same picture. When there is no picture, or it
+fails, the bar shows WPDS's grey initials, such as "MP" for Maria
+Perez, and so it does when a picture takes longer than 300ms to load.
+A list shows its coloured letter there instead.
 
 DataViews draws media in a square box with 4px corners and a thin
 dark ring. godmin rounds that box and drops the ring when it holds an

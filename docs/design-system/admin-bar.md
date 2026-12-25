@@ -253,11 +253,17 @@ in WordPress's order.
 - Account shows when your app passes `account` to `Frame.Bar`, with
   the reader's `name`, `avatarUrl` and `menu`.
 - It is a button named "Account", with no tooltip.
-- It holds a WPDS `Avatar`, `--wpds-dimension-size-sm` (24px) wide.
-  That is the reader's picture, or WPDS's initials while the picture
-  loads, fails or is absent, such as "MP" for Maria Perez.
-- The picture has an empty `alt`, so a screen reader hears the
-  button's name alone.
+- It holds a WPDS `Avatar` at its small size. The avatar is 27px wide,
+  with a circle in its middle, 23px wide, or 24px on a high density
+  screen. The circle shows the reader's picture.
+- When there is no picture, or it fails, the circle shows WPDS's
+  initials, such as "MP" for Maria Perez. While a picture loads, the
+  initials wait 300ms before they show.
+- WPDS fills the circle behind the initials with the color of the bar,
+  so only the letters show, until the pointer or the focus reaches the
+  button and fills it.
+- The avatar is hidden from screen readers, so they hear the button's
+  name alone.
 - While the initials show, the button still says "Account", as in
   WordPress's new admin. So someone who works the page by voice says
   "Account", not the letters they see, to press it. An axe check
