@@ -149,14 +149,16 @@ Change your code in these places:
   and Node 26 or later.
 - DataViews 22.2 changes what a test of a list meets. A row checkbox
   is named "Select" and the row's title, such as "Select Report 2", or
-  "Select (no title)" with no `titleField`, so find it by that name. A
-  table media button draws a focus outline on any focus, a mouse click
-  included. A selected row is tinted grey. The two classes of the
-  actions column are gone. A rule that read
-  `dataviews-view-table__actions-column--sticky`, which every actions
-  cell had, reads `dataviews-view-table__actions-column` now. A rule
-  that read `dataviews-view-table__actions-column--stuck`, which marked
-  columns still to scroll to, reads
+  "Select (no title)" with no `titleField`, so find it by that name.
+  The checkbox of a row that takes no bulk action is off again, so it
+  looks greyed out and Tab skips it. A table media button draws a
+  focus outline on any focus, a mouse click included. A selected row
+  is tinted grey. The two classes of the actions column are gone. A
+  rule that read `dataviews-view-table__actions-column--sticky`, which
+  every actions cell had, reads `dataviews-view-table__actions-column`
+  now. A rule that read
+  `dataviews-view-table__actions-column--stuck`, which marked columns
+  still to scroll to, reads
   `.dataviews-view-table.has-columns-after .dataviews-view-table__actions-column`
   now.
 - DataViews 22.3 clamps a long value in a table to three lines, with a
@@ -176,7 +178,7 @@ Change your code in these places:
   filled shows its message as soon as it is emptied. A test that
   emptied such a field before leaving it and read its message sends
   the form first, such as with a press on Save.
-- `@wordpress/theme` 5.1 moves its default greys a step. The chrome
+- `@wordpress/theme` 5.0 moves its default greys a step. The chrome
   is `#1f2325` in place of `#1d2428`, and on the canvas the muted text
   is `#6e6e6e` in place of `#707070`. A test or a shot that reads a
   grey meets the new one.
