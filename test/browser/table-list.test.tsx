@@ -247,6 +247,7 @@ test('draws each row of a narrow region as a list item, label and buttons on one
 
 	near(middleDown(toggle), middleDown(button), 'the label and the buttons share the first line')
 	near(toggle.left, region.left + ITEM_INLINE, 'the label starts at the item padding')
+	near(button.left, actions.left, 'the buttons start where their cell starts')
 	near(actions.right, region.right - ITEM_INLINE, 'the buttons end at the item padding')
 	near(actions.top, item.top + ROW_LINE + ITEM_BLOCK, 'the first line starts at the item padding')
 	near(actions.height, FIRST_LINE, 'the first line is a small control tall')

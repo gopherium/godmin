@@ -978,6 +978,15 @@ test("ends a list page's own rows by DataViews' 32px in a table with no actions 
 	)
 })
 
+test('sets what an actions cell holds at its end, 36px after its start, as the DataViews actions column does', () => {
+	const actionsCellRule = ruleOf('.godmin-table .godmin-table__actions')
+
+	expect(actionsCellRule).toMatch(
+		/padding-inline-start:\s*calc\(var\(--wpds-dimension-padding-2xl\) \+ var\(--wpds-dimension-padding-md\)\);/,
+	)
+	expect(actionsCellRule).toMatch(/text-align:\s*end;/)
+})
+
 test('keeps the row controls of a table at the end edge of their cell', () => {
 	expect(ruleOf('.godmin-table__actions .godmin-rows__controls')).toMatch(/justify-content:\s*flex-end/)
 })

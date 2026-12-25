@@ -170,6 +170,29 @@ test('pads and divides the table rows like the DataViews rows', () => {
 	expect(ruleIn(base, '.godmin-table tbody td')).toMatch(/height:\s*var\(--wpds-dimension-size-md\)/)
 })
 
+test('pads and aligns the actions column like the DataViews actions column', () => {
+	const actionsPaddingRule = ruleIn(
+		dataviews,
+		'.dataviews-view-table tr > td.dataviews-view-table__actions-column,\n' +
+			'.dataviews-view-table tr > th.dataviews-view-table__actions-column',
+	)
+	const actionsAlignmentRule = ruleIn(
+		dataviews,
+		'.dataviews-view-table td.dataviews-view-table__actions-column,\n' +
+			'.dataviews-view-table th.dataviews-view-table__actions-column',
+	)
+	const godminActionsRule = ruleIn(base, '.godmin-table .godmin-table__actions')
+
+	expect(actionsPaddingRule).toMatch(
+		/padding-inline:\s*calc\(var\(--wpds-dimension-padding-2xl, 24px\) \+ var\(--wpds-dimension-padding-md, 12px\)\) /,
+	)
+	expect(godminActionsRule).toMatch(
+		/padding-inline-start:\s*calc\(var\(--wpds-dimension-padding-2xl\) \+ var\(--wpds-dimension-padding-md\)\);/,
+	)
+	expect(actionsAlignmentRule).toMatch(/text-align:\s*end;/)
+	expect(godminActionsRule).toMatch(/text-align:\s*end;/)
+})
+
 test('sets the body cells at the top and the header cells in the middle like the DataViews table', () => {
 	expect(ruleIn(dataviews, '.dataviews-view-table tbody td')).toMatch(/vertical-align:\s*top/)
 	expect(ruleIn(base, '.godmin-table > tbody > tr > th,\n\t.godmin-table > tbody > tr > td')).toMatch(

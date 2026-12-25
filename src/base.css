@@ -1176,6 +1176,12 @@ body {
 		white-space: nowrap;
 	}
 
+	/* Sets what an actions cell holds at its end, 36px after its start, as the DataViews actions column does. */
+	.godmin-table .godmin-table__actions {
+		padding-inline-start: calc(var(--wpds-dimension-padding-2xl) + var(--wpds-dimension-padding-md));
+		text-align: end;
+	}
+
 	.godmin-avatar {
 		display: inline-block;
 		text-align: center;

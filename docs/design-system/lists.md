@@ -221,6 +221,10 @@ godmin's own:
 - Text in `--wpds-typography-font-size-md` (13px) on
   `--wpds-typography-line-height-sm` (20px) lines.
 - Every cell pads by `--wpds-dimension-padding-md` (12px).
+- A `godmin-table__actions` cell keeps 36px at its start,
+  `--wpds-dimension-padding-2xl` (24px) and
+  `--wpds-dimension-padding-md` (12px) together, and sets what it
+  holds at its `end` edge, as the DataViews actions column does.
 - A header cell pads by `--wpds-dimension-padding-sm` (8px) above and
   below, in `--wpds-typography-font-size-xs` (11px) capitals at
   `--wpds-typography-font-weight-emphasis`.

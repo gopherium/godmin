@@ -126,11 +126,11 @@ function GodminTable({ hasActions = false }: TableProps) {
 }
 
 /** Draws the DataViews table above the godmin table. */
-function drawBothTables() {
+function drawBothTables({ hasActions = false }: TableProps = {}) {
 	render(
 		<AdminRoot writeTimeout={LONG_WRITE_TIMEOUT}>
-			<DataViewsTable />
-			<GodminTable />
+			<DataViewsTable hasActions={hasActions} />
+			<GodminTable hasActions={hasActions} />
 		</AdminRoot>,
 	)
 }
@@ -168,6 +168,21 @@ function rowEndSpacesOnListPage(table: ReactNode, tableSelector: string): number
 	})
 	unmount()
 	return endSpaces
+}
+
+/** Returns how the header cell and the first body cell of an actions column pad and align what they hold. */
+function actionsCellStylesOf(cellSelector: string) {
+	return ['thead', 'tbody'].map((section) => {
+		const { paddingInlineStart, textAlign } = getComputedStyle(find(`${section} ${cellSelector}`))
+		return { paddingInlineStart, textAlign }
+	})
+}
+
+/** Returns the box the text of an element fills. */
+function textBoxOf(element: Element): DOMRect {
+	const range = document.createRange()
+	range.selectNodeContents(element)
+	return range.getBoundingClientRect()
 }
 
 test.each(PARTS_DRAWN_AS_TITLE)('draws $part at rest as DataViews draws a title', ({ selector }) => {
@@ -210,4 +225,19 @@ test.each([
 
 	expect(dataviewsEndSpaces, 'the header row and the first row of DataViews').toEqual([endSpace, endSpace])
 	expect(rowEndSpacesOnListPage(<GodminTable hasActions={hasActions} />, '.godmin-table')).toEqual(dataviewsEndSpaces)
+})
+
+test('sets the row actions at the end of their column, 36px after its start, as DataViews does', () => {
+	drawBothTables({ hasActions: true })
+	const dataviewsCellStyles = actionsCellStylesOf('.dataviews-view-table__actions-column')
+	const headerTextBox = textBoxOf(find('thead .godmin-table__actions'))
+	const buttonBox = find('.godmin-table__actions button').getBoundingClientRect()
+
+	expect(dataviewsCellStyles, 'the header cell and the first body cell of DataViews').toEqual([
+		{ paddingInlineStart: '36px', textAlign: 'end' },
+		{ paddingInlineStart: '36px', textAlign: 'end' },
+	])
+	expect(actionsCellStylesOf('.godmin-table__actions')).toEqual(dataviewsCellStyles)
+	expect(headerTextBox.width, 'the header word is narrower than the button').toBeLessThan(buttonBox.width)
+	expect(headerTextBox.right, 'the header word ends over the end of the button').toBeCloseTo(buttonBox.right, 0)
 })

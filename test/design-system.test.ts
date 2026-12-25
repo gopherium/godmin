@@ -261,6 +261,9 @@ const LIST_CARD = `${LIST_OPEN_ROW} > td > .godmin-table__detail-motion > * > ${
 const OUTER_ROW_FILTER = ':where(:not(.godmin-table__detail, .godmin-table__detail *))'
 const LIST_FIRST_CELL = `.godmin-page > .godmin-page__list .godmin-table tr${OUTER_ROW_FILTER} > :first-child`
 
+/** The cells of a table's actions column, its header cell included. */
+const ACTIONS_CELL = '.godmin-table .godmin-table__actions'
+
 /** A list page's own table that holds no row actions, and the last cell of its rows. */
 const TABLE_WITH_NO_ACTIONS = '.godmin-table:where(:not(:has(> * > tr > .godmin-table__actions)))'
 const LAST_CELL_WITH_NO_ACTIONS =
@@ -334,6 +337,8 @@ const LISTS: ValueTable = { page: 'lists.md', values: valuesOf([
 	['.godmin-table thead th', 'color', 'Tables that stay custom', 'A body cell draws'],
 	['.godmin-table__title', 'color', 'Tables that stay custom', 'A body cell draws'],
 	['.godmin-table th,\n\t.godmin-table td', 'padding', 'Tables that stay custom', 'Every cell'],
+	[ACTIONS_CELL, 'padding-inline-start', 'Tables that stay custom', '36px at its start'],
+	[ACTIONS_CELL, 'text-align', 'Tables that stay custom', '36px at its start'],
 	['.godmin-table thead th', 'padding-block', 'Tables that stay custom', 'A header cell'],
 	['.godmin-table thead th', 'font-size', 'Tables that stay custom', 'A header cell'],
 	['.godmin-table thead th', 'font-weight', 'Tables that stay custom', 'A header cell'],
