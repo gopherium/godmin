@@ -449,7 +449,7 @@ body {
 	.godmin-toast__action::after {
 		content: '';
 		position: absolute;
-		inset: min(calc(-1 * var(--wpds-dimension-gap-sm)), calc(50% - 12px));
+		inset: calc(-1 * var(--wpds-dimension-gap-md));
 	}
 
 	.godmin-toast__action:hover {
