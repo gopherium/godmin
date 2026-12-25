@@ -212,7 +212,7 @@ aloud when it changes.
 | A toast | Its message, politely. Never its action | [What a screen reader hears](./toasts.md#what-a-screen-reader-hears) |
 | A loading screen | The `label` sentence, from a visually hidden status. The spinner is hidden | [What a screen reader hears](./loading.md#what-a-screen-reader-hears) |
 | A list that loads | Nothing on its first load, as in WordPress. A table or a grid is marked busy on a later load | [What a screen reader hears](./loading.md#what-a-screen-reader-hears) |
-| A list after a run | The control the focus went back to. After the pressed row left, the checkbox of the row now in its place, by "Select" and that row's title. With no checkbox, that row's title or actions menu button, and nothing new when the region keeps the focus | [Where focus goes](#where-focus-goes) |
+| A list after a run | The control the focus went back to. After the pressed row left, the checkbox of the row now in its place, by "Select" and that row's title. With no checkbox, the first control of that row, such as its title, a "Show more" button or its actions menu button, and nothing new when the region keeps the focus | [Where focus goes](#where-focus-goes) |
 | A count beside a row | The `label` sentence, in place of the bare number | [A count beside a row](../framing-an-application.md#a-count-beside-a-row) |
 | An `ErrorNotice` | Its message, at once, as an alert | [ErrorNotice](../screens.md#errornotice) |
 | A notice that shows in a `Notice.List` | Its title and its message, once. An `alert` at once, any other severity politely. Never its action or its close button. A reader who moves to it hears its kind first, such as "Warning notice" | [What a screen reader hears](./notices.md#what-a-screen-reader-hears) |
