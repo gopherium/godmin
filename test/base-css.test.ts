@@ -8,7 +8,7 @@ import { expect, test } from 'vitest'
 
 import { DENSE_BREAKPOINT, EDGE_BREAKPOINT } from '../src/breakpoints.js'
 import { atRuleBodies, blockOf, blocksOf, ruleOf, unlayered } from './css-rules.js'
-import { DRAWER_BACKDROP, base, ruleValue } from './styles.js'
+import { DRAWER_BACKDROP, base, installedModuleWithStyles, ruleValue } from './styles.js'
 
 const dataviewsManifest = createRequire(import.meta.url).resolve('@wordpress/dataviews/package.json')
 
@@ -322,11 +322,18 @@ test('underlines the current page tab with a 2px dark line as wide as its label'
 	)
 })
 
-test('keeps the line of the current page tab in forced colours, where a background is dropped', () => {
-	const line = ruleOf('.godmin-page-tabs__line')
+test('draws the line of the current page tab in CanvasText in forced colours, as the WordPress tabs do', () => {
+	const installedTabList = installedModuleWithStyles('@wordpress/ui/build-module/tabs/list.mjs')
+	const forcedColoursLineRule = ruleOf(
+		'.godmin-page-tabs__line,\n\t\t.godmin-page-tabs__tab:focus-visible .godmin-page-tabs__line',
+		blockOf('@media (forced-colors: active)'),
+	)
 
-	expect(line).toMatch(/outline:\s*2px solid transparent/)
-	expect(line).toMatch(/outline-offset:\s*-1px/)
+	expect(installedTabList).toMatch(
+		/@media \(forced-colors:active\)\{\.\w+__indicator\{background-color:CanvasText\}\}/,
+	)
+	expect(forcedColoursLineRule).toMatch(/background-color:\s*CanvasText;/)
+	expect(ruleOf('.godmin-page-tabs__line'), 'the WordPress line draws no outline').not.toMatch(/outline/)
 })
 
 test('underlines the tab godmin marks current, not every link a router marks active', () => {

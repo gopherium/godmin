@@ -1029,13 +1029,19 @@ body {
 		inset-block-end: 0;
 		block-size: var(--wpds-border-width-focus);
 		background-color: var(--wpds-color-foreground-interactive-neutral);
-		outline: 2px solid transparent;
-		outline-offset: -1px;
 		pointer-events: none;
 	}
 
 	.godmin-page-tabs__tab:focus-visible .godmin-page-tabs__line {
 		background-color: var(--wpds-color-foreground-interactive-neutral-active);
+	}
+
+	/* Draws the line of the current page tab in CanvasText in forced colours. */
+	@media (forced-colors: active) {
+		.godmin-page-tabs__line,
+		.godmin-page-tabs__tab:focus-visible .godmin-page-tabs__line {
+			background-color: CanvasText;
+		}
 	}
 
 	.godmin-page:has(> .godmin-page__list) > .godmin-page__header {
