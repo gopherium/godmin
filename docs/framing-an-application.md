@@ -138,8 +138,8 @@ The rows of New follow WordPress's new admin:
 
 `account` takes three fields:
 
-- `name` is the reader's name. Account shows its initials while there
-  is no picture to show, so Maria Perez shows MP.
+- `name` is the reader's name, never blank. Account shows its initials
+  while there is no picture to show, so Maria Perez shows MP.
 - `avatarUrl` is the address of the reader's picture. Without it the
   initials show alone.
 - `menu` holds the rows of the Account menu. godmin draws no rows of
