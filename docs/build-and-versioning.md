@@ -125,6 +125,25 @@ stylesheet and the one of `@wordpress/components`, as a DataViews list
 already does. A list built on another release gets a peer warning when
 it installs godmin.
 
+## Upgrading from godmin 0.36.0
+
+This release draws a `godmin-table` as DataViews 22.2 draws its table.
+Change your code in these places:
+
+- The actions column of a `godmin-table` keeps 36px at its start,
+  where it kept 12px, and its header and its cells set what they hold
+  at their end. A `Stack` of buttons fills its cell, so give it
+  `justify="flex-end"`. A column whose width your app sets keeps its
+  `RowControls` where they were, and needs 24px more to show that
+  space.
+- A test or a shot of a `godmin-table` meets the new look. The title
+  link and the label that opens a row are underlined under the pointer
+  and no longer blue. Their focus ring has small round corners and sits
+  as far out as it is wide. A list page's table with no actions column
+  ends its rows 32px from its edge. In a right-to-left language the
+  text of every cell but those of the actions column starts at the
+  right.
+
 ## Upgrading from godmin 0.35.0
 
 This release moves godmin to the WordPress packages of 16 December.
