@@ -141,7 +141,7 @@ test('lines a DataViews list nested in a page section up with the page text, nev
 	)
 })
 
-test('draws a DataViews title link without an underline, as WordPress does', () => {
+test('draws a DataViews title link at rest without an underline, as WordPress does', () => {
 	expect(ruleOf('.dataviews-title-field--clickable')).toMatch(/text-decoration:\s*none/)
 })
 
@@ -939,21 +939,22 @@ test('keeps the title cell of a table on a list page at the emphasis weight, bol
 	expect(ruleOf('.godmin-table__title')).toMatch(/font-weight:\s*var\(--wpds-typography-font-weight-emphasis\)/)
 })
 
-test('draws the title link with no underline, in the brand colour under the pointer', () => {
-	const link = ruleOf('.godmin-table__title a')
+test('draws the title link with no underline until the pointer is over it, in the interactive text colour', () => {
+	const linkRule = ruleOf('.godmin-table__title a')
+	const hoveredLinkRule = ruleOf('.godmin-table__title a:hover')
 
-	expect(link).toMatch(/text-decoration:\s*none/)
-	expect(link).toMatch(/color:\s*var\(--wpds-color-foreground-interactive-neutral\)/)
-	expect(ruleOf('.godmin-table__title a:hover')).toMatch(
-		/color:\s*var\(--wpds-color-foreground-interactive-brand\)/,
-	)
+	expect(linkRule).toMatch(/text-decoration:\s*none;/)
+	expect(linkRule).toMatch(/color:\s*var\(--wpds-color-foreground-interactive-neutral\);/)
+	expect(hoveredLinkRule).toMatch(/text-decoration:\s*underline;/)
+	expect(hoveredLinkRule).toMatch(/color:\s*var\(--wpds-color-foreground-interactive-neutral-active\);/)
 })
 
-test('rings a focused title link with the design system focus ring', () => {
-	const ring = ruleOf('.godmin-table__title a:focus-visible')
+test('rings a focused title link as far out as the ring is wide, its corners those of a small control', () => {
+	const focusedLinkRule = ruleOf('.godmin-table__title a:focus-visible')
 
-	expect(ring).toMatch(/outline:\s*var\(--wpds-border-width-focus\) solid var\(--wpds-color-stroke-focus\)/)
-	expect(ring).toMatch(/outline-offset:\s*2px/)
+	expect(focusedLinkRule).toMatch(/outline:\s*var\(--wpds-border-width-focus\) solid var\(--wpds-color-stroke-focus\);/)
+	expect(focusedLinkRule).toMatch(/outline-offset:\s*var\(--wpds-border-width-focus\);/)
+	expect(focusedLinkRule).toMatch(/border-radius:\s*var\(--wpds-border-radius-sm\);/)
 })
 
 test("pads the outer cells of a list page's own rows by DataViews' 24px, not an open row or a table in it", () => {

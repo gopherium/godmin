@@ -361,6 +361,7 @@ const LISTS: ValueTable = { page: 'lists.md', values: valuesOf([
 	[TOGGLE, 'line-height', 'Tables that stay custom', 'The label that opens a row'],
 	[TOGGLE, 'color', 'Tables that stay custom', 'The label that opens a row'],
 	[`${TOGGLE}:hover`, 'color', 'Tables that stay custom', 'The label that opens a row'],
+	[`${TOGGLE}:hover`, 'text-decoration', 'Tables that stay custom', 'The label that opens a row'],
 	[TOGGLE, 'cursor', 'Tables that stay custom', 'The label that opens a row'],
 	[TOGGLE, 'gap', 'Tables that stay custom', 'A chevron sits before the label'],
 	[`${TOGGLE}[data-panel-open] .godmin-table__toggle-icon`, 'rotate', 'Tables that stay custom', 'A chevron sits'],
@@ -1027,6 +1028,23 @@ test.each(DETAIL_TOKENS)(
 		expect(tokens.filter((name) => !row.includes(`\`${name}\``))).toEqual([])
 	},
 )
+
+/** Returns the table row of a page that starts with the given text, none when the page has no such row. */
+function tableRowOf(pageName: string, rowStart: string): string | undefined {
+	return pages.get(pageName)?.split('\n').find((line) => line.startsWith(rowStart))
+}
+
+test('the ring and corner pages place the ring of a table title link and row label as the stylesheet draws it', () => {
+	const ringRow = tableRowOf('accessibility.md', '| The title link of a `godmin-table`')
+	const cornerRow = tableRowOf('radius-and-elevation.md', '| `--wpds-border-radius-sm`')
+
+	for (const part of ['.godmin-table__title a', TOGGLE]) {
+		expect(ruleValue(`${part}:focus-visible`, 'outline-offset'), part).toBe('var(--wpds-border-width-focus)')
+		expect(ruleValue(`${part}:focus-visible`, 'border-radius'), part).toBe('var(--wpds-border-radius-sm)')
+	}
+	expect(ringRow).toContain('the label that opens one of its rows | Outside the part, as far out as the ring is wide')
+	expect(cornerRow).toContain('the title link of a `godmin-table` and the label that opens one of its rows')
+})
 
 test('the lists page leaves the reload timing to the loading page', () => {
 	const section = sections.get('lists.md')?.get('After a write of your own') ?? ''

@@ -3,7 +3,7 @@
 import { expect, test } from 'vitest'
 
 import { SHEET_BREAKPOINT } from '../src/breakpoints.js'
-import { blockOf, ruleOf } from './css-rules.js'
+import { blockOf, ruleOf, tokensOf } from './css-rules.js'
 import { base, components } from './styles.js'
 
 test('centres the toasts on the whole window, the sidebar included, as the WordPress new admin does', () => {
@@ -48,12 +48,6 @@ test('lets clicks through the toast region but not through a toast', () => {
 	expect(ruleOf('.godmin-toasts')).toMatch(/pointer-events:\s*none/)
 	expect(ruleOf('.godmin-toast')).toMatch(/pointer-events:\s*auto/)
 })
-
-/** Returns the design tokens the last declaration of a property in a rule names, those of its fallbacks included. */
-function tokensOf(rule: string, property: string): string[] {
-	const declarations = [...rule.matchAll(new RegExp(String.raw`(?:^|[\s;])${property}:([^;]*);`, 'g'))]
-	return declarations.at(-1)?.[1].match(/--wpds-[\w-]+/g) ?? []
-}
 
 test.each(['background', 'border', 'border-radius', 'box-shadow', 'color', 'font-family', 'font-size'])(
 	'paints the %s of a toast with the tokens the installed snackbar names',

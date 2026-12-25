@@ -23,7 +23,7 @@ body {
 	inset-block-end: calc(-1 * var(--godmin-canvas-gutter-block, 0px));
 }
 
-/* Draws a DataViews title link without an underline, as WordPress does. */
+/* Draws a DataViews title link at rest without an underline, as WordPress does. */
 .dataviews-title-field--clickable {
 	text-decoration: none;
 }
@@ -1156,12 +1156,14 @@ body {
 	}
 
 	.godmin-table__title a:hover {
-		color: var(--wpds-color-foreground-interactive-brand);
+		color: var(--wpds-color-foreground-interactive-neutral-active);
+		text-decoration: underline;
 	}
 
 	.godmin-table__title a:focus-visible {
 		outline: var(--wpds-border-width-focus) solid var(--wpds-color-stroke-focus);
-		outline-offset: 2px;
+		outline-offset: var(--wpds-border-width-focus);
+		border-radius: var(--wpds-border-radius-sm);
 	}
 
 	.godmin-table__actions {
@@ -1232,12 +1234,14 @@ body {
 	}
 
 	.godmin-table__toggle:hover {
-		color: var(--wpds-color-foreground-interactive-brand);
+		color: var(--wpds-color-foreground-interactive-neutral-active);
+		text-decoration: underline;
 	}
 
 	.godmin-table__toggle:focus-visible {
 		outline: var(--wpds-border-width-focus) solid var(--wpds-color-stroke-focus);
-		outline-offset: 2px;
+		outline-offset: var(--wpds-border-width-focus);
+		border-radius: var(--wpds-border-radius-sm);
 	}
 
 	/* Turns the chevron of the label upside down while its row is open. */

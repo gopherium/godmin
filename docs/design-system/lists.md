@@ -308,13 +308,13 @@ shows how to build one on the WPDS `Collapsible`. godmin draws its
 label as the title link and its open part as the WPDS `Card`:
 
 - The label that opens a row is a button drawn as the title link, in
-  `--wpds-color-foreground-interactive-neutral`, and in
-  `--wpds-color-foreground-interactive-brand` under the pointer, as
-  DataViews draws a title a reader can click. The pointer over it is
-  `--wpds-cursor-control`, and it draws the focus ring of the title
-  link. Its words sit on `--wpds-typography-line-height-md` (24px)
-  lines. In a table it sits in the middle of the box of its cell,
-  level with the other cells of its row.
+  `--wpds-color-foreground-interactive-neutral`, and underlined in
+  `--wpds-color-foreground-interactive-neutral-active` under the
+  pointer, as DataViews draws a title a reader can click. The pointer
+  over it is `--wpds-cursor-control`, and it draws the focus ring of
+  the title link. Its words sit on `--wpds-typography-line-height-md`
+  (24px) lines. In a table it sits in the middle of the box of its
+  cell, level with the other cells of its row.
 - A chevron sits before the label, `--wpds-dimension-gap-sm` (8px)
   from it, so the chevrons of a table line up down its column. It
   points down while the row is closed and turns `180deg` while it is

@@ -44,7 +44,8 @@ Except on a list region, every ring godmin draws is the same line,
 | --- | --- |
 | A sidebar row, and Back on a sidebar screen | Outside the part, as far out as the ring is wide. A row's ring paints over the row below it |
 | The menu button of the top bar | Inside the button |
-| The title link of a `godmin-table`, the label that opens one of its rows, a `godmin-table-scroll` box and a row of `RepeatRows` | 2px outside the part |
+| The title link of a `godmin-table` and the label that opens one of its rows | Outside the part, as far out as the ring is wide |
+| A `godmin-table-scroll` box and a row of `RepeatRows` | 2px outside the part |
 | A page tab | Around its label, not around the whole height of the tab |
 | A toast | Around the action, as far out as the ring is wide. Inside the edge of a toast with no action, as [keyboard](./toasts.md#keyboard) on the toasts page shows |
 | A list region a run focuses | Inside its edge, twice as wide, the ring WordPress draws on a region it focuses, as [after a write of your own](./lists.md#after-a-write-of-your-own) shows. The browser's ring is off, as in wp-admin |

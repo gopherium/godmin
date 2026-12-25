@@ -3,7 +3,7 @@
 import { expect, test } from 'vitest'
 
 import { EDGE_BREAKPOINT } from '../src/breakpoints.js'
-import { blockOf } from './css-rules.js'
+import { blockOf, tokensOf } from './css-rules.js'
 import { base, dataviews, installedFile } from './styles.js'
 
 /** The installed DataViews module that draws the table, its rows, its checkbox cells and its actions. */
@@ -60,9 +60,31 @@ test('bleeds a list by the 24px gutter DataViews pads its toolbar, table and foo
 	expect(ruleIn(base, '.godmin-layout__canvas')).toMatch(/--godmin-canvas-gutter:\s*24px/)
 })
 
-test('leaves the title field link to DataViews, which draws it with no underline', () => {
+test('leaves the title field link to DataViews, which draws it with no underline at rest', () => {
 	expect(ruleIn(dataviews, '.dataviews-title-field a')).toMatch(/text-decoration:\s*none/)
 })
+
+/** Each rule godmin copies from a DataViews title a reader can click: its state there, its state here, a property. */
+const TITLE_RULES = [
+	['', '', 'color'],
+	[':hover', ':hover', 'color'],
+	[':focus', ':focus-visible', 'outline'],
+	[':focus', ':focus-visible', 'outline-offset'],
+	[':focus', ':focus-visible', 'border-radius'],
+]
+
+test.each(['.godmin-table__title a', '.godmin-table__toggle'])(
+	'draws %s with the tokens the installed DataViews names for a title a reader can click',
+	(godminSelector) => {
+		for (const [dataviewsState, godminState, property] of TITLE_RULES) {
+			const dataviewsRule = ruleIn(dataviews, `.dataviews-title-field--clickable${dataviewsState}`)
+			const dataviewsTokens = tokensOf(dataviewsRule, property)
+
+			expect(dataviewsTokens, `DataViews names no token for the ${property}`).not.toEqual([])
+			expect(tokensOf(ruleIn(base, `${godminSelector}${godminState}`), property), property).toEqual(dataviewsTokens)
+		}
+	},
+)
 
 test('leaves the loading look of a list to DataViews', () => {
 	expect(base).not.toMatch(/\.is-refreshing|\.dataviews-loading|\.dataviews-no-results/)

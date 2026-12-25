@@ -750,7 +750,7 @@ runs into:
 | `godmin-table` | A full width table with collapsed borders, drawn like the DataViews table |
 | `godmin-table__cell` | The box around the first line of a body cell, as tall as a compact button, its line centred down it |
 | `godmin-table__actions` | The narrow trailing cell holding row actions |
-| `godmin-table__title` | The cell naming the record, bold, its link with no underline |
+| `godmin-table__title` | The cell naming the record, bold, its link with no underline until the pointer is over it |
 | `godmin-table__toggle` | The label button that opens a row under its row, drawn as the title link |
 | `godmin-table__toggle-icon` | The chevron inside that label, turned while the row is open |
 | `godmin-table__detail` | The row that opens under a row |

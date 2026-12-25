@@ -1,0 +1,162 @@
+// SPDX-License-Identifier: Apache-2.0
+
+import '@wordpress/components/build-style/style.css'
+import '@wordpress/dataviews/build-style/style.css'
+
+import { render } from '@testing-library/react'
+import { DataViews } from '@wordpress/dataviews'
+import type { Field, View } from '@wordpress/dataviews'
+import { chevronDown } from '@wordpress/icons'
+import { Collapsible, Icon } from '@wordpress/ui'
+import type { ReactNode } from 'react'
+import { expect, test } from 'vitest'
+import { userEvent } from 'vitest/browser'
+
+import { AdminRoot } from '../../src/admin-root.js'
+import { find } from '../../stories/measure.js'
+
+/** A write time limit in milliseconds no test here runs into. */
+const LONG_WRITE_TIMEOUT = 60_000
+
+/** The record both tables show. */
+interface Report {
+	id: string
+	title: string
+	status: string
+}
+
+/** The one report both tables show. */
+const REPORT: Report = { id: '1', title: 'Report 1', status: 'Sent' }
+
+/** The two columns of the DataViews table before its actions. */
+const REPORT_FIELDS: Field<Report>[] = [
+	{ id: 'title', label: 'Title', getValue: ({ item }) => item.title },
+	{ id: 'status', label: 'Status', getValue: ({ item }) => item.status },
+]
+
+/** The view of the DataViews table. */
+const TABLE_VIEW: View = { type: 'table', titleField: 'title', fields: ['status'], page: 1, perPage: 20 }
+
+/** The title DataViews draws as a link. */
+const DATAVIEWS_TITLE_LINK = '.dataviews-title-field--clickable'
+
+/** The parts godmin draws as that title, each with where a test finds it. */
+const PARTS_DRAWN_AS_TITLE = [
+	{ part: 'a title link', selector: '.godmin-table__title a' },
+	{ part: 'the label that opens a row', selector: '.godmin-table__toggle' },
+]
+
+/** Renders the report in a DataViews table, its title a link. */
+function DataViewsTable() {
+	return (
+		<DataViews
+			data={[REPORT]}
+			fields={REPORT_FIELDS}
+			view={TABLE_VIEW}
+			onChangeView={() => {}}
+			defaultLayouts={{ table: {} }}
+			paginationInfo={{ totalItems: 1, totalPages: 1 }}
+			actions={[]}
+			renderItemLink={({ item, ...linkProps }) => <a href={`#${item.id}`} {...linkProps} />}
+		/>
+	)
+}
+
+/** Renders the report as a row of a godmin table, with the title it is given. */
+function GodminRow({ title }: { title: ReactNode }) {
+	return (
+		<tr>
+			<td className="godmin-table__title">
+				<div className="godmin-table__cell">{title}</div>
+			</td>
+			<td>
+				<div className="godmin-table__cell">{REPORT.status}</div>
+			</td>
+		</tr>
+	)
+}
+
+/** Renders the report in a godmin table twice, its title a link, then the label that opens its row. */
+function GodminTable() {
+	return (
+		<table className="godmin-table">
+			<thead>
+				<tr>
+					<th scope="col">Title</th>
+					<th scope="col">Status</th>
+				</tr>
+			</thead>
+			<Collapsible.Root render={<tbody />}>
+				<GodminRow title={<a href={`#${REPORT.id}`}>{REPORT.title}</a>} />
+				<GodminRow
+					title={
+						<Collapsible.Trigger className="godmin-table__toggle">
+							<Icon icon={chevronDown} className="godmin-table__toggle-icon" />
+							{REPORT.title}
+						</Collapsible.Trigger>
+					}
+				/>
+			</Collapsible.Root>
+		</table>
+	)
+}
+
+/** Draws the DataViews table above the godmin table. */
+function drawBothTables() {
+	render(
+		<AdminRoot writeTimeout={LONG_WRITE_TIMEOUT}>
+			<DataViewsTable />
+			<GodminTable />
+		</AdminRoot>,
+	)
+}
+
+/** Returns how a title draws its text, and the pointer over it. */
+function textStyleOf(title: Element) {
+	const { color, cursor, textDecorationLine } = getComputedStyle(title)
+	return { color, cursor, textDecorationLine }
+}
+
+/** Returns the ring a title draws. */
+function focusRingOf(title: Element) {
+	const { borderRadius, outlineColor, outlineOffset, outlineStyle, outlineWidth } = getComputedStyle(title)
+	return { borderRadius, outlineColor, outlineOffset, outlineStyle, outlineWidth }
+}
+
+/** Focuses an element after a key press, as a reader moving by keyboard does. */
+async function focusByKeyboard(element: HTMLElement) {
+	await userEvent.keyboard('{Shift}')
+	element.focus()
+}
+
+test.each(PARTS_DRAWN_AS_TITLE)('draws $part at rest as DataViews draws a title', ({ selector }) => {
+	drawBothTables()
+	const dataviewsTextStyle = textStyleOf(find(DATAVIEWS_TITLE_LINK))
+
+	expect(dataviewsTextStyle.textDecorationLine, 'godmin draws a DataViews title with no underline at rest').toBe('none')
+	expect(textStyleOf(find(selector))).toEqual(dataviewsTextStyle)
+})
+
+test.each(PARTS_DRAWN_AS_TITLE)('underlines $part under the pointer as DataViews underlines a title', async ({
+	selector,
+}) => {
+	drawBothTables()
+
+	await userEvent.hover(find(DATAVIEWS_TITLE_LINK))
+	const dataviewsTextStyle = textStyleOf(find(DATAVIEWS_TITLE_LINK))
+	await userEvent.hover(find(selector))
+
+	expect(dataviewsTextStyle.textDecorationLine, 'DataViews underlines its title').toBe('underline')
+	expect(textStyleOf(find(selector))).toEqual(dataviewsTextStyle)
+})
+
+test.each(PARTS_DRAWN_AS_TITLE)('rings $part the keyboard reaches as DataViews rings a title', async ({ selector }) => {
+	drawBothTables()
+
+	await focusByKeyboard(find(DATAVIEWS_TITLE_LINK))
+	const dataviewsRing = focusRingOf(find(DATAVIEWS_TITLE_LINK))
+	await focusByKeyboard(find(selector))
+
+	expect(dataviewsRing.outlineStyle, 'DataViews rings its title').toBe('solid')
+	expect(focusRingOf(find(selector))).toEqual(dataviewsRing)
+})

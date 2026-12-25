@@ -18,6 +18,12 @@ export function ruleOf(selector: string, css = base): string {
 	return css.slice(start + selector.length + 2, css.indexOf('}', start))
 }
 
+/** Returns the design tokens the last declaration of a property in a rule names, those of its fallbacks included. */
+export function tokensOf(rule: string, property: string): string[] {
+	const declarations = [...rule.matchAll(new RegExp(String.raw`(?:^|[\s;])${property}:([^;]*);`, 'g'))]
+	return declarations.at(-1)?.[1].match(/--wpds-[\w-]+/g) ?? []
+}
+
 /**
  * Tells whether the rule a selector opens sits outside every cascade layer.
  * @param selector - The exact selector the rule starts with.
