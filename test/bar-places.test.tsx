@@ -187,10 +187,17 @@ test('names Account and gives it no tooltip, as the new admin draws it', async (
 	expect(document.querySelector('.godmin-bar__tip')).toBeNull()
 })
 
-test('shows the initials of the reader in Account while no picture shows, from the first and last name', () => {
+test('shows the initials of the reader in Account while no picture shows, from the first and last name', async () => {
 	renderBar({ account: { ...ACCOUNT, avatarUrl: 'https://example.com/avatar.png' } })
 
-	expect(within(barButton('Account')).getByText('MP')).not.toBeNull()
+	expect(await within(barButton('Account')).findByText('MP')).not.toBeNull()
+})
+
+test('hides the avatar of the reader from a screen reader, since the button is named Account', () => {
+	renderBar({ account: ACCOUNT })
+
+	expect(within(barButton('Account')).getByRole('img', { hidden: true })).not.toBeNull()
+	expect(within(barButton('Account')).queryByRole('img')).toBeNull()
 })
 
 test('keeps Edit profile in the Account menu out of use, and lands a keyboard open on Log out', async () => {

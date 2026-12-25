@@ -107,7 +107,7 @@ test.each([1920, 1280, 1024, 900, 782])(
 	},
 )
 
-/** Returns the box of the glyph or the picture a place shows. */
+/** Returns the box of the glyph or the avatar a place shows. */
 function firstChildBoxOf(button: HTMLElement): number[] {
 	return boxOf(button.firstElementChild as Element)
 }
@@ -121,9 +121,10 @@ test.each([781, 600, 390, 320])(
 		expect(boxOf(barButton('New'))).toEqual([width - 156, 0, 52, 46])
 		expect(boxOf(barButton('Notifications'))).toEqual([width - 104, 0, 52, 46])
 		expect(boxOf(barButton('Menu'))).toEqual([0, 0, 52, 46])
-		for (const name of ['New', 'Notifications', 'Account']) {
+		for (const name of ['New', 'Notifications']) {
 			expect(firstChildBoxOf(barButton(name)), name).toEqual([boxOf(barButton(name))[0] + 14, 11, 24, 24])
 		}
+		expect(firstChildBoxOf(barButton('Account')), 'Account').toEqual([width - 39.5, 9.5, 27, 27])
 		expect(boxOf(barButton('New'))[0] - 52, 'the empty room between Menu and New').toBe(width - 208)
 	},
 )
@@ -260,6 +261,7 @@ test('shows the picture of the reader in Account once it loads, its text left ou
 	const avatarImage = await within(barButton('Account')).findByRole('presentation', { hidden: true })
 	expect(avatarImage.tagName).toBe('IMG')
 	expect(avatarImage.getAttribute('alt')).toBe('')
+	await expect.poll(() => getComputedStyle(avatarImage).visibility).toBe('visible')
 	expect(within(barButton('Account')).queryByText('MP')).toBeNull()
 })
 
@@ -269,6 +271,19 @@ test('shows the two initials of the reader in Account when there is no picture',
 	expect(within(barButton('Account')).getByText('MP')).not.toBeNull()
 	expect(barButton('Account').querySelector('img')).toBeNull()
 })
+
+test.each([1280, 390])(
+	'draws the avatar 27px wide in the middle of Account at %ipx, its circle 23px wide',
+	async (width) => {
+		await renderFrameAt(width)
+
+		const [x, y, buttonWidth, buttonHeight] = boxOf(barButton('Account'))
+		const avatar = within(barButton('Account')).getByRole('img', { hidden: true })
+		const circle = within(avatar).getByText('MP')
+		expect(boxOf(avatar)).toEqual([x + (buttonWidth - 27) / 2, y + (buttonHeight - 27) / 2, 27, 27])
+		expect(boxOf(circle)).toEqual([x + (buttonWidth - 23) / 2, y + (buttonHeight - 23) / 2, 23, 23])
+	},
+)
 
 test('keeps an open Account menu open as the window crosses 782px both ways, 8px under its place', async () => {
 	await renderFrameAt(782)
