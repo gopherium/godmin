@@ -3,7 +3,7 @@
 import { expect, test } from 'vitest'
 
 import { SHEET_BREAKPOINT } from '../src/breakpoints.js'
-import { blockOf, ruleOf } from './css-rules.js'
+import { blockOf, ruleOf, tokensOf } from './css-rules.js'
 import { base, components } from './styles.js'
 
 test('centres the toasts on the whole window, the sidebar included, as the WordPress new admin does', () => {
@@ -48,12 +48,6 @@ test('lets clicks through the toast region but not through a toast', () => {
 	expect(ruleOf('.godmin-toasts')).toMatch(/pointer-events:\s*none/)
 	expect(ruleOf('.godmin-toast')).toMatch(/pointer-events:\s*auto/)
 })
-
-/** Returns the design tokens the last declaration of a property in a rule names, those of its fallbacks included. */
-function tokensOf(rule: string, property: string): string[] {
-	const declarations = [...rule.matchAll(new RegExp(String.raw`(?:^|[\s;])${property}:([^;]*);`, 'g'))]
-	return declarations.at(-1)?.[1].match(/--wpds-[\w-]+/g) ?? []
-}
 
 test.each(['background', 'border', 'border-radius', 'box-shadow', 'color', 'font-family', 'font-size'])(
 	'paints the %s of a toast with the tokens the installed snackbar names',
@@ -190,15 +184,21 @@ test('sets the action box on a normal line, as tall as the snackbar link button'
 	expect(action.indexOf('line-height'), 'the font shorthand resets the line').toBeGreaterThan(action.indexOf('font:'))
 })
 
-test('widens the press area of the action past its box with a part that paints nothing', () => {
-	const action = ruleOf('.godmin-toast__action')
-	const area = ruleOf('.godmin-toast__action::after')
+test('widens the press area of the action 12px past its box, as the snackbar does, painting nothing', () => {
+	const snackbarPressAreaRule = ruleOf(
+		'.components-snackbar__action.components-button::after,\n' +
+			'.components-snackbar__action.components-external-link::after',
+		components,
+	)
+	const actionRule = ruleOf('.godmin-toast__action')
+	const pressAreaRule = ruleOf('.godmin-toast__action::after')
 
-	expect(action).toMatch(/position:\s*relative/)
-	expect(area).toMatch(/content:\s*'';/)
-	expect(area).toMatch(/position:\s*absolute/)
-	expect(area).toMatch(/inset:\s*min\(calc\(-1 \* var\(--wpds-dimension-gap-sm\)\), calc\(50% - 12px\)\);/)
-	expect(area, 'the part paints nothing').not.toMatch(/background|border|outline|box-shadow/)
+	expect(snackbarPressAreaRule).toMatch(/inset:\s*-12px;/)
+	expect(actionRule).toMatch(/position:\s*relative/)
+	expect(pressAreaRule).toMatch(/content:\s*'';/)
+	expect(pressAreaRule).toMatch(/position:\s*absolute/)
+	expect(pressAreaRule).toMatch(/inset:\s*calc\(-1 \* var\(--wpds-dimension-gap-md\)\);/)
+	expect(pressAreaRule, 'the press area paints nothing').not.toMatch(/background|border|outline|box-shadow/)
 })
 
 test('drops the action underline under the pointer, as the snackbar does', () => {

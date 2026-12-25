@@ -64,13 +64,14 @@ shows its key.
 - A count and a duration are required while the reader may change
   them. DataForm marks the required fields, or the optional ones when
   they are fewer.
-- A required field the reader empties before first leaving it shows
-  no message yet. The message shows under it once Save is pressed, as
-  DataForm does. A field the reader once left filled shows its message
-  as soon as it is emptied and left.
+- A duration the reader empties before first leaving it shows no
+  message yet. The message shows under it once Save is pressed, as
+  DataForm does. A duration the reader once left filled shows its
+  message as soon as it is emptied.
 - A count typed below its least or above its greatest turns into that
-  bound when the reader leaves the box, and Save sends the bound, as
-  DataForm's number box does.
+  bound when the reader leaves the box. An emptied one turns into 0,
+  or into the bound nearest to 0 when 0 is outside them. Save sends
+  that number, as DataForm's number box does.
 - No godmin control takes part. Every field is DataForm's own.
 
 ## The words you hand in

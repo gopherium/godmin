@@ -166,9 +166,11 @@ When the time limit runs out:
 When your app takes a dialog off the page while its write runs, the
 write keeps its time limit, and the signal still fires once it runs
 out. Nothing the write answers is shown or spoken. A rejection before
-the limit still goes on to your app. A dialog that React hides and
-shows again, such as inside `<Activity>`, shows what the write
-answered while it was hidden.
+the limit still goes on to your app. A form dialog that React hides
+and shows again, such as inside `<Activity>`, shows what the write
+answered while it was hidden. A confirm hidden while its write runs
+stays busy for good, so take it off the page before you hide its
+screen.
 
 ## When a dialog closes
 

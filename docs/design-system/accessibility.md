@@ -44,7 +44,8 @@ Except on a list region, every ring godmin draws is the same line,
 | --- | --- |
 | A sidebar row, and Back on a sidebar screen | Outside the part, as far out as the ring is wide. A row's ring paints over the row below it |
 | The menu button of the top bar | Inside the button |
-| The title link of a `godmin-table`, the label that opens one of its rows, a `godmin-table-scroll` box and a row of `RepeatRows` | 2px outside the part |
+| The title link of a `godmin-table` and the label that opens one of its rows | Outside the part, as far out as the ring is wide |
+| A `godmin-table-scroll` box and a row of `RepeatRows` | 2px outside the part |
 | A page tab | Around its label, not around the whole height of the tab |
 | A toast | Around the action, as far out as the ring is wide. Inside the edge of a toast with no action, as [keyboard](./toasts.md#keyboard) on the toasts page shows |
 | A list region a run focuses | Inside its edge, twice as wide, the ring WordPress draws on a region it focuses, as [after a write of your own](./lists.md#after-a-write-of-your-own) shows. The browser's ring is off, as in wp-admin |
@@ -211,7 +212,7 @@ aloud when it changes.
 | A toast | Its message, politely. Never its action | [What a screen reader hears](./toasts.md#what-a-screen-reader-hears) |
 | A loading screen | The `label` sentence, from a visually hidden status. The spinner is hidden | [What a screen reader hears](./loading.md#what-a-screen-reader-hears) |
 | A list that loads | Nothing on its first load, as in WordPress. A table or a grid is marked busy on a later load | [What a screen reader hears](./loading.md#what-a-screen-reader-hears) |
-| A list after a run | The control the focus went back to. After the pressed row left, the checkbox of the row now in its place, by "Select" and that row's title. With no checkbox, that row's title or actions menu button, and nothing new when the region keeps the focus | [Where focus goes](#where-focus-goes) |
+| A list after a run | The control the focus went back to. After the pressed row left, the checkbox of the row now in its place, by "Select" and that row's title. With no checkbox, the first control of that row, such as its title, a "Show more" button or its actions menu button, and nothing new when the region keeps the focus | [Where focus goes](#where-focus-goes) |
 | A count beside a row | The `label` sentence, in place of the bare number | [A count beside a row](../framing-an-application.md#a-count-beside-a-row) |
 | An `ErrorNotice` | Its message, at once, as an alert | [ErrorNotice](../screens.md#errornotice) |
 | A notice that shows in a `Notice.List` | Its title and its message, once. An `alert` at once, any other severity politely. Never its action or its close button. A reader who moves to it hears its kind first, such as "Warning notice" | [What a screen reader hears](./notices.md#what-a-screen-reader-hears) |

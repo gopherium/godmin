@@ -13,7 +13,8 @@ up. This page gives every value of how a list looks.
   DataViews pads its toolbar, its table and its footer by
   `--wpds-dimension-padding-2xl` (24px) on each side, so the rows
   start where the page title starts and the row lines run from edge
-  to edge, as in WordPress.
+  to edge, as in WordPress. A table with no row actions keeps
+  `--wpds-dimension-padding-3xl` (32px) at its end instead.
 - The title row of a list page pads by `--wpds-dimension-padding-2xl`
   less the canvas gutter. Where the gutter is narrower than the list's
   own padding, the title still lines up with the list.
@@ -46,7 +47,12 @@ up. This page gives every value of how a list looks.
   layout, the DataViews list layout, with the fields `phoneFields`
   names.
 - In a table the title column takes the free room. DataViews sets
-  every other column as wide as its content, on one line.
+  every other column as wide as its content, from 15 to 80 characters.
+  A longer value wraps, and past three lines it ends in an ellipsis
+  with a "Show more" button under it. That holds for the values
+  DataViews writes itself. What a field's own `render` returns stays
+  on one line and can run over the next column, so cut or wrap a long
+  text there.
 
 ## A wide table
 
@@ -113,10 +119,11 @@ the description under it as the WordPress subscriber list does:
   `--wpds-color-background-surface-neutral-weak`, ringed by a 1px
   `--wpds-color-stroke-surface-neutral-weak` line, with
   `--wpds-dimension-gap-xs` more space under it.
-- Its buttons sit `--wpds-dimension-gap-md` (12px) under the
-  description and `--wpds-dimension-gap-xs` apart, side by side from
-  480px wide and one above the other below that. The add button keeps
-  its default size.
+- Its buttons have `--wpds-dimension-gap-md` (12px) more space above
+  them, so they sit 16px under the description, and
+  `--wpds-dimension-gap-xs` apart, side by side from 480px wide and
+  one above the other below that. The add button keeps its default
+  size.
 - In a DataViews list it sits in the middle of the space between the
   toolbar and the bottom of the canvas, as DataViews centres what it
   shows in place of rows. The footer goes away while the list is
@@ -214,12 +221,18 @@ shows:
 
 ## Tables that stay custom
 
-A `godmin-table` is drawn like the DataViews table, with two values of
-godmin's own:
+A `godmin-table` is drawn like the DataViews table, with three values
+of godmin's own:
 
 - Text in `--wpds-typography-font-size-md` (13px) on
   `--wpds-typography-line-height-sm` (20px) lines.
-- Every cell pads by `--wpds-dimension-padding-md` (12px).
+- Every cell pads by `--wpds-dimension-padding-md` (12px) and sets its
+  text from the `start` edge, the left in English and the right in a
+  right-to-left language.
+- A `godmin-table__actions` cell keeps 36px at its start,
+  `--wpds-dimension-padding-2xl` (24px) and
+  `--wpds-dimension-padding-md` (12px) together, and sets what it
+  holds at its `end` edge, as the DataViews actions column does.
 - A header cell pads by `--wpds-dimension-padding-sm` (8px) above and
   below, in `--wpds-typography-font-size-xs` (11px) capitals at
   `--wpds-typography-font-weight-emphasis`.
@@ -244,9 +257,11 @@ godmin's own:
 - A line `--wpds-border-width-xs` (1px) wide in
   `--wpds-color-stroke-surface-neutral-weak` runs above each row.
 - On a list page the first and last cells pad by
-  `--wpds-dimension-padding-2xl` at their outer side, as DataViews
-  does. That holds for the rows of the list's own table, not for a
-  row that opens under one or a table nested in it.
+  `--wpds-dimension-padding-2xl` (24px) at their outer side. In a
+  table with no `godmin-table__actions` cell the last ones pad by
+  `--wpds-dimension-padding-3xl` (32px). Both are the edges of the
+  DataViews table. They hold for the rows of the list's own table, not
+  for a row that opens under one or a table nested in it.
 - godmin's own: a row of the table takes
   `--wpds-color-background-surface-neutral-weak` under the pointer
   and while keyboard focus is inside it. DataViews tints no row of its
@@ -288,8 +303,8 @@ godmin's own:
   and a hidden row or cell stays hidden. Under the pointer and
   while keyboard focus is inside it, the whole item takes
   `--wpds-color-background-interactive-neutral-weak-active` and its
-  text `--wpds-color-foreground-interactive-neutral`, as the DataViews
-  list does.
+  text `--wpds-color-foreground-interactive-neutral-active`, as the
+  DataViews list does.
 - godmin's own: in a list item, a note after the `godmin-table__cell`
   box of a value, such as the fields a container holds under its
   kind, takes a line of its own after the values, as wide as the item
@@ -308,13 +323,13 @@ shows how to build one on the WPDS `Collapsible`. godmin draws its
 label as the title link and its open part as the WPDS `Card`:
 
 - The label that opens a row is a button drawn as the title link, in
-  `--wpds-color-foreground-interactive-neutral`, and in
-  `--wpds-color-foreground-interactive-brand` under the pointer, as
-  DataViews draws a title a reader can click. The pointer over it is
-  `--wpds-cursor-control`, and it draws the focus ring of the title
-  link. Its words sit on `--wpds-typography-line-height-md` (24px)
-  lines. In a table it sits in the middle of the box of its cell,
-  level with the other cells of its row.
+  `--wpds-color-foreground-interactive-neutral`, and underlined in
+  `--wpds-color-foreground-interactive-neutral-active` under the
+  pointer, as DataViews draws a title a reader can click. The pointer
+  over it is `--wpds-cursor-control`, and it draws the focus ring of
+  the title link. Its words sit on `--wpds-typography-line-height-md`
+  (24px) lines. In a table it sits in the middle of the box of its
+  cell, level with the other cells of its row.
 - A chevron sits before the label, `--wpds-dimension-gap-sm` (8px)
   from it, so the chevrons of a table line up down its column. It
   points down while the row is closed and turns `180deg` while it is
@@ -332,10 +347,10 @@ label as the title link and its open part as the WPDS `Card`:
   the two motion wrappers inside the cell, that frame is the margin of
   the open part, so it shrinks with the rest. On a list page the sides
   of an open part of the list's own table take
-  `--wpds-dimension-padding-2xl` (24px), the outer padding of its
-  rows, so the card lines up with them as the DataViews group header
-  does. A region under `DENSE_BREAKPOINT` (640px) and an open part
-  nested in another keep 12px, as on every page.
+  `--wpds-dimension-padding-2xl` (24px), so the card starts where its
+  rows start, as the DataViews group header does. A region under
+  `DENSE_BREAKPOINT` (640px) and an open part nested in another keep
+  12px, as on every page.
 - The open part is drawn as the WPDS `Card`:
   `--wpds-dimension-padding-2xl` (24px) inside a
   `--wpds-border-width-xs` (1px) line in

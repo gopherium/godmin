@@ -85,7 +85,7 @@ That is the whole setup. Here is what those two lines do for you:
 - Enable the overlay slot that lets design system overlays stack
   above `@wordpress/components` ones.
 - Give the page the design system's own blue as its accent, the
-  color of primary buttons, selected rows and focus rings. Pass
+  color of primary buttons, ticked checkboxes and focus rings. Pass
   your own `color` to use another one.
 - Give every busy dialog a time limit for its write. `writeTimeout`
   is required and takes it in milliseconds. Read it from your app's

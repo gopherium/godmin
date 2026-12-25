@@ -4,6 +4,26 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 versioning follows [Semantic Versioning](https://semver.org/). While at 0.x,
 minor releases may break. Releases are tagged `vX.Y.Z` and publish from CI.
 
+## [Unreleased]
+
+### Added
+
+- `docs/build-and-versioning.md` lists every change an app upgrading from 0.36.0 makes.
+
+### Changed
+
+- **Breaking.** The actions column of a `godmin-table` keeps 36px at its start and sets what it holds at its end, as the DataViews 22.2 actions column does. A `Stack` of buttons fills its cell, so give it `justify="flex-end"`.
+- The title link of a `godmin-table` and the label that opens one of its rows are underlined under the pointer, no longer blue, as DataViews 22.2 draws its titles.
+- The focus ring of both sits as far out as it is wide, with `--wpds-border-radius-sm` corners, as DataViews 22.2 draws it.
+- A list page's own `godmin-table` with no `godmin-table__actions` cell keeps 32px at the end of its rows, as DataViews 22.2 does in a table with no row actions.
+- A narrow `godmin-table` draws the values of the row under the pointer in `--wpds-color-foreground-interactive-neutral-active`, as the DataViews 22.2 list does.
+- The action of a toast takes a press 12px past its words on every side, as the snackbar of components 45 does.
+- In forced colours the line of the current page tab is 2px thick, not 4px, and takes `CanvasText`, not the link colour, as the line of the ui 0.28 tabs does.
+
+### Fixed
+
+- The text of a `godmin-table` starts at the right in a right-to-left language, as in the DataViews table.
+
 ## [0.36.0] - 2026-12-23
 
 ### Added

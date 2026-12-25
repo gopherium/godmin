@@ -125,6 +125,25 @@ stylesheet and the one of `@wordpress/components`, as a DataViews list
 already does. A list built on another release gets a peer warning when
 it installs godmin.
 
+## Upgrading from godmin 0.36.0
+
+This release draws a `godmin-table` as DataViews 22.2 draws its table.
+Change your code in these places:
+
+- The actions column of a `godmin-table` keeps 36px at its start,
+  where it kept 12px, and its header and its cells set what they hold
+  at their end. A `Stack` of buttons fills its cell, so give it
+  `justify="flex-end"`. A column whose width your app sets keeps its
+  `RowControls` where they were, and needs 24px more to show that
+  space.
+- A test or a shot of a `godmin-table` meets the new look. The title
+  link and the label that opens a row are underlined under the pointer
+  and no longer blue. Their focus ring has small round corners and sits
+  as far out as it is wide. A list page's table with no actions column
+  ends its rows 32px from its edge. In a right-to-left language the
+  text of every cell but those of the actions column starts at the
+  right.
+
 ## Upgrading from godmin 0.35.0
 
 This release moves godmin to the WordPress packages of 16 December.
@@ -149,14 +168,16 @@ Change your code in these places:
   and Node 26 or later.
 - DataViews 22.2 changes what a test of a list meets. A row checkbox
   is named "Select" and the row's title, such as "Select Report 2", or
-  "Select (no title)" with no `titleField`, so find it by that name. A
-  table media button draws a focus outline on any focus, a mouse click
-  included. A selected row is tinted grey. The two classes of the
-  actions column are gone. A rule that read
-  `dataviews-view-table__actions-column--sticky`, which every actions
-  cell had, reads `dataviews-view-table__actions-column` now. A rule
-  that read `dataviews-view-table__actions-column--stuck`, which marked
-  columns still to scroll to, reads
+  "Select (no title)" with no `titleField`, so find it by that name.
+  The checkbox of a row that takes no bulk action is off again, so it
+  looks greyed out and Tab skips it. A table media button draws a
+  focus outline on any focus, a mouse click included. A selected row
+  is tinted grey. The two classes of the actions column are gone. A
+  rule that read `dataviews-view-table__actions-column--sticky`, which
+  every actions cell had, reads `dataviews-view-table__actions-column`
+  now. A rule that read
+  `dataviews-view-table__actions-column--stuck`, which marked columns
+  still to scroll to, reads
   `.dataviews-view-table.has-columns-after .dataviews-view-table__actions-column`
   now.
 - DataViews 22.3 clamps a long value in a table to three lines, with a
@@ -169,14 +190,14 @@ Change your code in these places:
   your app loads a `default` domain catalogue of its own for another
   language, translate those two messages where it translated
   "Required" and "Optional".
-- Apart from a date field, a required DataForm field the reader
-  empties before first leaving it shows its message only once the form
-  is sent. The `@wordpress/ui` fields that check their value do the
-  same. A field the reader once left filled shows its message as soon
-  as it is emptied and left. A test that emptied such a field before
-  leaving it and read its message sends the form first, such as with a
-  press on Save.
-- `@wordpress/theme` 5.1 moves its default greys a step. The chrome
+- Apart from a date field and a number field, a required DataForm
+  field the reader empties before first leaving it shows its message
+  only once the form is sent. The `@wordpress/ui` fields that check
+  their value do the same. A DataForm field the reader once left
+  filled shows its message as soon as it is emptied. A test that
+  emptied such a field before leaving it and read its message sends
+  the form first, such as with a press on Save.
+- `@wordpress/theme` 5.0 moves its default greys a step. The chrome
   is `#1f2325` in place of `#1d2428`, and on the canvas the muted text
   is `#6e6e6e` in place of `#707070`. A test or a shot that reads a
   grey meets the new one.

@@ -1412,10 +1412,10 @@ nothing.
 ## The accent colour
 
 DataViews and `@wordpress/components` draw their accents, such as a
-selected row or a focus ring, from `--wp-admin-theme-color`.
-`AdminRoot` sets that variable from the `primary` colour you pass it.
-It sets it on the document root, so menus and modals that render
-outside your tree follow it too.
+ticked checkbox or a focus ring, from the design tokens, and a few
+older parts from `--wp-admin-theme-color`. `AdminRoot` sets both from
+the `primary` colour you pass it. It sets them on the document root,
+so menus and modals that render outside your tree follow it too.
 
 ```tsx
 <AdminRoot color={{ primary: '#c9356e' }} writeTimeout={settings.writeTimeout}>
@@ -1431,8 +1431,8 @@ Name the field that links to the record as the view's `titleField`:
 const view = { type: 'table', titleField: 'name', fields: ['email', 'status'] }
 ```
 
-DataViews then draws that field with a link that has no underline,
-like the Posts list. A link in any other field keeps the browser's
+DataViews then draws that field's link with no underline until the
+pointer is over it. A link in any other field keeps the browser's
 underline.
 
 Name a second field as `descriptionField` to show it under the title,
@@ -1545,8 +1545,7 @@ as a DataViews table does, and the page stays put.
 
 Mark the cell that names the record `godmin-table__title`. It draws
 the name bold, as DataViews draws its titles. A link inside it has no
-underline and turns the accent colour under the pointer, like a
-DataViews title field:
+underline until the pointer is over it, like a DataViews title field:
 
 ```tsx
 <td className="godmin-table__title">

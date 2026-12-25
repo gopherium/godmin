@@ -749,8 +749,8 @@ runs into:
 | `godmin-empty` | A centered empty state with breathing room |
 | `godmin-table` | A full width table with collapsed borders, drawn like the DataViews table |
 | `godmin-table__cell` | The box around the first line of a body cell, as tall as a compact button, its line centred down it |
-| `godmin-table__actions` | The narrow trailing cell holding row actions |
-| `godmin-table__title` | The cell naming the record, bold, its link with no underline |
+| `godmin-table__actions` | The narrow trailing cell holding row actions, which sit at its end |
+| `godmin-table__title` | The cell naming the record, bold, its link with no underline until the pointer is over it |
 | `godmin-table__toggle` | The label button that opens a row under its row, drawn as the title link |
 | `godmin-table__toggle-icon` | The chevron inside that label, turned while the row is open |
 | `godmin-table__detail` | The row that opens under a row |
@@ -821,10 +821,12 @@ reaches it, so you can mark up every table this way.
 
 Every `godmin-table` row takes a light tint under the pointer and
 while keyboard focus is inside it, so a reader can tell which row a
-button belongs to. `RowControls` in the actions cell sit at its right
-edge, so they stay put when the column widens. A body cell sits at the
-top of its row, and its first line goes in a `godmin-table__cell` box,
-as [lists that stay custom](./lists.md#lists-that-stay-custom) shows.
+button belongs to. What the actions cell holds sits at its end, so
+the buttons stay put when the column widens. A `Stack` of buttons of
+your own fills that cell, so give it `justify="flex-end"`. A body cell
+sits at the top of its row, and its first line goes in a
+`godmin-table__cell` box, as
+[lists that stay custom](./lists.md#lists-that-stay-custom) shows.
 
 Two details in that snippet matter:
 

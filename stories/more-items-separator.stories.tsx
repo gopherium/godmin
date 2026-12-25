@@ -39,7 +39,7 @@ const DESKTOP = { viewport: { value: 'desktop', isRotated: false } }
 function MessageCard({ message, isOpen = false }: { message: Message; isOpen?: boolean }) {
 	return (
 		<CollapsibleCard.Root defaultOpen={isOpen}>
-			<CollapsibleCard.Header render={<h3 />}>
+			<CollapsibleCard.Header role="heading" aria-level={3}>
 				<Card.Title>{`${message.sender}, ${message.date}`}</Card.Title>
 			</CollapsibleCard.Header>
 			<CollapsibleCard.Content>
@@ -77,14 +77,15 @@ function Thread() {
 	)
 }
 
-/** Checks the separator sits between the first and the newest message, its button in the middle of the row. */
-async function expectSeparatorBetweenMessages() {
+/** Checks the separator sits between the first and newest message, its button centred, and both have a heading. */
+async function expectSeparatorAndCardHeadings() {
 	const row = find('.godmin-more-items-separator')
 	const button = within(row).getByRole('button', { name: '2 older messages' })
 	await expect(document.querySelectorAll('.godmin-more-items-separator')).toHaveLength(1)
 	await expect(row.previousElementSibling).toHaveTextContent('Maria Perez, Nov 19')
 	await expect(row.nextElementSibling).toHaveTextContent('Sales desk, Nov 21')
 	await meets(middleAcross(button.getBoundingClientRect()), middleAcross(row.getBoundingClientRect()), 'across')
+	await expect(document.querySelectorAll('[role="heading"][aria-level="3"] [role="button"]')).toHaveLength(2)
 }
 
 const meta = {
@@ -101,13 +102,13 @@ type Story = StoryObj<typeof meta>
 export const HiddenMessages: Story = {
 	name: 'Hidden messages',
 	globals: DESKTOP,
-	play: expectSeparatorBetweenMessages,
+	play: expectSeparatorAndCardHeadings,
 }
 
 export const HiddenMessagesPhone: Story = {
 	name: 'Hidden messages, phone',
 	...onlyAt('phone'),
-	play: expectSeparatorBetweenMessages,
+	play: expectSeparatorAndCardHeadings,
 }
 
 export const MessagesAfterClick: Story = {

@@ -24,7 +24,7 @@ works out every shade it needs from it:
   sidebar, or the top bar and its drawer on a small screen.
 - The canvas seed paints the canvas, the panel that shows the current
   screen.
-- The accent is the color of primary buttons, selected rows and
+- The accent is the color of primary buttons, ticked checkboxes and
   focus rings.
 
 Each seed has a prop of its own. A product changes colors only
@@ -41,7 +41,8 @@ Take `--wpds-dimension-gap-md`:
 
 - `--wpds-` marks a token of the design system.
 - `dimension` is the kind of value, here a length. The other kinds
-  are `color`, `border`, `typography`, `motion` and `cursor`.
+  are `color`, `border`, `typography`, `shadow`, `motion` and
+  `cursor`.
 - `gap` is what it sets, the space between items.
 - `md` is its step on the size scale, medium. Steps such as `sm` and
   `lg` sit below and above it. [Spacing](./layout.md#spacing) gives

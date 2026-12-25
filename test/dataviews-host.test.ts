@@ -3,8 +3,8 @@
 import { expect, test } from 'vitest'
 
 import { EDGE_BREAKPOINT } from '../src/breakpoints.js'
-import { blockOf } from './css-rules.js'
-import { base, dataviews, installedFile } from './styles.js'
+import { blockOf, tokensOf } from './css-rules.js'
+import { base, components, dataviews, installedFile } from './styles.js'
 
 /** The installed DataViews module that draws the table, its rows, its checkbox cells and its actions. */
 const tableModule = installedFile('@wordpress/dataviews/build-module/components/dataviews-layouts/table/index.mjs')
@@ -44,6 +44,12 @@ function rulesIn(css: string, selector: string): string {
 	return bodies.join('\n')
 }
 
+/** Returns the declarations of a stylesheet that read the WordPress admin colour with no colour token before it. */
+function adminColorDeclarationsWithoutColorToken(css: string): string[] {
+	const adminColorDeclarations = css.match(/[\w-]+:[^;{}]*var\(--wp-admin-theme-color[,)][^;{}]*/g) ?? []
+	return adminColorDeclarations.filter((declaration) => !/--wpds-color-.*--wp-admin-theme-color/.test(declaration))
+}
+
 test('sets the background variable DataViews paints its list with', () => {
 	expect(ruleIn(dataviews, '.dataviews-wrapper,\n.dataviews-picker-wrapper')).toMatch(
 		/background-color:\s*var\(--wp-dataviews-color-background,/,
@@ -60,9 +66,31 @@ test('bleeds a list by the 24px gutter DataViews pads its toolbar, table and foo
 	expect(ruleIn(base, '.godmin-layout__canvas')).toMatch(/--godmin-canvas-gutter:\s*24px/)
 })
 
-test('leaves the title field link to DataViews, which draws it with no underline', () => {
+test('leaves the title field link to DataViews, which draws it with no underline at rest', () => {
 	expect(ruleIn(dataviews, '.dataviews-title-field a')).toMatch(/text-decoration:\s*none/)
 })
+
+/** Each rule godmin copies from a DataViews title a reader can click: its state there, its state here, a property. */
+const TITLE_RULES = [
+	['', '', 'color'],
+	[':hover', ':hover', 'color'],
+	[':focus', ':focus-visible', 'outline'],
+	[':focus', ':focus-visible', 'outline-offset'],
+	[':focus', ':focus-visible', 'border-radius'],
+]
+
+test.each(['.godmin-table__title a', '.godmin-table__toggle'])(
+	'draws %s with the tokens the installed DataViews names for a title a reader can click',
+	(godminSelector) => {
+		for (const [dataviewsState, godminState, property] of TITLE_RULES) {
+			const dataviewsRule = ruleIn(dataviews, `.dataviews-title-field--clickable${dataviewsState}`)
+			const dataviewsTokens = tokensOf(dataviewsRule, property)
+
+			expect(dataviewsTokens, `DataViews names no token for the ${property}`).not.toEqual([])
+			expect(tokensOf(ruleIn(base, `${godminSelector}${godminState}`), property), property).toEqual(dataviewsTokens)
+		}
+	},
+)
 
 test('leaves the loading look of a list to DataViews', () => {
 	expect(base).not.toMatch(/\.is-refreshing|\.dataviews-loading|\.dataviews-no-results/)
@@ -106,8 +134,10 @@ test('leaves the actions column to DataViews, which pins it at the end and draws
 	expect(actionsEdgeRuleWithColumnsAfter).toMatch(/opacity:\s*1/)
 })
 
-test('lets DataViews take its accents from the WordPress admin colour the root provider sets', () => {
+test('names a colour token before the WordPress admin colour in every DataViews accent, not in every component', () => {
 	expect(dataviews).toMatch(/var\(--wp-admin-theme-color,/)
+	expect(adminColorDeclarationsWithoutColorToken(dataviews)).toEqual([])
+	expect(adminColorDeclarationsWithoutColorToken(components)).not.toEqual([])
 })
 
 test('draws the table header like the DataViews header, at the extra small size in capitals', () => {
@@ -148,6 +178,39 @@ test('pads and divides the table rows like the DataViews rows', () => {
 	expect(ruleIn(base, '.godmin-table tbody td')).toMatch(/height:\s*var\(--wpds-dimension-size-md\)/)
 })
 
+test('starts the text of a table at the start edge like the DataViews table, in either reading direction', () => {
+	const godminHeaderCellRule = ruleIn(base, '.godmin-table > * > tr > th')
+	const godminCellRule = ruleIn(base, '.godmin-table th,\n\t.godmin-table td')
+
+	expect(rulesIn(dataviews, '.dataviews-view-table th')).toMatch(/text-align:\s*start;/)
+	expect(ruleIn(base, '.godmin-table')).toMatch(/text-align:\s*start;/)
+	expect(godminHeaderCellRule, 'a browser centres a header cell').toMatch(/text-align:\s*inherit;/)
+	expect(godminCellRule, 'a table in a cell keeps its own side').not.toMatch(/text-align/)
+})
+
+test('pads and aligns the actions column like the DataViews actions column', () => {
+	const actionsPaddingRule = ruleIn(
+		dataviews,
+		'.dataviews-view-table tr > td.dataviews-view-table__actions-column,\n' +
+			'.dataviews-view-table tr > th.dataviews-view-table__actions-column',
+	)
+	const actionsAlignmentRule = ruleIn(
+		dataviews,
+		'.dataviews-view-table td.dataviews-view-table__actions-column,\n' +
+			'.dataviews-view-table th.dataviews-view-table__actions-column',
+	)
+	const godminActionsRule = ruleIn(base, '.godmin-table .godmin-table__actions')
+
+	expect(actionsPaddingRule).toMatch(
+		/padding-inline:\s*calc\(var\(--wpds-dimension-padding-2xl, 24px\) \+ var\(--wpds-dimension-padding-md, 12px\)\) /,
+	)
+	expect(godminActionsRule).toMatch(
+		/padding-inline-start:\s*calc\(var\(--wpds-dimension-padding-2xl\) \+ var\(--wpds-dimension-padding-md\)\);/,
+	)
+	expect(actionsAlignmentRule).toMatch(/text-align:\s*end;/)
+	expect(godminActionsRule).toMatch(/text-align:\s*end;/)
+})
+
 test('sets the body cells at the top and the header cells in the middle like the DataViews table', () => {
 	expect(ruleIn(dataviews, '.dataviews-view-table tbody td')).toMatch(/vertical-align:\s*top/)
 	expect(ruleIn(base, '.godmin-table > tbody > tr > th,\n\t.godmin-table > tbody > tr > td')).toMatch(
@@ -155,6 +218,16 @@ test('sets the body cells at the top and the header cells in the middle like the
 	)
 	expect(ruleIn(dataviews, '.dataviews-view-table thead th')).toMatch(/vertical-align:\s*middle/)
 	expect(ruleIn(base, '.godmin-table th,\n\t.godmin-table td')).toMatch(/vertical-align:\s*middle/)
+})
+
+test('darkens the values of a narrow table item under the pointer with the token the DataViews list names', () => {
+	const focusedItemFieldSelector =
+		'.dataviews-view-list div[role=article]:not(.is-selected):focus-within .dataviews-view-list__field'
+	const valuesSelector = '.godmin-table > tbody > tr:not(.godmin-table__detail):is(:hover, :has(:focus-visible)) > *'
+	const dataviewsTokens = tokensOf(ruleIn(dataviews, focusedItemFieldSelector), 'color')
+
+	expect(dataviewsTokens, 'the DataViews list names a token for its values').not.toEqual([])
+	expect(tokensOf(ruleIn(base, valuesSelector), 'color')).toEqual(dataviewsTokens)
 })
 
 test('centres what a body cell holds down a box a medium control tall like the DataViews cell', () => {

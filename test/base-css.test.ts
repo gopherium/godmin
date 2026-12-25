@@ -8,7 +8,7 @@ import { expect, test } from 'vitest'
 
 import { DENSE_BREAKPOINT, EDGE_BREAKPOINT } from '../src/breakpoints.js'
 import { atRuleBodies, blockOf, blocksOf, ruleOf, unlayered } from './css-rules.js'
-import { DRAWER_BACKDROP, base, ruleValue } from './styles.js'
+import { DRAWER_BACKDROP, base, installedModuleWithStyles, ruleValue } from './styles.js'
 
 const dataviewsManifest = createRequire(import.meta.url).resolve('@wordpress/dataviews/package.json')
 
@@ -141,7 +141,7 @@ test('lines a DataViews list nested in a page section up with the page text, nev
 	)
 })
 
-test('draws a DataViews title link without an underline, as WordPress does', () => {
+test('draws a DataViews title link at rest without an underline, as WordPress does', () => {
 	expect(ruleOf('.dataviews-title-field--clickable')).toMatch(/text-decoration:\s*none/)
 })
 
@@ -322,11 +322,18 @@ test('underlines the current page tab with a 2px dark line as wide as its label'
 	)
 })
 
-test('keeps the line of the current page tab in forced colours, where a background is dropped', () => {
-	const line = ruleOf('.godmin-page-tabs__line')
+test('draws the line of the current page tab in CanvasText in forced colours, as the WordPress tabs do', () => {
+	const installedTabList = installedModuleWithStyles('@wordpress/ui/build-module/tabs/list.mjs')
+	const forcedColoursLineRule = ruleOf(
+		'.godmin-page-tabs__line,\n\t\t.godmin-page-tabs__tab:focus-visible .godmin-page-tabs__line',
+		blockOf('@media (forced-colors: active)'),
+	)
 
-	expect(line).toMatch(/outline:\s*2px solid transparent/)
-	expect(line).toMatch(/outline-offset:\s*-1px/)
+	expect(installedTabList).toMatch(
+		/@media \(forced-colors:active\)\{\.\w+__indicator\{background-color:CanvasText\}\}/,
+	)
+	expect(forcedColoursLineRule).toMatch(/background-color:\s*CanvasText;/)
+	expect(ruleOf('.godmin-page-tabs__line'), 'the WordPress line draws no outline').not.toMatch(/outline/)
 })
 
 test('underlines the tab godmin marks current, not every link a router marks active', () => {
@@ -939,29 +946,52 @@ test('keeps the title cell of a table on a list page at the emphasis weight, bol
 	expect(ruleOf('.godmin-table__title')).toMatch(/font-weight:\s*var\(--wpds-typography-font-weight-emphasis\)/)
 })
 
-test('draws the title link with no underline, in the brand colour under the pointer', () => {
-	const link = ruleOf('.godmin-table__title a')
+test('draws the title link with no underline until the pointer is over it, in the interactive text colour', () => {
+	const linkRule = ruleOf('.godmin-table__title a')
+	const hoveredLinkRule = ruleOf('.godmin-table__title a:hover')
 
-	expect(link).toMatch(/text-decoration:\s*none/)
-	expect(link).toMatch(/color:\s*var\(--wpds-color-foreground-interactive-neutral\)/)
-	expect(ruleOf('.godmin-table__title a:hover')).toMatch(
-		/color:\s*var\(--wpds-color-foreground-interactive-brand\)/,
-	)
+	expect(linkRule).toMatch(/text-decoration:\s*none;/)
+	expect(linkRule).toMatch(/color:\s*var\(--wpds-color-foreground-interactive-neutral\);/)
+	expect(hoveredLinkRule).toMatch(/text-decoration:\s*underline;/)
+	expect(hoveredLinkRule).toMatch(/color:\s*var\(--wpds-color-foreground-interactive-neutral-active\);/)
 })
 
-test('rings a focused title link with the design system focus ring', () => {
-	const ring = ruleOf('.godmin-table__title a:focus-visible')
+test('rings a focused title link as far out as the ring is wide, its corners those of a small control', () => {
+	const focusedLinkRule = ruleOf('.godmin-table__title a:focus-visible')
 
-	expect(ring).toMatch(/outline:\s*var\(--wpds-border-width-focus\) solid var\(--wpds-color-stroke-focus\)/)
-	expect(ring).toMatch(/outline-offset:\s*2px/)
+	expect(focusedLinkRule).toMatch(/outline:\s*var\(--wpds-border-width-focus\) solid var\(--wpds-color-stroke-focus\);/)
+	expect(focusedLinkRule).toMatch(/outline-offset:\s*var\(--wpds-border-width-focus\);/)
+	expect(focusedLinkRule).toMatch(/border-radius:\s*var\(--wpds-border-radius-sm\);/)
 })
+
+/** The rows of a list page's own table, without its open rows and what they hold. */
+const OUTER_ROWS = 'tr:where(:not(.godmin-table__detail, .godmin-table__detail *))'
 
 test("pads the outer cells of a list page's own rows by DataViews' 24px, not an open row or a table in it", () => {
-	const outerRowFilter = ':where(:not(.godmin-table__detail, .godmin-table__detail *))'
-	const listRows = `.godmin-page > .godmin-page__list .godmin-table tr${outerRowFilter}`
+	const listRows = `.godmin-page > .godmin-page__list .godmin-table ${OUTER_ROWS}`
 
 	expect(ruleOf(`${listRows} > :first-child`)).toMatch(/padding-inline-start:\s*var\(--wpds-dimension-padding-2xl\);/)
 	expect(ruleOf(`${listRows} > :last-child`)).toMatch(/padding-inline-end:\s*var\(--wpds-dimension-padding-2xl\);/)
+})
+
+test("ends a list page's own rows by DataViews' 32px in a table with no actions cell of its own", () => {
+	const tableWithNoActions = '.godmin-table:where(:not(:has(> * > tr > .godmin-table__actions)))'
+	const lastCellWithNoActions = `.godmin-page > .godmin-page__list ${tableWithNoActions} ${OUTER_ROWS} > :last-child`
+	const lastCellOfAnyTable = `.godmin-page > .godmin-page__list .godmin-table ${OUTER_ROWS} > :last-child`
+
+	expect(ruleOf(lastCellWithNoActions)).toMatch(/padding-inline-end:\s*var\(--wpds-dimension-padding-3xl\);/)
+	expect(base.indexOf(lastCellWithNoActions), 'the 32px rule comes after the 24px rule').toBeGreaterThan(
+		base.indexOf(lastCellOfAnyTable),
+	)
+})
+
+test('sets what an actions cell holds at its end, 36px after its start, as the DataViews actions column does', () => {
+	const actionsCellRule = ruleOf('.godmin-table .godmin-table__actions')
+
+	expect(actionsCellRule).toMatch(
+		/padding-inline-start:\s*calc\(var\(--wpds-dimension-padding-2xl\) \+ var\(--wpds-dimension-padding-md\)\);/,
+	)
+	expect(actionsCellRule).toMatch(/text-align:\s*end;/)
 })
 
 test('keeps the row controls of a table at the end edge of their cell', () => {

@@ -247,6 +247,7 @@ test('draws each row of a narrow region as a list item, label and buttons on one
 
 	near(middleDown(toggle), middleDown(button), 'the label and the buttons share the first line')
 	near(toggle.left, region.left + ITEM_INLINE, 'the label starts at the item padding')
+	near(button.left, actions.left, 'the buttons start where their cell starts')
 	near(actions.right, region.right - ITEM_INLINE, 'the buttons end at the item padding')
 	near(actions.top, item.top + ROW_LINE + ITEM_BLOCK, 'the first line starts at the item padding')
 	near(actions.height, FIRST_LINE, 'the first line is a small control tall')
@@ -571,11 +572,11 @@ test('tints the whole list item under the pointer and darkens its values, as the
 	await draw(<FieldTable name="Fields" width={NARROW} fields={[{ label: 'Phone', name: 'billing_phone' }]} />)
 	const { row, nameCell } = partsOf('Phone')
 	const tint = colourOf('--wpds-color-background-interactive-neutral-weak-active', 'background-color')
-	const value = colourOf('--wpds-color-foreground-interactive-neutral', 'color')
+	const textColour = colourOf('--wpds-color-foreground-interactive-neutral-active', 'color')
 
 	await userEvent.hover(row.querySelector('code') as HTMLElement)
 
 	await expect.poll(() => getComputedStyle(row).backgroundColor, { message: 'the item' }).toBe(tint)
 	expect(getComputedStyle(nameCell).backgroundColor, 'a cell paints no tint of its own').toBe(TRANSPARENT)
-	expect(getComputedStyle(nameCell).color, 'a value under the pointer').toBe(value)
+	expect(getComputedStyle(nameCell).color, 'a value under the pointer').toBe(textColour)
 })

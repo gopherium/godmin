@@ -8,7 +8,7 @@ import { expect, test } from 'vitest'
 
 import * as breakpoints from '../src/breakpoints'
 import { TITLE_WAIT } from '../src/screen-title'
-import { blocksOf, ruleOf } from './css-rules.js'
+import { blocksOf, ruleOf, tokensOf } from './css-rules.js'
 import { dataviews, installedFile, installedModuleWithStyles, ruleValue } from './styles.js'
 
 /** The folder of Design System pages. */
@@ -46,6 +46,9 @@ const usage = readFileSync(resolve(import.meta.dirname, '../docs/loading-and-fee
 /** The usage page of lists. */
 const listsPage = readFileSync(resolve(import.meta.dirname, '../docs/lists.md'), 'utf8')
 
+/** The usage page that opens the docs. */
+const overviewPage = readFileSync(resolve(import.meta.dirname, '../docs/overview.md'), 'utf8')
+
 /** The usage page of screens and the stylesheet helpers. */
 const screensPage = readFileSync(resolve(import.meta.dirname, '../docs/screens.md'), 'utf8')
 
@@ -78,6 +81,9 @@ const TEXT_MODULE = '@wordpress/ui/build-module/text/text.mjs'
 
 /** The module of the installed design system that draws the spinner, importing its stylesheet. */
 const UI_SPINNER_MODULE = '@wordpress/ui/build-module/spinner/spinner.mjs'
+
+/** The module of the installed design system that draws a checkbox, importing its stylesheet. */
+const CHECKBOX_MODULE = '@wordpress/ui/build-module/form/primitives/checkbox/checkbox.mjs'
 
 /** A section of the dialogs page that gives a value of the installed design system. */
 type DialogSection = 'Size and place' | 'Inside the card' | 'Motion' | 'A failed write'
@@ -128,6 +134,17 @@ const DIALOG_LOOKS = ['Confirming an action', 'Renaming an item', 'A form dialog
 
 /** The rule of the installed DataViews sheet that draws the line beside the pinned actions of a header cell. */
 const ACTIONS_LINE_SELECTOR = '.dataviews-view-table th.dataviews-view-table__actions-column::after'
+
+/** The rule of the installed DataViews sheet that draws the edge at the end of a table with no row actions. */
+const NO_ACTIONS_EDGE_SELECTOR = '\n.dataviews-view-table:not(.has-actions) tr::after'
+
+/** The rule of the installed DataViews sheet that keeps a table column between two widths. */
+const COLUMN_WIDTH_SELECTOR =
+	'.dataviews-view-table__cell-content-wrapper:not(.dataviews-column-primary__media),\n' +
+	'.dataviews-view-table__primary-column-content:not(.dataviews-column-primary__media)'
+
+/** The rule of the installed DataViews sheet that cuts a long value of a table. */
+const LONG_VALUE_SELECTOR = '.dataviews-truncated-value__text:not(.is-expanded)'
 
 /** The selector every frozen column rule of a wide list table starts with. */
 const WIDE_TABLE = '.godmin-page__list--wide:has(td .dataviews-title-field) .dataviews-view-table.has-bulk-actions'
@@ -258,6 +275,14 @@ const LIST_CARD = `${LIST_OPEN_ROW} > td > .godmin-table__detail-motion > * > ${
 const OUTER_ROW_FILTER = ':where(:not(.godmin-table__detail, .godmin-table__detail *))'
 const LIST_FIRST_CELL = `.godmin-page > .godmin-page__list .godmin-table tr${OUTER_ROW_FILTER} > :first-child`
 
+/** The cells of a table's actions column, its header cell included. */
+const ACTIONS_CELL = '.godmin-table .godmin-table__actions'
+
+/** A list page's own table that holds no row actions, and the last cell of its rows. */
+const TABLE_WITH_NO_ACTIONS = '.godmin-table:where(:not(:has(> * > tr > .godmin-table__actions)))'
+const LAST_CELL_WITH_NO_ACTIONS =
+	`.godmin-page > .godmin-page__list ${TABLE_WITH_NO_ACTIONS} tr${OUTER_ROW_FILTER} > :last-child`
+
 /** The rule that pads the open part in a narrow region, from the container query that opens it. */
 const NARROW_DETAIL = `@container godmin-table (max-width: ${breakpoints.DENSE_BREAKPOINT - 1}px) {\n\t\t${DETAIL_BODY}`
 
@@ -326,6 +351,9 @@ const LISTS: ValueTable = { page: 'lists.md', values: valuesOf([
 	['.godmin-table thead th', 'color', 'Tables that stay custom', 'A body cell draws'],
 	['.godmin-table__title', 'color', 'Tables that stay custom', 'A body cell draws'],
 	['.godmin-table th,\n\t.godmin-table td', 'padding', 'Tables that stay custom', 'Every cell'],
+	['.godmin-table', 'text-align', 'Tables that stay custom', 'Every cell'],
+	[ACTIONS_CELL, 'padding-inline-start', 'Tables that stay custom', '36px at its start'],
+	[ACTIONS_CELL, 'text-align', 'Tables that stay custom', '36px at its start'],
 	['.godmin-table thead th', 'padding-block', 'Tables that stay custom', 'A header cell'],
 	['.godmin-table thead th', 'font-size', 'Tables that stay custom', 'A header cell'],
 	['.godmin-table thead th', 'font-weight', 'Tables that stay custom', 'A header cell'],
@@ -342,6 +370,7 @@ const LISTS: ValueTable = { page: 'lists.md', values: valuesOf([
 	['.godmin-table tbody tr', 'border-block-start', 'Tables that stay custom', 'runs above'],
 	['.godmin-table tbody tr:is(:hover, :has(:focus-visible)) > *', 'background', 'Tables that stay custom', 'under the'],
 	[LIST_FIRST_CELL, 'padding-inline-start', 'Tables that stay custom', 'first and last'],
+	[LAST_CELL_WITH_NO_ACTIONS, 'padding-inline-end', 'Tables that stay custom', 'first and last'],
 	[LIST_ITEM, 'padding', 'Tables that stay custom', 'item of the DataViews list'],
 	[`${LIST_ITEM} > :first-child`, 'line-height', 'Tables that stay custom', 'item of the DataViews list'],
 	[FIRST_BOX, 'min-block-size', 'Tables that stay custom', 'item of the DataViews list'],
@@ -361,6 +390,7 @@ const LISTS: ValueTable = { page: 'lists.md', values: valuesOf([
 	[TOGGLE, 'line-height', 'Tables that stay custom', 'The label that opens a row'],
 	[TOGGLE, 'color', 'Tables that stay custom', 'The label that opens a row'],
 	[`${TOGGLE}:hover`, 'color', 'Tables that stay custom', 'The label that opens a row'],
+	[`${TOGGLE}:hover`, 'text-decoration', 'Tables that stay custom', 'The label that opens a row'],
 	[TOGGLE, 'cursor', 'Tables that stay custom', 'The label that opens a row'],
 	[TOGGLE, 'gap', 'Tables that stay custom', 'A chevron sits before the label'],
 	[`${TOGGLE}[data-panel-open] .godmin-table__toggle-icon`, 'rotate', 'Tables that stay custom', 'A chevron sits'],
@@ -648,6 +678,29 @@ test('every value a page gives in brackets after a design token is the value the
 
 	expect(given.length, 'the pages give values after design tokens').toBeGreaterThan(0)
 	expect(given.filter(([, token, value]) => set(token) !== value).map(([pair]) => pair)).toEqual([])
+})
+
+test('the overview page names every kind of design token the installed theme sets', () => {
+	const tokenKinds = new Set([...declaredIn(tokenSheet, '--wpds-')].map((token) => token.split('-')[3]))
+	const tokenNameSection = sections.get('overview.md')?.get('Reading a token name') ?? ''
+
+	expect([...tokenKinds].filter((kind) => !tokenNameSection.includes(`\`${kind}\``))).toEqual([])
+})
+
+test('the pages give a ticked checkbox the accent and a selected row none, as the installed packages do', () => {
+	const tickedCheckboxRule = groupOf(
+		/\[aria-checked=true\]\{([^}]*)\}/.exec(installedModuleWithStyles(CHECKBOX_MODULE)),
+	)
+	const accentPassages = [overviewPage, pages.get('overview.md'), listsPage].map((page) =>
+		passagesOf(page).find((passage) => /accents?\b.*focus ring/.test(passage)),
+	)
+
+	expect(tickedCheckboxRule).toContain('background-color:var(--wpds-color-background-interactive-brand-strong,')
+	expect(ruleOf('.dataviews-view-table tr.is-selected', dataviews)).not.toContain('interactive-brand')
+	for (const accentPassage of accentPassages) {
+		expect(accentPassage).toContain('ticked checkbox')
+		expect(accentPassage).not.toContain('selected row')
+	}
 })
 
 test('every godmin custom property a page names is declared in the stylesheet', () => {
@@ -945,6 +998,32 @@ test('the lists page names the line DataViews draws beside its pinned actions, a
 	expect(lineValues.filter((lineValue) => !(pinnedActionsPassage ?? '').includes(lineValue))).toEqual([])
 })
 
+test('the lists page gives the edge a table with no row actions ends at, as the installed sheet sets it', () => {
+	const [endEdgeToken] = tokensOf(ruleOf(NO_ACTIONS_EDGE_SELECTOR, dataviews), 'width')
+	const listEdgesPassage = passagesOf(sections.get('lists.md')?.get('A list page')).find((passage) =>
+		passage.includes('table with no row actions'),
+	)
+
+	expect(listEdgesPassage).toContain(`\`${endEdgeToken}\``)
+})
+
+test('the lists page gives how wide a column draws and where a long value ends, as the installed sheet does', () => {
+	const columnWidthRule = ruleOf(COLUMN_WIDTH_SELECTOR, dataviews)
+	const columnWidths = [/min-width: (\d+)ch;/, /max-width: (\d+)ch;/].map((pattern) =>
+		groupOf(pattern.exec(columnWidthRule)),
+	)
+	const columnsPassage = passagesOf(sections.get('lists.md')?.get('Columns')).find((passage) =>
+		passage.includes('title column takes the free room'),
+	)
+
+	expect(ruleOf(LONG_VALUE_SELECTOR, dataviews), 'DataViews cuts a long value after three lines').toMatch(
+		/\sline-clamp: 3;/,
+	)
+	expect(columnsPassage).toContain(`from ${columnWidths.join(' to ')} characters`)
+	expect(columnsPassage).toContain('past three lines')
+	expect(columnsPassage).toContain('"Show more"')
+})
+
 test('the lists page gives the empty state values the installed design system sets', () => {
 	const sheet = installedModuleWithStyles(EMPTY_STATE_MODULE)
 	const tokens = [
@@ -1027,6 +1106,23 @@ test.each(DETAIL_TOKENS)(
 		expect(tokens.filter((name) => !row.includes(`\`${name}\``))).toEqual([])
 	},
 )
+
+/** Returns the table row of a page that starts with the given text, none when the page has no such row. */
+function tableRowOf(pageName: string, rowStart: string): string | undefined {
+	return pages.get(pageName)?.split('\n').find((line) => line.startsWith(rowStart))
+}
+
+test('the ring and corner pages place the ring of a table title link and row label as the stylesheet draws it', () => {
+	const ringRow = tableRowOf('accessibility.md', '| The title link of a `godmin-table`')
+	const cornerRow = tableRowOf('radius-and-elevation.md', '| `--wpds-border-radius-sm`')
+
+	for (const part of ['.godmin-table__title a', TOGGLE]) {
+		expect(ruleValue(`${part}:focus-visible`, 'outline-offset'), part).toBe('var(--wpds-border-width-focus)')
+		expect(ruleValue(`${part}:focus-visible`, 'border-radius'), part).toBe('var(--wpds-border-radius-sm)')
+	}
+	expect(ringRow).toContain('the label that opens one of its rows | Outside the part, as far out as the ring is wide')
+	expect(cornerRow).toContain('the title link of a `godmin-table` and the label that opens one of its rows')
+})
 
 test('the lists page leaves the reload timing to the loading page', () => {
 	const section = sections.get('lists.md')?.get('After a write of your own') ?? ''

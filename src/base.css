@@ -23,7 +23,7 @@ body {
 	inset-block-end: calc(-1 * var(--godmin-canvas-gutter-block, 0px));
 }
 
-/* Draws a DataViews title link without an underline, as WordPress does. */
+/* Draws a DataViews title link at rest without an underline, as WordPress does. */
 .dataviews-title-field--clickable {
 	text-decoration: none;
 }
@@ -449,7 +449,7 @@ body {
 	.godmin-toast__action::after {
 		content: '';
 		position: absolute;
-		inset: min(calc(-1 * var(--wpds-dimension-gap-sm)), calc(50% - 12px));
+		inset: calc(-1 * var(--wpds-dimension-gap-md));
 	}
 
 	.godmin-toast__action:hover {
@@ -1029,13 +1029,19 @@ body {
 		inset-block-end: 0;
 		block-size: var(--wpds-border-width-focus);
 		background-color: var(--wpds-color-foreground-interactive-neutral);
-		outline: 2px solid transparent;
-		outline-offset: -1px;
 		pointer-events: none;
 	}
 
 	.godmin-page-tabs__tab:focus-visible .godmin-page-tabs__line {
 		background-color: var(--wpds-color-foreground-interactive-neutral-active);
+	}
+
+	/* Draws the line of the current page tab in CanvasText in forced colours. */
+	@media (forced-colors: active) {
+		.godmin-page-tabs__line,
+		.godmin-page-tabs__tab:focus-visible .godmin-page-tabs__line {
+			background-color: CanvasText;
+		}
 	}
 
 	.godmin-page:has(> .godmin-page__list) > .godmin-page__header {
@@ -1101,7 +1107,7 @@ body {
 		font-size: var(--wpds-typography-font-size-md);
 		line-height: var(--wpds-typography-line-height-sm);
 		color: var(--wpds-color-foreground-content-neutral-weak);
-		text-align: left;
+		text-align: start;
 		overflow-wrap: normal;
 	}
 
@@ -1109,6 +1115,11 @@ body {
 	.godmin-table td {
 		padding: var(--wpds-dimension-padding-md);
 		vertical-align: middle;
+	}
+
+	/* Gives a table's own header cells the text side of their row, where a browser centres them. */
+	.godmin-table > * > tr > th {
+		text-align: inherit;
 	}
 
 	.godmin-table thead th {
@@ -1145,6 +1156,11 @@ body {
 		padding-inline-end: var(--wpds-dimension-padding-2xl);
 	}
 
+	/* Ends the rows of a list page's own table 32px from its edge when it holds no row actions, as DataViews does. */
+	.godmin-page > .godmin-page__list .godmin-table:where(:not(:has(> * > tr > .godmin-table__actions))) tr:where(:not(.godmin-table__detail, .godmin-table__detail *)) > :last-child {
+		padding-inline-end: var(--wpds-dimension-padding-3xl);
+	}
+
 	.godmin-table__title {
 		font-weight: var(--wpds-typography-font-weight-emphasis);
 		color: var(--wpds-color-foreground-content-neutral);
@@ -1156,17 +1172,25 @@ body {
 	}
 
 	.godmin-table__title a:hover {
-		color: var(--wpds-color-foreground-interactive-brand);
+		color: var(--wpds-color-foreground-interactive-neutral-active);
+		text-decoration: underline;
 	}
 
 	.godmin-table__title a:focus-visible {
 		outline: var(--wpds-border-width-focus) solid var(--wpds-color-stroke-focus);
-		outline-offset: 2px;
+		outline-offset: var(--wpds-border-width-focus);
+		border-radius: var(--wpds-border-radius-sm);
 	}
 
 	.godmin-table__actions {
 		width: 1%;
 		white-space: nowrap;
+	}
+
+	/* Sets what an actions cell holds at its end, 36px after its start, as the DataViews actions column does. */
+	.godmin-table .godmin-table__actions {
+		padding-inline-start: calc(var(--wpds-dimension-padding-2xl) + var(--wpds-dimension-padding-md));
+		text-align: end;
 	}
 
 	.godmin-avatar {
@@ -1232,12 +1256,14 @@ body {
 	}
 
 	.godmin-table__toggle:hover {
-		color: var(--wpds-color-foreground-interactive-brand);
+		color: var(--wpds-color-foreground-interactive-neutral-active);
+		text-decoration: underline;
 	}
 
 	.godmin-table__toggle:focus-visible {
 		outline: var(--wpds-border-width-focus) solid var(--wpds-color-stroke-focus);
-		outline-offset: 2px;
+		outline-offset: var(--wpds-border-width-focus);
+		border-radius: var(--wpds-border-radius-sm);
 	}
 
 	/* Turns the chevron of the label upside down while its row is open. */
@@ -1326,7 +1352,7 @@ body {
 		margin: 0 var(--wpds-dimension-padding-md) var(--wpds-dimension-padding-md);
 	}
 
-	/* Frames the open part of a list page's own table by the 24px outer edge of its rows. */
+	/* Frames the open part of a list page's own table by 24px at each side. */
 	.godmin-page > .godmin-page__list tr.godmin-table__detail:where(:not(.godmin-table__detail *)) > td > .godmin-table__detail-motion > * > .godmin-table__detail-body {
 		inset-inline-start: var(--wpds-dimension-padding-2xl);
 		max-inline-size: calc(100cqi - 2 * var(--wpds-dimension-padding-2xl));
@@ -1422,7 +1448,7 @@ body {
 
 		.godmin-table > tbody > tr:not(.godmin-table__detail):is(:hover, :has(:focus-visible)) > * {
 			background: none;
-			color: var(--wpds-color-foreground-interactive-neutral);
+			color: var(--wpds-color-foreground-interactive-neutral-active);
 		}
 
 		.godmin-table > tbody > tr:not(.godmin-table__detail) > * {
