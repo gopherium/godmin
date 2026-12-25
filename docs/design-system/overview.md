@@ -24,7 +24,7 @@ works out every shade it needs from it:
   sidebar, or the top bar and its drawer on a small screen.
 - The canvas seed paints the canvas, the panel that shows the current
   screen.
-- The accent is the color of primary buttons, selected rows and
+- The accent is the color of primary buttons, ticked checkboxes and
   focus rings.
 
 Each seed has a prop of its own. A product changes colors only

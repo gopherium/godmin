@@ -46,6 +46,9 @@ const usage = readFileSync(resolve(import.meta.dirname, '../docs/loading-and-fee
 /** The usage page of lists. */
 const listsPage = readFileSync(resolve(import.meta.dirname, '../docs/lists.md'), 'utf8')
 
+/** The usage page that opens the docs. */
+const overviewPage = readFileSync(resolve(import.meta.dirname, '../docs/overview.md'), 'utf8')
+
 /** The usage page of screens and the stylesheet helpers. */
 const screensPage = readFileSync(resolve(import.meta.dirname, '../docs/screens.md'), 'utf8')
 
@@ -78,6 +81,9 @@ const TEXT_MODULE = '@wordpress/ui/build-module/text/text.mjs'
 
 /** The module of the installed design system that draws the spinner, importing its stylesheet. */
 const UI_SPINNER_MODULE = '@wordpress/ui/build-module/spinner/spinner.mjs'
+
+/** The module of the installed design system that draws a checkbox, importing its stylesheet. */
+const CHECKBOX_MODULE = '@wordpress/ui/build-module/form/primitives/checkbox/checkbox.mjs'
 
 /** A section of the dialogs page that gives a value of the installed design system. */
 type DialogSection = 'Size and place' | 'Inside the card' | 'Motion' | 'A failed write'
@@ -664,6 +670,22 @@ test('every value a page gives in brackets after a design token is the value the
 
 	expect(given.length, 'the pages give values after design tokens').toBeGreaterThan(0)
 	expect(given.filter(([, token, value]) => set(token) !== value).map(([pair]) => pair)).toEqual([])
+})
+
+test('the pages give a ticked checkbox the accent and a selected row none, as the installed packages do', () => {
+	const tickedCheckboxRule = groupOf(
+		/\[aria-checked=true\]\{([^}]*)\}/.exec(installedModuleWithStyles(CHECKBOX_MODULE)),
+	)
+	const accentPassages = [overviewPage, pages.get('overview.md'), listsPage].map((page) =>
+		passagesOf(page).find((passage) => /accents?\b.*focus ring/.test(passage)),
+	)
+
+	expect(tickedCheckboxRule).toContain('background-color:var(--wpds-color-background-interactive-brand-strong,')
+	expect(ruleOf('.dataviews-view-table tr.is-selected', dataviews)).not.toContain('interactive-brand')
+	for (const accentPassage of accentPassages) {
+		expect(accentPassage).toContain('ticked checkbox')
+		expect(accentPassage).not.toContain('selected row')
+	}
 })
 
 test('every godmin custom property a page names is declared in the stylesheet', () => {

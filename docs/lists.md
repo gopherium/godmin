@@ -1412,10 +1412,10 @@ nothing.
 ## The accent colour
 
 DataViews and `@wordpress/components` draw their accents, such as a
-selected row or a focus ring, from `--wp-admin-theme-color`.
-`AdminRoot` sets that variable from the `primary` colour you pass it.
-It sets it on the document root, so menus and modals that render
-outside your tree follow it too.
+ticked checkbox or a focus ring, from the design tokens, and a few
+older parts from `--wp-admin-theme-color`. `AdminRoot` sets both from
+the `primary` colour you pass it. It sets them on the document root,
+so menus and modals that render outside your tree follow it too.
 
 ```tsx
 <AdminRoot color={{ primary: '#c9356e' }} writeTimeout={settings.writeTimeout}>

@@ -4,7 +4,7 @@ import { expect, test } from 'vitest'
 
 import { EDGE_BREAKPOINT } from '../src/breakpoints.js'
 import { blockOf, tokensOf } from './css-rules.js'
-import { base, dataviews, installedFile } from './styles.js'
+import { base, components, dataviews, installedFile } from './styles.js'
 
 /** The installed DataViews module that draws the table, its rows, its checkbox cells and its actions. */
 const tableModule = installedFile('@wordpress/dataviews/build-module/components/dataviews-layouts/table/index.mjs')
@@ -42,6 +42,12 @@ function rulesIn(css: string, selector: string): string {
 	expect(bodies, `the stylesheet has no ${selector} rule`).not.toEqual([])
 
 	return bodies.join('\n')
+}
+
+/** Returns the declarations of a stylesheet that read the WordPress admin colour with no colour token before it. */
+function adminColorDeclarationsWithoutColorToken(css: string): string[] {
+	const adminColorDeclarations = css.match(/[\w-]+:[^;{}]*var\(--wp-admin-theme-color[,)][^;{}]*/g) ?? []
+	return adminColorDeclarations.filter((declaration) => !/--wpds-color-.*--wp-admin-theme-color/.test(declaration))
 }
 
 test('sets the background variable DataViews paints its list with', () => {
@@ -128,8 +134,10 @@ test('leaves the actions column to DataViews, which pins it at the end and draws
 	expect(actionsEdgeRuleWithColumnsAfter).toMatch(/opacity:\s*1/)
 })
 
-test('lets DataViews take its accents from the WordPress admin colour the root provider sets', () => {
+test('names a colour token before the WordPress admin colour in every DataViews accent, not in every component', () => {
 	expect(dataviews).toMatch(/var\(--wp-admin-theme-color,/)
+	expect(adminColorDeclarationsWithoutColorToken(dataviews)).toEqual([])
+	expect(adminColorDeclarationsWithoutColorToken(components)).not.toEqual([])
 })
 
 test('draws the table header like the DataViews header, at the extra small size in capitals', () => {
