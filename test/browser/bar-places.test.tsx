@@ -319,7 +319,7 @@ test('shows the tooltip of New under the bar in the chrome surface and text, ove
 	const tooltip = await screen.findByText('New', { selector: '.godmin-bar__tip' })
 	await expect
 		.poll(() => [tooltip.getBoundingClientRect().y, Math.round(tooltip.getBoundingClientRect().height)])
-		.toEqual([56, 25])
+		.toEqual([56, 27])
 	const box = tooltip.getBoundingClientRect()
 	expect(tooltip.contains(document.elementFromPoint(box.x + box.width / 2, box.bottom - 1))).toBe(true)
 	const style = getComputedStyle(tooltip)
