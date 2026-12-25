@@ -8,7 +8,7 @@ import { expect, test } from 'vitest'
 
 import * as breakpoints from '../src/breakpoints'
 import { TITLE_WAIT } from '../src/screen-title'
-import { blocksOf, ruleOf } from './css-rules.js'
+import { blocksOf, ruleOf, tokensOf } from './css-rules.js'
 import { dataviews, installedFile, installedModuleWithStyles, ruleValue } from './styles.js'
 
 /** The folder of Design System pages. */
@@ -128,6 +128,9 @@ const DIALOG_LOOKS = ['Confirming an action', 'Renaming an item', 'A form dialog
 
 /** The rule of the installed DataViews sheet that draws the line beside the pinned actions of a header cell. */
 const ACTIONS_LINE_SELECTOR = '.dataviews-view-table th.dataviews-view-table__actions-column::after'
+
+/** The rule of the installed DataViews sheet that draws the edge at the end of a table with no row actions. */
+const NO_ACTIONS_EDGE_SELECTOR = '\n.dataviews-view-table:not(.has-actions) tr::after'
 
 /** The selector every frozen column rule of a wide list table starts with. */
 const WIDE_TABLE = '.godmin-page__list--wide:has(td .dataviews-title-field) .dataviews-view-table.has-bulk-actions'
@@ -258,6 +261,11 @@ const LIST_CARD = `${LIST_OPEN_ROW} > td > .godmin-table__detail-motion > * > ${
 const OUTER_ROW_FILTER = ':where(:not(.godmin-table__detail, .godmin-table__detail *))'
 const LIST_FIRST_CELL = `.godmin-page > .godmin-page__list .godmin-table tr${OUTER_ROW_FILTER} > :first-child`
 
+/** A list page's own table that holds no row actions, and the last cell of its rows. */
+const TABLE_WITH_NO_ACTIONS = '.godmin-table:where(:not(:has(> * > tr > .godmin-table__actions)))'
+const LAST_CELL_WITH_NO_ACTIONS =
+	`.godmin-page > .godmin-page__list ${TABLE_WITH_NO_ACTIONS} tr${OUTER_ROW_FILTER} > :last-child`
+
 /** The rule that pads the open part in a narrow region, from the container query that opens it. */
 const NARROW_DETAIL = `@container godmin-table (max-width: ${breakpoints.DENSE_BREAKPOINT - 1}px) {\n\t\t${DETAIL_BODY}`
 
@@ -342,6 +350,7 @@ const LISTS: ValueTable = { page: 'lists.md', values: valuesOf([
 	['.godmin-table tbody tr', 'border-block-start', 'Tables that stay custom', 'runs above'],
 	['.godmin-table tbody tr:is(:hover, :has(:focus-visible)) > *', 'background', 'Tables that stay custom', 'under the'],
 	[LIST_FIRST_CELL, 'padding-inline-start', 'Tables that stay custom', 'first and last'],
+	[LAST_CELL_WITH_NO_ACTIONS, 'padding-inline-end', 'Tables that stay custom', 'first and last'],
 	[LIST_ITEM, 'padding', 'Tables that stay custom', 'item of the DataViews list'],
 	[`${LIST_ITEM} > :first-child`, 'line-height', 'Tables that stay custom', 'item of the DataViews list'],
 	[FIRST_BOX, 'min-block-size', 'Tables that stay custom', 'item of the DataViews list'],
@@ -944,6 +953,15 @@ test('the lists page names the line DataViews draws beside its pinned actions, a
 
 	expect(pinnedActionsPassage, 'the A wide table section says the actions column stays pinned').toBeDefined()
 	expect(lineValues.filter((lineValue) => !(pinnedActionsPassage ?? '').includes(lineValue))).toEqual([])
+})
+
+test('the lists page gives the edge a table with no row actions ends at, as the installed sheet sets it', () => {
+	const [endEdgeToken] = tokensOf(ruleOf(NO_ACTIONS_EDGE_SELECTOR, dataviews), 'width')
+	const listEdgesPassage = passagesOf(sections.get('lists.md')?.get('A list page')).find((passage) =>
+		passage.includes('table with no row actions'),
+	)
+
+	expect(listEdgesPassage).toContain(`\`${endEdgeToken}\``)
 })
 
 test('the lists page gives the empty state values the installed design system sets', () => {

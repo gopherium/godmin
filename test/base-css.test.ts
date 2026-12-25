@@ -957,12 +957,25 @@ test('rings a focused title link as far out as the ring is wide, its corners tho
 	expect(focusedLinkRule).toMatch(/border-radius:\s*var\(--wpds-border-radius-sm\);/)
 })
 
+/** The rows of a list page's own table, without its open rows and what they hold. */
+const OUTER_ROWS = 'tr:where(:not(.godmin-table__detail, .godmin-table__detail *))'
+
 test("pads the outer cells of a list page's own rows by DataViews' 24px, not an open row or a table in it", () => {
-	const outerRowFilter = ':where(:not(.godmin-table__detail, .godmin-table__detail *))'
-	const listRows = `.godmin-page > .godmin-page__list .godmin-table tr${outerRowFilter}`
+	const listRows = `.godmin-page > .godmin-page__list .godmin-table ${OUTER_ROWS}`
 
 	expect(ruleOf(`${listRows} > :first-child`)).toMatch(/padding-inline-start:\s*var\(--wpds-dimension-padding-2xl\);/)
 	expect(ruleOf(`${listRows} > :last-child`)).toMatch(/padding-inline-end:\s*var\(--wpds-dimension-padding-2xl\);/)
+})
+
+test("ends a list page's own rows by DataViews' 32px in a table with no actions cell of its own", () => {
+	const tableWithNoActions = '.godmin-table:where(:not(:has(> * > tr > .godmin-table__actions)))'
+	const lastCellWithNoActions = `.godmin-page > .godmin-page__list ${tableWithNoActions} ${OUTER_ROWS} > :last-child`
+	const lastCellOfAnyTable = `.godmin-page > .godmin-page__list .godmin-table ${OUTER_ROWS} > :last-child`
+
+	expect(ruleOf(lastCellWithNoActions)).toMatch(/padding-inline-end:\s*var\(--wpds-dimension-padding-3xl\);/)
+	expect(base.indexOf(lastCellWithNoActions), 'the 32px rule comes after the 24px rule').toBeGreaterThan(
+		base.indexOf(lastCellOfAnyTable),
+	)
 })
 
 test('keeps the row controls of a table at the end edge of their cell', () => {

@@ -5,14 +5,15 @@ import '@wordpress/dataviews/build-style/style.css'
 
 import { render } from '@testing-library/react'
 import { DataViews } from '@wordpress/dataviews'
-import type { Field, View } from '@wordpress/dataviews'
+import type { Action, Field, View } from '@wordpress/dataviews'
 import { chevronDown } from '@wordpress/icons'
-import { Collapsible, Icon } from '@wordpress/ui'
+import { Button, Collapsible, Icon } from '@wordpress/ui'
 import type { ReactNode } from 'react'
 import { expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
 import { AdminRoot } from '../../src/admin-root.js'
+import { ListPage } from '../../stories/frames.js'
 import { find } from '../../stories/measure.js'
 
 /** A write time limit in milliseconds no test here runs into. */
@@ -37,6 +38,9 @@ const REPORT_FIELDS: Field<Report>[] = [
 /** The view of the DataViews table. */
 const TABLE_VIEW: View = { type: 'table', titleField: 'title', fields: ['status'], page: 1, perPage: 20 }
 
+/** The one row action of both tables. */
+const ARCHIVE_ACTION: Action<Report> = { id: 'archive', label: 'Archive', callback: () => {} }
+
 /** The title DataViews draws as a link. */
 const DATAVIEWS_TITLE_LINK = '.dataviews-title-field--clickable'
 
@@ -46,8 +50,13 @@ const PARTS_DRAWN_AS_TITLE = [
 	{ part: 'the label that opens a row', selector: '.godmin-table__toggle' },
 ]
 
+/** Whether a table draws an actions column. */
+interface TableProps {
+	hasActions?: boolean
+}
+
 /** Renders the report in a DataViews table, its title a link. */
-function DataViewsTable() {
+function DataViewsTable({ hasActions = false }: TableProps) {
 	return (
 		<DataViews
 			data={[REPORT]}
@@ -56,14 +65,14 @@ function DataViewsTable() {
 			onChangeView={() => {}}
 			defaultLayouts={{ table: {} }}
 			paginationInfo={{ totalItems: 1, totalPages: 1 }}
-			actions={[]}
+			actions={hasActions ? [ARCHIVE_ACTION] : []}
 			renderItemLink={({ item, ...linkProps }) => <a href={`#${item.id}`} {...linkProps} />}
 		/>
 	)
 }
 
 /** Renders the report as a row of a godmin table, with the title it is given. */
-function GodminRow({ title }: { title: ReactNode }) {
+function GodminRow({ title, hasActions }: TableProps & { title: ReactNode }) {
 	return (
 		<tr>
 			<td className="godmin-table__title">
@@ -72,23 +81,38 @@ function GodminRow({ title }: { title: ReactNode }) {
 			<td>
 				<div className="godmin-table__cell">{REPORT.status}</div>
 			</td>
+			{hasActions ? (
+				<td className="godmin-table__actions">
+					<div className="godmin-table__cell">
+						<Button variant="outline" size="compact">
+							{ARCHIVE_ACTION.label as string}
+						</Button>
+					</div>
+				</td>
+			) : null}
 		</tr>
 	)
 }
 
 /** Renders the report in a godmin table twice, its title a link, then the label that opens its row. */
-function GodminTable() {
+function GodminTable({ hasActions = false }: TableProps) {
 	return (
 		<table className="godmin-table">
 			<thead>
 				<tr>
 					<th scope="col">Title</th>
 					<th scope="col">Status</th>
+					{hasActions ? (
+						<th scope="col" className="godmin-table__actions">
+							Actions
+						</th>
+					) : null}
 				</tr>
 			</thead>
 			<Collapsible.Root render={<tbody />}>
-				<GodminRow title={<a href={`#${REPORT.id}`}>{REPORT.title}</a>} />
+				<GodminRow hasActions={hasActions} title={<a href={`#${REPORT.id}`}>{REPORT.title}</a>} />
 				<GodminRow
+					hasActions={hasActions}
 					title={
 						<Collapsible.Trigger className="godmin-table__toggle">
 							<Icon icon={chevronDown} className="godmin-table__toggle-icon" />
@@ -129,6 +153,23 @@ async function focusByKeyboard(element: HTMLElement) {
 	element.focus()
 }
 
+/** Draws a table alone on a list page and returns the space its header row and first row keep after their last cell. */
+function rowEndSpacesOnListPage(table: ReactNode, tableSelector: string): number[] {
+	const { unmount } = render(
+		<AdminRoot writeTimeout={LONG_WRITE_TIMEOUT}>
+			<ListPage>{table}</ListPage>
+		</AdminRoot>,
+	)
+	const endSpaces = ['thead tr', 'tbody tr'].map((rowSelector) => {
+		const row = find(`${tableSelector} ${rowSelector}`)
+		const lastCell = row.lastElementChild as HTMLElement
+		const spaceAfterCell = row.getBoundingClientRect().right - lastCell.getBoundingClientRect().right
+		return Math.round(spaceAfterCell + parseFloat(getComputedStyle(lastCell).paddingInlineEnd))
+	})
+	unmount()
+	return endSpaces
+}
+
 test.each(PARTS_DRAWN_AS_TITLE)('draws $part at rest as DataViews draws a title', ({ selector }) => {
 	drawBothTables()
 	const dataviewsTextStyle = textStyleOf(find(DATAVIEWS_TITLE_LINK))
@@ -159,4 +200,14 @@ test.each(PARTS_DRAWN_AS_TITLE)('rings $part the keyboard reaches as DataViews r
 
 	expect(dataviewsRing.outlineStyle, 'DataViews rings its title').toBe('solid')
 	expect(focusRingOf(find(selector))).toEqual(dataviewsRing)
+})
+
+test.each([
+	{ hasActions: true, endSpace: 24, tableKind: 'with row actions' },
+	{ hasActions: false, endSpace: 32, tableKind: 'with no row actions' },
+])('ends a list page table $tableKind $endSpace px from its edge, as DataViews does', ({ hasActions, endSpace }) => {
+	const dataviewsEndSpaces = rowEndSpacesOnListPage(<DataViewsTable hasActions={hasActions} />, '.dataviews-view-table')
+
+	expect(dataviewsEndSpaces, 'the header row and the first row of DataViews').toEqual([endSpace, endSpace])
+	expect(rowEndSpacesOnListPage(<GodminTable hasActions={hasActions} />, '.godmin-table')).toEqual(dataviewsEndSpaces)
 })

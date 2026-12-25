@@ -1145,6 +1145,11 @@ body {
 		padding-inline-end: var(--wpds-dimension-padding-2xl);
 	}
 
+	/* Ends the rows of a list page's own table 32px from its edge when it holds no row actions, as DataViews does. */
+	.godmin-page > .godmin-page__list .godmin-table:where(:not(:has(> * > tr > .godmin-table__actions))) tr:where(:not(.godmin-table__detail, .godmin-table__detail *)) > :last-child {
+		padding-inline-end: var(--wpds-dimension-padding-3xl);
+	}
+
 	.godmin-table__title {
 		font-weight: var(--wpds-typography-font-weight-emphasis);
 		color: var(--wpds-color-foreground-content-neutral);
@@ -1330,7 +1335,7 @@ body {
 		margin: 0 var(--wpds-dimension-padding-md) var(--wpds-dimension-padding-md);
 	}
 
-	/* Frames the open part of a list page's own table by the 24px outer edge of its rows. */
+	/* Frames the open part of a list page's own table by 24px at each side. */
 	.godmin-page > .godmin-page__list tr.godmin-table__detail:where(:not(.godmin-table__detail *)) > td > .godmin-table__detail-motion > * > .godmin-table__detail-body {
 		inset-inline-start: var(--wpds-dimension-padding-2xl);
 		max-inline-size: calc(100cqi - 2 * var(--wpds-dimension-padding-2xl));

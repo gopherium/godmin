@@ -13,7 +13,8 @@ up. This page gives every value of how a list looks.
   DataViews pads its toolbar, its table and its footer by
   `--wpds-dimension-padding-2xl` (24px) on each side, so the rows
   start where the page title starts and the row lines run from edge
-  to edge, as in WordPress.
+  to edge, as in WordPress. A table with no row actions keeps
+  `--wpds-dimension-padding-3xl` (32px) at its end instead.
 - The title row of a list page pads by `--wpds-dimension-padding-2xl`
   less the canvas gutter. Where the gutter is narrower than the list's
   own padding, the title still lines up with the list.
@@ -244,9 +245,11 @@ godmin's own:
 - A line `--wpds-border-width-xs` (1px) wide in
   `--wpds-color-stroke-surface-neutral-weak` runs above each row.
 - On a list page the first and last cells pad by
-  `--wpds-dimension-padding-2xl` at their outer side, as DataViews
-  does. That holds for the rows of the list's own table, not for a
-  row that opens under one or a table nested in it.
+  `--wpds-dimension-padding-2xl` (24px) at their outer side. In a
+  table with no `godmin-table__actions` cell the last ones pad by
+  `--wpds-dimension-padding-3xl` (32px). Both are the edges of the
+  DataViews table. They hold for the rows of the list's own table, not
+  for a row that opens under one or a table nested in it.
 - godmin's own: a row of the table takes
   `--wpds-color-background-surface-neutral-weak` under the pointer
   and while keyboard focus is inside it. DataViews tints no row of its
@@ -332,10 +335,10 @@ label as the title link and its open part as the WPDS `Card`:
   the two motion wrappers inside the cell, that frame is the margin of
   the open part, so it shrinks with the rest. On a list page the sides
   of an open part of the list's own table take
-  `--wpds-dimension-padding-2xl` (24px), the outer padding of its
-  rows, so the card lines up with them as the DataViews group header
-  does. A region under `DENSE_BREAKPOINT` (640px) and an open part
-  nested in another keep 12px, as on every page.
+  `--wpds-dimension-padding-2xl` (24px), so the card starts where its
+  rows start, as the DataViews group header does. A region under
+  `DENSE_BREAKPOINT` (640px) and an open part nested in another keep
+  12px, as on every page.
 - The open part is drawn as the WPDS `Card`:
   `--wpds-dimension-padding-2xl` (24px) inside a
   `--wpds-border-width-xs` (1px) line in
