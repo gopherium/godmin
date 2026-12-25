@@ -170,6 +170,16 @@ test('pads and divides the table rows like the DataViews rows', () => {
 	expect(ruleIn(base, '.godmin-table tbody td')).toMatch(/height:\s*var\(--wpds-dimension-size-md\)/)
 })
 
+test('starts the text of a table at the start edge like the DataViews table, in either reading direction', () => {
+	const godminHeaderCellRule = ruleIn(base, '.godmin-table > * > tr > th')
+	const godminCellRule = ruleIn(base, '.godmin-table th,\n\t.godmin-table td')
+
+	expect(rulesIn(dataviews, '.dataviews-view-table th')).toMatch(/text-align:\s*start;/)
+	expect(ruleIn(base, '.godmin-table')).toMatch(/text-align:\s*start;/)
+	expect(godminHeaderCellRule, 'a browser centres a header cell').toMatch(/text-align:\s*inherit;/)
+	expect(godminCellRule, 'a table in a cell keeps its own side').not.toMatch(/text-align/)
+})
+
 test('pads and aligns the actions column like the DataViews actions column', () => {
 	const actionsPaddingRule = ruleIn(
 		dataviews,

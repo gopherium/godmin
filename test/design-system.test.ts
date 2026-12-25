@@ -337,6 +337,7 @@ const LISTS: ValueTable = { page: 'lists.md', values: valuesOf([
 	['.godmin-table thead th', 'color', 'Tables that stay custom', 'A body cell draws'],
 	['.godmin-table__title', 'color', 'Tables that stay custom', 'A body cell draws'],
 	['.godmin-table th,\n\t.godmin-table td', 'padding', 'Tables that stay custom', 'Every cell'],
+	['.godmin-table', 'text-align', 'Tables that stay custom', 'Every cell'],
 	[ACTIONS_CELL, 'padding-inline-start', 'Tables that stay custom', '36px at its start'],
 	[ACTIONS_CELL, 'text-align', 'Tables that stay custom', '36px at its start'],
 	['.godmin-table thead th', 'padding-block', 'Tables that stay custom', 'A header cell'],

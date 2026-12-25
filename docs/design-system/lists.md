@@ -220,7 +220,9 @@ godmin's own:
 
 - Text in `--wpds-typography-font-size-md` (13px) on
   `--wpds-typography-line-height-sm` (20px) lines.
-- Every cell pads by `--wpds-dimension-padding-md` (12px).
+- Every cell pads by `--wpds-dimension-padding-md` (12px) and sets its
+  text from the `start` edge, the left in English and the right in a
+  right-to-left language.
 - A `godmin-table__actions` cell keeps 36px at its start,
   `--wpds-dimension-padding-2xl` (24px) and
   `--wpds-dimension-padding-md` (12px) together, and sets what it

@@ -3,11 +3,11 @@
 import '@wordpress/components/build-style/style.css'
 import '@wordpress/dataviews/build-style/style.css'
 
-import { render } from '@testing-library/react'
+import { render, within } from '@testing-library/react'
 import { DataViews } from '@wordpress/dataviews'
 import type { Action, Field, View } from '@wordpress/dataviews'
 import { chevronDown } from '@wordpress/icons'
-import { Button, Collapsible, Icon } from '@wordpress/ui'
+import { Button, Calendar, Collapsible, Icon } from '@wordpress/ui'
 import type { ReactNode } from 'react'
 import { expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
@@ -53,6 +53,11 @@ const PARTS_DRAWN_AS_TITLE = [
 /** Whether a table draws an actions column. */
 interface TableProps {
 	hasActions?: boolean
+}
+
+/** Whether both tables draw an actions column, and the reading direction of the page around them. */
+interface BothTablesProps extends TableProps {
+	direction?: 'ltr' | 'rtl'
 }
 
 /** Renders the report in a DataViews table, its title a link. */
@@ -126,11 +131,13 @@ function GodminTable({ hasActions = false }: TableProps) {
 }
 
 /** Draws the DataViews table above the godmin table. */
-function drawBothTables({ hasActions = false }: TableProps = {}) {
+function drawBothTables({ hasActions = false, direction = 'ltr' }: BothTablesProps = {}) {
 	render(
 		<AdminRoot writeTimeout={LONG_WRITE_TIMEOUT}>
-			<DataViewsTable hasActions={hasActions} />
-			<GodminTable hasActions={hasActions} />
+			<div dir={direction}>
+				<DataViewsTable hasActions={hasActions} />
+				<GodminTable hasActions={hasActions} />
+			</div>
 		</AdminRoot>,
 	)
 }
@@ -183,6 +190,14 @@ function textBoxOf(element: Element): DOMRect {
 	const range = document.createRange()
 	range.selectNodeContents(element)
 	return range.getBoundingClientRect()
+}
+
+/** Returns which side of its cell a text of a table sits closer to. */
+function sideOfText(tableSelector: string, text: string): 'left' | 'right' {
+	const [element] = within(find(tableSelector)).getAllByText(text)
+	const textBox = textBoxOf(element)
+	const cellBox = (element.closest('th, td') as HTMLElement).getBoundingClientRect()
+	return textBox.left - cellBox.left < cellBox.right - textBox.right ? 'left' : 'right'
 }
 
 test.each(PARTS_DRAWN_AS_TITLE)('draws $part at rest as DataViews draws a title', ({ selector }) => {
@@ -240,4 +255,53 @@ test('sets the row actions at the end of their column, 36px after its start, as 
 	expect(actionsCellStylesOf('.godmin-table__actions')).toEqual(dataviewsCellStyles)
 	expect(headerTextBox.width, 'the header word is narrower than the button').toBeLessThan(buttonBox.width)
 	expect(headerTextBox.right, 'the header word ends over the end of the button').toBeCloseTo(buttonBox.right, 0)
+})
+
+test.each([
+	{ direction: 'ltr', side: 'left' },
+	{ direction: 'rtl', side: 'right' },
+] as const)('starts the header and the values of a table at the $side in $direction, as DataViews does', ({
+	direction,
+	side,
+}) => {
+	drawBothTables({ direction })
+	const sidesOfTexts = ['.dataviews-view-table', '.godmin-table'].map((tableSelector) => ({
+		tableSelector,
+		header: sideOfText(tableSelector, 'Status'),
+		value: sideOfText(tableSelector, REPORT.status),
+	}))
+
+	expect(sidesOfTexts).toEqual([
+		{ tableSelector: '.dataviews-view-table', header: side, value: side },
+		{ tableSelector: '.godmin-table', header: side, value: side },
+	])
+})
+
+test('lets a row set the side of the text in its cells, as the DataViews table does', () => {
+	drawBothTables()
+	const cellAlignments = ['.dataviews-view-table', '.godmin-table'].map((tableSelector) => {
+		const row = find(`${tableSelector} tbody tr`)
+		row.style.textAlign = 'end'
+		return getComputedStyle(row.lastElementChild as HTMLElement).textAlign
+	})
+
+	expect(cellAlignments).toEqual(['end', 'end'])
+})
+
+test('keeps the weekday names of a calendar in an open row over the middle of their days', () => {
+	render(
+		<AdminRoot writeTimeout={LONG_WRITE_TIMEOUT}>
+			<table className="godmin-table">
+				<tbody>
+					<tr className="godmin-table__detail">
+						<td>
+							<Calendar />
+						</td>
+					</tr>
+				</tbody>
+			</table>
+		</AdminRoot>,
+	)
+
+	expect(getComputedStyle(find('.godmin-table__detail th')).textAlign).toBe('center')
 })
