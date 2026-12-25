@@ -133,10 +133,7 @@ function AccountMenu({ account }: { account: FrameBarAccount }) {
 					<Button variant="minimal" tone="neutral" className="godmin-bar__button" aria-label={__('Account')} />
 				}
 			>
-				<Avatar.Root size="sm">
-					{account.avatarUrl === undefined ? null : <Avatar.Image src={account.avatarUrl} alt="" />}
-					<Avatar.Initials name={account.name} />
-				</Avatar.Root>
+				<Avatar name={account.name} src={account.avatarUrl} size="sm" aria-hidden="true" />
 			</WpdsMenu.Trigger>
 			<WpdsMenu.Popup>{account.menu}</WpdsMenu.Popup>
 		</WpdsMenu.Root>
