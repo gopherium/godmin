@@ -3,7 +3,10 @@
 import { expect, test } from 'vitest'
 
 import { blockOf, blocksOf, ruleOf } from './css-rules.js'
-import { base, installedFile } from './styles.js'
+import { base, installedModuleWithStyles } from './styles.js'
+
+/** The WPDS tooltip popup module and the stylesheets it imports. */
+const tooltipPopupWithStyles = installedModuleWithStyles('@wordpress/ui/build-module/tooltip/popup.mjs')
 
 /** The canvas of a frame with a bar, weighed as the canvas class alone so the small window rules still win. */
 const BAR_CANVAS = ':where(.godmin-layout--bar) .godmin-layout__canvas'
@@ -164,16 +167,12 @@ test('stacks the canvas over the sidebar under a bar, so the canvas covers the s
 
 test('lifts the tooltips of the frame over the canvas, through the property the installed WPDS tooltip reads', () => {
 	expect(ruleOf('.godmin-layout')).toMatch(/--wp-ui-tooltip-z-index:\s*2;/)
-	expect(installedFile('@wordpress/ui/build-module/tooltip/popup.mjs')).toMatch(
-		/z-index:var\(--wp-ui-tooltip-z-index,/,
-	)
+	expect(tooltipPopupWithStyles).toMatch(/z-index:var\(--wp-ui-tooltip-z-index,/)
 })
 
 test('maps the bar tooltips from the two tokens the installed WPDS tooltip still paints with', () => {
-	const tooltipPopupModule = installedFile('@wordpress/ui/build-module/tooltip/popup.mjs')
-
-	expect(tooltipPopupModule).toMatch(/background-color:var\(--wpds-color-background-surface-neutral-strong,/)
-	expect(tooltipPopupModule).toMatch(/(?:^|[;{])color:var\(--wpds-color-foreground-content-neutral,/)
+	expect(tooltipPopupWithStyles).toMatch(/background-color:var\(--wpds-color-background-surface-neutral-strong,/)
+	expect(tooltipPopupWithStyles).toMatch(/(?:^|[;{])color:var\(--wpds-color-foreground-content-neutral,/)
 })
 
 test('sets the canvas flush under the bar and beside the sidebar, 8px from the window end and bottom', () => {
