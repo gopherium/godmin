@@ -79,7 +79,7 @@ function BothRows() {
 function BothScrollingRows() {
 	const [first, second] = LONG_LABELS
 	return (
-		<AdminRoot writeTimeout={PATIENT_LIMIT}>
+		<AdminRoot writeTimeout={LONG_WRITE_TIMEOUT}>
 			<Tabs.Root defaultValue="first">
 				<Tabs.List variant="minimal">
 					<Tabs.Tab value="first">{first}</Tabs.Tab>
