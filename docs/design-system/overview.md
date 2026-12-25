@@ -41,7 +41,8 @@ Take `--wpds-dimension-gap-md`:
 
 - `--wpds-` marks a token of the design system.
 - `dimension` is the kind of value, here a length. The other kinds
-  are `color`, `border`, `typography`, `motion` and `cursor`.
+  are `color`, `border`, `typography`, `shadow`, `motion` and
+  `cursor`.
 - `gap` is what it sets, the space between items.
 - `md` is its step on the size scale, medium. Steps such as `sm` and
   `lg` sit below and above it. [Spacing](./layout.md#spacing) gives

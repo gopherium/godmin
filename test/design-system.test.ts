@@ -680,6 +680,13 @@ test('every value a page gives in brackets after a design token is the value the
 	expect(given.filter(([, token, value]) => set(token) !== value).map(([pair]) => pair)).toEqual([])
 })
 
+test('the overview page names every kind of design token the installed theme sets', () => {
+	const tokenKinds = new Set([...declaredIn(tokenSheet, '--wpds-')].map((token) => token.split('-')[3]))
+	const tokenNameSection = sections.get('overview.md')?.get('Reading a token name') ?? ''
+
+	expect([...tokenKinds].filter((kind) => !tokenNameSection.includes(`\`${kind}\``))).toEqual([])
+})
+
 test('the pages give a ticked checkbox the accent and a selected row none, as the installed packages do', () => {
 	const tickedCheckboxRule = groupOf(
 		/\[aria-checked=true\]\{([^}]*)\}/.exec(installedModuleWithStyles(CHECKBOX_MODULE)),
