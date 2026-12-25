@@ -27,8 +27,7 @@ out, and a component that calls a missing one throws:
   query. godmin always installs its own, even over one the test
   environment brings, so that `setViewport` decides every answer.
   The environment's own comes back after the last test of the file.
-- `CSS.supports`, called while a dialog locks body scroll. Without
-  it, opening a menu that leads to a dialog throws.
+- `CSS.supports`, called while a dialog locks body scroll.
 - `ResizeObserver`, the element resize API.
 
 The last two are installed only when the environment has none, so
@@ -192,12 +191,13 @@ setViewport(PHONE)
 jsdom lays nothing out, so no element has a size or a place on the
 screen. The `Modal` of `@wordpress/components`, such as one your app
 draws itself or one DataViews opens for an action with a
-`RenderModal`, looks for the first element it can focus among those
-on screen, finds none, and leaves the focus where it was.
-A test that checks such a modal put the cursor in its first field
-then fails, though a browser moves the focus there. godmin's own
-dialogs need no box for that. `stubLayout` gives every element one
-small box, as a browser does for an element on screen:
+`RenderModal`, takes the focus itself, in a browser and in jsdom.
+Give it `focusOnMount="firstContentElement"`, or the action
+`modalFocusOnMount: 'firstContentElement'`, and a browser puts the
+cursor in its first field. jsdom finds no element on screen, so there
+the focus stays on the modal, and a test that checks the field fails.
+godmin's own dialogs need no box for that. `stubLayout` gives every
+element one small box, as a browser does for an element on screen:
 
 ```ts
 import { stubLayout } from '@gopherium/godmin/testing'
