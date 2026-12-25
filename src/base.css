@@ -1442,7 +1442,7 @@ body {
 
 		.godmin-table > tbody > tr:not(.godmin-table__detail):is(:hover, :has(:focus-visible)) > * {
 			background: none;
-			color: var(--wpds-color-foreground-interactive-neutral);
+			color: var(--wpds-color-foreground-interactive-neutral-active);
 		}
 
 		.godmin-table > tbody > tr:not(.godmin-table__detail) > * {

@@ -572,11 +572,11 @@ test('tints the whole list item under the pointer and darkens its values, as the
 	await draw(<FieldTable name="Fields" width={NARROW} fields={[{ label: 'Phone', name: 'billing_phone' }]} />)
 	const { row, nameCell } = partsOf('Phone')
 	const tint = colourOf('--wpds-color-background-interactive-neutral-weak-active', 'background-color')
-	const value = colourOf('--wpds-color-foreground-interactive-neutral', 'color')
+	const textColour = colourOf('--wpds-color-foreground-interactive-neutral-active', 'color')
 
 	await userEvent.hover(row.querySelector('code') as HTMLElement)
 
 	await expect.poll(() => getComputedStyle(row).backgroundColor, { message: 'the item' }).toBe(tint)
 	expect(getComputedStyle(nameCell).backgroundColor, 'a cell paints no tint of its own').toBe(TRANSPARENT)
-	expect(getComputedStyle(nameCell).color, 'a value under the pointer').toBe(value)
+	expect(getComputedStyle(nameCell).color, 'a value under the pointer').toBe(textColour)
 })

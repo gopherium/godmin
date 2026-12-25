@@ -212,6 +212,16 @@ test('sets the body cells at the top and the header cells in the middle like the
 	expect(ruleIn(base, '.godmin-table th,\n\t.godmin-table td')).toMatch(/vertical-align:\s*middle/)
 })
 
+test('darkens the values of a narrow table item under the pointer with the token the DataViews list names', () => {
+	const focusedItemFieldSelector =
+		'.dataviews-view-list div[role=article]:not(.is-selected):focus-within .dataviews-view-list__field'
+	const valuesSelector = '.godmin-table > tbody > tr:not(.godmin-table__detail):is(:hover, :has(:focus-visible)) > *'
+	const dataviewsTokens = tokensOf(ruleIn(dataviews, focusedItemFieldSelector), 'color')
+
+	expect(dataviewsTokens, 'the DataViews list names a token for its values').not.toEqual([])
+	expect(tokensOf(ruleIn(base, valuesSelector), 'color')).toEqual(dataviewsTokens)
+})
+
 test('centres what a body cell holds down a box a medium control tall like the DataViews cell', () => {
 	const wrapper = ruleIn(dataviews, '.dataviews-view-table tbody .dataviews-view-table__cell-content-wrapper')
 	const cell = ruleIn(base, '.godmin-table__cell')

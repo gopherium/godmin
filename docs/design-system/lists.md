@@ -297,8 +297,8 @@ godmin's own:
   and a hidden row or cell stays hidden. Under the pointer and
   while keyboard focus is inside it, the whole item takes
   `--wpds-color-background-interactive-neutral-weak-active` and its
-  text `--wpds-color-foreground-interactive-neutral`, as the DataViews
-  list does.
+  text `--wpds-color-foreground-interactive-neutral-active`, as the
+  DataViews list does.
 - godmin's own: in a list item, a note after the `godmin-table__cell`
   box of a value, such as the fields a container holds under its
   kind, takes a line of its own after the values, as wide as the item
