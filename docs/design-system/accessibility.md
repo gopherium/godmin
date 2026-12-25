@@ -214,8 +214,8 @@ picture such as an icon, is never the name:
   screen readers. The control around it carries the name.
 - The initials avatar is hidden, because the name beside it already
   says who it is.
-- Account's picture has an empty `alt`, so a screen reader skips it.
-  The button says "Account".
+- The avatar in Account is hidden too, the picture and the initials
+  alike. The button says "Account".
 - While Account shows initials, such as MP, its name is still
   "Account", as in WordPress's new admin. Someone who works the page
   by voice says "Account", not the letters they see.
