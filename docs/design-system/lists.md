@@ -119,10 +119,11 @@ the description under it as the WordPress subscriber list does:
   `--wpds-color-background-surface-neutral-weak`, ringed by a 1px
   `--wpds-color-stroke-surface-neutral-weak` line, with
   `--wpds-dimension-gap-xs` more space under it.
-- Its buttons sit `--wpds-dimension-gap-md` (12px) under the
-  description and `--wpds-dimension-gap-xs` apart, side by side from
-  480px wide and one above the other below that. The add button keeps
-  its default size.
+- Its buttons have `--wpds-dimension-gap-md` (12px) more space above
+  them, so they sit 16px under the description, and
+  `--wpds-dimension-gap-xs` apart, side by side from 480px wide and
+  one above the other below that. The add button keeps its default
+  size.
 - In a DataViews list it sits in the middle of the space between the
   toolbar and the bottom of the canvas, as DataViews centres what it
   shows in place of rows. The footer goes away while the list is
@@ -220,8 +221,8 @@ shows:
 
 ## Tables that stay custom
 
-A `godmin-table` is drawn like the DataViews table, with two values of
-godmin's own:
+A `godmin-table` is drawn like the DataViews table, with three values
+of godmin's own:
 
 - Text in `--wpds-typography-font-size-md` (13px) on
   `--wpds-typography-line-height-sm` (20px) lines.
