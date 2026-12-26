@@ -132,11 +132,11 @@ test('rings Menu and the places inside their slots below 782px by the ring width
 	expect(buttonRule).not.toMatch(/(?:^|\s)outline:/)
 })
 
-test('paints the drawer with the sidebar column fill, the fill of the sticky title row and screen footer', () => {
-	const fill = /(?:^|\s)background:\s*var\(--wpds-color-background-surface-neutral-weak\);/
+test('paints the drawer with the sidebar column fill, the fill of the sticky screen footer', () => {
+	const sidebarFillDeclaration = /(?:^|\s)background:\s*var\(--wpds-color-background-surface-neutral-weak\);/
 
-	expect(ruleOf('.godmin-layout')).toMatch(fill)
-	expect(ruleOf('.godmin-layout__drawer')).toMatch(fill)
+	expect(ruleOf('.godmin-layout')).toMatch(sidebarFillDeclaration)
+	expect(ruleOf('.godmin-layout__drawer')).toMatch(sidebarFillDeclaration)
 })
 
 test('lets the sidebar content take the room under the identity block and scroll, hiding a sideways slide', () => {
@@ -238,18 +238,15 @@ test('lets the navigation screen fill the wrapper and its main region push the f
 	expect(ruleOf('.godmin-navigation-screen__main--has-footer')).toMatch(/margin-bottom:\s*0;/)
 })
 
-test('pins the title row of a sub menu to the top on the sidebar fill, 52px tall as boot draws it', () => {
-	const row = ruleOf('.godmin-navigation-screen__title-icon')
+test('draws the title row of a sub menu 52px tall with no position or fill of its own, as boot does', () => {
+	const titleRowRule = ruleOf('.godmin-navigation-screen__title-icon')
 
-	expect(row).toMatch(/position:\s*sticky;/)
-	expect(row).toMatch(/(?:^|\s)top:\s*0;/)
-	expect(row).toMatch(/z-index:\s*1;/)
-	expect(row).toMatch(/background:\s*var\(--wpds-color-background-surface-neutral-weak\);/)
-	expect(row).toMatch(/(?:^|\s)padding:\s*12px 4px 8px;/)
-	expect(row).not.toMatch(/margin/)
-	expect(row).toMatch(/display:\s*flex;/)
-	expect(row).toMatch(/align-items:\s*center;/)
-	expect(row).toMatch(/(?:^|\s)gap:\s*8px;/)
+	expect(titleRowRule).not.toMatch(/(?:^|\s)(?:position|top|z-index|background[\w-]*):/)
+	expect(titleRowRule).toMatch(/(?:^|\s)padding:\s*12px 4px 8px;/)
+	expect(titleRowRule).not.toMatch(/margin/)
+	expect(titleRowRule).toMatch(/display:\s*flex;/)
+	expect(titleRowRule).toMatch(/align-items:\s*center;/)
+	expect(titleRowRule).toMatch(/(?:^|\s)gap:\s*8px;/)
 })
 
 test('lays the identity block out in two lines 4px apart, padded 12px by 16px', () => {

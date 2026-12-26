@@ -366,7 +366,7 @@ the content.
 - `footer` stays at the bottom of the screen while the rest scrolls.
 
 A part you leave out renders nothing, not even empty spacing. The
-title row stays at the top while the screen scrolls.
+title row scrolls away with the content.
 
 The title takes no focus when the screen opens. `Navigation` moves
 the focus itself: to Back when a sub menu opens, and to the row the

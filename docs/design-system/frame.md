@@ -36,12 +36,12 @@ identity block and the groups are godmin's own.
   when it does not fit.
 - On the root screen, which holds the main rows, the rows start 20px
   under the identity block. The root screen has no title.
-- A sub menu opens with its title row, which sticks to the top while
-  the menu scrolls. The row is 52px tall, with 12px of space above and
-  8px below. Back is 24px wide, 16px from the menu's edge. The title
-  starts at 48px, 8px after Back. It is the sub menu's `h1`, in the
-  sub menu title style that [the type scale](./typography.md#the-type-scale)
-  gives.
+- A sub menu opens with its title row, which scrolls away with the
+  rows, so it never covers a row that has the focus. The row is 52px
+  tall, with 12px of space above and 8px below. Back is 24px wide,
+  16px from the menu's edge. The title starts at 48px, 8px after Back.
+  It is the sub menu's `h1`, in the sub menu title style that
+  [the type scale](./typography.md#the-type-scale) gives.
 - Rows can sit in groups. A group's label takes the `body-sm` style,
   12px on a 16px line, at `--wpds-typography-font-weight-emphasis`
   (600) in `--wpds-color-foreground-content-neutral-weak`. Its text

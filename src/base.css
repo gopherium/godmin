@@ -674,14 +674,10 @@ body {
 	}
 
 	.godmin-navigation-screen__title-icon {
-		position: sticky;
-		top: 0;
-		z-index: 1;
 		display: flex;
 		align-items: center;
 		gap: 8px;
 		padding: 12px 4px 8px;
-		background: var(--wpds-color-background-surface-neutral-weak);
 	}
 
 	.godmin-navigation-screen__back {
