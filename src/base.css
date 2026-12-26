@@ -788,13 +788,13 @@ body {
 		text-decoration: none;
 	}
 
-	.godmin-navigation-item:is(:hover, :focus) {
-		color: var(--wpds-color-foreground-interactive-brand-active);
+	.godmin-navigation-item[aria-current='page'] {
+		color: var(--wpds-color-foreground-interactive-brand);
+		font-weight: var(--wpds-typography-font-weight-emphasis);
 	}
 
-	.godmin-navigation-item[aria-current='page'] {
+	.godmin-navigation-item:is(:hover, :focus) {
 		color: var(--wpds-color-foreground-interactive-brand-active);
-		font-weight: var(--wpds-typography-font-weight-emphasis);
 	}
 
 	.godmin-navigation-item:focus-visible {

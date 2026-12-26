@@ -45,7 +45,7 @@ minor releases may break. Releases are tagged `vX.Y.Z` and publish from CI.
 - **Breaking.** `Navigation` no longer takes `title`, and the main menu screen draws no title row.
 - **Breaking.** `Frame.Sidebar` draws the menu as a navigation named "Admin" and the drawer as a dialog of that name, in place of "Navigation".
 - **Breaking.** `menuLabel` names the menu button "Menu" by default, in place of "Open navigation panel".
-- **Breaking.** Menu rows are 32px tall and 4px apart in the neutral text role, the current row is bold with no fill, and `godmin-navigation-item--with-suffix` is gone.
+- **Breaking.** Menu rows are 32px tall and 4px apart in the neutral text role, the current row is bold in the brand text role with no fill, and `godmin-navigation-item--with-suffix` is gone.
 - **Breaking.** A `Page` title is the last item of a navigation named "Breadcrumbs", which a `Page` with no breadcrumbs draws too, and `godmin-page__heading` is gone.
 - **Breaking.** In a frame with a bar, the screen's title is the `h1` at every width, whatever `headingLevel` or a `PageTitle`'s `level` says.
 - **Breaking.** From 782px in a frame with a bar, a submit button in `actions` names its form with `form`.

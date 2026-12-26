@@ -75,15 +75,29 @@ test('sets the rows in 13px text on a 20px line, at rest in the interactive neut
 	expect(style.backgroundColor).toBe('rgba(0, 0, 0, 0)')
 })
 
-test('marks the current row bold in the brand active colour, with no fill', async () => {
+test('marks the current row bold in the brand colour, with no fill', async () => {
 	await renderAppAt(1280)
 	await userEvent.hover(document.querySelector('.godmin-layout__canvas') as HTMLElement)
 
 	const style = getComputedStyle(row('Posts'))
 	expect(row('Posts').getAttribute('aria-current')).toBe('page')
 	expect(style.fontWeight).toBe('600')
-	expect(style.color).toBe(chromeColour('--wpds-color-foreground-interactive-brand-active'))
+	expect(style.color).toBe(chromeColour('--wpds-color-foreground-interactive-brand'))
 	expect(style.backgroundColor).toBe('rgba(0, 0, 0, 0)')
+})
+
+test('turns the current row the brand active colour under the pointer and on focus, as any other row', async () => {
+	await renderAppAt(1280)
+	const currentRow = row('Posts')
+	const brandActiveColour = chromeColour('--wpds-color-foreground-interactive-brand-active')
+
+	await userEvent.hover(currentRow)
+	const hoverColour = getComputedStyle(currentRow).color
+	await userEvent.hover(document.querySelector('.godmin-layout__canvas') as HTMLElement)
+	currentRow.focus()
+
+	expect(brandActiveColour).not.toBe(chromeColour('--wpds-color-foreground-interactive-brand'))
+	expect([hoverColour, getComputedStyle(currentRow).color]).toEqual([brandActiveColour, brandActiveColour])
 })
 
 test('ends a row that opens a sub menu with its chevron in a 32px box, the glyph 8px from the row end', async () => {
