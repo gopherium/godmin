@@ -8,7 +8,7 @@ minor releases may break. Releases are tagged `vX.Y.Z` and publish from CI.
 
 ### Added
 
-- `Frame.Bar` draws the admin bar of WordPress's new admin across the frame: Menu at its start, the screen's title box in its middle, and New and Account at its end.
+- `Frame.Bar` draws an admin bar across the frame: Menu at its start, the screen's title box in its middle, and New and Account at its end.
 - `Frame.Bar` takes `logo`, `newMenu` and `account`, typed by `FrameBarProps` and `FrameBarAccount`.
 - Menu hides and shows the menu from 782px, and the menu stays hidden until the page reloads.
 - Account shows the account's picture or its initials, and opens the menu the app passes.
@@ -18,7 +18,7 @@ minor releases may break. Releases are tagged `vX.Y.Z` and publish from CI.
 - `FileButton` takes `label`, its full name.
 - `docs/design-system/admin-bar.md` gives every value of the admin bar.
 - The Spanish and French catalogues translate "New", "Account" and "Breadcrumbs".
-- The menu and the phone drawer open with the app name over the host the admin is served at, as WordPress's new admin heads its menu.
+- The menu and the phone drawer open with the app name over the host the admin is served at.
 - `MenuItem` takes `group`, typed `MenuGroup`, which sets a row under the Content, Design or Manage label.
 - `--godmin-bar-height`, `--godmin-bar-box-width` and `--godmin-nav-drawer-width` size the bar, its title box and the phone drawer.
 - Menu and New show their names in a tooltip.

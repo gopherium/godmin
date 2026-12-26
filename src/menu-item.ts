@@ -7,7 +7,7 @@ import type { ReactElement } from 'react'
 import type { Can } from './navigation-state.js'
 import { findRouteCapabilities } from './path-matching.js'
 
-/** One of the three menu sections GodMin holds, named with the words of WordPress's new admin. */
+/** One of the three menu sections GodMin holds. */
 export type MenuGroup = 'content' | 'design' | 'manage'
 
 /** One row of a sidebar menu, as data. WordPress's new admin names it MenuItem too. */

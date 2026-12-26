@@ -235,9 +235,9 @@ picture such as an icon, is never the name:
 - The avatar in Account is hidden too, the picture and the initials
   alike. The button says "Account".
 - While Account shows initials, such as MP, its name is still
-  "Account", as in WordPress's new admin. Someone who works the page
-  by voice says "Account", not the letters they see.
-  [Account](./admin-bar.md#account) says what an axe check reports.
+  "Account". Someone who works the page by voice says "Account", not
+  the letters they see. [Account](./admin-bar.md#account) says what an
+  axe check reports.
 
 The current page carries `aria-current="page"`. A sidebar row turns
 bold from that mark, so what the eye sees and what a screen reader

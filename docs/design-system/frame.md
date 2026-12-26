@@ -16,7 +16,8 @@ purpose.
 
 The menu fills the sidebar, and the drawer on a small screen. It opens
 with the identity block, then the rows of the screen it shows. Its
-parts and their sizes copy the menu of WordPress's new admin.
+rows and their sizes copy the menu of WordPress's new admin. The
+identity block and the groups are godmin's own.
 
 - The identity block heads the menu. It shows the `appName` of
   `Frame.Root` over the host the admin is served at, such as
@@ -394,16 +395,11 @@ says.
 godmin follows WordPress's new admin and the Site Editor, and parts
 from them on purpose in these places:
 
-- The menu folds into a drawer below 782px. WordPress's new admin
-  keeps it beside the screen and has no working phone menu.
-- The identity block names the app and the host the admin is served
-  at. WordPress names the site and its home address. godmin draws no
-  empty heading under the block.
-- A group with no row the reader may open is hidden. WordPress would
-  draw its label alone.
-- Each group holds a list of rows. WordPress's rows are bare links.
-- A row that opens a sub menu may sit in a group. WordPress's new
-  admin never shows one there.
+- The identity block heads the menu. WordPress's new admin heads its
+  menu with a link to the Dashboard, and draws an empty heading over
+  the rows of its root screen.
+- Rows can sit in groups, each a list of rows under its own label.
+  WordPress's new admin has no groups.
 - Browser Back and Forward play no slide. WordPress slides such a
   move the way the last click went, so half of them slide the wrong
   way, and the Site Editor also pulls the focus into the sidebar.

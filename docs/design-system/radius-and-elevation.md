@@ -115,9 +115,10 @@ show depth:
 | A toast | `--wpds-shadow-outer-sm`, the small elevation the snackbar uses, stronger on a darker background. [Colors, corners and shadow](./toasts.md#colors-corners-and-shadow) gives it |
 | The navigation drawer | `2px 0 8px rgba(0, 0, 0, 0.2)`, the shadow of the phone sidebar in WordPress's new admin. In a right-to-left language it turns to `-2px 0 8px rgba(0, 0, 0, 0.2)`, so it falls on the inner edge of the drawer, which opens at the right as [the drawer](./frame.md#the-drawer) says |
 
-The canvas, the bar and the sidebar draw no shadow, as in the new
-WordPress admin. Dialogs, menus and popovers keep the shadow their design system
-package draws, because godmin sets none for them.
+The canvas and the sidebar draw no shadow, as in WordPress's new
+admin, and neither does the bar. Dialogs, menus and popovers keep the
+shadow their design system package draws, because godmin sets none for
+them.
 
 godmin also takes one shadow away. It drops the dark ring DataViews
 draws around its media box when the box holds an avatar.

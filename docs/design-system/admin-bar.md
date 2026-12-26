@@ -4,13 +4,12 @@ description: The strip across the top of the frame, with Menu, the screen's titl
 ---
 
 The admin bar is the strip across the top of every screen, drawn
-when your app renders `Frame.Bar`. It copies the admin bar that
-WordPress's new admin is trying out, which is still an experiment, so
-WordPress may change it.
+when your app renders `Frame.Bar`. It is godmin's own design, not a
+copy of the WordPress admin bar.
 
 [Framing an application](../framing-an-application.md) shows how to
-render it. This page gives every value of the bar, and where godmin
-differs from WordPress on purpose. Other pages keep the rest:
+render it. This page gives every value of the bar. Other pages keep
+the rest:
 
 - [Which token paints each part](./color.md#which-token-paints-each-part): the colors.
 - [Accessibility](./accessibility.md): the rings and the landmarks.
@@ -203,8 +202,7 @@ below 782px, the same actions show in the page header.
 
 ## The places
 
-The places are New and Account, at the end of the bar in WordPress's
-order.
+The places are New and Account, in that order, at the end of the bar.
 
 - There is no Search and no bell until an app can fill them, and no
   space is kept for either.
@@ -257,13 +255,13 @@ order.
   button and fills it.
 - The avatar is hidden from screen readers, so they hear the button's
   name alone.
-- While the initials show, the button still says "Account", as in
-  WordPress's new admin. So someone who works the page by voice says
-  "Account", not the letters they see, to press it. An axe check
-  reports this as `label-content-name-mismatch`. To check your own
-  screens with axe, turn that rule off for this one button, found by
-  its name in the reader's language. With a picture there are no
-  letters to see, and axe reports nothing.
+- While the initials show, the button still says "Account". So someone
+  who works the page by voice says "Account", not the letters they
+  see, to press it. An axe check reports this as
+  `label-content-name-mismatch`. To check your own screens with axe,
+  turn that rule off for this one button, found by its name in the
+  reader's language. With a picture there are no letters to see, and
+  axe reports nothing.
 - Its menu holds the rows your app passes in `menu`, each a WPDS
   `Menu.Item`, with no head above them.
 - The menu is at least 160px wide and opens at the button's end edge.
@@ -276,7 +274,8 @@ order.
 - It would sit 4px above its button. The bar sits at the top of the
   window, so it flips to 4px under the button.
 - It shows 600ms after the pointer rests on the button, the default
-  delay of the `@wordpress/ui` tooltip.
+  delay of the `@wordpress/ui` tooltip. Each tooltip waits its own
+  delay, also right after another one showed.
 - It is the tooltip of `@wordpress/ui` as it ships. It takes the theme
   of `AdminRoot`, not the chrome theme.
 - It sits above the canvas.
@@ -351,41 +350,3 @@ changes two things:
   moves with them in one step.
 - The `@wordpress/ui` buttons drop their 0.1s color change, so Menu
   and the places change color at once.
-
-## Where godmin differs from WordPress
-
-godmin follows WordPress's new admin, and parts from it on purpose in
-these places:
-
-- The phone bar is 46px tall, with flush slots 52px wide and 46px
-  tall, and the ring sits inside each slot. WordPress's new admin
-  keeps its 64px bar and its 40px buttons at every width.
-- Below 782px the title, the trail and the actions stay in the page
-  header, in the canvas. WordPress keeps its title box in the bar at
-  every width.
-- Menu's `aria-expanded` follows the width, since the menu folds into
-  the drawer below 782px.
-- There is no Search and no bell until an app can fill them, so New
-  sits two places further toward the end.
-- Menu shows the menu glyph until an app passes its `logo`. WordPress
-  shows its logo there.
-- The box's start column stays empty. WordPress shows the site icon
-  there.
-- A resize across 782px mounts the box's actions again.
-- While a record loads, the box names its kind. WordPress waits for
-  the record before it shows the screen.
-- Trail links match their address exactly, as
-  [PageBreadcrumbs](../screens.md#pagebreadcrumbs) shows, so a parent
-  link is never marked as the current page.
-- "Upload" is a word WordPress's new admin never shows.
-- There is no Save in the middle of the bar for unsaved edits. A
-  record page with an aside shows its Save in the box.
-- The Account menu holds the rows your app passes. WordPress's links
-  to its profile page and to its log out page.
-- The box title is a WPDS heading in the `body-md` style, where
-  WordPress sizes its title with a rule of its own. No godmin rule can
-  resize a WPDS heading. The title looks the same, at the size, weight
-  and line of the links.
-- The bar has no WPDS `Tooltip.Provider`, so each bar tooltip waits
-  its own delay. WordPress's new admin wraps its whole frame in one, which
-  shows the next tooltip at once after the first.
