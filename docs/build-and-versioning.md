@@ -316,8 +316,9 @@ places:
   scrolls is named "Sección con desplazamiento". In French the label of
   a required field ends with "(Obligatoire)", a date ahead reads
   "Dans 2 jours", a no-break space stands before "ans", a short weekday
-  name is in lower case, such as "lun", and the content of a dialog
-  that scrolls is named "Section défilante".
+  name is in lower case, such as "lun", the content of a dialog that
+  scrolls is named "Section défilante", and the line of the not found
+  screen reads "La page que vous recherchez n’existe pas".
 
 TypeScript points at `SIDEBAR_BREAKPOINT`, `footer`, `footerNote`,
 `brand`, `Navigation`'s `title`, `Page`'s `list`, `FileButton`'s
