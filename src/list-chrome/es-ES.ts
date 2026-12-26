@@ -278,7 +278,6 @@ const catalog: DefaultDomainCatalog = {
 	'Warning notice': ['Aviso de advertencia'],
 	Wed: ['Mié'],
 	Wednesday: ['miércoles'],
-	'You’re all caught up.': ['Estás al día.'],
 	'a day': ['un día'],
 	'a minute': ['un minuto'],
 	'a month': ['un mes'],

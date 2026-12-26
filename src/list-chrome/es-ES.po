@@ -962,10 +962,6 @@ msgid "Wednesday"
 msgstr "miércoles"
 
 #, fuzzy
-msgid "You’re all caught up."
-msgstr "Estás al día."
-
-#, fuzzy
 msgid "a day"
 msgstr "un día"
 

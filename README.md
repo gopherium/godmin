@@ -67,8 +67,7 @@ those two lines do for you.
 GodMin speaks a few words of its own. Back sits on a sidebar screen. Admin
 names the sidebar column and its phone drawer, and Menu names the menu
 button. The drawer also has a close button that only a screen reader meets.
-The admin bar adds New, Notifications and Account, with "You’re all caught up." in
-the Notifications panel. Breadcrumbs names the trail of each page title, and
+The admin bar adds New and Account. Breadcrumbs names the trail of each page title, and
 Content, Design and Manage label the menu sections. Then comes "No results
 found" with the line under it, which `ListNoResults` shows. It also gives
 the words of the tab title, the screen title then the app name as

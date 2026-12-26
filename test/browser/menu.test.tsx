@@ -377,9 +377,8 @@ test('hides the sidebar at once under reduced motion, with nothing left moving',
 	expect(canvas().getBoundingClientRect().x).toBe(8)
 })
 
-/** Tabs from Menu across the places at the end of the bar to Account, the last of them. */
+/** Tabs from Menu to Account, the one place at the end of this bar. */
 async function tabToAccount() {
-	await userEvent.tab()
 	await userEvent.tab()
 	expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Account' }))
 }

@@ -538,8 +538,6 @@ const ADMIN_BAR: ValueTable = { page: 'admin-bar.md', values: valuesOf([
 	['.godmin-bar__global', 'padding-inline', 'The places', 'The group of places'],
 	['.godmin-bar__global', 'margin-inline-start', 'The places', 'The group of places'],
 	['.godmin-bar__end', 'padding-inline-start', 'The places', 'The end of the bar pads'],
-	['.godmin-bar__notifications', 'inline-size', 'Notifications', '280px'],
-	['.godmin-bar__notifications-title', 'margin-block-end', 'Notifications', 'Its title sits'],
 	['.godmin-layout', '--godmin-bar-tip-foreground', 'Tooltips', 'read in the chrome'],
 	['.godmin-layout', '--godmin-bar-tip-background', 'Tooltips', 'read in the chrome'],
 	[BAR_CANVAS_WITHOUT_SIDEBAR, 'margin-inline-start', 'The canvas under the bar', 'start edge too'],

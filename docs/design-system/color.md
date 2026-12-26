@@ -44,8 +44,8 @@ The [frame](./layout.md#the-frame) sets two themes. A theme is the set of token 
 | The band at the top of the [not found screen](./frame.md#the-not-found-screen) | `--wpds-color-background-surface-neutral-strong`, with a `--wpds-color-stroke-surface-neutral-weak` line under it |
 | Sidebar row | `--wpds-color-foreground-interactive-neutral`, and `--wpds-color-foreground-interactive-brand-active` under the pointer or with focus, with no fill |
 | Current sidebar row | `--wpds-color-foreground-interactive-brand-active`, bold, with no fill |
-| Menu and the places, New, Notifications and Account | Each a WPDS minimal neutral button: `--wpds-color-foreground-interactive-neutral` on `--wpds-color-background-interactive-neutral-weak`, which is clear, and `--wpds-color-foreground-interactive-neutral-active` on `--wpds-color-background-interactive-neutral-weak-active` under the pointer, while pressed and with any focus |
-| The bar's tooltips, on Menu, New and Notifications | `--wpds-color-foreground-content-neutral` on `--wpds-color-background-surface-neutral-strong`, read in the chrome theme |
+| Menu and the places, New and Account | Each a WPDS minimal neutral button: `--wpds-color-foreground-interactive-neutral` on `--wpds-color-background-interactive-neutral-weak`, which is clear, and `--wpds-color-foreground-interactive-neutral-active` on `--wpds-color-background-interactive-neutral-weak-active` under the pointer, while pressed and with any focus |
+| The bar's tooltips, on Menu and New | `--wpds-color-foreground-content-neutral` on `--wpds-color-background-surface-neutral-strong`, read in the chrome theme |
 | Focus ring | `--wpds-color-stroke-focus` |
 | Count pill | a `--wpds-color-foreground-interactive-neutral-strong` digit on `--wpds-color-background-indicator-brand` |
 

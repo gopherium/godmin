@@ -616,17 +616,17 @@ test('cuts a long English title at its start right to left, showing its end afte
 	expect(Math.abs(titleRect.right - lastCharRect.right)).toBeLessThan(1.5)
 })
 
-test('runs the Tab order from Menu through the box, then New, Notifications, Account and the sidebar', async () => {
+test('runs the Tab order from Menu through the box, then New, Account and the sidebar', async () => {
 	await drawAt(1280, <Contact />)
 	const order: string[] = []
 
-	for (let step = 0; step < 7; step += 1) {
+	for (let step = 0; step < 6; step += 1) {
 		await userEvent.tab()
 		const activeElement = document.activeElement as HTMLElement
 		order.push(activeElement.getAttribute('aria-label') ?? activeElement.textContent ?? '')
 	}
 
-	expect(order).toEqual(['Menu', 'Contacts', 'Save', 'New', 'Notifications', 'Account', 'First row'])
+	expect(order).toEqual(['Menu', 'Contacts', 'Save', 'New', 'Account', 'First row'])
 })
 
 /** The rows of the list the content start tests draw. */

@@ -22,7 +22,7 @@ afterEach(() => {
 	document.documentElement.removeAttribute('dir')
 })
 
-/** Draws a frame whose bar holds Menu, New, Notifications and Account over a canvas holding one button, at a width. */
+/** Draws a frame whose bar holds Menu, New and Account over a canvas holding one button, at a width. */
 async function renderFrameAt(width: number, avatarUrl?: string) {
 	await page.viewport(width, 800)
 	render(
@@ -53,7 +53,7 @@ async function renderFrameAt(width: number, avatarUrl?: string) {
 			</Frame.Root>
 		</AdminRoot>,
 	)
-	await expect.poll(() => document.querySelectorAll('.godmin-bar__global .godmin-bar__button').length).toBe(3)
+	await expect.poll(() => document.querySelectorAll('.godmin-bar__global .godmin-bar__button').length).toBe(2)
 }
 
 /** Returns a place of the bar by its name, also while a popup hides the page from assistive technology. */
@@ -97,12 +97,11 @@ async function waitForSmallLayout(isSmall: boolean) {
 }
 
 test.each([1920, 1280, 1024, 900, 782])(
-	'sets New, Notifications and Account 40px square at y 12, 4px apart and 12px from the end at %ipx',
+	'sets New and Account 40px square at y 12, 4px apart and 12px from the end at %ipx',
 	async (width) => {
 		await renderFrameAt(width)
 
-		expect(boxOf(barButton('New'))).toEqual([width - 140, 12, 40, 40])
-		expect(boxOf(barButton('Notifications'))).toEqual([width - 96, 12, 40, 40])
+		expect(boxOf(barButton('New'))).toEqual([width - 96, 12, 40, 40])
 		expect(boxOf(barButton('Account'))).toEqual([width - 52, 12, 40, 40])
 	},
 )
@@ -113,19 +112,16 @@ function firstChildBoxOf(button: HTMLElement): number[] {
 }
 
 test.each([781, 600, 390, 320])(
-	'sets New, Notifications and Account in flush 52 by 46 slots at the end edge of the 46px bar at %ipx',
+	'sets New and Account in flush 52 by 46 slots at the end edge of the 46px bar at %ipx',
 	async (width) => {
 		await renderFrameAt(width)
 
 		await expect.poll(() => boxOf(barButton('Account'))).toEqual([width - 52, 0, 52, 46])
-		expect(boxOf(barButton('New'))).toEqual([width - 156, 0, 52, 46])
-		expect(boxOf(barButton('Notifications'))).toEqual([width - 104, 0, 52, 46])
+		expect(boxOf(barButton('New'))).toEqual([width - 104, 0, 52, 46])
 		expect(boxOf(barButton('Menu'))).toEqual([0, 0, 52, 46])
-		for (const name of ['New', 'Notifications']) {
-			expect(firstChildBoxOf(barButton(name)), name).toEqual([boxOf(barButton(name))[0] + 14, 11, 24, 24])
-		}
+		expect(firstChildBoxOf(barButton('New')), 'New').toEqual([width - 90, 11, 24, 24])
 		expect(firstChildBoxOf(barButton('Account')), 'Account').toEqual([width - 39.5, 9.5, 27, 27])
-		expect(boxOf(barButton('New'))[0] - 52, 'the empty room between Menu and New').toBe(width - 208)
+		expect(boxOf(barButton('New'))[0] - 52, 'the empty room between Menu and New').toBe(width - 156)
 	},
 )
 
@@ -134,10 +130,9 @@ test('mirrors the 46px bar on a right to left page at 390px, Menu at the right e
 	await renderFrameAt(390)
 
 	await expect.poll(() => boxOf(barButton('Menu'))).toEqual([338, 0, 52, 46])
-	expect(['Account', 'Notifications', 'New'].map((name) => boxOf(barButton(name)).slice(0, 2))).toEqual([
+	expect(['Account', 'New'].map((name) => boxOf(barButton(name)).slice(0, 2))).toEqual([
 		[0, 0],
 		[52, 0],
-		[104, 0],
 	])
 })
 
@@ -146,16 +141,16 @@ test('fits the 46px bar in a 320px window with no sideways scroll, each slot end
 
 	await expect.poll(() => boxOf(barButton('Account'))[0]).toBe(268)
 	expect([document.documentElement.scrollWidth, document.documentElement.clientWidth]).toEqual([320, 320])
-	const slots = ['New', 'Notifications', 'Account'].map((name) => barButton(name).getBoundingClientRect())
-	expect(slots.map((slot) => slot.right)).toEqual([216, 268, 320])
-	expect(slots.slice(1).map((slot) => slot.x)).toEqual([216, 268])
+	const slots = ['New', 'Account'].map((name) => barButton(name).getBoundingClientRect())
+	expect(slots.map((slot) => slot.right)).toEqual([268, 320])
+	expect(slots.map((slot) => slot.x)).toEqual([216, 268])
 })
 
 test('rings Menu and each place inside its slot at 390px in Tab order, then Tab moves on to the canvas', async () => {
 	await renderFrameAt(390)
 	await expect.poll(() => boxOf(barButton('Menu'))).toEqual([0, 0, 52, 46])
 
-	for (const name of ['Menu', 'New', 'Notifications', 'Account']) {
+	for (const name of ['Menu', 'New', 'Account']) {
 		await userEvent.tab()
 
 		expect(document.activeElement, name).toBe(barButton(name))
@@ -175,7 +170,7 @@ test('fills the whole square slot of a place at 390px on focus, clear at rest, w
 		'backgroundColor',
 		'--wpds-color-background-interactive-neutral-weak-active',
 	)
-	for (const name of ['New', 'Notifications', 'Account']) {
+	for (const name of ['New', 'Account']) {
 		const style = getComputedStyle(barButton(name))
 		const corners = [style.borderTopLeftRadius, style.borderTopRightRadius]
 		corners.push(style.borderBottomLeftRadius, style.borderBottomRightRadius)
@@ -189,50 +184,45 @@ test('fills the whole square slot of a place at 390px on focus, clear at rest, w
 	}
 })
 
-/** The places whose popups open on a phone, each with the role of its popup, a window width and a direction. */
-const PHONE_POPUPS = [
-	['New', 'menu', 320, 'ltr'],
-	['New', 'menu', 390, 'rtl'],
-	['Notifications', 'dialog', 320, 'ltr'],
-	['Notifications', 'dialog', 320, 'rtl'],
-	['Notifications', 'dialog', 390, 'ltr'],
-	['Account', 'menu', 320, 'rtl'],
-	['Account', 'menu', 390, 'ltr'],
-	['Account', 'menu', 390, 'rtl'],
+/** The places whose menus open on a phone, each with a window width and a direction. */
+const PHONE_MENUS = [
+	['New', 320, 'ltr'],
+	['New', 390, 'rtl'],
+	['Account', 320, 'rtl'],
+	['Account', 390, 'ltr'],
+	['Account', 390, 'rtl'],
 ] as const
 
-test.each(PHONE_POPUPS)(
-	'opens the popup of %s, a %s, 8px under its slot at y 54 and inside a %ipx window, %s',
-	async (name, role, width, dir) => {
+test.each(PHONE_MENUS)(
+	'opens the menu of %s 8px under its slot at y 54 and inside a %ipx window, %s',
+	async (name, width, dir) => {
 		document.documentElement.dir = dir
 		await renderFrameAt(width)
 		await commands.reduceMotion(true)
 
 		await userEvent.click(barButton(name))
 
-		const popup = await screen.findByRole(role)
-		await expect.poll(() => boxOf(popup)[1]).toBe(54)
-		const [x, , popupWidth] = boxOf(popup)
+		const menu = await screen.findByRole('menu')
+		await expect.poll(() => boxOf(menu)[1]).toBe(54)
+		const [x, , menuWidth] = boxOf(menu)
 		expect(x).toBeGreaterThanOrEqual(0)
-		expect(x + popupWidth).toBeLessThanOrEqual(document.documentElement.clientWidth)
+		expect(x + menuWidth).toBeLessThanOrEqual(document.documentElement.clientWidth)
 	},
 )
 
-test('spans the group of places 152px from x 1128 and the end of the bar 172px from x 1108 at 1280px', async () => {
+test('spans the group of places 108px from x 1172 and the end of the bar 128px from x 1152 at 1280px', async () => {
 	await renderFrameAt(1280)
 
 	const [groupX, , groupWidth] = boxOf(document.querySelector('.godmin-bar__global') as Element)
 	const [endX, , endWidth] = boxOf(document.querySelector('.godmin-bar__end') as Element)
-	expect([groupX, groupWidth, endX, endWidth]).toEqual([1128, 152, 1108, 172])
+	expect([groupX, groupWidth, endX, endWidth]).toEqual([1172, 108, 1152, 128])
 })
 
 test('mirrors the places on a right to left page, Account 12px from the window start', async () => {
 	document.documentElement.dir = 'rtl'
 	await renderFrameAt(1280)
 
-	expect(
-		[barButton('New'), barButton('Notifications'), barButton('Account')].map((button) => boxOf(button)[0]),
-	).toEqual([100, 56, 12])
+	expect([barButton('New'), barButton('Account')].map((button) => boxOf(button)[0])).toEqual([56, 12])
 })
 
 test('opens the menu of New 8px under it at its end edge, flipped away from the window edge', async () => {
@@ -242,17 +232,7 @@ test('opens the menu of New 8px under it at its end edge, flipped away from the 
 	await userEvent.click(barButton('New'))
 
 	const menu = await screen.findByRole('menu')
-	await expect.poll(() => boxOf(menu).slice(0, 3)).toEqual([1020, 60, 160])
-})
-
-test('opens the panel of the bell 8px under it, 280px wide and aligned to its end edge', async () => {
-	await renderFrameAt(1280)
-	await commands.reduceMotion(true)
-
-	await userEvent.click(barButton('Notifications'))
-
-	const panel = await screen.findByRole('dialog', { name: 'Notifications' })
-	await expect.poll(() => boxOf(panel).slice(0, 3)).toEqual([944, 60, 280])
+	await expect.poll(() => boxOf(menu).slice(0, 3)).toEqual([1064, 60, 160])
 })
 
 test('shows the picture of the reader in Account once it loads, its text left out', async () => {
@@ -360,7 +340,7 @@ test('rings each place 2px outside its square once the keyboard reaches it, as W
 	await renderFrameAt(1280)
 	await userEvent.tab()
 
-	for (const name of ['New', 'Notifications', 'Account']) {
+	for (const name of ['New', 'Account']) {
 		await userEvent.tab()
 
 		expect(document.activeElement, name).toBe(barButton(name))

@@ -18,7 +18,7 @@ wide screen it sets out three areas, with the names WordPress gives
 them:
 
 - The bar runs across the top. It holds Menu, the title box that names
-  the screen, and the places New, Notifications and Account, as
+  the screen, and the places New and Account, as
   [the bar](./admin-bar.md#the-bar) says. It paints no surface of its
   own, so the bar and the sidebar read as one surface.
 - The sidebar holds the menu, under the bar. It is

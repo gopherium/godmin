@@ -505,10 +505,6 @@ msgid "Wednesday"
 msgstr "mercredi"
 
 #, fuzzy
-msgid "You’re all caught up."
-msgstr "Vous êtes à jour."
-
-#, fuzzy
 msgid "a day"
 msgstr "un jour"
 

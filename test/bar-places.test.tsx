@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { bell, plus } from '@wordpress/icons'
+import { plus } from '@wordpress/icons'
 import { Icon, Menu } from '@wordpress/ui'
 import type { ReactNode } from 'react'
 import { expect, test, vi } from 'vitest'
@@ -97,17 +97,16 @@ function barButton(name: string): HTMLElement {
 	return screen.getByRole('button', { name })
 }
 
-test('draws New, Notifications and Account at the end of the bar in that order, and no Search', () => {
+test('draws New and Account at the end of the bar in that order, with no Search and no bell', () => {
 	renderBar({ newMenu: newMenuItems(), account: ACCOUNT })
 
-	expect(endButtonNames()).toEqual(['New', 'Notifications', 'Account'])
-	expect(screen.queryByRole('button', { name: 'Search' })).toBeNull()
+	expect(endButtonNames()).toEqual(['New', 'Account'])
 })
 
-test('draws the bell in every bar, New only with rows to create and Account only with a reader', () => {
+test('draws no place in a bar with no rows to create and no reader', () => {
 	renderBar()
 
-	expect(endButtonNames()).toEqual(['Notifications'])
+	expect(endButtonNames()).toEqual([])
 })
 
 test('draws every place as a minimal neutral WPDS button squared by the place class', () => {
@@ -119,16 +118,13 @@ test('draws every place as a minimal neutral WPDS button squared by the place cl
 	}
 })
 
-test('draws the WordPress plus glyph in New and the bell in Notifications, at 24px', () => {
-	const plusAndBellMarkup = [plus, bell].map((icon) => {
-		const renderResult = render(<Icon icon={icon} />)
-		const markup = renderResult.container.innerHTML
-		renderResult.unmount()
-		return markup
-	})
+test('draws the WordPress plus glyph in New, at 24px', () => {
+	const plusGlyph = render(<Icon icon={plus} />).container.querySelector('svg') as SVGSVGElement
 	renderBar({ newMenu: newMenuItems() })
 
-	expect([barButton('New').innerHTML, barButton('Notifications').innerHTML]).toEqual(plusAndBellMarkup)
+	const newButtonGlyph = barButton('New').querySelector('svg') as SVGSVGElement
+	expect(newButtonGlyph.innerHTML).toBe(plusGlyph.innerHTML)
+	expect(newButtonGlyph.getAttribute('width')).toBe('24')
 })
 
 test('opens the rows of New in a menu, the trigger saying it opens one', async () => {
@@ -151,30 +147,6 @@ test('closes the menu of New once a row is pressed, after the row runs its press
 
 	expect(onTask).toHaveBeenCalledOnce()
 	await waitFor(() => expect(screen.queryByRole('menu')).toBeNull())
-})
-
-test('opens a dialog from the bell titled Notifications that says the reader is all caught up', async () => {
-	renderBar()
-
-	expect(barButton('Notifications').getAttribute('aria-haspopup')).toBe('dialog')
-	fireEvent.click(barButton('Notifications'))
-
-	const panel = await screen.findByRole('dialog', { name: 'Notifications' })
-	expect(within(panel).getByText('You’re all caught up.')).not.toBeNull()
-	expect(panel.classList.contains('godmin-bar__notifications')).toBe(true)
-	expect(within(panel).getByText('Notifications').classList.contains('godmin-bar__notifications-title')).toBe(true)
-})
-
-test('puts the focus back on the bell once Escape closes its dialog', async () => {
-	renderBar()
-	act(() => barButton('Notifications').focus())
-	await userEvent.setup().keyboard('{Enter}')
-	await screen.findByRole('dialog', { name: 'Notifications' })
-
-	await userEvent.setup().keyboard('{Escape}')
-
-	await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
-	expect(document.activeElement).toBe(barButton('Notifications'))
 })
 
 test('names Account and gives it no tooltip, as the new admin draws it', async () => {
@@ -267,12 +239,12 @@ test('puts the focus back on Account once Escape closes its menu', async () => {
 	expect(document.activeElement).toBe(barButton('Account'))
 })
 
-test.each(['New', 'Notifications'])('shows the name of %s in a tooltip drawn inside the frame', async (name) => {
+test('shows the name of New in a tooltip drawn inside the frame', async () => {
 	renderBar({ newMenu: newMenuItems() })
 
-	act(() => barButton(name).focus())
+	act(() => barButton('New').focus())
 
-	const tip = await screen.findByText(name, { selector: '.godmin-bar__tip' })
+	const tip = await screen.findByText('New', { selector: '.godmin-bar__tip' })
 	expect(tip.closest('.godmin-layout')).not.toBeNull()
 })
 
@@ -291,7 +263,7 @@ test('keeps the order of the places on a right to left page', () => {
 	try {
 		renderBar({ newMenu: newMenuItems(), account: ACCOUNT })
 
-		expect(endButtonNames()).toEqual(['New', 'Notifications', 'Account'])
+		expect(endButtonNames()).toEqual(['New', 'Account'])
 	} finally {
 		document.documentElement.removeAttribute('dir')
 	}

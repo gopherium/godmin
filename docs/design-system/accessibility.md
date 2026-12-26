@@ -31,12 +31,12 @@ calls `:focus-visible`. A mouse click draws none of them. A checkbox
 or a button from `@wordpress/components` draws WordPress's own focus
 style on any focus, a mouse click included.
 
-Menu and the places of the bar, New, Notifications and Account, are
-buttons from `@wordpress/ui`. They ring the way `@wordpress/ui` does,
-on any focus except while they are pressed. So a browser that focuses
-a button on a click leaves the button ringed after one. Safari and
-Firefox do not always focus a button on a click, so no ring shows
-there. [Menu](./admin-bar.md#menu) and
+Menu and the places of the bar, New and Account, are buttons from
+`@wordpress/ui`. They ring the way `@wordpress/ui` does, on any focus
+except while they are pressed. So a browser that focuses a button on a
+click leaves the button ringed after one. Safari and Firefox do not
+always focus a button on a click, so no ring shows there.
+[Menu](./admin-bar.md#menu) and
 [the places](./admin-bar.md#the-places) on the admin bar page say
 where each button sits.
 
@@ -86,7 +86,7 @@ sidebar and Menu move focus in these cases only:
 | Shows the hidden menu with Enter or Space on Menu | The first link or button of the menu, such as Back on a sub menu |
 | Shows the hidden menu with a click or a tap, or hides the menu | It stays on Menu |
 | Closes the drawer with Escape, its close button or a tap on the backdrop | Menu. After a tap, Chrome on Android and Samsung Internet give it back to nothing |
-| Presses Escape in the popup of New, Notifications or Account | The place that opened the popup |
+| Presses Escape in the popup of New or Account | The place that opened the popup |
 | Widens the window to `EDGE_BREAKPOINT` or more with the drawer open | Menu in a frame with a bar. Nowhere in a frame with no bar. The drawer shuts and the sidebar takes its place |
 | Resizes the window across `EDGE_BREAKPOINT` with the focus on an action of the page header or the title box | Nowhere. The actions move between the two and mount again, so the action that held the focus is gone |
 
@@ -272,7 +272,6 @@ aloud when it changes.
 | A new screen | Its title, assertively, once the path changes. Nothing on the first load | [What a screen reader hears when the screen changes](./frame.md#what-a-screen-reader-hears-when-the-screen-changes) |
 | Menu | "Menu, button", with your `menuLabel` in place of Menu when you pass one, and whether it is expanded or collapsed. From `EDGE_BREAKPOINT` (782px) that says whether the menu shows. Below it, whether the drawer is open | [Menu](./admin-bar.md#menu) |
 | A row of New or Account that cannot be used yet | Its name, and that it is dimmed or unavailable. The arrow keys still reach it, and a press does nothing | [New](./admin-bar.md#new) |
-| Notifications | Its name, Notifications, and that it opens a dialog. Pressed, a dialog titled Notifications that says "You’re all caught up." | [Notifications](./admin-bar.md#notifications) |
 | A toast | Its message, politely. Never its action | [What a screen reader hears](./toasts.md#what-a-screen-reader-hears) |
 | A loading screen | The `label` sentence, from a visually hidden status. The spinner is hidden | [What a screen reader hears](./loading.md#what-a-screen-reader-hears) |
 | A list that loads | Nothing on its first load, as in WordPress. A table or a grid is marked busy on a later load | [What a screen reader hears](./loading.md#what-a-screen-reader-hears) |

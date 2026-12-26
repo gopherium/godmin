@@ -1,6 +1,6 @@
 ---
 title: Admin bar
-description: The strip across the top of the frame, with Menu, the screen's title box, New, Notifications and Account, how Menu hides the menu, the canvas under the bar, and the bar on a phone.
+description: The strip across the top of the frame, with Menu, the screen's title box, New and Account, how Menu hides the menu, the canvas under the bar, and the bar on a phone.
 ---
 
 The admin bar is the strip across the top of every screen, drawn
@@ -36,8 +36,8 @@ its own, and below 782px a top bar holds Menu, as
   the bar and the sidebar read as one surface. No shadow and no line
   run under it.
 - It holds three parts in a row: Menu at the start, the title box in
-  the middle and the places at the end. The places are New,
-  Notifications and Account. No line separates the parts.
+  the middle and the places at the end. The places are New and
+  Account. No line separates the parts.
 - The start is a square as wide as the bar is tall, with Menu in its
   middle.
 - The title box is centred on the whole bar, not on the room between
@@ -203,10 +203,11 @@ below 782px, the same actions show in the page header.
 
 ## The places
 
-The places are New, Notifications and Account, at the end of the bar
-in WordPress's order.
+The places are New and Account, at the end of the bar in WordPress's
+order.
 
-- There is no Search, and no space is kept for it.
+- There is no Search and no bell until an app can fill them, and no
+  space is kept for either.
 - Each place is a WPDS button 40px square, minimal and neutral,
   `--wpds-dimension-gap-xs` (4px) from the next.
 - The group of places pads `--wpds-dimension-padding-md` (12px) at
@@ -215,9 +216,9 @@ in WordPress's order.
   `--wpds-dimension-gap-xs`, 8px.
 - The end of the bar pads `--wpds-dimension-padding-md` (12px) at its
   start, before the group.
-- With all three places, their start edges sit at x 1140, 1184 and
-  1228 in a 1280px window, and at x 642, 686 and 730 in a 782px one.
-  In a right-to-left language at 1280px they sit at x 100, 56 and 12.
+- With both places, their left edges sit at x 1184 and 1228 in a
+  1280px window, and at x 686 and 730 in a 782px one. In a
+  right-to-left language at 1280px they sit at x 56 and 12.
 - A popup opens 8px under its place. It takes the theme of
   `AdminRoot`, not the chrome theme.
 - Escape closes a popup and puts the focus back on its place.
@@ -240,16 +241,6 @@ in WordPress's order.
 - Leave out a row the reader has no right to use.
 - The menu is at least 160px wide. It opens at New's end edge, since
   at its start edge it would cross the window's 12px margin.
-
-## Notifications
-
-- Notifications is a bell, in every frame with a bar. It shows the
-  `bell` glyph.
-- It opens a popover 280px wide at the bell's end edge.
-- The popover is a dialog titled "Notifications" that says "You’re
-  all caught up.", the placeholder WordPress's new admin shows today.
-  Nothing fills it yet.
-- Its title sits `--wpds-dimension-gap-xs` (4px) over that line.
 
 ## Account
 
@@ -281,7 +272,7 @@ in WordPress's order.
 
 ## Tooltips
 
-- Menu, New and Notifications each have a tooltip. Account has none.
+- Menu and New each have a tooltip. Account has none.
 - A tooltip says the name of its button.
 - It would sit 4px above its button. The bar sits at the top of the
   window, so it flips to 4px under the button.
@@ -319,7 +310,7 @@ Below 782px (`max-width: 781px`), the same bar takes its phone shape:
 - Menu fills a slot at the start edge, and the places sit flush with
   the end edge. Each slot is 52px wide and 46px tall, with no gap
   between them.
-- In a 390px window the places start at x 234, 286 and 338.
+- In a 390px window the places start at x 286 and 338.
 - Each glyph stays 24px, in the middle of its slot.
 - The fill of a button covers its whole slot, with square corners.
   The ring sits inside the slot, as
@@ -377,8 +368,8 @@ these places:
   every width.
 - Menu's `aria-expanded` follows the width, since the menu folds into
   the drawer below 782px.
-- There is no Search until an app has a command palette, so New sits
-  one place further toward the end.
+- There is no Search and no bell until an app can fill them, so New
+  sits two places further toward the end.
 - Menu shows the menu glyph until an app passes its `logo`. WordPress
   shows its logo there.
 - The box's start column stays empty. WordPress shows the site icon
@@ -398,9 +389,6 @@ these places:
   WordPress sizes its title with a rule of its own. No godmin rule can
   resize a WPDS heading. The title looks the same, at the size, weight
   and line of the links.
-- A bar tooltip shows under an open bar popup. With the bell's
-  popover open, New's tooltip shows under it, with only its top 4px in
-  sight. WordPress's new admin paints the tooltip on top.
 - The bar has no WPDS `Tooltip.Provider`, so each bar tooltip waits
   its own delay. WordPress's new admin wraps its whole frame in one, which
   shows the next tooltip at once after the first.
