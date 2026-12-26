@@ -520,17 +520,17 @@ test('draws the rows that name a section under its label, as a group named by it
 	expect(screen.queryByRole('heading')).toBeNull()
 })
 
-test('draws the label of a section in WPDS small body text, as the new admin draws it', async () => {
-	const drawn = render(<Text variant="body-sm" />)
-	const wpds = [...(drawn.container.firstElementChild as Element).classList]
-	drawn.unmount()
+test('draws the label of a section in WPDS small body text', async () => {
+	const renderResult = render(<Text variant="body-sm" />)
+	const smallTextClasses = [...(renderResult.container.firstElementChild as Element).classList]
+	renderResult.unmount()
 	await renderRows('/posts', <NavigationList items={[{ label: 'Posts', to: '/posts', group: 'content' }]} />)
 
 	const label = screen.getByText('Content')
-	expect([...label.classList]).toEqual([...wpds, 'godmin-navigation-group__label'])
+	expect([...label.classList]).toEqual([...smallTextClasses, 'godmin-navigation-group__label'])
 })
 
-test('names the three sections with the words of the new admin', async () => {
+test('names the three sections Content, Design and Manage', async () => {
 	const rows: MenuItem[] = [
 		{ label: 'Posts', to: '/posts', group: 'content' },
 		{ label: 'Profile', to: '/profile', group: 'design' },

@@ -151,7 +151,7 @@ test('closes the menu of New once a row is pressed, after the row runs its press
 	await waitFor(() => expect(screen.queryByRole('menu')).toBeNull())
 })
 
-test('names Account and gives it no tooltip, as the new admin draws it', async () => {
+test('names Account and gives it no tooltip', async () => {
 	renderBar({ account: ACCOUNT })
 
 	act(() => barButton('Account').focus())

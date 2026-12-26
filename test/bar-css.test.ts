@@ -15,7 +15,7 @@ const BAR_CANVAS_WITHOUT_SIDEBAR =
 /** The rules of the stylesheet below 782px, where the bar takes its phone shape. */
 const smallViewportRules = () => blockOf('@media (max-width: 781px)')
 
-test('names the bar height on the root, 64px as the new admin draws its bar from 782px', () => {
+test('names the bar height on the root, 64px from 782px', () => {
 	expect(ruleOf(':root')).toMatch(/--godmin-bar-height:\s*64px;/)
 })
 
