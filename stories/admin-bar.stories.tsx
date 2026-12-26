@@ -171,7 +171,7 @@ async function openBarMenu(name: string): Promise<HTMLElement> {
 	barButton(name).click()
 	const menu = await within(document.body).findByRole('menu', {}, { timeout: WAIT })
 	await waitForNoAnimations()
-	await expect(document.querySelector('.godmin-bar__tip'), 'no tooltip over the menu').toBeNull()
+	await expect(within(document.body).queryByText(name), 'no tooltip over the menu').toBeNull()
 	return menu
 }
 
@@ -225,7 +225,7 @@ export const MenuHidden: Story = {
 		barButton('Menu').blur()
 		await waitForNoAnimations()
 		await expect(barButton('Menu')).toHaveAttribute('aria-expanded', 'false')
-		await expect(document.querySelector('.godmin-bar__tip'), 'no tooltip in the shot').toBeNull()
+		await expect(within(document.body).queryByText('Menu'), 'no tooltip in the shot').toBeNull()
 	},
 }
 

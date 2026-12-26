@@ -478,10 +478,8 @@ white canvas `background` moves every grey a step lighter.
 
 Dialogs, drawers, menus, popovers, selects and tooltips you open
 inside the frame do not take these colors. They use the `AdminRoot`
-color instead, and so do the menus the bar opens. The navigation
-drawer is an exception and keeps `chromeColor`. So do the tooltips of
-Menu and New, which paint in the chrome surface and text colors. A
-tooltip inside the canvas takes the `AdminRoot` color.
+color instead, and so do the menus and the tooltips of the bar. The
+navigation drawer is an exception and keeps `chromeColor`.
 
 ## Two canvas modes
 

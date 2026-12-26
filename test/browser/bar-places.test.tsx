@@ -8,7 +8,6 @@ import { commands, page, userEvent } from 'vitest/browser'
 
 import { AdminRoot } from '../../src/admin-root.js'
 import { Frame } from '../../src/frame.js'
-import { contrastRatio } from '../colors.js'
 import { sidebarAppRouter } from '../sidebar-app.js'
 
 /** A write time limit in milliseconds no test here runs into. */
@@ -67,20 +66,14 @@ function boxOf(element: Element): number[] {
 	return [box.x, box.y, box.width, box.height]
 }
 
-/** Returns the colour a token resolves to inside the frame, where the tooltips are drawn. */
-function tokenColourInFrame(property: 'color' | 'backgroundColor', token: string): string {
+/** Returns the colour a token resolves to inside an element. */
+function tokenColourIn(parent: Element, property: 'color' | 'backgroundColor', token: string): string {
 	const probe = document.createElement('span')
 	probe.style[property] = `var(${token})`
-	document.querySelector('.godmin-layout')?.append(probe)
-	const value = getComputedStyle(probe)[property]
+	parent.append(probe)
+	const colour = getComputedStyle(probe)[property]
 	probe.remove()
-	return value
-}
-
-/** Returns a colour as the browser computes it, such as rgb(30, 30, 30), written as #rrggbb. */
-function hexOf(colour: string): string {
-	const channels = (colour.match(/\d+(?:\.\d+)?/g) ?? []).slice(0, 3)
-	return `#${channels.map((channel) => Math.round(Number(channel)).toString(16).padStart(2, '0')).join('')}`
+	return colour
 }
 
 /** Expects the Account menu to be the same element and still open, with no close begun. */
@@ -166,7 +159,8 @@ test('fills the whole square slot of a place at 390px on focus, clear at rest, w
 	await commands.reduceMotion(true)
 	await userEvent.tab()
 
-	const activeBackground = tokenColourInFrame(
+	const activeBackground = tokenColourIn(
+		document.querySelector('.godmin-layout') as Element,
 		'backgroundColor',
 		'--wpds-color-background-interactive-neutral-weak-active',
 	)
@@ -304,14 +298,14 @@ test('keeps an open Account menu open as the reader goes Back', async () => {
 	expectAccountMenuStillOpen(accountMenu)
 })
 
-test('shows the tooltip of New under the bar in the chrome surface and text, over the canvas', async () => {
+test('shows the tooltip of New 4px under it and over the canvas, in the colours of AdminRoot', async () => {
 	await renderFrameAt(1280)
 
 	await userEvent.tab()
 	await userEvent.tab()
 
 	expect(document.activeElement).toBe(barButton('New'))
-	const tooltip = await screen.findByText('New', { selector: '.godmin-bar__tip' })
+	const tooltip = await screen.findByText('New')
 	await expect
 		.poll(() => [tooltip.getBoundingClientRect().y, Math.round(tooltip.getBoundingClientRect().height)])
 		.toEqual([56, 27])
@@ -319,21 +313,9 @@ test('shows the tooltip of New under the bar in the chrome surface and text, ove
 	expect(tooltip.contains(document.elementFromPoint(box.x + box.width / 2, box.bottom - 1))).toBe(true)
 	const style = getComputedStyle(tooltip)
 	expect(style.backgroundColor).toBe(
-		tokenColourInFrame('backgroundColor', '--wpds-color-background-surface-neutral-strong'),
+		tokenColourIn(document.body, 'backgroundColor', '--wpds-color-background-surface-neutral-strong'),
 	)
-	expect(style.color).toBe(tokenColourInFrame('color', '--wpds-color-foreground-content-neutral'))
-})
-
-test('words the tooltip of New far above the AA contrast on a surface set apart from the bar', async () => {
-	await renderFrameAt(1280)
-	await userEvent.tab()
-	await userEvent.tab()
-
-	const tooltipStyle = getComputedStyle(await screen.findByText('New', { selector: '.godmin-bar__tip' }))
-	const frameBackground = getComputedStyle(document.querySelector('.godmin-layout') as Element).backgroundColor
-
-	expect(contrastRatio(hexOf(tooltipStyle.color), hexOf(tooltipStyle.backgroundColor))).toBeGreaterThan(11)
-	expect(contrastRatio(hexOf(tooltipStyle.backgroundColor), hexOf(frameBackground))).toBeGreaterThan(1.1)
+	expect(style.color).toBe(tokenColourIn(document.body, 'color', '--wpds-color-foreground-content-neutral'))
 })
 
 test('rings each place 2px outside its square once the keyboard reaches it, as WPDS rings a button', async () => {

@@ -4,7 +4,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { resetLocaleData, setLocaleData } from '@wordpress/i18n'
 import { menu, wordpress } from '@wordpress/icons'
-import { Button, Icon } from '@wordpress/ui'
+import { IconButton } from '@wordpress/ui'
 import type { ComponentProps, ReactElement, ReactNode } from 'react'
 import { afterEach, expect, onTestFinished, test, vi } from 'vitest'
 
@@ -58,6 +58,30 @@ function classesOf(element: Element): string[] {
 	return [...element.classList]
 }
 
+/** A 24px glyph the bar hands Menu. */
+type IconElement = ReactElement<ComponentProps<'svg'>>
+
+/** What the minimal neutral WPDS icon button draws for a glyph. */
+interface IconButtonParts {
+	/** The classes of the button. */
+	classes: string[]
+	/** The markup inside the button. */
+	markup: string
+}
+
+/**
+ * Returns what the minimal neutral WPDS icon button draws for a glyph.
+ * @param icon - The glyph.
+ * @returns The classes of the button and the markup inside it.
+ */
+function iconButtonPartsOf(icon: IconElement): IconButtonParts {
+	const renderResult = render(<IconButton variant="minimal" tone="neutral" label="Glyph" icon={icon} />)
+	const button = screen.getByRole('button', { name: 'Glyph' })
+	const parts = { classes: classesOf(button), markup: button.innerHTML }
+	renderResult.unmount()
+	return parts
+}
+
 test('names Menu "Menu", the word of the new admin and of the WordPress phone admin bar', () => {
 	renderPhoneFrame()
 
@@ -71,23 +95,19 @@ test('names Menu in the reader language from the words godmin ships', () => {
 	expect(screen.getByRole('button', { name: 'Menú' })).not.toBeNull()
 })
 
-test('builds Menu from a minimal neutral WPDS button, as the new admin builds its toggle', () => {
-	const drawn = render(<Button variant="minimal" tone="neutral" />)
-	const wpds = classesOf(drawn.container.firstElementChild as Element)
-	drawn.unmount()
+test('builds Menu from a minimal neutral WPDS icon button', () => {
+	const iconButtonParts = iconButtonPartsOf(menu)
 	renderPhoneFrame()
 
-	expect(classesOf(menuButton())).toEqual([...wpds, 'godmin-layout__menu'])
+	expect(classesOf(menuButton())).toEqual([...iconButtonParts.classes, 'godmin-layout__menu'])
 })
 
 test('draws the WordPress menu glyph in Menu at 24px, hidden from assistive technology', () => {
-	const renderResult = render(<Icon icon={menu} />)
-	const menuIconMarkup = renderResult.container.innerHTML
-	renderResult.unmount()
+	const iconButtonParts = iconButtonPartsOf(menu)
 	renderPhoneFrame()
 
 	const svg = menuButton().querySelector('svg') as SVGElement
-	expect(menuButton().innerHTML).toBe(menuIconMarkup)
+	expect(menuButton().innerHTML).toBe(iconButtonParts.markup)
 	expect(svg.getAttribute('width')).toBe('24')
 	expect(svg.getAttribute('aria-hidden')).toBe('true')
 	expect(svg.getAttribute('focusable')).toBe('false')
@@ -113,14 +133,21 @@ test('tells a screen reader the drawer is open and names the drawer it controls,
 	expect(menuButton().hasAttribute('aria-haspopup')).toBe(false)
 })
 
-test('shows the name of Menu in a tooltip drawn inside the frame, painted in the frame colours', async () => {
+/**
+ * Expects a tooltip outside the frame, with no class of godmin.
+ * @param tooltip - The tooltip element.
+ */
+function expectWpdsTooltip(tooltip: HTMLElement) {
+	expect(tooltip.closest('.godmin-layout')).toBeNull()
+	expect(classesOf(tooltip).filter((className) => className.startsWith('godmin'))).toEqual([])
+}
+
+test('shows the name of Menu in the WPDS tooltip, outside the frame', async () => {
 	renderPhoneFrame()
 
 	act(() => menuButton().focus())
 
-	const tip = await screen.findByText('Menu')
-	expect(classesOf(tip)).toContain('godmin-bar__tip')
-	expect(tip.closest('.godmin-layout')).not.toBeNull()
+	expectWpdsTooltip(await screen.findByText('Menu'))
 })
 
 test('shows the name the app gives Menu in its tooltip', async () => {
@@ -128,7 +155,7 @@ test('shows the name the app gives Menu in its tooltip', async () => {
 
 	act(() => menuButton('Open the menu').focus())
 
-	expect(classesOf(await screen.findByText('Open the menu'))).toContain('godmin-bar__tip')
+	expect(await screen.findByText('Open the menu')).not.toBeNull()
 })
 
 /**
@@ -301,9 +328,6 @@ test('gives the box back to the page header once the bar goes, and takes it agai
 	expect(document.querySelector('.godmin-layout__canvas .godmin-page__header')).toBeNull()
 })
 
-/** A 24px glyph the bar hands Menu. */
-type IconElement = ReactElement<ComponentProps<'svg'>>
-
 /**
  * Renders a frame with a bar and a sidebar whose content starts with a link, named and logoed as given.
  * @param options - The name of Menu, the bar's logo, the location the frame shows and whether it draws the sidebar.
@@ -383,24 +407,20 @@ test('draws Menu in the top bar of a frame with no bar below 782px, and no Menu 
 })
 
 test('draws the logo the app gives the bar in Menu, at 24px and hidden from assistive technology', () => {
-	const renderResult = render(<Icon icon={wordpress} />)
-	const logoMarkup = renderResult.container.innerHTML
-	renderResult.unmount()
+	const iconButtonParts = iconButtonPartsOf(wordpress)
 	renderAdmin(menuFrame({ logo: wordpress }))
 
 	const svg = menuButton().querySelector('svg') as SVGElement
-	expect(menuButton().innerHTML).toBe(logoMarkup)
+	expect(menuButton().innerHTML).toBe(iconButtonParts.markup)
 	expect(svg.getAttribute('width')).toBe('24')
 	expect(svg.getAttribute('aria-hidden')).toBe('true')
 })
 
 test('draws the WordPress menu glyph in the Menu of a bar with no logo', () => {
-	const renderResult = render(<Icon icon={menu} />)
-	const menuIconMarkup = renderResult.container.innerHTML
-	renderResult.unmount()
+	const iconButtonParts = iconButtonPartsOf(menu)
 	renderAdmin(menuFrame())
 
-	expect(menuButton().innerHTML).toBe(menuIconMarkup)
+	expect(menuButton().innerHTML).toBe(iconButtonParts.markup)
 })
 
 test('tells a screen reader from 782px that the sidebar shows, naming the nav it controls, with no popup word', () => {
@@ -573,18 +593,16 @@ test('renames the Menu of the bar and its tooltip once the sidebar names it anew
 	renderResult.rerender(menuFrame({ menuLabel: 'Show the menu' }))
 	act(() => menuButton('Show the menu').focus())
 
-	expect(classesOf(await screen.findByText('Show the menu'))).toContain('godmin-bar__tip')
+	expect(await screen.findByText('Show the menu')).not.toBeNull()
 	expect(screen.queryByRole('button', { name: 'Open the menu', hidden: true })).toBeNull()
 })
 
-test('shows the name of the Menu of the bar in a tooltip drawn inside the frame, in the frame colours', async () => {
+test('shows the name of the Menu of the bar in the WPDS tooltip, outside the frame', async () => {
 	renderAdmin(menuFrame())
 
 	act(() => menuButton().focus())
 
-	const tip = await screen.findByText('Menu')
-	expect(classesOf(tip)).toContain('godmin-bar__tip')
-	expect(tip.closest('.godmin-layout')).toBe(frameElement())
+	expectWpdsTooltip(await screen.findByText('Menu'))
 })
 
 test('draws the logo nowhere in a frame with a bar and no sidebar', () => {
@@ -601,14 +619,12 @@ test('draws the logo nowhere in a frame with a bar and no sidebar', () => {
 })
 
 test('keeps the logo in the Menu of the bar below 782px, since the one button shows one glyph', () => {
-	const renderResult = render(<Icon icon={wordpress} />)
-	const logoMarkup = renderResult.container.innerHTML
-	renderResult.unmount()
+	const iconButtonParts = iconButtonPartsOf(wordpress)
 	setViewport({ width: 781 })
 
 	renderAdmin(menuFrame({ logo: wordpress }))
 
-	expect(menuButton().innerHTML).toBe(logoMarkup)
+	expect(menuButton().innerHTML).toBe(iconButtonParts.markup)
 })
 
 test('moves the focus to Back on a keyboard press that shows the sidebar of a sub menu', async () => {
