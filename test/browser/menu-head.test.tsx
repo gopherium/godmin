@@ -65,6 +65,16 @@ test('draws the title row of a sub menu 52px tall, Back 24px at x 16 and the 15p
 	expect([getComputedStyle(title).fontSize, getComputedStyle(title).lineHeight]).toEqual(['15px', '32px'])
 })
 
+test('scrolls the title row of a sub menu away with its rows, under the identity block that stays', async () => {
+	await renderAppAt('/chats', 1280)
+	await page.viewport(1280, 160)
+
+	find('.godmin-navigation__screen-wrapper').scrollTop = 20
+
+	expect(boxOf(find('.godmin-navigation-screen__title-icon'))[1]).toBe(44)
+	expect(boxOf(find('.godmin-sidebar__identity'))).toEqual([0, 0, 240, 64])
+})
+
 test('heads the 300px drawer with the same 64px identity block at its top', async () => {
 	await renderAppAt('/posts', 390)
 	await commands.reduceMotion(true)
