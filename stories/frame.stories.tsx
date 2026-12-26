@@ -37,7 +37,7 @@ const WAIT = 3_000
 /** The line of the chevron that points right, the one Back draws in a right to left language. */
 const RIGHT_CHEVRON = 'M10 6.5L15 12L10 17.5'
 
-/** The rows of the root screen of the sample admin, in the sections of WordPress's new admin. */
+/** The rows of the root screen of the sample admin, in the sections of the menu. */
 const ROWS: readonly MenuItem[] = [
 	{ label: 'Posts', to: '/posts', icon: post, group: 'content' },
 	{ label: 'Pages', to: '/pages', icon: page, group: 'content' },

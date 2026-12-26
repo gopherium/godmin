@@ -1426,8 +1426,8 @@ fill:
 A list page puts its actions in `actions`. From `EDGE_BREAKPOINT` up,
 in a frame with a bar, they sit at the end of the bar's title box.
 Below that width, or in a frame with no bar, they sit beside the
-title in the page header. As in WordPress's new admin, a screen shows
-one main action, then a More options menu with every other action:
+title in the page header. A screen shows one main action, then a More
+options menu with every other action:
 
 - The main action is an outline, neutral, compact button. It shows a
   short word and keeps a longer hidden name, such as "Add" named "Add

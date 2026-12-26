@@ -40,23 +40,22 @@ width.
 
 The sidebar opens with the name of your app, the `appName` you give
 `Frame.Root`, over the host the admin is served at, such as
-example.com, as WordPress's new admin heads its menu. Both lines are
-plain text, never a heading or a link. With no `appName` the host shows
-alone. The menu scrolls under them, and they stay put.
+example.com. Both lines are plain text, never a heading or a link.
+With no `appName` the host shows alone. The menu scrolls under them,
+and they stay put.
 
-On a wide screen the sidebar is one `nav` named "Admin", as WordPress's
-new admin names its menu, so a screen reader can jump to it. On a small
-screen the drawer carries the same name. Pass `label` to give both
-another name.
+On a wide screen the sidebar is one `nav` named "Admin", so a screen
+reader can jump to it. On a small screen the drawer carries the same
+name. Pass `label` to give both another name.
 
 ## The admin bar
 
-`Frame.Bar` draws the admin bar of WordPress's new admin across the
-top of the frame. Render it first inside `Frame.Root`, so it comes
-first in the Tab order, as it does on screen. Draw one bar per frame.
-`Frame.Bar` throws outside a `Frame.Root`, since the frame lays it
-out. [The bar](./design-system/admin-bar.md#the-bar) gives how each
-part of it looks.
+`Frame.Bar` draws the admin bar across the top of the frame. Render it
+first inside `Frame.Root`, so it comes first in the Tab order, as it
+does on screen. Draw one bar per frame. `Frame.Bar` throws outside a
+`Frame.Root`, since the frame lays it out.
+[The bar](./design-system/admin-bar.md#the-bar) gives how each part of
+it looks.
 
 The bar holds, from start to end:
 
@@ -119,7 +118,7 @@ function AdminBar() {
 }
 ```
 
-The rows of New follow WordPress's new admin:
+Follow these rules for the rows of New:
 
 - Each row is a `Menu.Item` from `@wordpress/ui` whose press goes to
   a create page. The menu closes as the reader presses it. Never use a
@@ -149,7 +148,8 @@ Only your app fills the bar. A plugin adds nothing to it.
 With TanStack Router, godmin ships the sidebar menu of WordPress's new
 admin. `NavigationScreen` comes from `@gopherium/godmin`, and
 the other parts come from `@gopherium/godmin/router`. Each part has
-the name WordPress's new admin gives it:
+the name WordPress's new admin gives it, except `NavigationList` and
+`MenuGroup`, which are godmin's own:
 
 | Part | What it is |
 | --- | --- |
@@ -338,10 +338,10 @@ const updates: MenuItem = {
 
 ### Sections
 
-WordPress's new admin sorts its menu into three sections under small
-grey labels: Content, Design and Manage. Give a `MenuItem` a `group`
-to put its row in one of them. `MenuGroup` names the three:
-`'content'`, `'design'` and `'manage'`.
+The menu can sort its rows into three sections under small grey
+labels: Content, Design and Manage. Give a `MenuItem` a `group` to put
+its row in one of them. `MenuGroup` names the three: `'content'`,
+`'design'` and `'manage'`.
 
 ```ts
 const menu: MenuItem[] = [
@@ -412,8 +412,8 @@ phone a sub menu shows at once inside it, with no slide.
 Neither the bar nor the top bar shows the name of your app beside
 Menu, since the drawer opens with that name. `menuLabel` on
 `Frame.Sidebar` names Menu, the menu button, and its tooltip, at every
-width. It defaults to "Menu", the word of WordPress's new admin and of
-its admin bar on a phone.
+width. It defaults to "Menu", the word of WordPress's admin bar on a
+phone.
 
 The widths are exported, so your own rules can change at the same
 points as the frame and as WordPress.

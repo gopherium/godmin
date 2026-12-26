@@ -57,7 +57,7 @@ export function AdminBar() {
 	)
 }
 
-/** The rows of the sidebar of the sample admin, in the sections of WordPress's new admin. */
+/** The rows of the sidebar of the sample admin, in the sections of the menu. */
 const ADMIN_ROWS: readonly MenuItem[] = [
 	{ label: 'Posts', to: '/posts', icon: post, group: 'content' },
 	{ label: 'Pages', to: '/pages', icon: page, group: 'content' },
