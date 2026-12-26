@@ -26,12 +26,12 @@ const LABELS: SettingsFormLabels = {
 /** Every setting of the sample contact form, one of each type, a locked one and a secret, as the server sends them. */
 const SETTINGS: Setting[] = [
 	{
-		key: 'phone',
+		key: 'phone_number',
 		type: 'text',
 		label: 'Phone shown on the form',
 		value: '184467235',
 		source: 'saved',
-		env: 'CONTACT_FORM_PHONE',
+		env: 'CONTACT_FORM_PHONE_NUMBER',
 	},
 	{
 		key: 'messages_per_page',
@@ -44,12 +44,12 @@ const SETTINGS: Setting[] = [
 		env: 'CONTACT_FORM_MESSAGES_PER_PAGE',
 	},
 	{
-		key: 'send_copy',
+		key: 'sender_gets_copy',
 		type: 'flag',
 		label: 'Send a copy to the sender',
 		value: 'true',
 		source: 'saved',
-		env: 'CONTACT_FORM_SEND_COPY',
+		env: 'CONTACT_FORM_SENDER_GETS_COPY',
 	},
 	{
 		key: 'reminder_wait',
@@ -69,12 +69,12 @@ const SETTINGS: Setting[] = [
 		env: 'CONTACT_FORM_ORDER',
 	},
 	{
-		key: 'notify',
+		key: 'notification_addresses',
 		type: 'lines',
 		label: 'Notify these addresses',
 		value: 'maria.perez@example.com, desk@example.com',
 		source: 'saved',
-		env: 'CONTACT_FORM_NOTIFY',
+		env: 'CONTACT_FORM_NOTIFICATION_ADDRESSES',
 	},
 	{
 		key: 'reply_to',
@@ -146,11 +146,11 @@ function countBox(): HTMLInputElement {
 
 /** The visible control of each setting type a rejection of its key moves the focus to. */
 const REJECTED_SETTING_CONTROLS: [type: string, key: string, control: () => HTMLElement][] = [
-	['text', 'phone', () => screen.getByRole('textbox', { name: /^Phone shown on the form/ })],
+	['text', 'phone_number', () => screen.getByRole('textbox', { name: /^Phone shown on the form/ })],
 	['count', 'messages_per_page', countBox],
-	['flag', 'send_copy', () => screen.getByRole('checkbox', { name: /^Send a copy to the sender/ })],
+	['flag', 'sender_gets_copy', () => screen.getByRole('checkbox', { name: /^Send a copy to the sender/ })],
 	['choice', 'order', () => screen.getByRole('combobox', { name: /^Order/ })],
-	['lines', 'notify', () => screen.getByRole('combobox', { name: /^Notify these addresses/ })],
+	['lines', 'notification_addresses', () => screen.getByRole('combobox', { name: /^Notify these addresses/ })],
 ]
 
 test.each(REJECTED_SETTING_CONTROLS)(

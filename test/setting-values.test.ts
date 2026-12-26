@@ -28,13 +28,13 @@ const MESSAGES_PER_PAGE: Setting = {
 }
 
 /** The flag setting that sends the sender a copy. */
-const SEND_COPY: Setting = {
-	key: 'send_copy',
+const SENDER_GETS_COPY: Setting = {
+	key: 'sender_gets_copy',
 	type: 'flag',
 	label: 'Send a copy to the sender',
 	value: 'true',
 	source: 'saved',
-	env: 'CONTACT_FORM_SEND_COPY',
+	env: 'CONTACT_FORM_SENDER_GETS_COPY',
 }
 
 /** The duration setting of the wait before a reminder. */
@@ -59,13 +59,13 @@ const ORDER: Setting = {
 }
 
 /** The list setting of the addresses a new message notifies. */
-const NOTIFY: Setting = {
-	key: 'notify',
+const NOTIFICATION_ADDRESSES: Setting = {
+	key: 'notification_addresses',
 	type: 'lines',
 	label: 'Notify these addresses',
 	value: 'maria.perez@example.com, desk@example.com',
 	source: 'saved',
-	env: 'CONTACT_FORM_NOTIFY',
+	env: 'CONTACT_FORM_NOTIFICATION_ADDRESSES',
 }
 
 /** The text setting of the reply-to address, which the server's environment sets. */
@@ -88,7 +88,16 @@ const API_KEY: Setting = {
 }
 
 /** Every setting of the sample contact form, in the order the server sends them. */
-const SETTINGS = [SENDER_NAME, MESSAGES_PER_PAGE, SEND_COPY, REMINDER_WAIT, ORDER, NOTIFY, REPLY_TO, API_KEY]
+const SETTINGS = [
+	SENDER_NAME,
+	MESSAGES_PER_PAGE,
+	SENDER_GETS_COPY,
+	REMINDER_WAIT,
+	ORDER,
+	NOTIFICATION_ADDRESSES,
+	REPLY_TO,
+	API_KEY,
+]
 
 test('reads a count as a whole number, and an empty count as no value', () => {
 	expect(formValue(MESSAGES_PER_PAGE)).toBe(20)
@@ -96,18 +105,18 @@ test('reads a count as a whole number, and an empty count as no value', () => {
 })
 
 test('reads a flag as checked only when the server sends true', () => {
-	expect(formValue(SEND_COPY)).toBe(true)
-	expect(formValue({ ...SEND_COPY, value: 'false' })).toBe(false)
-	expect(formValue({ ...SEND_COPY, value: 'TRUE' })).toBe(false)
-	expect(formValue({ ...SEND_COPY, value: undefined })).toBe(false)
+	expect(formValue(SENDER_GETS_COPY)).toBe(true)
+	expect(formValue({ ...SENDER_GETS_COPY, value: 'false' })).toBe(false)
+	expect(formValue({ ...SENDER_GETS_COPY, value: 'TRUE' })).toBe(false)
+	expect(formValue({ ...SENDER_GETS_COPY, value: undefined })).toBe(false)
 })
 
 test('reads a list as its items, each trimmed, the empty ones left out', () => {
-	expect(formValue({ ...NOTIFY, value: ' maria.perez@example.com,, desk@example.com ,' })).toEqual([
+	expect(formValue({ ...NOTIFICATION_ADDRESSES, value: ' maria.perez@example.com,, desk@example.com ,' })).toEqual([
 		'maria.perez@example.com',
 		'desk@example.com',
 	])
-	expect(formValue({ ...NOTIFY, value: '' })).toEqual([])
+	expect(formValue({ ...NOTIFICATION_ADDRESSES, value: '' })).toEqual([])
 })
 
 test('reads a text, a duration and a choice as the server writes them', () => {
@@ -124,14 +133,14 @@ test('sends a number, a checkbox state and a list as the text the server reads',
 	const values = {
 		...formValues(SETTINGS),
 		messages_per_page: 25,
-		send_copy: false,
-		notify: ['desk@example.com', 'maria.perez@example.com'],
+		sender_gets_copy: false,
+		notification_addresses: ['desk@example.com', 'maria.perez@example.com'],
 	}
 
 	expect(settingChanges(SETTINGS, values)).toEqual({
 		messages_per_page: '25',
-		send_copy: 'false',
-		notify: 'desk@example.com, maria.perez@example.com',
+		sender_gets_copy: 'false',
+		notification_addresses: 'desk@example.com, maria.perez@example.com',
 	})
 	expect(settingChanges(SETTINGS, { ...formValues(SETTINGS), messages_per_page: undefined })).toEqual({
 		messages_per_page: '',
@@ -139,17 +148,22 @@ test('sends a number, a checkbox state and a list as the text the server reads',
 })
 
 test('sends nothing for a setting typed back to its saved value, a list included', () => {
-	const notifySavedWithNoSpaces = { ...NOTIFY, value: 'maria.perez@example.com,desk@example.com' }
+	const notificationAddressesWithNoSpaces = {
+		...NOTIFICATION_ADDRESSES,
+		value: 'maria.perez@example.com,desk@example.com',
+	}
 	const values = {
 		...formValues(SETTINGS),
 		sender_name: 'Maria Perez',
 		messages_per_page: 20,
-		notify: ['maria.perez@example.com', 'desk@example.com'],
+		notification_addresses: ['maria.perez@example.com', 'desk@example.com'],
 	}
 
 	expect(settingChanges(SETTINGS, formValues(SETTINGS))).toEqual({})
 	expect(settingChanges(SETTINGS, values)).toEqual({})
-	expect(settingChanges([notifySavedWithNoSpaces], { notify: values.notify })).toEqual({})
+	expect(
+		settingChanges([notificationAddressesWithNoSpaces], { notification_addresses: values.notification_addresses }),
+	).toEqual({})
 })
 
 test('never sends a locked setting or a secret, even after an edit', () => {
