@@ -701,14 +701,14 @@ test.each([CLOSE_WAYS.escape, CLOSE_WAYS.button])(
 	},
 )
 
-test('gives the focus back to nothing once a page picked in the drawer closes it', async () => {
+test('moves the focus to the canvas once a page picked in the drawer closes it', async () => {
 	await openDrawerAt('/posts')
 
 	await clickLink('Pages')
 
 	expect(await screen.findByText('Pages page')).not.toBeNull()
 	await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
-	expect(document.activeElement).toBe(document.body)
+	expect(document.activeElement).toBe(canvasElement())
 })
 
 test('gives the focus back to the menu button when the reader closes a drawer reopened after a page pick', async () => {

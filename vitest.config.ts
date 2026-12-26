@@ -92,6 +92,7 @@ const SHOT_STYLE = [
 /** The browser tests that run in Chromium, Firefox and WebKit. */
 const ENGINE_TESTS = [
 	'test/browser/bar-places.test.tsx',
+	'test/browser/canvas-focus.test.tsx',
 	'test/browser/frame-bar.test.tsx',
 	'test/browser/frame-crossfade.test.tsx',
 	'test/browser/frame-menu.test.tsx',
