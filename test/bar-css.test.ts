@@ -150,13 +150,6 @@ test('leaves the colours of every place to the WPDS minimal neutral button, with
 	expect(base).not.toMatch(/\.godmin-bar__button:/)
 })
 
-test('draws the panel of the bell 280px wide, its title 4px over the line under it', () => {
-	expect(ruleOf('.godmin-bar__notifications')).toMatch(/inline-size:\s*280px;/)
-	expect(ruleOf('.godmin-bar__notifications-title')).toMatch(
-		/margin-block-end:\s*var\(--wpds-dimension-gap-xs\);/,
-	)
-})
-
 test('stacks the canvas over the sidebar under a bar, so the canvas covers the sidebar where they meet', () => {
 	const canvas = ruleOf(BAR_CANVAS)
 

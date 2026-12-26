@@ -2,6 +2,7 @@
 
 import { RouterProvider } from '@tanstack/react-router'
 import { render, screen, within } from '@testing-library/react'
+import { Menu } from '@wordpress/ui'
 import { expect, test } from 'vitest'
 import { page } from 'vitest/browser'
 
@@ -12,13 +13,22 @@ import { sidebarAppRouter } from '../sidebar-app.js'
 /** A write time limit in milliseconds no test here runs into. */
 const LONG_WRITE_TIMEOUT = 60_000
 
-/** Draws a frame with a bar at a width, a sidebar beside the canvas unless the test leaves it out. */
+/** Draws a frame with a bar holding Account at a width, a sidebar beside the canvas unless the test leaves it out. */
 async function renderFrameAt(width: number, hasSidebar = true) {
 	await page.viewport(width, 800)
 	render(
 		<AdminRoot writeTimeout={LONG_WRITE_TIMEOUT}>
 			<Frame.Root>
-				<Frame.Bar />
+				<Frame.Bar
+					account={{
+						name: 'Maria Perez',
+						menu: (
+							<Menu.Item>
+								<Menu.ItemLabel>Log out</Menu.ItemLabel>
+							</Menu.Item>
+						),
+					}}
+				/>
 				{hasSidebar ? (
 					<Frame.Sidebar>
 						<p>Rows</p>
@@ -128,7 +138,7 @@ test('keeps the 64px bar at 782px, where the window is wide', async () => {
 	expect(barHeight()).toBe('64px')
 })
 
-test('leaves the start of the 46px bar empty in a frame with no sidebar, the bell at the end edge', async () => {
+test('leaves the start of the 46px bar empty in a frame with no sidebar, Account at the end edge', async () => {
 	await renderFrameAt(390, false)
 
 	await expect.poll(() => boxOf('.godmin-layout__canvas')).toEqual([0, 46, 390, 754])
@@ -149,7 +159,6 @@ test('names no app in the 46px bar, for the eye or for a screen reader', async (
 	expect(bar.textContent).not.toContain('Acme')
 	expect(within(bar).getAllByRole('button').map((button) => button.getAttribute('aria-label'))).toEqual([
 		'Open navigation',
-		'Notifications',
 		'Account',
 	])
 })

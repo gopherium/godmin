@@ -282,14 +282,6 @@ body {
 		color: var(--godmin-bar-tip-foreground);
 	}
 
-	.godmin-bar__notifications {
-		inline-size: 280px;
-	}
-
-	.godmin-bar__notifications-title {
-		margin-block-end: var(--wpds-dimension-gap-xs);
-	}
-
 	.godmin-layout__drawer {
 		top: 0;
 		display: flex;
