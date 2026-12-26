@@ -23,10 +23,9 @@ const WIDTHS = [1920, 1280, 783, 782]
 /** The window widths past EDGE_BREAKPOINT a wide table freezes its checkbox and title at. */
 const FROZEN_WIDTHS = WIDTHS.filter((width) => width > EDGE_BREAKPOINT)
 
-/** Returns the list region once GodMin marks it wide, failing when it never does. */
-async function wideRegion(): Promise<Element> {
+/** Waits until GodMin marks the list wide, failing when it never does. */
+async function waitForWideList(): Promise<void> {
 	await expect.poll(() => document.querySelector('.godmin-page__list--wide')).not.toBeNull()
-	return find('.godmin-page__list--wide')
 }
 
 /** Returns the words of the header cells of the table a reader sees. */
@@ -55,24 +54,24 @@ function titlePlacement(): { position: string; line: string } {
 
 test('shows the same columns at 1920, 1280, 783 and 782', async () => {
 	render(<WideTable />)
-	const seen: string[][] = []
+	const headerWordsByWidth: string[][] = []
 
 	for (const width of WIDTHS) {
 		await page.viewport(width, 800)
-		await wideRegion()
+		await waitForWideList()
 		expect(overflow(), `the table is wider than its space at ${width}`).toBeGreaterThan(1)
-		seen.push(headerWords())
+		headerWordsByWidth.push(headerWords())
 	}
 
-	expect(seen[0].length).toBe(12)
-	expect(seen).toEqual(WIDTHS.map(() => seen[0]))
+	expect(headerWordsByWidth[0].length).toBe(12)
+	expect(headerWordsByWidth).toEqual(WIDTHS.map(() => headerWordsByWidth[0]))
 })
 
 test('freezes nothing at 782 and freezes the title at 783', async () => {
 	render(<WideTable />)
 
 	await page.viewport(782, 800)
-	await wideRegion()
+	await waitForWideList()
 	expect(titlePlacement()).toEqual({ position: 'static', line: 'none' })
 
 	await page.viewport(783, 800)
@@ -82,7 +81,7 @@ test('freezes nothing at 782 and freezes the title at 783', async () => {
 test('keeps the checkbox and title frozen and the actions pinned at 1920', async () => {
 	await page.viewport(1920, 1080)
 	render(<WideTable />)
-	await wideRegion()
+	await waitForWideList()
 	expect(overflow()).toBeGreaterThan(SHIFT)
 	const canvasBox = boxOf('.godmin-layout__canvas')
 	const edgesBeforeScroll = edgesOf('Report 1')
@@ -120,7 +119,7 @@ test('keeps the checkbox and title frozen and the actions pinned at 1920', async
 test('paints the frozen title over a cell drawn with opacity that scrolls under it at 1920', async () => {
 	await page.viewport(1920, 1080)
 	render(<WideTable />)
-	await wideRegion()
+	await waitForWideList()
 	const halfOpacityContent = edgesOf('Report 1').first.cell.firstElementChild as HTMLElement
 	halfOpacityContent.style.opacity = '0.5'
 
@@ -137,7 +136,7 @@ test('draws the checkbox column of a wide table 16px wide after the 24px gutter 
 
 	for (const width of FROZEN_WIDTHS) {
 		await page.viewport(width, 800)
-		await wideRegion()
+		await waitForWideList()
 		const checkboxEdge = edgesOf('Report 1').checkbox
 		const rowBox = (checkboxEdge.cell.parentElement as HTMLElement).getBoundingClientRect()
 
@@ -153,7 +152,7 @@ test('starts the frozen title at 1280 where a table that fits starts it, before 
 	const titleOffset = fittingTableEdges.title.box.left - fittingTableEdges.checkbox.box.left
 	fittingTable.unmount()
 	render(<WideTable />)
-	await wideRegion()
+	await waitForWideList()
 	const edgesBeforeScroll = edgesOf('Report 1')
 	const checkboxLeft = edgesBeforeScroll.checkbox.box.left
 
@@ -173,15 +172,15 @@ test('starts the frozen title at 1280 where a table that fits starts it, before 
 test('keeps the header row over the frozen cells as the rows scroll down with no row ticked', async () => {
 	await page.viewport(1280, 600)
 	render(<WideTable />)
-	await wideRegion()
+	await waitForWideList()
 	const overlay = find('.dataviews-view-table__bulk-actions-overlay')
 	await userEvent.click(within(overlay).getByRole('button', { name: 'Cancel' }))
 	await expect.poll(() => overlay.hidden, { message: 'the bulk bar once the tick is cleared' }).toBe(true)
 	const scroller = find(SCROLLER)
-	const row = edgesOf('Report 1').title.box.height
-	expect(scroller.scrollHeight - scroller.clientHeight, 'the rows scroll down by a row').toBeGreaterThan(row)
+	const rowHeight = edgesOf('Report 1').title.box.height
+	expect(scroller.scrollHeight - scroller.clientHeight, 'the rows scroll down by a row').toBeGreaterThan(rowHeight)
 
-	scroller.scrollTop = row
+	scroller.scrollTop = rowHeight
 	const header = edgesOf('Report 1').titleHeader
 
 	expect(onTop(header.cell, middleAcross(header.box), middleDown(header.box))).toBe(true)
@@ -201,15 +200,15 @@ test("holds the frozen title at the right edge right to left, by godmin's logica
 			<WideTable />
 		</div>,
 	)
-	await wideRegion()
+	await waitForWideList()
 	const scroller = find(SCROLLER)
-	const before = edgesOf('Report 1')
+	const edgesBeforeScroll = edgesOf('Report 1')
 
 	scroller.scrollLeft = -SHIFT
-	const after = edgesOf('Report 1')
+	const edgesAfterScroll = edgesOf('Report 1')
 
 	expect(scroller.scrollLeft).toBe(-SHIFT)
-	near(after.first.box.right, before.first.box.right + SHIFT, 'the other columns move')
-	near(after.title.box.right, before.title.box.right, 'the title keeps its right edge')
-	near(after.checkbox.box.right, before.checkbox.box.right, 'the checkbox keeps its right edge')
+	near(edgesAfterScroll.first.box.right, edgesBeforeScroll.first.box.right + SHIFT, 'the other columns move')
+	near(edgesAfterScroll.title.box.right, edgesBeforeScroll.title.box.right, 'the title keeps its right edge')
+	near(edgesAfterScroll.checkbox.box.right, edgesBeforeScroll.checkbox.box.right, 'the checkbox keeps its right edge')
 })

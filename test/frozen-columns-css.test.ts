@@ -6,7 +6,7 @@ import { EDGE_BREAKPOINT } from '../src/breakpoints.js'
 import { blockOf, ruleOf, unlayered } from './css-rules.js'
 import { base, dataviews } from './styles.js'
 
-/** The gate of every frozen column rule: the table with its checkbox column in a wide list region showing its title. */
+/** The gate of every frozen column rule: the table with its checkbox column in a wide list showing its title. */
 const frozenGate = '.godmin-page__list--wide:has(td .dataviews-title-field) .dataviews-view-table.has-bulk-actions'
 
 /** The query of the block that freezes the columns of a wide list, at any width past the edge. */
