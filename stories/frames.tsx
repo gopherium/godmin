@@ -31,7 +31,7 @@ export function onlyAt(viewport: 'medium' | 'phone') {
 	}
 }
 
-/** Renders the bar of the sample admin: New with Post, a greyed Media and User, and Account for Maria Perez. */
+/** Renders the bar of the sample admin: New with Post and User, and Account for Maria Perez with Log out. */
 export function AdminBar() {
 	return (
 		<Frame.Bar
@@ -39,9 +39,6 @@ export function AdminBar() {
 				<>
 					<Menu.Item>
 						<Menu.ItemLabel>Post</Menu.ItemLabel>
-					</Menu.Item>
-					<Menu.Item disabled>
-						<Menu.ItemLabel>Media</Menu.ItemLabel>
 					</Menu.Item>
 					<Menu.Item>
 						<Menu.ItemLabel>User</Menu.ItemLabel>
@@ -51,14 +48,9 @@ export function AdminBar() {
 			account={{
 				name: 'Maria Perez',
 				menu: (
-					<>
-						<Menu.Item disabled>
-							<Menu.ItemLabel>Edit profile</Menu.ItemLabel>
-						</Menu.Item>
-						<Menu.Item>
-							<Menu.ItemLabel>Log out</Menu.ItemLabel>
-						</Menu.Item>
-					</>
+					<Menu.Item>
+						<Menu.ItemLabel>Log out</Menu.ItemLabel>
+					</Menu.Item>
 				),
 			}}
 		/>

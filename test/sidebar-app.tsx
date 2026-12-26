@@ -108,18 +108,13 @@ export interface SidebarAppOptions {
 	hasBar?: boolean
 }
 
-/** The reader the bar of the app shows, with the two rows of the new admin's Account menu. */
+/** The reader the bar of the app shows, with the one row of the Account menu. */
 const ACCOUNT: FrameBarAccount = {
 	name: 'Maria Perez',
 	menu: (
-		<>
-			<Menu.Item disabled>
-				<Menu.ItemLabel>Edit profile</Menu.ItemLabel>
-			</Menu.Item>
-			<Menu.Item>
-				<Menu.ItemLabel>Log out</Menu.ItemLabel>
-			</Menu.Item>
-		</>
+		<Menu.Item>
+			<Menu.ItemLabel>Log out</Menu.ItemLabel>
+		</Menu.Item>
 	),
 }
 

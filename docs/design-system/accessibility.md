@@ -271,7 +271,6 @@ aloud when it changes.
 | --- | --- | --- |
 | A new screen | Its title, assertively, once the path changes. Nothing on the first load | [What a screen reader hears when the screen changes](./frame.md#what-a-screen-reader-hears-when-the-screen-changes) |
 | Menu | "Menu, button", with your `menuLabel` in place of Menu when you pass one, and whether it is expanded or collapsed. From `EDGE_BREAKPOINT` (782px) that says whether the menu shows. Below it, whether the drawer is open | [Menu](./admin-bar.md#menu) |
-| A row of New or Account that cannot be used yet | Its name, and that it is dimmed or unavailable. The arrow keys still reach it, and a press does nothing | [New](./admin-bar.md#new) |
 | A toast | Its message, politely. Never its action | [What a screen reader hears](./toasts.md#what-a-screen-reader-hears) |
 | A loading screen | The `label` sentence, from a visually hidden status. The spinner is hidden | [What a screen reader hears](./loading.md#what-a-screen-reader-hears) |
 | A list that loads | Nothing on its first load, as in WordPress. A table or a grid is marked busy on a later load | [What a screen reader hears](./loading.md#what-a-screen-reader-hears) |

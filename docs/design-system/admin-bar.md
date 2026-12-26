@@ -236,8 +236,7 @@ order.
   and the bar keeps its popups open as the address changes, so the
   menu would stay open on the new screen.
 - A row is a bare singular noun, such as Post.
-- A row whose create page does not exist yet is a disabled
-  `Menu.Item`. The arrow keys still reach it, and Enter does nothing.
+- Leave out a row whose create page does not exist yet.
 - Leave out a row the reader has no right to use.
 - The menu is at least 160px wide. It opens at New's end edge, since
   at its start edge it would cross the window's 12px margin.
@@ -268,7 +267,7 @@ order.
 - Its menu holds the rows your app passes in `menu`, each a WPDS
   `Menu.Item`, with no head above them.
 - The menu is at least 160px wide and opens at the button's end edge.
-- A row that cannot be used yet is disabled, as in New.
+- Leave out a row that does not work yet, as in New.
 
 ## Tooltips
 
