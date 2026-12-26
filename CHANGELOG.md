@@ -31,7 +31,7 @@ minor releases may break. Releases are tagged `vX.Y.Z` and publish from CI.
 ### Changed
 
 - The phone menu button paints with the minimal neutral roles of `@wordpress/ui`, and rings inside its slot on any focus except while pressed.
-- The phone menu button tells a screen reader whether the drawer is open, and no longer says it opens a dialog.
+- The phone menu button no longer tells a screen reader that it opens a dialog.
 - The phone drawer closes when the window widens past 781px.
 - The phone drawer casts the same shadow on every side, as WordPress's new admin does.
 - A sub menu's title row has a 24px Back and a 15px title, and scrolls away with the rows, as WordPress's new admin draws it.
