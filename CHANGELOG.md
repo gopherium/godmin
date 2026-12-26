@@ -8,21 +8,20 @@ minor releases may break. Releases are tagged `vX.Y.Z` and publish from CI.
 
 ### Added
 
-- `Frame.Bar` draws the admin bar of WordPress's new admin across the frame: Menu at its start, the screen's title box in its middle, and New, Notifications and Account at its end.
+- `Frame.Bar` draws the admin bar of WordPress's new admin across the frame: Menu at its start, the screen's title box in its middle, and New and Account at its end.
 - `Frame.Bar` takes `logo`, `newMenu` and `account`, typed by `FrameBarProps` and `FrameBarAccount`.
 - Menu hides and shows the menu from 782px, and the menu stays hidden until the page reloads.
-- Notifications opens a popover that says "You’re all caught up.", as WordPress's new admin does for now.
 - Account shows the account's picture or its initials, and opens the menu the app passes.
 - From 782px, a `Page` in a frame with a bar shows its title, breadcrumbs and actions in the bar's title box.
 - From 782px, a `PageTitle` outside any `Page` names the title box in a frame with a bar.
 - `PageTitle` takes `isRecordLoading`, which holds the spoken and tab title while its screen loads.
 - `FileButton` takes `label`, its full name.
 - `docs/design-system/admin-bar.md` gives every value of the admin bar.
-- The Spanish and French catalogues translate "New", "Account", "You’re all caught up." and "Breadcrumbs".
+- The Spanish and French catalogues translate "New", "Account" and "Breadcrumbs".
 - The menu and the phone drawer open with the app name over the host the admin is served at, as WordPress's new admin heads its menu.
 - `MenuItem` takes `group`, typed `MenuGroup`, which sets a row under the Content, Design or Manage label.
 - `--godmin-bar-height`, `--godmin-bar-box-width` and `--godmin-nav-drawer-width` size the bar, its title box and the phone drawer.
-- Menu, New and Notifications show their names in a tooltip painted in the frame's chrome colours.
+- Menu and New show their names in a tooltip painted in the frame's chrome colours.
 - The Spanish and French catalogues translate "Admin", "Menu" and the three section labels.
 - `useAddressNotices` shows the toast a flag in the address names, once, then drops the flag, for a change only a new page load can show.
 - `RouteNotFound` is in the main entry and takes `title`, `children` and `backLink`, typed by `RouteNotFoundProps`.

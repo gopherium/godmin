@@ -868,8 +868,6 @@ test('reads Admin, Back, Menu, the close panel words, the section names and the 
 			'Manage',
 			'Menu',
 			'New',
-			'Notifications',
-			'You’re all caught up.',
 		]),
 	)
 })

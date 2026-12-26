@@ -1,6 +1,6 @@
 import { __ } from '@wordpress/i18n'
-import { bell, menu, plus } from '@wordpress/icons'
-import { Avatar, Button, Icon, Popover, Tooltip, Menu as WpdsMenu } from '@wordpress/ui'
+import { menu, plus } from '@wordpress/icons'
+import { Avatar, Button, Icon, Tooltip, Menu as WpdsMenu } from '@wordpress/ui'
 import { useContext, useEffect, useLayoutEffect, useRef } from 'react'
 import type { ComponentProps, ComponentPropsWithRef, MouseEvent, ReactElement, ReactNode } from 'react'
 
@@ -31,7 +31,7 @@ export interface FrameBarProps {
 
 /**
  * Renders the bar across the top of the frame, the page's one banner: Menu at its start while the frame draws
- * a sidebar, its middle, where the title box is drawn, and its end holding New, Notifications and Account.
+ * a sidebar, its middle, where the title box is drawn, and its end holding New and Account.
  * @param props - The glyph Menu shows, the rows of New and the reader Account shows.
  * @returns The bar element.
  */
@@ -49,7 +49,6 @@ export function Bar({ logo, newMenu, account }: FrameBarProps) {
 			<div className="godmin-bar__end">
 				<div className="godmin-bar__global">
 					{newMenu === undefined ? null : <NewMenu rows={newMenu} />}
-					<Notifications />
 					{account === undefined ? null : <AccountMenu account={account} />}
 				</div>
 			</div>
@@ -101,22 +100,6 @@ function NewMenu({ rows }: { rows: ReactNode }) {
 			<WpdsMenu.Trigger render={<FrameIconButton label={__('New')} icon={plus} />} />
 			<WpdsMenu.Popup>{rows}</WpdsMenu.Popup>
 		</WpdsMenu.Root>
-	)
-}
-
-/**
- * Renders Notifications, the bell that opens a panel saying the reader is all caught up.
- * @returns The place element.
- */
-function Notifications() {
-	return (
-		<Popover.Root>
-			<Popover.Trigger render={<FrameIconButton label={__('Notifications')} icon={bell} />} />
-			<Popover.Popup className="godmin-bar__notifications" positioner={<Popover.Positioner align="end" />}>
-				<Popover.Title className="godmin-bar__notifications-title">{__('Notifications')}</Popover.Title>
-				<Popover.Description>{__('You’re all caught up.')}</Popover.Description>
-			</Popover.Popup>
-		</Popover.Root>
 	)
 }
 

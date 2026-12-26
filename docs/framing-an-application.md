@@ -70,7 +70,6 @@ The bar holds, from start to end:
   any `Page`, as [Page](./screens.md#page) says. You put nothing there
   yourself.
 - New, when you pass `newMenu`.
-- Notifications, in every frame with a bar.
 - Account, when you pass `account`.
 
 `Frame.Bar` takes three props, and each one is optional:
@@ -147,13 +146,8 @@ The rows of New follow WordPress's new admin:
   does. Mark a row `disabled` while it cannot be used yet, as Edit
   profile is.
 
-The bell of Notifications always shows and takes no prop. Its panel
-says "You’re all caught up.", the placeholder WordPress's new admin
-shows today. Nothing fills it yet.
-
-WordPress's new admin also puts Search between New and Notifications.
-godmin leaves Search out until an app has a command palette, and keeps
-no space for it.
+The bar draws no Search and no bell until an app can fill them, and
+keeps no space for either. Both then sit between New and Account.
 
 Only your app fills the bar. A plugin adds nothing to it.
 
@@ -443,11 +437,11 @@ const sheet = useMediaQuery(`(max-width: ${SHEET_BREAKPOINT - 1}px)`)
 
 The frame, the bar, the sidebar and `Page` draw a few words of their
 own: "Back", "Admin", "Menu", "Close navigation panel", "New",
-"Notifications", "You’re all caught up.", "Account", "Breadcrumbs",
-and the section labels "Content", "Design" and "Manage". "Close
-navigation panel" names a close button at the end of the drawer, which
-only a screen reader meets. "Breadcrumbs" names the trail that holds
-each `Page` title, which a screen reader meets as a navigation.
+"Account", "Breadcrumbs", and the section labels "Content", "Design"
+and "Manage". "Close navigation panel" names a close button at the end
+of the drawer, which only a screen reader meets. "Breadcrumbs" names
+the trail that holds each `Page` title, which a screen reader meets as
+a navigation.
 `ListNoResults` draws two more: "No results found" and the line under
 it, "Try adjusting your search or filters to find what you're looking
 for." The tab title puts the
@@ -491,11 +485,10 @@ white canvas `background` moves every grey a step lighter.
 
 Dialogs, drawers, menus, popovers, selects and tooltips you open
 inside the frame do not take these colors. They use the `AdminRoot`
-color instead, and so do the menus and the panel the bar opens. The
-navigation drawer is an exception and keeps `chromeColor`. So do the
-tooltips of Menu, New and Notifications, which paint in the chrome
-surface and text colors. A tooltip inside the canvas takes the
-`AdminRoot` color.
+color instead, and so do the menus the bar opens. The navigation
+drawer is an exception and keeps `chromeColor`. So do the tooltips of
+Menu and New, which paint in the chrome surface and text colors. A
+tooltip inside the canvas takes the `AdminRoot` color.
 
 ## Two canvas modes
 
