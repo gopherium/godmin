@@ -985,7 +985,7 @@ test('keeps the rows where a mouse reader scrolled them as the focus goes back o
 	expect(rows.scrollTop, 'the rows once the list reloaded').toBe(0)
 })
 
-test('paints the focus style of the box in its place after a mouse run, no region ring, rows still', async () => {
+test('paints the focus style of the box after a mouse run, no ring on the list group, rows still', async () => {
 	const writes = pendingWrites()
 	await renderStyledReports(writes)
 	const listGroup = screen.getByRole('group', { name: 'Reports' })
