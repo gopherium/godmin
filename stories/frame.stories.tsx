@@ -279,8 +279,8 @@ export const PhoneDrawerRightToLeft: Story = {
 		const drawer = await openDrawer(context)
 		const box = drawer.getBoundingClientRect()
 		await expect([box.left, box.right, box.width], 'at the right edge').toEqual([90, 390, 300])
-		await expect(getComputedStyle(drawer).boxShadow, 'the shadow on its inner edge').toBe(
-			'rgba(0, 0, 0, 0.2) -2px 0px 8px 0px',
+		await expect(getComputedStyle(drawer).boxShadow, 'the same shadow on both sides').toBe(
+			'rgba(0, 0, 0, 0.2) 0px 0px 8px 0px',
 		)
 		const back = within(drawer).getByRole('link', { name: 'Back' })
 		await expect(back.querySelector('path')?.getAttribute('d'), 'Back points to the start side').toBe(RIGHT_CHEVRON)

@@ -10,7 +10,8 @@ uses both words, and so does this page.
 godmin takes most of its corners from the design tokens, the named
 values `@wordpress/theme` ships. The tokens also hold four outer
 shadows, from `--wpds-shadow-outer-xs` to `--wpds-shadow-outer-lg`. A
-toast takes one of them. godmin writes its other shadows out in full.
+toast takes one of them. godmin writes the shadow of the navigation
+drawer out in full.
 
 ## Corners from the tokens
 
@@ -113,7 +114,7 @@ show depth:
 | Surface | Shadow |
 | --- | --- |
 | A toast | `--wpds-shadow-outer-sm`, the small elevation the snackbar uses, stronger on a darker background. [Colors, corners and shadow](./toasts.md#colors-corners-and-shadow) gives it |
-| The navigation drawer | `2px 0 8px rgba(0, 0, 0, 0.2)`, the shadow of the phone sidebar in WordPress's new admin. In a right-to-left language it turns to `-2px 0 8px rgba(0, 0, 0, 0.2)`, so it falls on the inner edge of the drawer, which opens at the right as [the drawer](./frame.md#the-drawer) says |
+| The navigation drawer | `0 0 8px rgba(0, 0, 0, 0.2)`, the shadow of the phone sidebar in WordPress's new admin. It is the same on every side, so it stays as it is in a right-to-left language, where [the drawer](./frame.md#the-drawer) opens at the right |
 
 The canvas and the sidebar draw no shadow, as in WordPress's new
 admin, and neither does the bar. Dialogs, menus and popovers keep the
