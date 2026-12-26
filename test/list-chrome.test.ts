@@ -246,6 +246,12 @@ const WORDPRESS_TIME_OUT_WORDS: Record<string, Record<string, string>> = {
 	},
 }
 
+/** The words a WordPress dialog, its buttons and its close icon speak, as the WordPress catalogues give them. */
+const WORDPRESS_DIALOG_TRANSLATIONS: Record<string, Record<string, string>> = {
+	'es-ES': { Close: 'Cerrar', Loading: 'Cargando', 'Scrollable section': 'Sección con desplazamiento' },
+	'fr-FR': { Close: 'Fermer', Loading: 'Chargement', 'Scrollable section': 'Section défilante' },
+}
+
 /** The live region heading of godmin's announcements, as the WordPress Spanish and French catalogues give it. */
 const WORDPRESS_ANNOUNCER_WORDS: Record<string, Record<string, string>> = {
 	'es-ES': { Notifications: 'Avisos' },
@@ -826,11 +832,10 @@ test('covers every message the DataViews list chrome asks for', () => {
 	}
 })
 
-test('ships the words a WordPress dialog, its buttons and its close icon speak, in each language', () => {
+test('words a dialog, its buttons and its close icon as the WordPress Spanish and French catalogues do', () => {
 	for (const catalogue of CATALOGUES) {
-		const ships = new Set(catalogue.messages.map(keyOf))
-		for (const spoken of ['Close', 'Loading', 'Scrollable section']) {
-			expect(ships.has(spoken), `${catalogue.locale} ships no ${spoken}`).toBe(true)
+		for (const [key, translation] of Object.entries(WORDPRESS_DIALOG_TRANSLATIONS[catalogue.locale])) {
+			expect(catalogue.module[key], `${catalogue.locale} ${key}`).toEqual([translation])
 		}
 	}
 })

@@ -740,7 +740,7 @@ msgstr "sábado"
 
 #, fuzzy
 msgid "Scrollable section"
-msgstr "Sección desplazable"
+msgstr "Sección con desplazamiento"
 
 #, fuzzy
 msgid "Search"

@@ -89,7 +89,7 @@ const catalog: DefaultDomainCatalog = {
 	'Route not found': ['Route introuvable'],
 	Sat: ['sam'],
 	Saturday: ['samedi'],
-	'Scrollable section': ['Section défilable'],
+	'Scrollable section': ['Section défilante'],
 	'Separate with commas or the Enter key.': ['Séparez avec une virgule ou avec la touche entrée.'],
 	'Separate with commas, spaces, or the Enter key.': ['Séparez avec une virgule, un espace, ou avec la touche entrée.'],
 	September: ['septembre'],

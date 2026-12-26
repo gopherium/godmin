@@ -218,7 +218,7 @@ const catalog: DefaultDomainCatalog = {
 	'Row %d': ['Fila %d'],
 	Sat: ['Sáb'],
 	Saturday: ['sábado'],
-	'Scrollable section': ['Sección desplazable'],
+	'Scrollable section': ['Sección con desplazamiento'],
 	Search: ['Buscar'],
 	'Search items': ['Buscar elementos'],
 	'Select %s': ['Seleccionar %s'],

@@ -352,7 +352,7 @@ msgstr "samedi"
 
 #, fuzzy
 msgid "Scrollable section"
-msgstr "Section défilable"
+msgstr "Section défilante"
 
 #, fuzzy
 msgctxt "September abbreviation"
