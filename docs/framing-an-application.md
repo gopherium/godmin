@@ -5,7 +5,7 @@ description: The Frame component gives your app an admin bar, a sidebar menu and
 
 `Frame` gives your application its layout in three parts: an admin
 bar across the top, a sidebar on the left, and a content area beside
-it, called the canvas. WordPress uses the same names.
+it, called the canvas.
 
 ```tsx
 <Frame.Root location={pathname}>

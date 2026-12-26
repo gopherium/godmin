@@ -87,8 +87,7 @@ export interface NavigationScreenProps {
 }
 
 /**
- * Renders a sub menu screen as WordPress's new admin draws it: a title row with Back, the title and the actions,
- * then the description and the content, then an optional footer.
+ * Renders a sub menu screen as WordPress's new admin draws it, with godmin's own optional footer under it.
  * @param props - The title, Back's link and label, and the regions.
  * @returns The navigation screen element.
  */
