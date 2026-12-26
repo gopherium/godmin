@@ -33,14 +33,14 @@ const SENDER_NAME: Setting = {
 	env: 'CONTACT_FORM_SENDER_NAME',
 }
 
-/** The text setting of the phone a contact form shows. */
-const PHONE: Setting = {
-	key: 'phone',
+/** The text setting of the phone number a contact form shows. */
+const PHONE_NUMBER: Setting = {
+	key: 'phone_number',
 	type: 'text',
 	label: 'Phone shown on the form',
 	value: '184467235',
 	source: 'saved',
-	env: 'CONTACT_FORM_PHONE',
+	env: 'CONTACT_FORM_PHONE_NUMBER',
 }
 
 /** The count setting of the messages a page lists, from 1 to 50. */
@@ -56,13 +56,13 @@ const MESSAGES_PER_PAGE: Setting = {
 }
 
 /** The flag setting that sends the sender a copy. */
-const SEND_COPY: Setting = {
-	key: 'send_copy',
+const SENDER_GETS_COPY: Setting = {
+	key: 'sender_gets_copy',
 	type: 'flag',
 	label: 'Send a copy to the sender',
 	value: 'true',
 	source: 'saved',
-	env: 'CONTACT_FORM_SEND_COPY',
+	env: 'CONTACT_FORM_SENDER_GETS_COPY',
 }
 
 /** The duration setting of the wait before a reminder. */
@@ -87,13 +87,13 @@ const ORDER: Setting = {
 }
 
 /** The list setting of the addresses a new message notifies. */
-const NOTIFY: Setting = {
-	key: 'notify',
+const NOTIFICATION_ADDRESSES: Setting = {
+	key: 'notification_addresses',
 	type: 'lines',
 	label: 'Notify these addresses',
 	value: 'maria.perez@example.com, desk@example.com',
 	source: 'saved',
-	env: 'CONTACT_FORM_NOTIFY',
+	env: 'CONTACT_FORM_NOTIFICATION_ADDRESSES',
 }
 
 /** The text setting of the reply-to address, which the server's environment sets. */
@@ -118,18 +118,21 @@ const API_KEY: Setting = {
 /** Every setting of the sample contact form, in the order the server sends them. */
 const SETTINGS = [
 	SENDER_NAME,
-	PHONE,
+	PHONE_NUMBER,
 	MESSAGES_PER_PAGE,
-	SEND_COPY,
+	SENDER_GETS_COPY,
 	REMINDER_WAIT,
 	ORDER,
-	NOTIFY,
+	NOTIFICATION_ADDRESSES,
 	REPLY_TO,
 	API_KEY,
 ]
 
-/** The server's rejection of the phone. */
-const PHONE_REJECTION: SettingRejection = { key: 'phone', message: 'Enter a phone number of nine digits.' }
+/** The server's rejection of the phone number. */
+const PHONE_NUMBER_REJECTION: SettingRejection = {
+	key: 'phone_number',
+	message: 'Enter a phone number of nine digits.',
+}
 
 /** The props of the sample settings page around the form. */
 interface SettingsPageProps {
@@ -169,8 +172,8 @@ function descriptionOf(control: HTMLElement): string {
 	return ids.map((id) => document.getElementById(id)?.textContent ?? '').join(' ')
 }
 
-/** Returns the box of the phone setting. */
-function phoneBox(): HTMLInputElement {
+/** Returns the box of the phone number setting. */
+function phoneNumberBox(): HTMLInputElement {
 	return screen.getByRole('textbox', { name: /^Phone shown on the form/ })
 }
 
@@ -180,7 +183,7 @@ function saveButton(): HTMLElement {
 }
 
 test('draws the settings in the order they come', () => {
-	const unsortedSettings = [ORDER, PHONE, SEND_COPY, SENDER_NAME]
+	const unsortedSettings = [ORDER, PHONE_NUMBER, SENDER_GETS_COPY, SENDER_NAME]
 	render(
 		<SettingsForm
 			id={FORM_ID}
@@ -204,12 +207,12 @@ test('hands `onSave` only the changed settings as text on a submit', async () =>
 	const onSave = vi.fn()
 	render(<SettingsPage onSave={onSave} />)
 
-	await user.type(phoneBox(), '0')
+	await user.type(phoneNumberBox(), '0')
 	await user.click(screen.getByRole('checkbox', { name: /^Send a copy to the sender/ }))
 	await user.selectOptions(screen.getByRole('combobox', { name: /^Order/ }), 'oldest')
 	await user.click(saveButton())
 
-	expect(onSave.mock.calls).toEqual([[{ phone: '1844672350', send_copy: 'false', order: 'oldest' }]])
+	expect(onSave.mock.calls).toEqual([[{ phone_number:'1844672350', sender_gets_copy: 'false', order: 'oldest' }]])
 })
 
 test('hands onChange only the edits DataForm sends', async () => {
@@ -227,9 +230,9 @@ test('hands onChange only the edits DataForm sends', async () => {
 		/>,
 	)
 
-	await user.type(phoneBox(), '0')
+	await user.type(phoneNumberBox(), '0')
 
-	expect(onChange.mock.calls).toEqual([[{ phone: '1844672350' }]])
+	expect(onChange.mock.calls).toEqual([[{ phone_number:'1844672350' }]])
 })
 
 test('hands `onSave` nothing on a submit with no change, or while a save runs', async () => {
@@ -239,7 +242,7 @@ test('hands `onSave` nothing on a submit with no change, or while a save runs', 
 
 	await user.click(saveButton())
 	rerender(<SettingsPage onSave={onSave} isSaving />)
-	await user.type(phoneBox(), '0')
+	await user.type(phoneNumberBox(), '0')
 	await user.click(saveButton())
 
 	expect(onSave).not.toHaveBeenCalled()
@@ -263,67 +266,67 @@ test('holds an emptied duration back, shows the browser\'s message under it and 
 test('shows a rejection under its setting and moves the focus there', () => {
 	const { rerender } = render(<SettingsPage />)
 
-	rerender(<SettingsPage rejection={PHONE_REJECTION} />)
+	rerender(<SettingsPage rejection={PHONE_NUMBER_REJECTION} />)
 
-	expect(document.activeElement).toBe(phoneBox())
-	expect(phoneBox().validationMessage).toBe(PHONE_REJECTION.message)
-	expect(descriptionOf(phoneBox())).toContain(PHONE_REJECTION.message)
+	expect(document.activeElement).toBe(phoneNumberBox())
+	expect(phoneNumberBox().validationMessage).toBe(PHONE_NUMBER_REJECTION.message)
+	expect(descriptionOf(phoneNumberBox())).toContain(PHONE_NUMBER_REJECTION.message)
 })
 
 test('drops the rejection once its setting\'s value changes', async () => {
 	const user = userEvent.setup()
 	const { rerender } = render(<SettingsPage />)
-	rerender(<SettingsPage rejection={PHONE_REJECTION} />)
+	rerender(<SettingsPage rejection={PHONE_NUMBER_REJECTION} />)
 
-	await user.type(phoneBox(), '0')
+	await user.type(phoneNumberBox(), '0')
 
-	expect(phoneBox().validity.valid).toBe(true)
-	expect(screen.queryByText(PHONE_REJECTION.message)).toBeNull()
+	expect(phoneNumberBox().validity.valid).toBe(true)
+	expect(screen.queryByText(PHONE_NUMBER_REJECTION.message)).toBeNull()
 })
 
 test('shows a new rejection of the same setting again', async () => {
 	const user = userEvent.setup()
 	const { rerender } = render(<SettingsPage />)
-	rerender(<SettingsPage rejection={PHONE_REJECTION} />)
-	await user.type(phoneBox(), '0')
+	rerender(<SettingsPage rejection={PHONE_NUMBER_REJECTION} />)
+	await user.type(phoneNumberBox(), '0')
 	await user.click(screen.getByRole('textbox', { name: /^Sender name/ }))
 
-	rerender(<SettingsPage rejection={{ ...PHONE_REJECTION }} />)
+	rerender(<SettingsPage rejection={{ ...PHONE_NUMBER_REJECTION }} />)
 
-	expect(document.activeElement).toBe(phoneBox())
-	expect(phoneBox().validationMessage).toBe(PHONE_REJECTION.message)
-	expect(descriptionOf(phoneBox())).toContain(PHONE_REJECTION.message)
+	expect(document.activeElement).toBe(phoneNumberBox())
+	expect(phoneNumberBox().validationMessage).toBe(PHONE_NUMBER_REJECTION.message)
+	expect(descriptionOf(phoneNumberBox())).toContain(PHONE_NUMBER_REJECTION.message)
 })
 
 test('shows a rejection of the text a submit sent while its setting holds that text', async () => {
 	const user = userEvent.setup()
 	const { rerender } = render(<SettingsPage />)
-	await user.type(phoneBox(), '0')
+	await user.type(phoneNumberBox(), '0')
 	await user.click(saveButton())
 
-	rerender(<SettingsPage rejection={PHONE_REJECTION} />)
+	rerender(<SettingsPage rejection={PHONE_NUMBER_REJECTION} />)
 
-	expect(phoneBox().validationMessage).toBe(PHONE_REJECTION.message)
-	expect(descriptionOf(phoneBox())).toContain(PHONE_REJECTION.message)
+	expect(phoneNumberBox().validationMessage).toBe(PHONE_NUMBER_REJECTION.message)
+	expect(descriptionOf(phoneNumberBox())).toContain(PHONE_NUMBER_REJECTION.message)
 })
 
 test('shows no rejection of a setting edited while its save ran and lets the next submit through', async () => {
 	const user = userEvent.setup()
 	const onSave = vi.fn()
 	const { rerender } = render(<SettingsPage onSave={onSave} />)
-	await user.type(phoneBox(), '0')
+	await user.type(phoneNumberBox(), '0')
 	await user.click(saveButton())
 	rerender(<SettingsPage onSave={onSave} isSaving />)
-	await user.type(phoneBox(), '{Backspace}')
+	await user.type(phoneNumberBox(), '{Backspace}')
 
-	rerender(<SettingsPage onSave={onSave} rejection={PHONE_REJECTION} />)
+	rerender(<SettingsPage onSave={onSave} rejection={PHONE_NUMBER_REJECTION} />)
 
-	expect(phoneBox().value).toBe('184467235')
-	expect(phoneBox().validationMessage).toBe('')
-	expect(screen.queryByText(PHONE_REJECTION.message)).toBeNull()
+	expect(phoneNumberBox().value).toBe('184467235')
+	expect(phoneNumberBox().validationMessage).toBe('')
+	expect(screen.queryByText(PHONE_NUMBER_REJECTION.message)).toBeNull()
 	await user.click(screen.getByRole('checkbox', { name: /^Send a copy to the sender/ }))
 	await user.click(saveButton())
-	expect(onSave.mock.calls).toEqual([[{ phone: '1844672350' }], [{ send_copy: 'false' }]])
+	expect(onSave.mock.calls).toEqual([[{ phone_number:'1844672350' }], [{ sender_gets_copy: 'false' }]])
 })
 
 test('keeps every field editable while a save runs', async () => {
@@ -331,7 +334,7 @@ test('keeps every field editable while a save runs', async () => {
 	render(<SettingsPage isSaving />)
 	const controls = [
 		screen.getByRole('textbox', { name: /^Sender name/ }),
-		phoneBox(),
+		phoneNumberBox(),
 		screen.getByRole('spinbutton', { name: /^Messages per page/ }),
 		screen.getByRole('checkbox', { name: /^Send a copy to the sender/ }),
 		screen.getByRole('textbox', { name: /^Wait before a reminder/ }),
@@ -340,12 +343,12 @@ test('keeps every field editable while a save runs', async () => {
 	] as HTMLInputElement[]
 
 	expect(controls.filter((control) => control.disabled || control.readOnly)).toEqual([])
-	await user.type(phoneBox(), '0')
-	expect(phoneBox().value).toBe('1844672350')
+	await user.type(phoneNumberBox(), '0')
+	expect(phoneNumberBox().value).toBe('1844672350')
 })
 
 test('can show a rejection only for a setting the reader may change', () => {
-	const keys = ['phone', 'reply_to', 'api_key', 'website']
+	const keys = ['phone_number', 'reply_to', 'api_key', 'website']
 
 	expect(keys.map((key) => canShowRejection(SETTINGS, key))).toEqual([true, false, false, false])
 })

@@ -46,13 +46,13 @@ const MESSAGES_PER_PAGE: Setting = {
 }
 
 /** The flag setting that sends the sender a copy. */
-const SEND_COPY: Setting = {
-	key: 'send_copy',
+const SENDER_GETS_COPY: Setting = {
+	key: 'sender_gets_copy',
 	type: 'flag',
 	label: 'Send a copy to the sender',
 	value: 'true',
 	source: 'saved',
-	env: 'CONTACT_FORM_SEND_COPY',
+	env: 'CONTACT_FORM_SENDER_GETS_COPY',
 }
 
 /** The duration setting of the wait before a reminder. */
@@ -78,13 +78,13 @@ const ORDER: Setting = {
 }
 
 /** The list setting of the addresses a new message notifies. */
-const NOTIFY: Setting = {
-	key: 'notify',
+const NOTIFICATION_ADDRESSES: Setting = {
+	key: 'notification_addresses',
 	type: 'lines',
 	label: 'Notify these addresses',
 	value: 'maria.perez@example.com, desk@example.com',
 	source: 'saved',
-	env: 'CONTACT_FORM_NOTIFY',
+	env: 'CONTACT_FORM_NOTIFICATION_ADDRESSES',
 }
 
 /** The text setting of the reply-to address, which the server's environment sets. */
@@ -119,7 +119,16 @@ const COUNTRY: Setting = {
 }
 
 /** Every setting of the sample contact form, in the order the server sends them. */
-const SETTINGS = [SENDER_NAME, MESSAGES_PER_PAGE, SEND_COPY, REMINDER_WAIT, ORDER, NOTIFY, REPLY_TO, API_KEY]
+const SETTINGS = [
+	SENDER_NAME,
+	MESSAGES_PER_PAGE,
+	SENDER_GETS_COPY,
+	REMINDER_WAIT,
+	ORDER,
+	NOTIFICATION_ADDRESSES,
+	REPLY_TO,
+	API_KEY,
+]
 
 /**
  * Renders the settings through DataForm as it ships, with the fields settingFields gives.
@@ -143,10 +152,10 @@ test('gives each setting type the DataForm field type whose own control draws it
 	expect(fields.map((field) => [field.id, field.type])).toEqual([
 		['sender_name', 'text'],
 		['messages_per_page', 'integer'],
-		['send_copy', 'boolean'],
+		['sender_gets_copy', 'boolean'],
 		['reminder_wait', 'text'],
 		['order', 'text'],
-		['notify', 'array'],
+		['notification_addresses', 'array'],
 		['reply_to', 'text'],
 		['api_key', 'password'],
 	])
@@ -172,10 +181,17 @@ test(
 	'draws each type with DataForm\'s own control: a text box, a number box with the bounds and step 1, a checkbox, ' +
 		'a select of the options as written, a token field and a password box with a Show password button',
 	() => {
-		renderSettings([SENDER_NAME, MESSAGES_PER_PAGE, SEND_COPY, ORDER, NOTIFY, { ...API_KEY, source: 'saved' }])
+		renderSettings([
+			SENDER_NAME,
+			MESSAGES_PER_PAGE,
+			SENDER_GETS_COPY,
+			ORDER,
+			NOTIFICATION_ADDRESSES,
+			{ ...API_KEY, source: 'saved' },
+		])
 		const countBox = screen.getByRole('spinbutton', { name: /^Messages per page/ })
 		const orderSelect = screen.getByRole('combobox', { name: /^Order/ })
-		const notifyTokenInput = screen.getByRole('combobox', { name: /^Notify these addresses/ })
+		const notificationAddressesInput = screen.getByRole('combobox', { name: /^Notify these addresses/ })
 		const countBoxAttributes = ['min', 'max', 'step'].map((name) => countBox.getAttribute(name))
 
 		expect(screen.getByRole('textbox', { name: /^Sender name/ })).toHaveProperty('value', 'Maria Perez')
@@ -184,7 +200,7 @@ test(
 		expect(screen.getByRole('checkbox', { name: /^Send a copy to the sender/ })).toHaveProperty('checked', true)
 		expect(orderSelect.tagName).toBe('SELECT')
 		expect(within(orderSelect).getAllByRole('option').map((option) => option.textContent)).toEqual(['newest', 'oldest'])
-		expect(notifyTokenInput.getAttribute('aria-autocomplete')).toBe('list')
+		expect(notificationAddressesInput.getAttribute('aria-autocomplete')).toBe('list')
 		expect(screen.getAllByText(/@example\.com$/).map((token) => token.textContent)).toEqual([
 			'maria.perez@example.com',
 			'desk@example.com',
@@ -250,7 +266,7 @@ test('turns a secret off and gives it the secret note and the bullets, or the em
 })
 
 test('shows the key of a setting with no label', () => {
-	renderSettings([{ ...SENDER_NAME, key: 'phone', label: undefined, help: undefined, value: '184467235' }])
+	renderSettings([{ ...SENDER_NAME, key: 'phone_number', label: undefined, help: undefined, value: '184467235' }])
 
-	expect(screen.getByRole('textbox', { name: /^phone/ })).toHaveProperty('value', '184467235')
+	expect(screen.getByRole('textbox', { name: /^phone_number/ })).toHaveProperty('value', '184467235')
 })

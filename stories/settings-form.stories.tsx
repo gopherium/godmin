@@ -41,14 +41,14 @@ const SENDER_NAME: Setting = {
 	env: 'CONTACT_FORM_SENDER_NAME',
 }
 
-/** The text setting of the phone a contact form shows. */
-const PHONE: Setting = {
-	key: 'phone',
+/** The text setting of the phone number a contact form shows. */
+const PHONE_NUMBER: Setting = {
+	key: 'phone_number',
 	type: 'text',
 	label: 'Phone shown on the form',
 	value: '184467235',
 	source: 'saved',
-	env: 'CONTACT_FORM_PHONE',
+	env: 'CONTACT_FORM_PHONE_NUMBER',
 }
 
 /** The count setting of the messages a page lists, from 1 to 50. */
@@ -65,14 +65,14 @@ const MESSAGES_PER_PAGE: Setting = {
 }
 
 /** The flag setting that sends the sender a copy. */
-const SEND_COPY: Setting = {
-	key: 'send_copy',
+const SENDER_GETS_COPY: Setting = {
+	key: 'sender_gets_copy',
 	type: 'flag',
 	label: 'Send a copy to the sender',
 	help: 'The sender gets the message they wrote by mail.',
 	value: 'true',
 	source: 'saved',
-	env: 'CONTACT_FORM_SEND_COPY',
+	env: 'CONTACT_FORM_SENDER_GETS_COPY',
 }
 
 /** The duration setting of the wait before a reminder. */
@@ -111,13 +111,13 @@ const COUNTRY: Setting = {
 }
 
 /** The list setting of the addresses a new message notifies. */
-const NOTIFY: Setting = {
-	key: 'notify',
+const NOTIFICATION_ADDRESSES: Setting = {
+	key: 'notification_addresses',
 	type: 'lines',
 	label: 'Notify these addresses',
 	value: 'maria.perez@example.com, desk@example.com',
 	source: 'saved',
-	env: 'CONTACT_FORM_NOTIFY',
+	env: 'CONTACT_FORM_NOTIFICATION_ADDRESSES',
 }
 
 /** The text setting of the reply-to address, which the server's environment sets. */
@@ -152,18 +152,21 @@ const WEBHOOK_SECRET: Setting = {
 /** Every setting of the sample contact form, one of each type, a locked one and a secret, as the server sends them. */
 const CONTACT_FORM_SETTINGS = [
 	SENDER_NAME,
-	PHONE,
+	PHONE_NUMBER,
 	MESSAGES_PER_PAGE,
-	SEND_COPY,
+	SENDER_GETS_COPY,
 	REMINDER_WAIT,
 	ORDER,
-	NOTIFY,
+	NOTIFICATION_ADDRESSES,
 	REPLY_TO,
 	API_KEY,
 ]
 
-/** The server's rejection of the phone. */
-const PHONE_REJECTION: SettingRejection = { key: 'phone', message: 'Start the phone with its country code.' }
+/** The server's rejection of the phone number. */
+const PHONE_NUMBER_REJECTION: SettingRejection = {
+	key: 'phone_number',
+	message: 'Start the phone with its country code.',
+}
 
 /** The props of the sample settings page. */
 interface SettingsFormPageProps {
@@ -266,7 +269,7 @@ export const Count: Story = {
 }
 
 export const Flag: Story = {
-	args: { settings: [SEND_COPY] },
+	args: { settings: [SENDER_GETS_COPY] },
 }
 
 export const Duration: Story = {
@@ -283,7 +286,7 @@ export const ChoiceOfTen: Story = {
 }
 
 export const Lines: Story = {
-	args: { settings: [NOTIFY] },
+	args: { settings: [NOTIFICATION_ADDRESSES] },
 }
 
 export const Secret: Story = {
@@ -300,11 +303,11 @@ export const Locked: Story = {
 }
 
 export const Rejected: Story = {
-	args: { rejection: PHONE_REJECTION },
+	args: { rejection: PHONE_NUMBER_REJECTION },
 	play: async ({ canvasElement }) => {
-		const phoneBox = within(canvasElement).getByRole('textbox', { name: /^Phone shown on the form/ })
-		await waitFor(() => expect(phoneBox).toHaveFocus())
-		await waitFor(() => expect(descriptionOf(phoneBox)).toContain(PHONE_REJECTION.message))
+		const phoneNumberBox = within(canvasElement).getByRole('textbox', { name: /^Phone shown on the form/ })
+		await waitFor(() => expect(phoneNumberBox).toHaveFocus())
+		await waitFor(() => expect(descriptionOf(phoneNumberBox)).toContain(PHONE_NUMBER_REJECTION.message))
 	},
 }
 
@@ -325,10 +328,10 @@ export const FailedCheck: Story = {
 export const Saving: Story = {
 	args: { isSaving: true },
 	play: async ({ canvasElement, userEvent }) => {
-		const phoneBox = within(canvasElement).getByRole('textbox', { name: /^Phone shown on the form/ })
+		const phoneNumberBox = within(canvasElement).getByRole('textbox', { name: /^Phone shown on the form/ })
 		await expect(saveButtonIn(canvasElement)).toHaveAttribute('aria-disabled', 'true')
-		await userEvent.type(phoneBox, '0')
-		await expect(phoneBox).toHaveValue('1844672350')
+		await userEvent.type(phoneNumberBox, '0')
+		await expect(phoneNumberBox).toHaveValue('1844672350')
 	},
 }
 
