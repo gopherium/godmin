@@ -14,8 +14,7 @@ a right-to-left language.
 The frame is as tall as the window the browser shows, and the page
 itself never scrolls, as
 [the frame on a phone](./frame.md#the-frame-on-a-phone) says. On a
-wide screen it sets out three areas, with the names WordPress gives
-them:
+wide screen it sets out three areas:
 
 - The bar runs across the top. It holds Menu, the title box that names
   the screen, and the places New and Account, as
