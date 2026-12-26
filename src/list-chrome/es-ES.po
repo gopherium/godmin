@@ -62,11 +62,11 @@ msgstr "%d años"
 
 #, fuzzy
 msgid "%s (Optional)"
-msgstr "%s (Opcional)"
+msgstr "%s (opcional)"
 
 #, fuzzy
 msgid "%s (Required)"
-msgstr "%s (Obligatorio)"
+msgstr "%s (obligatorio)"
 
 #, fuzzy
 msgid "%s ago"

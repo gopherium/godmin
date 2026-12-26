@@ -56,7 +56,7 @@ msgstr "%s (Facultatif)"
 
 #, fuzzy
 msgid "%s (Required)"
-msgstr "%s (Nécessaire)"
+msgstr "%s (Obligatoire)"
 
 #, fuzzy
 msgid "%s ago"

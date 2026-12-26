@@ -19,7 +19,7 @@ const catalog: DefaultDomainCatalog = {
 	'%d seconds': ['%d secondes'],
 	'%d years': ['%d ans'],
 	'%s (Optional)': ['%s (Facultatif)'],
-	'%s (Required)': ['%s (Nécessaire)'],
+	'%s (Required)': ['%s (Obligatoire)'],
 	'%s ago': ['il y a %s'],
 	'%s from now': ['%s à partir de maintenant'],
 	'(opens in a new tab)': ['(ouvre un nouvel onglet)'],

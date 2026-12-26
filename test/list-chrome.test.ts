@@ -416,16 +416,10 @@ const WORDPRESS_DATAFORM_TRANSLATIONS: Record<string, Record<string, string[]>> 
 	},
 }
 
-/** The label patterns of a required and an optional field, in no WordPress catalogue, by the word each takes. */
-const FIELD_LABEL_WORDS: Record<string, 'Required' | 'Optional'> = {
-	'%s (Optional)': 'Optional',
-	'%s (Required)': 'Required',
-}
-
-/** The words for Required and Optional as the WordPress Spanish and French catalogues give them. */
-const WORDPRESS_REQUIRED_AND_OPTIONAL_WORDS: Record<string, Record<'Required' | 'Optional', string>> = {
-	'es-ES': { Optional: 'Opcional', Required: 'Obligatorio' },
-	'fr-FR': { Optional: 'Facultatif', Required: 'Nécessaire' },
+/** The labels of a required and an optional field, WordPress's own in Spanish, with its words in brackets in French. */
+const FIELD_LABEL_TRANSLATIONS: Record<string, Record<string, string>> = {
+	'es-ES': { '%s (Optional)': '%s (opcional)', '%s (Required)': '%s (obligatorio)' },
+	'fr-FR': { '%s (Optional)': '%s (Facultatif)', '%s (Required)': '%s (Obligatoire)' },
 }
 
 /** The close button and the four kind words of a notice as the WordPress Spanish and French catalogues give them. */
@@ -985,20 +979,18 @@ test('words the DataForm controls of the settings form as the WordPress Spanish 
 	const askedKeys = new Set(SETTINGS_FORM_MESSAGES.map(keyOf))
 	for (const catalogue of CATALOGUES) {
 		const translations = WORDPRESS_DATAFORM_TRANSLATIONS[catalogue.locale]
-		expect(new Set([...Object.keys(translations), ...Object.keys(FIELD_LABEL_WORDS)]), catalogue.locale).toEqual(
-			askedKeys,
-		)
+		const fieldLabels = Object.keys(FIELD_LABEL_TRANSLATIONS[catalogue.locale])
+		expect(new Set([...Object.keys(translations), ...fieldLabels]), catalogue.locale).toEqual(askedKeys)
 		for (const [key, forms] of Object.entries(translations)) {
 			expect(catalogue.module[key], `${catalogue.locale} ${key}`).toEqual(forms)
 		}
 	}
 })
 
-test('words the label of a required or an optional field with the WordPress word for Required or Optional', () => {
+test('labels a required and an optional field as WordPress does in Spanish, and with its words in French', () => {
 	for (const catalogue of CATALOGUES) {
-		for (const [label, wordKey] of Object.entries(FIELD_LABEL_WORDS)) {
-			const word = WORDPRESS_REQUIRED_AND_OPTIONAL_WORDS[catalogue.locale][wordKey]
-			expect(catalogue.module[label], `${catalogue.locale} ${label}`).toEqual([`%s (${word})`])
+		for (const [key, translation] of Object.entries(FIELD_LABEL_TRANSLATIONS[catalogue.locale])) {
+			expect(catalogue.module[key], `${catalogue.locale} ${key}`).toEqual([translation])
 		}
 	}
 })
@@ -1099,9 +1091,10 @@ test('knows the WordPress Spanish words of every message the date filter popover
 	const askedKeys = new Set(
 		[...messagesIn(dataviewsBuild, drawsDateControl), ...messagesIn(uiBuild, drawsCalendar)].map(keyOf),
 	)
+	const fieldLabels = Object.keys(FIELD_LABEL_TRANSLATIONS['es-ES'])
 
 	expect(askedKeys.size, 'the reader found no date filter message in the build').toBeGreaterThan(10)
-	expect(new Set([...Object.keys(WORDPRESS_DATE_FILTER_WORDS), ...Object.keys(FIELD_LABEL_WORDS)])).toEqual(askedKeys)
+	expect(new Set([...Object.keys(WORDPRESS_DATE_FILTER_WORDS), ...fieldLabels])).toEqual(askedKeys)
 })
 
 test('words the date filter popover as the WordPress Spanish catalogue does', () => {
