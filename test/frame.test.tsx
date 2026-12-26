@@ -90,7 +90,7 @@ test('replaces the sidebar with a menu button on a narrow viewport', () => {
 	expect(screen.queryByRole('navigation', { name: 'Sections' })).toBeNull()
 })
 
-test('names the menu button Menu and the drawer Admin, as the new admin names them', async () => {
+test('names the menu button Menu and the drawer Admin', async () => {
 	renderUnnamedMenu()
 
 	fireEvent.click(screen.getByRole('button', { name: 'Menu' }))
@@ -257,7 +257,7 @@ function textClasses(variant: 'body-md' | 'body-sm'): string[] {
 	return classes
 }
 
-test('heads the column nav with the app name over the host it is served at, as the new admin heads its menu', () => {
+test('heads the column nav with the app name over the host it is served at', () => {
 	renderNamedFrame('Acme')
 
 	const block = screen.getByRole('navigation', { name: 'Admin' }).firstElementChild as Element
@@ -266,16 +266,16 @@ test('heads the column nav with the app name over the host it is served at, as t
 	expect(block.nextElementSibling?.className).toBe('godmin-sidebar__content')
 })
 
-test('draws the name in WPDS body text and the host in WPDS small body text, as the new admin does', () => {
-	const name = textClasses('body-md')
-	const host = textClasses('body-sm')
+test('draws the name in WPDS body text and the host in WPDS small body text', () => {
+	const bodyTextClasses = textClasses('body-md')
+	const smallTextClasses = textClasses('body-sm')
 	renderNamedFrame('Acme')
 
 	const [nameLine, hostLine] = [...(document.querySelector('.godmin-sidebar__identity') as Element).children]
 	expect(nameLine.tagName).toBe('SPAN')
-	expect([...nameLine.classList]).toEqual([...name, 'godmin-sidebar__name'])
+	expect([...nameLine.classList]).toEqual([...bodyTextClasses, 'godmin-sidebar__name'])
 	expect(hostLine.tagName).toBe('SPAN')
-	expect([...hostLine.classList]).toEqual([...host, 'godmin-sidebar__address'])
+	expect([...hostLine.classList]).toEqual([...smallTextClasses, 'godmin-sidebar__address'])
 })
 
 test('draws the host alone when the app gives no name', () => {
@@ -519,7 +519,7 @@ test('draws the identity block and then the content, with no footer under them',
 	expect(sidebar.lastElementChild?.firstElementChild).toBe(screen.getByRole('navigation', { name: 'Sections' }))
 })
 
-test('wraps the whole column, identity block and menu, in one nav named Admin, as the new admin does', async () => {
+test('wraps the whole column, identity block and menu, in one nav named Admin', async () => {
 	await renderSidebarApp('/posts')
 
 	const column = screen.getByRole('navigation', { name: 'Admin' })
