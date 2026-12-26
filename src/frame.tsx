@@ -7,9 +7,10 @@ import { Children, createContext, useContext, useEffect, useId, useLayoutEffect,
 import type { ComponentProps, ReactNode } from 'react'
 
 import { SMALL_VIEWPORT } from './breakpoints.js'
+import { useCanvasFocus } from './canvas-focus.js'
 import { Bar, Menu } from './frame-bar.js'
 import { DrawerContext, FrameContext, FrameRegistryContext, useDrawer, useFrameRegistry } from './frame-state.js'
-import type { DrawerState, FrameRegistry } from './frame-state.js'
+import type { DrawerCloseCause, DrawerState, FrameRegistry } from './frame-state.js'
 import { NavigationStateContext, createNavigationState, takeDrawerStays } from './navigation-state.js'
 import type { NavigationState } from './navigation-state.js'
 import { ScreenTitleContext, TitleWatch, createScreenTitles, useDeepestTitle } from './screen-title.js'
@@ -31,7 +32,7 @@ const CANVAS_COLOR = { background: '#fcfcfc' }
 export interface FrameRootProps {
 	children: ReactNode
 	location?: string
-	/** The path the router has finished showing, whose change speaks the new screen's title, nothing without it. */
+	/** The path the router has shown, whose change speaks the new title and moves a lost focus to the canvas. */
 	shownPath?: string
 	/** The name of the app, which heads the menu and the drawer and ends the tab title, left alone without it. */
 	appName?: string
@@ -83,11 +84,12 @@ function useFrameDrawer(shape: FrameShape, location: string | undefined, navigat
 	const id = useId()
 	const sidebarId = useId()
 	const menu = useRef<HTMLButtonElement>(null)
-	const isClosedByFrame = useRef(false)
+	const closeCause = useRef<DrawerCloseCause>('reader')
+	const [isDrawn, setIsDrawn] = useState(false)
 	const hasDrawer = isSmallViewport && hasSidebar
 	useEffect(() => {
 		if (!takeDrawerStays(navigation, location)) {
-			isClosedByFrame.current = true
+			closeCause.current = 'page change'
 			setDrawerOpen(false)
 		}
 	}, [location, navigation])
@@ -99,19 +101,32 @@ function useFrameDrawer(shape: FrameShape, location: string | undefined, navigat
 			const button = menu.current as HTMLButtonElement
 			button.focus()
 		}
-		isClosedByFrame.current = true
+		closeCause.current = 'layout change'
 		setDrawerOpen(false)
 	}, [open, hasDrawer, hasBar, hasSidebar])
 	const setOpen = (isOpen: boolean) => {
-		isClosedByFrame.current = false
+		closeCause.current = 'reader'
 		setDrawerOpen(isOpen)
 	}
 	const setSidebarHidden = (isHidden: boolean) => {
 		startMove()
 		setIsSidebarHidden(isHidden)
 	}
-	const finalFocus = () => (isClosedByFrame.current ? false : menu.current)
-	return { open, id, menu, setOpen, finalFocus, sidebarId, isSidebarHidden, setSidebarHidden, isSidebarMoving }
+	const finalFocus = () => (closeCause.current === 'reader' ? menu.current : false)
+	return {
+		open,
+		id,
+		menu,
+		setOpen,
+		closeCause,
+		finalFocus,
+		isDrawn,
+		setIsDrawn,
+		sidebarId,
+		isSidebarHidden,
+		setSidebarHidden,
+		isSidebarMoving,
+	}
 }
 
 /** What the parts drawn in a frame tell it, and the parts that tell it. */
@@ -169,8 +184,8 @@ function frameClasses(
 
 /**
  * Frames an admin application, folding its sidebar away on a narrow viewport, holds the moves its sidebar
- * parts share, its drawer, whether a reader hid its sidebar and the parts it draws, and speaks the title
- * of each new screen and sets the tab title from it.
+ * parts share, its drawer, whether a reader hid its sidebar and the parts it draws, speaks the title of
+ * each new screen, sets the tab title from it, and moves a focus the screen change lost to the canvas.
  * @param props - The regions, the current location, the shown path, the app name, and the region colors.
  * @returns The frame element.
  */
@@ -189,6 +204,7 @@ function Root({
 	const { hasBar, slot, menuLabel, registry } = useRegisteredParts()
 	const shape = { isSmallViewport, hasBar, hasSidebar: menuLabel !== undefined }
 	const drawer = useFrameDrawer(shape, location, navigation)
+	const frameUseHandlers = useCanvasFocus(layout, location, shownPath, drawer)
 	return (
 		<ThemeProvider color={chromeColor}>
 			<FrameContext.Provider value={{ isSmallViewport, location, layout, navigation, appName, hasBar, slot, menuLabel }}>
@@ -197,7 +213,7 @@ function Root({
 						<NavigationStateContext.Provider value={navigation}>
 							<ScreenTitleContext.Provider value={titles}>
 								<TitleWatch titles={titles} shownPath={shownPath} location={location} appName={appName} />
-								<div ref={setLayout} className={frameClasses(shape, drawer)}>
+								<div ref={setLayout} className={frameClasses(shape, drawer)} {...frameUseHandlers}>
 									<CanvasColorContext.Provider value={canvasColor}>
 										{children}
 									</CanvasColorContext.Provider>
@@ -302,6 +318,19 @@ function drawerSide(layout: HTMLElement | null): 'left' | 'right' {
 }
 
 /**
+ * Tells the frame that its drawer is on the page, until the drawer has left, drawing nothing.
+ * @returns Nothing.
+ */
+function DrawerWatch(): null {
+	const { setIsDrawn } = useDrawer()
+	useLayoutEffect(() => {
+		setIsDrawn(true)
+		return () => setIsDrawn(false)
+	}, [setIsDrawn])
+	return null
+}
+
+/**
  * Renders the drawer, titled by the nav name and ending in a close button only assistive technology meets.
  * @param props - The drawer, the nav name and the sidebar content.
  * @returns The drawer root around its popup, which portals into the frame.
@@ -316,6 +345,7 @@ function SidebarDrawer({ drawer, label, children }: { drawer: DrawerState; label
 				portal={<Drawer.Portal container={layout} />}
 				finalFocus={drawer.finalFocus}
 			>
+				<DrawerWatch />
 				<VisuallyHidden render={<Drawer.Title />}>{label}</VisuallyHidden>
 				{children}
 				<VisuallyHidden render={<Drawer.Action variant="unstyled" tabIndex={-1} />}>

@@ -69,6 +69,9 @@ A frame given `shownPath` speaks the title of each new screen
 assertively, so a test that moves to another screen and then reads
 `'assertive'` meets that title, as
 [what a screen reader hears when the screen changes](./design-system/frame.md#what-a-screen-reader-hears-when-the-screen-changes)
+says. When the control the test pressed left with the old screen, the
+focus is on the canvas then, the region named after the new screen, as
+[where the focus goes when the screen changes](./design-system/frame.md#where-the-focus-goes-when-the-screen-changes)
 says.
 
 A notice in a `Notice.List` is not spoken through `@wordpress/a11y`,

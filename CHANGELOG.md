@@ -23,6 +23,7 @@ minor releases may break. Releases are tagged `vX.Y.Z` and publish from CI.
 - `--godmin-bar-height`, `--godmin-bar-box-width` and `--godmin-nav-drawer-width` size the bar, its title box and the phone drawer.
 - Menu and New show their names in a tooltip.
 - The Spanish and French catalogues translate "Admin", "Menu" and the three section labels.
+- A frame given `shownPath` moves the focus to the new screen when the control that held it leaves with the old one, as WordPress's new admin does.
 - `useAddressNotices` shows the toast a flag in the address names, once, then drops the flag, for a change only a new page load can show.
 - `RouteNotFound` is in the main entry and takes `title`, `children` and `backLink`, typed by `RouteNotFoundProps`.
 - `routerDefaults()` crossfades the page between screens, and plays nothing on the first load, on a move that changes only the search or the hash, or under reduced motion.
@@ -67,7 +68,7 @@ minor releases may break. Releases are tagged `vX.Y.Z` and publish from CI.
 
 ### Fixed
 
-- A page picked in the phone drawer moves no focus, as the focus table already says.
+- A page picked in the phone drawer no longer gives the focus back to the menu button.
 - The French line of the not found screen is the one WordPress shows.
 - The text of a `godmin-table` starts at the right in a right-to-left language, as in the DataViews table.
 - The Spanish and French catalogues hold the words WordPress writes today, such as "(obligatorio)" in lower case after the label of a required field in Spanish, and "Dans 2 jours" for "2 days from now" in French.

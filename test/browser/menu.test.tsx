@@ -298,15 +298,15 @@ test('shuts the drawer and opens nothing on a tap where Account shows under the 
 	expect(screen.getByRole('button', { name: 'Account' }).getAttribute('aria-expanded')).toBe('false')
 })
 
-test('gives the focus back to nothing once a page picked in the drawer of a bar frame closes it', async () => {
+test('moves the focus to the canvas once a page picked in the drawer of a bar frame closes it', async () => {
 	await renderAppWithBarAt('/posts', 390)
 	await openDrawerFromKeyboard()
 
 	await userEvent.click(screen.getByRole('link', { name: 'Pages' }))
 
 	expect(await screen.findByText('Pages page')).not.toBeNull()
-	await expect.poll(() => screen.queryByRole('dialog')).toBeNull()
-	expect(document.activeElement).toBe(document.body)
+	await expect.poll(() => document.activeElement).toBe(canvas())
+	expect(screen.queryByRole('dialog')).toBeNull()
 })
 
 test('shuts the drawer on a widen past 781px with the focus on Menu, no scroll lock and no inert part', async () => {

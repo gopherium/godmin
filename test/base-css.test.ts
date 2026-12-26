@@ -99,6 +99,22 @@ test('gives a full bleed canvas no gutter at every width', () => {
 	expect(ruleOf('.godmin-layout__canvas--bleed', phone)).toMatch(/--godmin-canvas-gutter:\s*0px/)
 })
 
+test('rings a canvas with a keyboard focus around its outside, never on a pointer focus', () => {
+	const ring = ruleOf('.godmin-layout__canvas:focus-visible')
+
+	expect(ring).toMatch(/outline:\s*var\(--wpds-border-width-focus\) solid var\(--wpds-color-stroke-focus\);/)
+	expect(ring).not.toMatch(/outline-offset/)
+	expect(base).not.toMatch(/\.godmin-layout__canvas[\w-]*:focus(?!-visible)/)
+})
+
+test('draws the ring of the canvas inside its edges below 782px, where the canvas meets the screen edges', () => {
+	const smallViewport = blockOf(`@media (max-width: ${EDGE_BREAKPOINT - 1}px)`)
+
+	expect(ruleOf('.godmin-layout__canvas:focus-visible', smallViewport)).toMatch(
+		/outline-offset:\s*calc\(-1 \* var\(--wpds-border-width-focus\)\);/,
+	)
+})
+
 test('takes a list page body out to the canvas edges, so the list gutter lines up with the page title', () => {
 	expect(ruleOf('.godmin-page > .godmin-page__list')).toMatch(
 		/margin-inline:\s*calc\(-1 \* var\(--godmin-canvas-gutter, 0px\)\)/,

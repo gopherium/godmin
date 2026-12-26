@@ -23,7 +23,7 @@ import { Navigation } from '../src/navigation.js'
 import { NavigationItem } from '../src/navigation-item.js'
 import { NavigationList } from '../src/navigation-list.js'
 import { NavigationScreen } from '../src/navigation-screen.js'
-import { useFrameLocation } from '../src/router.js'
+import { useFrameLocation, useShownPath } from '../src/router.js'
 import type { Can } from '../src/navigation-state.js'
 import { renderAdmin } from '../src/testing.js'
 import { holdsEvery } from './sidebar-routes.js'
@@ -137,7 +137,7 @@ export function sidebarAppRouter(path: string, options: SidebarAppOptions = {}) 
 	const rootRoute = createRootRoute({
 		component: function Layout() {
 			return (
-				<Frame.Root location={useFrameLocation()} appName="Acme">
+				<Frame.Root location={useFrameLocation()} shownPath={useShownPath()} appName="Acme">
 					{hasBar ? <Frame.Bar account={ACCOUNT} /> : null}
 					<Frame.Sidebar menuLabel="Open navigation" label={label}>
 						<Navigation items={rows} home={<Link to="/posts" />} can={can} />
@@ -203,6 +203,14 @@ export async function clickLink(name: string, init: MouseEventInit = {}): Promis
 	await act(async () => {
 		fireEvent.click(screen.getByRole('link', { name }), init)
 	})
+}
+
+/**
+ * Returns the canvas of the frame.
+ * @returns The canvas element.
+ */
+export function canvasElement(): HTMLElement {
+	return document.querySelector('.godmin-layout__canvas') as HTMLElement
 }
 
 /**

@@ -152,10 +152,12 @@ named by the sidebar's `label`, "Admin" by default, and it opens with
   and so does a tap on the backdrop. The focus then goes back to Menu.
   After a tap, Chrome on Android and Samsung Internet give no focus
   back, since they cannot move the focus without scrolling the page.
-- It closes when the reader opens another page, and gives the focus
-  back to nothing, so Menu is not left ringed on the new screen. It
-  stays open when a drilldown row or Back changes the sidebar screen,
-  so the reader can pick a row in it.
+- It closes when the reader opens another page. The focus does not go
+  back to Menu then. It goes to the new screen once the drawer has
+  left, as
+  [where the focus goes when the screen changes](#where-the-focus-goes-when-the-screen-changes)
+  says. The drawer stays open when a drilldown row or Back changes the
+  sidebar screen, so the reader can pick a row in it.
 - It shuts when the window widens to `EDGE_BREAKPOINT` or more, where
   the sidebar takes its place, and it stays shut when the window
   narrows again. In a frame with a bar the focus then goes to Menu. In
@@ -273,8 +275,40 @@ shows how.
   second. Two screens further apart are each spoken, in order.
 - The same title on two paths is spoken twice, since the path
   changed.
-- No focus moves. The focus stays where it was, and the title tells
-  the reader where they are.
+- When the focus moves to the canvas, a screen reader also says the
+  canvas's name. That is the same title, or the kind of record while a
+  record loads. The next section says when the focus moves there.
+
+## Where the focus goes when the screen changes
+
+A link in the trail or in a row of a list leaves the page with the old
+screen, and the browser then leaves the focus on nothing. After a link
+in the title box, the next Tab would walk through the rest of the bar
+and the whole menu before it reached the new screen. So the frame
+moves the focus to the canvas, as WordPress's new admin does, once
+your app passes `shownPath` to `Frame.Root`. The canvas is the region
+named after the new screen.
+
+- The next Tab reaches the first control of the new screen. The
+  actions in the title box come before the menu, so Shift and Tab go
+  back through the menu, Account and New before they reach them.
+- The focus moves only when nothing on the page holds it. A link that
+  stays keeps it, such as a row of the menu on a wide window. So does
+  a field the new screen focuses as it opens.
+- A row picked in the phone drawer leaves with the drawer. The focus
+  moves once the drawer has left, also when the row changed only the
+  search.
+- A move that ends on the path it started from moves a lost focus too,
+  such as a link to a screen that sends the reader back.
+- No focus moves before the reader first uses the frame. So the first
+  load moves none, and neither does a landing screen that sends the
+  reader on.
+- Away from the drawer, no focus moves when only the search or the
+  hash changes. After a run a list places the focus itself, as
+  [where focus goes](./accessibility.md#where-focus-goes) says.
+- The canvas draws a focus ring for a keyboard reader and none after a
+  click or a tap, as
+  [the focus ring](./accessibility.md#the-focus-ring) says.
 
 ## The tab title
 
@@ -423,6 +457,14 @@ from them on purpose in these places:
   speaks a trail, such as "Index ‹ Template". WordPress's new admin
   speaks the title alone, and a godmin record page already names its
   kind in its breadcrumbs.
+- After a page picked in the phone drawer, the focus goes to the
+  canvas once the drawer has left. WordPress's new admin looks for a
+  lost focus only as the new screen shows. When the pressed row still
+  slides out then, the focus is lost as that row leaves.
+- No focus moves before the reader first uses the frame, or, away from
+  the drawer, when only the search or the hash changes. WordPress's
+  new admin moves a lost focus on every change of the address after
+  the first load.
 - The not found screen says its title, also for a record that is
   missing or failed to load. WordPress's new admin draws the same
   screen but speaks nothing there, or the last screen's title, since

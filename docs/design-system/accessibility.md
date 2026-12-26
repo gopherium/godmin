@@ -55,6 +55,7 @@ same line,
 | A sidebar row, and Back on a sidebar screen | Outside the part, as far out as the ring is wide. A row's ring sits in the 4px gap to the next row |
 | Menu and the places of the bar | Outside the button from `EDGE_BREAKPOINT` (782px). Below it, inside the button's slot, as far in as the ring is wide |
 | Menu in the top bar of a frame with no bar | Inside its slot, as far in as the ring is wide |
+| The canvas, once it takes the focus as the screen changes | Around its edge from `EDGE_BREAKPOINT` (782px). Below it, inside its edge, as far in as the ring is wide. There a part that reaches the edges, such as a list, can cover the ring beside it |
 | The title link of a `godmin-table` and the label that opens one of its rows | Outside the part, as far out as the ring is wide |
 | A `godmin-table-scroll` box and a row of `RepeatRows` | 2px outside the part |
 | A page tab | Around its label, not around the whole height of the tab |
@@ -76,17 +77,17 @@ said above.
 In the sidebar menu, a drilldown row is a row that opens a sub menu.
 The drawer is the panel that holds the sidebar on a small screen. On
 a wide screen, Menu on the bar hides the menu and shows it again. The
-sidebar and Menu move focus in these cases only:
+frame moves focus in these cases only:
 
 | The reader | Focus goes to |
 | --- | --- |
 | Opens a sub menu with a drilldown row | Back. On a screen with no Back, the first control the Tab key reaches. On a screen with no control, the screen itself, so focus stays in the sidebar |
 | Presses Back | The drilldown row that opened the sub menu, even after the reader opened pages inside it. When that row is gone, or the sub menu opened another way, the first control of the screen Back lands on |
-| Opens a page with any other link | Nowhere. The sidebar moves no focus, and a drawer it closes gives the focus back to nothing |
+| Opens another page any other way, such as with a link, a button or the browser's Back | It stays on a control that stays. When the control leaves with the old screen, its sub menu or the drawer, the focus goes to the canvas, which holds the new screen, in a frame given `shownPath` |
 | Shows the hidden menu with Enter or Space on Menu | The first link or button of the menu, such as Back on a sub menu |
 | Shows the hidden menu with a click or a tap, or hides the menu | It stays on Menu |
 | Closes the drawer with Escape, its close button or a tap on the backdrop | Menu. After a tap, Chrome on Android and Samsung Internet give it back to nothing |
-| Presses Escape in the popup of New or Account | The place that opened the popup |
+| Presses Escape in the popup of New or Account, or picks a row in it, even one that opens a page | The place that opened the popup |
 | Widens the window to `EDGE_BREAKPOINT` or more with the drawer open | Menu in a frame with a bar. Nowhere in a frame with no bar. The drawer shuts and the sidebar takes its place |
 | Resizes the window across `EDGE_BREAKPOINT` with the focus on an action of the page header or the title box | Nowhere. The actions move between the two and mount again, so the action that held the focus is gone |
 
@@ -95,11 +96,13 @@ page shows how Menu hides the menu, and
 [the title box](./admin-bar.md#the-title-box) shows where the actions
 sit.
 
-The title of a sidebar screen never takes focus. A move to another
-screen moves no focus either, the not found screen included. A screen
-reader hears the new screen's title instead, as
+The frame never moves the focus to the title of a screen, in the
+sidebar or in the canvas. A screen reader hears the title of each new
+screen instead, as
 [what a screen reader hears when the screen changes](./frame.md#what-a-screen-reader-hears-when-the-screen-changes)
 says.
+[Where the focus goes when the screen changes](./frame.md#where-the-focus-goes-when-the-screen-changes)
+says when the canvas takes the focus, on the not found screen too.
 
 Some parts go away, or turn inert, while they hold focus. godmin then
 moves focus to a part that stays, so the keyboard reader keeps their

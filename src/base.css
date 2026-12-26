@@ -390,6 +390,11 @@ body {
 		overflow-y: auto;
 	}
 
+	/* Draws the focus ring around a canvas that holds the keyboard focus. */
+	.godmin-layout__canvas:focus-visible {
+		outline: var(--wpds-border-width-focus) solid var(--wpds-color-stroke-focus);
+	}
+
 	.godmin-layout__canvas--bleed {
 		--godmin-canvas-gutter: 0px;
 		--godmin-canvas-gutter-block: 0px;
@@ -2043,6 +2048,10 @@ body {
 		.godmin-layout__canvas {
 			margin: 0;
 			border-radius: 0;
+		}
+
+		.godmin-layout__canvas:focus-visible {
+			outline-offset: calc(-1 * var(--wpds-border-width-focus));
 		}
 
 		.godmin-bar__start {
