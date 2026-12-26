@@ -116,7 +116,7 @@ msgstr "Retour"
 #, fuzzy
 msgctxt "aria label"
 msgid "Breadcrumbs"
-msgstr "Fil d’Ariane"
+msgstr "Fils d’Ariane"
 
 #, fuzzy
 msgid "Close"
