@@ -165,9 +165,15 @@ places:
 - A test finds the menu as the navigation "Admin", the drawer as the
   dialog "Admin" and the menu button as "Menu", the default of
   `menuLabel`, in place of the "Navigation" region and dialog and the
-  "Open navigation panel" button. The menu button carries
-  `aria-expanded` and no `aria-haspopup`. The menu no longer takes
-  `tabIndex={-1}`, so your code cannot move the focus to it.
+  "Open navigation panel" button. The `label` of `Frame.Sidebar` now
+  names the drawer too. The menu button carries `aria-expanded` and no
+  `aria-haspopup`. The menu no longer takes `tabIndex={-1}`, so your
+  code cannot move the focus to it.
+- If your app loads a `default` domain catalogue of its own for another
+  language, translate godmin's new words there: "Admin", "Menu", "New",
+  "Account", "Content", "Design", "Manage", and "Breadcrumbs" in the
+  context `aria label`. "Navigation" and "Open navigation panel" are
+  gone.
 - In a frame with a bar, Menu shows at every width. A test that
   checked a wide window has no menu button finds Menu there now, the
   button that hides and shows the menu.
@@ -191,9 +197,10 @@ places:
   record that is missing or failed to load, and for a create that
   failed, as [the not found screen](./design-system/frame.md#the-not-found-screen)
   shows.
-- Menu rows lose about 7.9px above and below and sit 4px apart. The
-  `godmin-navigation-item--with-suffix` class is gone. The current row
-  has no fill, so a test reads its weight and `aria-current`.
+- Menu rows are 32px tall, where they were at least 40px, and sit 4px
+  apart. The `godmin-navigation-item--with-suffix` class is gone. The
+  current row has no fill, so a test reads its weight and
+  `aria-current`.
 - A page picked in the phone drawer gives the focus back to nothing,
   so a test that waited for the focus on the menu button after a page
   pick finds it on the page body. Escape, the close button and a tap
@@ -263,12 +270,13 @@ places:
   check again anything you lined up with the canvas through it.
 - From 782px the menu sits beside the canvas, so a table in a
   `godmin-table-scroll` box can draw its rows as a list on a wide
-  window. While the menu shows, it does so on a list page with no
-  `aside` from 782px to 887px wide, and in the main column of a record
-  page with an `aside` from 782px to 935px and from 1120px to 1359px.
-  Hiding the menu gives the canvas its width back, so the table takes
-  its columns as the menu hides. A test that reads a table's columns
-  opens a wider window.
+  window. While the menu shows in a frame with a bar, it does so on a
+  list page with no `aside` from 782px to 887px wide, and in the main
+  column of a record page with an `aside` from 782px to 935px and from
+  1120px to 1359px. In a frame with no bar, each of these widths but
+  782px is 8px more. Hiding the menu gives the canvas its width back,
+  so the table takes its columns as the menu hides. A test that reads a
+  table's columns opens a wider window.
 - `routerDefaults()` crossfades the page between screens, as
   [the crossfade between screens](./design-system/frame.md#the-crossfade-between-screens)
   says. A press made while it plays, 250ms in current browsers, lands
@@ -303,8 +311,9 @@ places:
   that scrolls is named "Section défilante".
 
 TypeScript points at `SIDEBAR_BREAKPOINT`, `footer`, `footerNote`,
-`brand`, `Navigation`'s `title`, `Page`'s `list` and `FileButton`'s
-`busy`. The rest changes what the reader sees and what a test meets.
+`brand`, `Navigation`'s `title`, `Page`'s `list`, `FileButton`'s
+`busy`, and the `region` and `refreshing` of `useListRun`. The rest
+changes what the reader sees and what a test meets.
 
 ## Upgrading from godmin 0.35.0
 
