@@ -155,41 +155,41 @@ function useIsTitleDelayed(isRecordLoading: boolean, shownPath: string | undefin
 interface ShownPaths {
 	/** The path shown last, undefined before the first. */
 	path?: string
-	/** Whether the first load is over, so that a new path owes its title. */
-	firstOver: boolean
-	/** Whether the path shown still owes its title to the reader. */
-	owed: boolean
+	/** Whether the first load is over, after which the title of each new path is spoken. */
+	isFirstLoadOver: boolean
+	/** Whether the title of the path shown is still to be spoken. */
+	shouldSpeakTitle: boolean
 }
 
 /**
- * Notes the path the router shows: a new one replaces the last, and owes its title once the first load is over.
- * @param shown - What the frame keeps of the paths shown.
+ * Notes the path the router shows: a new one replaces the last, its title to be spoken once the first load is over.
+ * @param shownPaths - What the frame keeps of the paths shown.
  * @param path - The path shown now.
  */
-function notePath(shown: ShownPaths, path: string): void {
-	if (shown.path !== path) {
-		shown.path = path
-		shown.owed = shown.firstOver
+function notePath(shownPaths: ShownPaths, path: string): void {
+	if (shownPaths.path !== path) {
+		shownPaths.path = path
+		shownPaths.shouldSpeakTitle = shownPaths.isFirstLoadOver
 	}
 }
 
 /**
  * Speaks a title assertively two animation frames from now.
  * @param title - The title.
- * @param shown - What the frame keeps of the paths shown, whose title is no longer owed once spoken.
+ * @param shownPaths - What the frame keeps of the paths shown, told once the title is spoken.
  * @returns The function that cancels both frames.
  */
-function speakLater(title: string, shown: ShownPaths): () => void {
-	let second = 0
-	const first = requestAnimationFrame(() => {
-		second = requestAnimationFrame(() => {
-			shown.owed = false
+function speakLater(title: string, shownPaths: ShownPaths): () => void {
+	let secondFrame = 0
+	const firstFrame = requestAnimationFrame(() => {
+		secondFrame = requestAnimationFrame(() => {
+			shownPaths.shouldSpeakTitle = false
 			speak(title, 'assertive')
 		})
 	})
 	return () => {
-		cancelAnimationFrame(first)
-		cancelAnimationFrame(second)
+		cancelAnimationFrame(firstFrame)
+		cancelAnimationFrame(secondFrame)
 	}
 }
 
@@ -199,34 +199,34 @@ function speakLater(title: string, shown: ShownPaths): () => void {
  * @param shownPath - The path the router has finished showing.
  * @returns Whether the path of the address differs from the shown path, never without an address.
  */
-function moveInFlight(location: string | undefined, shownPath: string): boolean {
+function isMovePending(location: string | undefined, shownPath: string): boolean {
 	return location !== undefined && location.split(/[?#]/)[0] !== shownPath
 }
 
 /**
  * Speaks the title of each screen a new path shows, never during the first load, which lasts until the frame
- * first holds a title it would speak with no move in flight.
+ * first holds a title it would speak with no move pending.
  * @param title - The title to speak, undefined while no screen reports one or it still waits.
  * @param shownPath - The path the router has finished showing.
  * @param location - The address the router moves to.
  */
 function useSpokenTitle(title: string | undefined, shownPath: string | undefined, location: string | undefined): void {
-	const shown = useRef<ShownPaths>({ firstOver: false, owed: false })
-	const inFlight = shownPath !== undefined && moveInFlight(location, shownPath)
+	const shownPaths = useRef<ShownPaths>({ isFirstLoadOver: false, shouldSpeakTitle: false })
+	const isPending = shownPath !== undefined && isMovePending(location, shownPath)
 	useEffect(() => {
 		if (shownPath === undefined) {
 			return
 		}
-		notePath(shown.current, shownPath)
+		notePath(shownPaths.current, shownPath)
 		if (title === undefined) {
 			return
 		}
-		if (!shown.current.firstOver) {
-			shown.current.firstOver = !inFlight
+		if (!shownPaths.current.isFirstLoadOver) {
+			shownPaths.current.isFirstLoadOver = !isPending
 			return
 		}
-		return shown.current.owed ? speakLater(title, shown.current) : undefined
-	}, [title, shownPath, inFlight])
+		return shownPaths.current.shouldSpeakTitle ? speakLater(title, shownPaths.current) : undefined
+	}, [title, shownPath, isPending])
 }
 
 /**
