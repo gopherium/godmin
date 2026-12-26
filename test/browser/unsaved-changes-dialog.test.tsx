@@ -12,7 +12,7 @@ import {
 import { render, screen, within } from '@testing-library/react'
 import { InputControl } from '@wordpress/ui'
 import { useState } from 'react'
-import { expect, onTestFinished, test } from 'vitest'
+import { expect, onTestFinished, test, vi } from 'vitest'
 import { commands, userEvent } from 'vitest/browser'
 
 import { UnsavedChangesDialog } from '../../src/router.js'
@@ -73,9 +73,10 @@ function Shell() {
 /**
  * Renders the record and its list on a hash history that starts at the given address, and counts the moves.
  * @param startPath - The address the history starts at.
+ * @param loadRecord - What the record waits for before it shows, settled at once when left out.
  * @returns The router and the paths each move reached in order, the first load included.
  */
-function renderOnHistory(startPath: string) {
+function renderOnHistory(startPath: string, loadRecord: () => Promise<void> = async () => undefined) {
 	const hrefBeforeTest = window.location.href
 	window.history.replaceState(null, '', `#${startPath}`)
 	onTestFinished(() => window.history.replaceState(null, '', hrefBeforeTest))
@@ -90,7 +91,13 @@ function renderOnHistory(startPath: string) {
 		path: '/tasks',
 		component: () => <p>Tasks list</p>,
 	})
-	const recordRoute = createRoute({ getParentRoute: () => rootRoute, path: '/contacts/$id', component: RecordScreen })
+	const recordRoute = createRoute({
+		getParentRoute: () => rootRoute,
+		path: '/contacts/$id',
+		loader: loadRecord,
+		component: RecordScreen,
+		errorComponent: () => <p>The contact could not be loaded.</p>,
+	})
 	const router = createRouter({
 		routeTree: rootRoute.addChildren([listRoute, tasksRoute, recordRoute]),
 		history: createHashHistory(),
@@ -204,4 +211,23 @@ test('waits for a running save before a link leaves a record with nothing unsave
 	await new Promise((done) => setTimeout(done, MOVE_WAIT))
 
 	expect([window.location.hash, moves, screen.queryByRole('alertdialog')]).toEqual([`#${RECORD}`, [RECORD], null])
+})
+
+test('shows the list a Back during a save asked for once the record turns into its error page', async () => {
+	const loadRecord = vi.fn(async () => undefined)
+	const { router, moves } = renderOnHistory('/contacts', loadRecord)
+	await userEvent.click(await screen.findByRole('link', { name: 'Maria Perez' }))
+	await editRecord()
+	const saveButton = screen.getByRole<HTMLButtonElement>('button', { name: 'Save' })
+	await userEvent.click(saveButton)
+	await expect.poll(() => saveButton.disabled).toBe(true)
+	window.history.back()
+	await new Promise((resolve) => setTimeout(resolve, MOVE_WAIT))
+	expect(saveButton.isConnected).toBe(true)
+
+	loadRecord.mockRejectedValue(new Error('The server is down.'))
+	await router.invalidate()
+
+	await screen.findByRole('link', { name: 'Maria Perez' })
+	expect([window.location.hash, moves]).toEqual(['#/contacts', ['/contacts', RECORD, '/contacts']])
 })

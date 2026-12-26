@@ -239,6 +239,10 @@ does.
   asks when the save failed or an edit made meanwhile is still
   unsaved. Closing the tab or reloading while a save runs shows the
   browser's own box.
+- A move that waits for a save also goes on when the page turns into
+  its error page before the save ends. It does not when your app moved
+  to another page meanwhile, or when the session ended and the
+  sign-in screen took the place of the whole app.
 - Keep editing, or Escape, stays on the page with the edits. After
   Back the address moves back too.
 - Discard lets the card leave as any confirm does, then the page

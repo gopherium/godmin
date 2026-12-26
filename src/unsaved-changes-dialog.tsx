@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import { useBlocker } from '@tanstack/react-router'
-import { useEffect, useRef } from 'react'
+import { useBlocker, useRouter } from '@tanstack/react-router'
+import { useEffect, useEffectEvent, useRef } from 'react'
 
 import { ConfirmDialog } from './confirm-dialog.js'
 
@@ -39,6 +39,26 @@ function leavesPage({ current, next }: Move): boolean {
 }
 
 /**
+ * Lets a move that waits for a save go on once its page unmounts, unless the app moved elsewhere or unmounts too.
+ * @param blocker - The blocker of the page, with the move it stopped.
+ * @param isSaving - Whether a save runs.
+ */
+function useProceedOnUnmountDuringSave(blocker: ReturnType<typeof useBlocker>, isSaving: boolean): void {
+	const router = useRouter()
+	const proceedWithMoveBlockedBySave = useEffectEvent(() => {
+		if (!isSaving || blocker.status !== 'blocked') {
+			return
+		}
+		const isRouterMounted = router.history.subscribers.has(router.load)
+		const hasAppMoved = leavesPage({ current: blocker.current, next: router.state.location })
+		if (isRouterMounted && !hasAppMoved) {
+			blocker.proceed()
+		}
+	})
+	useEffect(() => () => proceedWithMoveBlockedBySave(), [])
+}
+
+/**
  * Renders an irreversible confirm while a move away from a page holding unsaved work waits on the reader.
  * @param props - Whether work is unsaved, whether a save runs, and the words of the question and its buttons.
  * @returns The confirm while a move waits on the reader, otherwise nothing.
@@ -61,6 +81,7 @@ export function UnsavedChangesDialog({
 			blocker.proceed()
 		}
 	}, [blocker, isMoveBlocked, canMoveGoOn])
+	useProceedOnUnmountDuringSave(blocker, isSaving)
 	if (!isAskingReader) {
 		return null
 	}
