@@ -274,7 +274,7 @@ body {
 		border: 0;
 		border-radius: 0;
 		background: var(--wpds-color-background-surface-neutral-weak);
-		box-shadow: 2px 0 8px rgba(0, 0, 0, 0.2);
+		box-shadow: 0 0 8px rgba(0, 0, 0, 0.2);
 		view-transition-name: godmin-drawer;
 	}
 
@@ -303,10 +303,6 @@ body {
 		[role='presentation'][data-swiping]:has(+ * > .godmin-layout__drawer) {
 			transition-duration: 0ms;
 		}
-	}
-
-	.godmin-layout__drawer:dir(rtl) {
-		box-shadow: -2px 0 8px rgba(0, 0, 0, 0.2);
 	}
 
 	::view-transition-group(godmin-drawer),

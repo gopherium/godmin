@@ -1020,7 +1020,7 @@ test('lets the backdrop follow a finger that drags the drawer, and leaves the dr
 test('moves the drawer and its backdrop only while the reader allows motion', () => {
 	const rulesOutsideDrawerMotion = base.replace(drawerMotion(), '')
 
-	for (const part of ['.godmin-layout__drawer', DRAWER_BACKDROP, '.godmin-layout__drawer:dir(rtl)']) {
+	for (const part of ['.godmin-layout__drawer', DRAWER_BACKDROP]) {
 		expect(ruleOf(part, rulesOutsideDrawerMotion), part).not.toMatch(/(?:^|\s)transition[-:]/)
 	}
 })
@@ -1067,14 +1067,6 @@ test('keeps the drawer and its backdrop live over the fading page, never faded t
 	expect(drawerPictureRule('view-transition-group')).toMatch(/z-index:\s*1;/)
 	expect(drawerPictureRule('view-transition-old')).toMatch(/display:\s*none;/)
 	expect(drawerPictureRule('view-transition-new')).toMatch(/animation:\s*none;/)
-})
-
-test('turns the drawer shadow onto its inner edge in a right to left page', () => {
-	expect(ruleOf('.godmin-layout__drawer')).toMatch(/box-shadow:\s*2px 0 8px rgba\(0, 0, 0, 0\.2\);/)
-	expect(ruleOf('.godmin-layout__drawer:dir(rtl)').replace(/\s+/g, ' ').trim()).toBe(
-		'box-shadow: -2px 0 8px rgba(0, 0, 0, 0.2);',
-	)
-	expect(unlayered('.godmin-layout__drawer:dir(rtl)')).toBe(false)
 })
 
 test('paints the chrome the frame is themed with', () => {

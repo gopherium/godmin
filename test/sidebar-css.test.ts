@@ -38,19 +38,20 @@ test('draws the sidebar and the drawer with no padding and no scroll of their ow
 })
 
 test('draws the drawer from the top at the drawer width, as the new admin draws its phone sidebar', () => {
-	const drawer = ruleOf('.godmin-layout__drawer')
+	const drawerRule = ruleOf('.godmin-layout__drawer')
 
-	expect(drawer).toMatch(/(?:^|\s)width:\s*var\(--godmin-nav-drawer-width\);/)
-	expect(drawer).toMatch(/max-width:\s*85vw;/)
-	expect(drawer).toMatch(/(?:^|\s)top:\s*0;/)
+	expect(drawerRule).toMatch(/(?:^|\s)width:\s*var\(--godmin-nav-drawer-width\);/)
+	expect(drawerRule).toMatch(/max-width:\s*85vw;/)
+	expect(drawerRule).toMatch(/(?:^|\s)top:\s*0;/)
 })
 
-test('draws the drawer square with no border and the shadow of the new admin phone sidebar', () => {
-	const drawer = ruleOf('.godmin-layout__drawer')
+test('draws the drawer square with no border and the even shadow of the new admin phone sidebar', () => {
+	const drawerRule = ruleOf('.godmin-layout__drawer')
 
-	expect(drawer).toMatch(/(?:^|\s)border:\s*0;/)
-	expect(drawer).toMatch(/(?:^|\s)border-radius:\s*0;/)
-	expect(drawer).toMatch(/(?:^|\s)box-shadow:\s*2px 0 8px rgba\(0, 0, 0, 0\.2\);/)
+	expect(drawerRule).toMatch(/(?:^|\s)border:\s*0;/)
+	expect(drawerRule).toMatch(/(?:^|\s)border-radius:\s*0;/)
+	expect(drawerRule).toMatch(/(?:^|\s)box-shadow:\s*0 0 8px rgba\(0, 0, 0, 0\.2\);/)
+	expect(base, 'one shadow for both reading directions').not.toContain('.godmin-layout__drawer:dir(rtl)')
 })
 
 test('dims the page under the drawer black at 0.5 with the pointer cursor, as the new admin backdrop does', () => {
