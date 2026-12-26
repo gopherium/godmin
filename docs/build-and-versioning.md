@@ -182,8 +182,9 @@ places:
   expected its ring for the keyboard only meets it after a click too.
 - The root screen of the menu draws no heading. A test that found your
   app's name as the `h1` reads the identity block over the menu. Drop
-  `headingLevel={2}` from every `Page`, since the menu's root screen no
-  longer holds the `h1` in any frame.
+  `headingLevel={2}` from every `Page` and `level={2}` from every
+  `PageTitle` outside a `Page`, since the menu's root screen no longer
+  holds the `h1` in any frame.
 - In a frame with a bar, the screen's title is the `h1` at every width
   and its sections start at `h2`. Neither `headingLevel` nor a
   `PageTitle`'s `level` changes that, and a `PageTitle` inside a `Page`
