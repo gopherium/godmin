@@ -186,7 +186,7 @@ export interface PageProps {
 	/** The ref to the list. */
 	listRef?: Ref<HTMLDivElement>
 	className?: string
-	/** The page title's level in a frame with no bar or outside any frame, 1 when absent, 2 beside the sidebar. */
+	/** The page title's level in a frame with no bar or outside any frame, 1 when absent. */
 	headingLevel?: PageLevel
 	children: ReactNode
 }

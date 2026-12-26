@@ -104,7 +104,7 @@ test('renders the title as the page heading', () => {
 	expect(screen.getByText('body')).not.toBeNull()
 })
 
-test('renders the title as a level 2 heading on a screen beside the sidebar, as admin-ui takes headingLevel', () => {
+test('renders the title at the level headingLevel gives, as admin-ui takes it', () => {
 	renderAdmin(
 		<Page title="Reports" headingLevel={2}>
 			body
