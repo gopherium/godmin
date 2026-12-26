@@ -146,6 +146,7 @@ const WORDPRESS_LIST_WORDS: Record<string, string> = {
 	Layout: 'Estructura',
 	'Navigate to item': 'Navegar hasta el elemento',
 	'No results': 'No hay resultados',
+	'Original aspect ratio': 'Relación de aspecto original',
 	'Reset view': 'Restablecer vista',
 	'Show less': 'Ver menos',
 	'Show more': 'Ver más',

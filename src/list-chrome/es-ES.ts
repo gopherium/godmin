@@ -201,7 +201,7 @@ const catalog: DefaultDomainCatalog = {
 	On: ['El'],
 	'Open navigation panel': ['Abrir el panel de navegación'],
 	Order: ['Orden'],
-	'Original aspect ratio': ['Proporción original'],
+	'Original aspect ratio': ['Relación de aspecto original'],
 	Over: ['Hace más de'],
 	PM: ['PM'],
 	'Page %1$d of %2$d': ['Página %1$d de %2$d'],

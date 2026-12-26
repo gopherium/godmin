@@ -672,7 +672,7 @@ msgstr "Orden"
 
 #, fuzzy
 msgid "Original aspect ratio"
-msgstr "Proporción original"
+msgstr "Relación de aspecto original"
 
 #, fuzzy
 msgid "Over"
