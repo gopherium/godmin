@@ -117,7 +117,7 @@ test.each([
 test.each([
 	{ dateTime: TEN_SECONDS_AGO, byline: 'il y a une seconde' },
 	{ dateTime: TWO_DAYS_AGO, byline: 'il y a 2 jours' },
-	{ dateTime: TWO_DAYS_AHEAD, byline: '2 jours à partir de maintenant' },
+	{ dateTime: TWO_DAYS_AHEAD, byline: 'Dans 2 jours' },
 	{ dateTime: JUST_UNDER_THIRTY_DAYS_AGO, byline: 'il y a un mois' },
 	{ dateTime: THIRTY_DAYS_AGO, byline: '31 octobre 2026' },
 ])('writes a byline in the WordPress French words for a French reader: $dateTime', async ({ dateTime, byline }) => {

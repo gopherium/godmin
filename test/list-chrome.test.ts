@@ -146,6 +146,7 @@ const WORDPRESS_LIST_WORDS: Record<string, string> = {
 	Layout: 'Estructura',
 	'Navigate to item': 'Navegar hasta el elemento',
 	'No results': 'No hay resultados',
+	'Original aspect ratio': 'Relación de aspecto original',
 	'Reset view': 'Restablecer vista',
 	'Show less': 'Ver menos',
 	'Show more': 'Ver más',
@@ -246,6 +247,12 @@ const WORDPRESS_TIME_OUT_WORDS: Record<string, Record<string, string>> = {
 	},
 }
 
+/** The words a WordPress dialog, its buttons and its close icon speak, as the WordPress catalogues give them. */
+const WORDPRESS_DIALOG_TRANSLATIONS: Record<string, Record<string, string>> = {
+	'es-ES': { Close: 'Cerrar', Loading: 'Cargando', 'Scrollable section': 'Sección con desplazamiento' },
+	'fr-FR': { Close: 'Fermer', Loading: 'Chargement', 'Scrollable section': 'Section défilante' },
+}
+
 /** The live region heading of godmin's announcements, as the WordPress Spanish and French catalogues give it. */
 const WORDPRESS_ANNOUNCER_WORDS: Record<string, Record<string, string>> = {
 	'es-ES': { Notifications: 'Avisos' },
@@ -283,9 +290,9 @@ const WORDPRESS_RELATIVE_TIME_TRANSLATIONS: Record<string, Record<string, string
 		'%d minutes': '%d minutes',
 		'%d months': '%d mois',
 		'%d seconds': '%d secondes',
-		'%d years': '%d ans',
+		'%d years': '%d\u00a0ans',
 		'%s ago': 'il y a %s',
-		'%s from now': '%s à partir de maintenant',
+		'%s from now': 'Dans %s',
 		'F j, Y': 'j F Y',
 		'a day': 'un jour',
 		'a minute': 'une minute',
@@ -416,16 +423,10 @@ const WORDPRESS_DATAFORM_TRANSLATIONS: Record<string, Record<string, string[]>> 
 	},
 }
 
-/** The label patterns of a required and an optional field, in no WordPress catalogue, by the word each takes. */
-const FIELD_LABEL_WORDS: Record<string, 'Required' | 'Optional'> = {
-	'%s (Optional)': 'Optional',
-	'%s (Required)': 'Required',
-}
-
-/** The words for Required and Optional as the WordPress Spanish and French catalogues give them. */
-const WORDPRESS_REQUIRED_AND_OPTIONAL_WORDS: Record<string, Record<'Required' | 'Optional', string>> = {
-	'es-ES': { Optional: 'Opcional', Required: 'Obligatorio' },
-	'fr-FR': { Optional: 'Facultatif', Required: 'Nécessaire' },
+/** The labels of a required and an optional field, WordPress's own in Spanish, with its words in brackets in French. */
+const FIELD_LABEL_TRANSLATIONS: Record<string, Record<string, string>> = {
+	'es-ES': { '%s (Optional)': '%s (opcional)', '%s (Required)': '%s (obligatorio)' },
+	'fr-FR': { '%s (Optional)': '%s (Facultatif)', '%s (Required)': '%s (Obligatoire)' },
 }
 
 /** The close button and the four kind words of a notice as the WordPress Spanish and French catalogues give them. */
@@ -832,11 +833,10 @@ test('covers every message the DataViews list chrome asks for', () => {
 	}
 })
 
-test('ships the words a WordPress dialog, its buttons and its close icon speak, in each language', () => {
+test('words a dialog, its buttons and its close icon as the WordPress Spanish and French catalogues do', () => {
 	for (const catalogue of CATALOGUES) {
-		const ships = new Set(catalogue.messages.map(keyOf))
-		for (const spoken of ['Close', 'Loading', 'Scrollable section']) {
-			expect(ships.has(spoken), `${catalogue.locale} ships no ${spoken}`).toBe(true)
+		for (const [key, translation] of Object.entries(WORDPRESS_DIALOG_TRANSLATIONS[catalogue.locale])) {
+			expect(catalogue.module[key], `${catalogue.locale} ${key}`).toEqual([translation])
 		}
 	}
 })
@@ -985,20 +985,18 @@ test('words the DataForm controls of the settings form as the WordPress Spanish 
 	const askedKeys = new Set(SETTINGS_FORM_MESSAGES.map(keyOf))
 	for (const catalogue of CATALOGUES) {
 		const translations = WORDPRESS_DATAFORM_TRANSLATIONS[catalogue.locale]
-		expect(new Set([...Object.keys(translations), ...Object.keys(FIELD_LABEL_WORDS)]), catalogue.locale).toEqual(
-			askedKeys,
-		)
+		const fieldLabels = Object.keys(FIELD_LABEL_TRANSLATIONS[catalogue.locale])
+		expect(new Set([...Object.keys(translations), ...fieldLabels]), catalogue.locale).toEqual(askedKeys)
 		for (const [key, forms] of Object.entries(translations)) {
 			expect(catalogue.module[key], `${catalogue.locale} ${key}`).toEqual(forms)
 		}
 	}
 })
 
-test('words the label of a required or an optional field with the WordPress word for Required or Optional', () => {
+test('labels a required and an optional field as WordPress does in Spanish, and with its words in French', () => {
 	for (const catalogue of CATALOGUES) {
-		for (const [label, wordKey] of Object.entries(FIELD_LABEL_WORDS)) {
-			const word = WORDPRESS_REQUIRED_AND_OPTIONAL_WORDS[catalogue.locale][wordKey]
-			expect(catalogue.module[label], `${catalogue.locale} ${label}`).toEqual([`%s (${word})`])
+		for (const [key, translation] of Object.entries(FIELD_LABEL_TRANSLATIONS[catalogue.locale])) {
+			expect(catalogue.module[key], `${catalogue.locale} ${key}`).toEqual([translation])
 		}
 	}
 })
@@ -1099,9 +1097,10 @@ test('knows the WordPress Spanish words of every message the date filter popover
 	const askedKeys = new Set(
 		[...messagesIn(dataviewsBuild, drawsDateControl), ...messagesIn(uiBuild, drawsCalendar)].map(keyOf),
 	)
+	const fieldLabels = Object.keys(FIELD_LABEL_TRANSLATIONS['es-ES'])
 
 	expect(askedKeys.size, 'the reader found no date filter message in the build').toBeGreaterThan(10)
-	expect(new Set([...Object.keys(WORDPRESS_DATE_FILTER_WORDS), ...Object.keys(FIELD_LABEL_WORDS)])).toEqual(askedKeys)
+	expect(new Set([...Object.keys(WORDPRESS_DATE_FILTER_WORDS), ...fieldLabels])).toEqual(askedKeys)
 })
 
 test('words the date filter popover as the WordPress Spanish catalogue does', () => {

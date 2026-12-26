@@ -127,8 +127,9 @@ it installs godmin.
 
 ## Upgrading from godmin 0.36.0
 
-This release draws a `godmin-table` as DataViews 22.2 draws its table.
-Change your code in these places:
+This release draws a `godmin-table` as DataViews 22.2 draws its table,
+and its Spanish and French catalogues hold the words WordPress writes
+today. Change your code in these places:
 
 - The actions column of a `godmin-table` keeps 36px at its start,
   where it kept 12px, and its header and its cells set what they hold
@@ -143,6 +144,15 @@ Change your code in these places:
   ends its rows 32px from its edge. In a right-to-left language the
   text of every cell but those of the actions column starts at the
   right.
+- A test that reads the Spanish or the French words meets the new
+  ones. In Spanish the label of a required or an optional field ends
+  with "(obligatorio)" or "(opcional)", in lower case. The view options
+  say "Relación de aspecto original", and the content of a dialog that
+  scrolls is named "Sección con desplazamiento". In French the label of
+  a required field ends with "(Obligatoire)", a date ahead reads
+  "Dans 2 jours", a no-break space stands before "ans", a short weekday
+  name is in lower case, such as "lun", and the content of a dialog
+  that scrolls is named "Section défilante".
 
 ## Upgrading from godmin 0.35.0
 

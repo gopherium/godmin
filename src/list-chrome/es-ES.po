@@ -62,11 +62,11 @@ msgstr "%d años"
 
 #, fuzzy
 msgid "%s (Optional)"
-msgstr "%s (Opcional)"
+msgstr "%s (opcional)"
 
 #, fuzzy
 msgid "%s (Required)"
-msgstr "%s (Obligatorio)"
+msgstr "%s (obligatorio)"
 
 #, fuzzy
 msgid "%s ago"
@@ -672,7 +672,7 @@ msgstr "Orden"
 
 #, fuzzy
 msgid "Original aspect ratio"
-msgstr "Proporción original"
+msgstr "Relación de aspecto original"
 
 #, fuzzy
 msgid "Over"
@@ -740,7 +740,7 @@ msgstr "sábado"
 
 #, fuzzy
 msgid "Scrollable section"
-msgstr "Sección desplazable"
+msgstr "Sección con desplazamiento"
 
 #, fuzzy
 msgid "Search"
