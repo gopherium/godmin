@@ -65,11 +65,11 @@ function countSuffix(count: MenuItem['count']): ReactElement | undefined {
  * @param props - The row, and the id of the sub menu route shown now, undefined on the root screen.
  * @returns The row element.
  */
-function DataRow({ item, shown }: { item: MenuItem; shown: string | undefined }) {
+function DataRow({ item, shownSubMenuId }: { item: MenuItem; shownSubMenuId: string | undefined }) {
 	const router = useRouter()
-	const target = findDrilldownParent(router, { to: item.to })
+	const rowSubMenuId = findDrilldownParent(router, { to: item.to })
 	const suffix = countSuffix(item.count)
-	if (target !== undefined && target !== shown) {
+	if (rowSubMenuId !== undefined && rowSubMenuId !== shownSubMenuId) {
 		return (
 			<DrilldownItem to={item.to} icon={item.icon} suffix={suffix}>
 				{item.label}
@@ -159,20 +159,40 @@ function sectionName(group: MenuGroup): string {
 	return names[group]
 }
 
+/** What a list of rows draws. */
+interface RowListProps {
+	/** The rows as data. */
+	rows: MenuItem[]
+	/** The id of the sub menu route shown now, undefined on the root screen. */
+	shownSubMenuId: string | undefined
+	/** The rows the app draws itself, after the rows of data. */
+	children?: ReactNode
+}
+
 /**
  * Renders rows as a list: the rows of data, then any rows the app draws.
  * @param props - The rows as data, the id of the sub menu route shown now, and the rows the app draws.
  * @returns The list element.
  */
-function RowList({ rows, shown, children }: { rows: MenuItem[]; shown: string | undefined; children?: ReactNode }) {
+function RowList({ rows, shownSubMenuId, children }: RowListProps) {
 	return (
 		<ul role="list" className="godmin-navigation-list">
 			{rows.map((row) => (
-				<DataRow key={row.to} item={row} shown={shown} />
+				<DataRow key={row.to} item={row} shownSubMenuId={shownSubMenuId} />
 			))}
 			{children}
 		</ul>
 	)
+}
+
+/** What a menu section draws. */
+interface MenuSectionProps {
+	/** The section. */
+	group: MenuGroup
+	/** The rows of the section. */
+	rows: MenuItem[]
+	/** The id of the sub menu route shown now, undefined on the root screen. */
+	shownSubMenuId: string | undefined
 }
 
 /**
@@ -180,14 +200,14 @@ function RowList({ rows, shown, children }: { rows: MenuItem[]; shown: string | 
  * @param props - The section, its rows and the id of the sub menu route shown now.
  * @returns The section element.
  */
-function MenuSection({ group, rows, shown }: { group: MenuGroup; rows: MenuItem[]; shown: string | undefined }) {
-	const id = useId()
+function MenuSection({ group, rows, shownSubMenuId }: MenuSectionProps) {
+	const labelId = useId()
 	return (
-		<div role="group" aria-labelledby={id} className="godmin-navigation-group">
-			<Text id={id} variant="body-sm" className="godmin-navigation-group__label">
+		<div role="group" aria-labelledby={labelId} className="godmin-navigation-group">
+			<Text id={labelId} variant="body-sm" className="godmin-navigation-group__label">
 				{sectionName(group)}
 			</Text>
-			<RowList rows={rows} shown={shown} />
+			<RowList rows={rows} shownSubMenuId={shownSubMenuId} />
 		</div>
 	)
 }
@@ -201,24 +221,31 @@ export function NavigationList({ items = [], children }: NavigationListProps) {
 	const router = useRouter()
 	const { can } = useContext(ScreenContext)
 	const canAccess = useCanAccess(can)
-	const shown = useRouterState({ select: (state): string | undefined => findSidebarMatch(state.matches)?.routeId })
+	const shownSubMenuId = useRouterState({
+		select: (state): string | undefined => findSidebarMatch(state.matches)?.routeId,
+	})
 	const rows = items.flatMap((item): ShownRow[] => {
 		const row = shownRow(item, canAccess)
 		return row === undefined ? [] : [{ row, group: item.group }]
 	})
-	const drawn = Children.toArray(children)
-	const placeholder =
-		rows.some(({ row }) => row.icon !== undefined) || drawn.some((child) => showsIcon(child, router, can))
-	const parts = partsOf(rows, drawn.length > 0)
+	const appRows = Children.toArray(children)
+	const needsIconPlaceholder =
+		rows.some(({ row }) => row.icon !== undefined) || appRows.some((child) => showsIcon(child, router, can))
+	const parts = partsOf(rows, appRows.length > 0)
 	return (
-		<IconPlaceholderContext.Provider value={placeholder}>
+		<IconPlaceholderContext.Provider value={needsIconPlaceholder}>
 			{parts.map((part, index) =>
 				part.group === undefined ? (
-					<RowList key={listKey(parts, index)} rows={part.rows} shown={shown}>
+					<RowList key={listKey(parts, index)} rows={part.rows} shownSubMenuId={shownSubMenuId}>
 						{index === parts.length - 1 ? children : null}
 					</RowList>
 				) : (
-					<MenuSection key={part.group} group={part.group} rows={part.rows} shown={shown} />
+					<MenuSection
+						key={part.group}
+						group={part.group}
+						rows={part.rows}
+						shownSubMenuId={shownSubMenuId}
+					/>
 				),
 			)}
 		</IconPlaceholderContext.Provider>
