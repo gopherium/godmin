@@ -423,19 +423,19 @@ test('keeps the end of a row with a count 4px in like every row, as boot pads it
 })
 
 test('turns a sidebar row the brand active colour under the pointer or focus, with no fill and no transition', () => {
-	const lit = ruleOf('.godmin-navigation-item:is(:hover, :focus)')
+	const hoverRule = ruleOf('.godmin-navigation-item:is(:hover, :focus)')
 
-	expect(lit).toMatch(/(?:^|\s)color:\s*var\(--wpds-color-foreground-interactive-brand-active\);/)
-	expect(lit).not.toMatch(/background|transition/)
+	expect(hoverRule).toMatch(/(?:^|\s)color:\s*var\(--wpds-color-foreground-interactive-brand-active\);/)
+	expect(hoverRule).not.toMatch(/background|transition/)
 	expect(ruleOf('.godmin-navigation-item')).not.toMatch(/transition/)
 })
 
-test('marks the current sidebar row bold in the brand active colour with no fill, as boot does', () => {
-	const current = ruleOf(".godmin-navigation-item[aria-current='page']")
+test('marks the current sidebar row bold in the brand colour with no fill, as boot does', () => {
+	const currentRowRule = ruleOf(".godmin-navigation-item[aria-current='page']")
 
-	expect(current).toMatch(/(?:^|\s)color:\s*var\(--wpds-color-foreground-interactive-brand-active\);/)
-	expect(current).toMatch(/font-weight:\s*var\(--wpds-typography-font-weight-emphasis\);/)
-	expect(current).not.toMatch(/background/)
+	expect(currentRowRule).toMatch(/(?:^|\s)color:\s*var\(--wpds-color-foreground-interactive-brand\);/)
+	expect(currentRowRule).toMatch(/font-weight:\s*var\(--wpds-typography-font-weight-emphasis\);/)
+	expect(currentRowRule).not.toMatch(/background/)
 })
 
 test('rings a sidebar row with keyboard focus 2px outside it, in the 4px gap to the next row', () => {

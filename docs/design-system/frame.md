@@ -58,8 +58,9 @@ identity block and the groups are godmin's own.
   starts at 48px. The label is 13px on a 20px line.
 - A row is in `--wpds-color-foreground-interactive-neutral` at rest. It
   turns `--wpds-color-foreground-interactive-brand-active` under the
-  pointer and on focus. The current row takes that colour too, at
-  `--wpds-typography-font-weight-emphasis` (600), with no fill.
+  pointer and on focus, the current row too.
+- The current row rests in `--wpds-color-foreground-interactive-brand`,
+  at `--wpds-typography-font-weight-emphasis` (600), with no fill.
   [The sidebar marks](#the-sidebar-marks) says which row is current.
 - A row that opens a sub menu ends in a chevron, a 24px glyph in a
   32px box at the row's end.
@@ -295,8 +296,8 @@ without the word WordPress at the end.
 
 ## The sidebar marks
 
-A sidebar row turns bold in the brand active colour, with no fill,
-from `aria-current="page"`, the mark of the current page, as
+A sidebar row turns bold in the brand colour, with no fill, from
+`aria-current="page"`, the mark of the current page, as
 [landmarks and names](./accessibility.md#landmarks-and-names) says.
 WordPress's new admin marks its current row the same way.
 
