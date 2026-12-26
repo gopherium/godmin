@@ -171,6 +171,10 @@ msgid "F j, Y g:i a"
 msgstr "d F Y G\\hi"
 
 #, fuzzy
+msgid "False"
+msgstr "Faux"
+
+#, fuzzy
 msgctxt "February abbreviation"
 msgid "Feb"
 msgstr "Fév"
@@ -400,6 +404,10 @@ msgid "Thursday"
 msgstr "jeudi"
 
 #, fuzzy
+msgid "True"
+msgstr "Vrai"
+
+#, fuzzy
 msgid "Try adjusting your search or filters to find what you're looking for."
 msgstr "Essayez d'ajuster votre recherche ou vos filtres pour trouver ce que vous cherchez."
 
@@ -466,6 +474,10 @@ msgstr "La valeur doit être un nombre entier."
 #, fuzzy
 msgid "Value must be one of the elements."
 msgstr "La valeur doit être l’un des éléments."
+
+#, fuzzy
+msgid "Value must be true, false, or undefined"
+msgstr "La valeur doit être vraie, fausse ou non définie"
 
 #, fuzzy
 msgid "Warning notice"

@@ -342,6 +342,7 @@ const WORDPRESS_DATAFORM_TRANSLATIONS: Record<string, Record<string, string[]>> 
 		'Add item': ['Añadir un elemento'],
 		'Could not validate elements.': ['No se han podido validar los elementos.'],
 		'Every value must be a string.': ['Cada valor debe ser una cadena.'],
+		False: ['False'],
 		'Hide password': ['Ocultar la contraseña'],
 		'Invalid item': ['Elemento no válido'],
 		'Item added.': ['Elemento añadido.'],
@@ -357,6 +358,7 @@ const WORDPRESS_DATAFORM_TRANSLATIONS: Record<string, Record<string, string[]>> 
 		'Separate with commas, spaces, or the Enter key.': ['Separar con comas, espacios o la tecla Intro.'],
 		'Show password': ['Mostrar la contraseña'],
 		'The max. value must be greater than the min. value.': ['El valor máximo debe ser mayor que el valor mínimo.'],
+		True: ['True'],
 		'Unknown error when running custom validation asynchronously.': [
 			'Error desconocido al ejecutar la validación asíncrona.',
 		],
@@ -374,6 +376,7 @@ const WORDPRESS_DATAFORM_TRANSLATIONS: Record<string, Record<string, string[]>> 
 		'Value must be an array.': ['El valor debe ser un array.'],
 		'Value must be an integer.': ['El valor debe ser un número entero.'],
 		'Value must be one of the elements.': ['El valor debe ser uno de los elementos.'],
+		'Value must be true, false, or undefined': ['El valor debe ser true, false o indefinido'],
 	},
 	'fr-FR': {
 		'%1$s (%2$d of %3$d)': ['%1$s (%2$d sur %3$d)'],
@@ -384,6 +387,7 @@ const WORDPRESS_DATAFORM_TRANSLATIONS: Record<string, Record<string, string[]>> 
 		'Add item': ['Ajouter un élément'],
 		'Could not validate elements.': ['Impossible de valider les éléments.'],
 		'Every value must be a string.': ['Chaque valeur doit être une chaine.'],
+		False: ['Faux'],
 		'Hide password': ['Masquer le mot de passe'],
 		'Invalid item': ['Élément non valide'],
 		'Item added.': ['Élément ajouté.'],
@@ -401,6 +405,7 @@ const WORDPRESS_DATAFORM_TRANSLATIONS: Record<string, Record<string, string[]>> 
 		'The max. value must be greater than the min. value.': [
 			'La valeur maximale doit être supérieure à la valeur minimale.',
 		],
+		True: ['Vrai'],
 		'Unknown error when running custom validation asynchronously.': [
 			'Erreur inconnue lors de l’exécution asynchrone de la validation personnalisée.',
 		],
@@ -420,6 +425,7 @@ const WORDPRESS_DATAFORM_TRANSLATIONS: Record<string, Record<string, string[]>> 
 		'Value must be an array.': ['La valeur doit être un tableau.'],
 		'Value must be an integer.': ['La valeur doit être un nombre entier.'],
 		'Value must be one of the elements.': ['La valeur doit être l’un des éléments.'],
+		'Value must be true, false, or undefined': ['La valeur doit être vraie, fausse ou non définie'],
 	},
 }
 
@@ -452,6 +458,7 @@ const SETTINGS_FORM_DATAVIEWS_MODULES = [
 	'hooks/use-form-validity.mjs',
 	'field-types/text.mjs',
 	'field-types/integer.mjs',
+	'field-types/boolean.mjs',
 	'field-types/password.mjs',
 	'field-types/array.mjs',
 	'components/dataform-controls/text.mjs',
