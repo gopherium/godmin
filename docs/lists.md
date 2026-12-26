@@ -1751,7 +1751,7 @@ and `startDates` sets it up too. The same moments then read:
 | --- | --- | --- | --- |
 | English | 2 days ago | 2 days from now | October 31, 2026 |
 | Spanish, `es-ES` | hace 2 días | 2 días desde ahora | 31 de octubre de 2026 |
-| French, `fr-FR` | il y a 2 jours | 2 jours à partir de maintenant | 31 octobre 2026 |
+| French, `fr-FR` | il y a 2 jours | Dans 2 jours | 31 octobre 2026 |
 
 From about 26 days the words read a month ago, as WordPress writes
 them. A moment ahead of the clock always reads as words, such as a

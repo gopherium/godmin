@@ -48,7 +48,7 @@ msgstr "%d secondes"
 
 #, fuzzy
 msgid "%d years"
-msgstr "%d ans"
+msgstr "%d ans"
 
 #, fuzzy
 msgid "%s (Optional)"
@@ -64,7 +64,7 @@ msgstr "il y a %s"
 
 #, fuzzy
 msgid "%s from now"
-msgstr "%s à partir de maintenant"
+msgstr "Dans %s"
 
 #, fuzzy
 msgid "(opens in a new tab)"
@@ -181,7 +181,7 @@ msgstr "février"
 
 #, fuzzy
 msgid "Fri"
-msgstr "Ven"
+msgstr "ven"
 
 #, fuzzy
 msgid "Friday"
@@ -274,7 +274,7 @@ msgstr "Min."
 
 #, fuzzy
 msgid "Mon"
-msgstr "Lun"
+msgstr "lun"
 
 #, fuzzy
 msgid "Monday"
@@ -344,7 +344,7 @@ msgstr "Route introuvable"
 
 #, fuzzy
 msgid "Sat"
-msgstr "Sam"
+msgstr "sam"
 
 #, fuzzy
 msgid "Saturday"
@@ -377,7 +377,7 @@ msgstr "Afficher le mot de passe"
 
 #, fuzzy
 msgid "Sun"
-msgstr "Dim"
+msgstr "dim"
 
 #, fuzzy
 msgid "Sunday"
@@ -393,7 +393,7 @@ msgstr "La page que vous cherchez n'existe pas"
 
 #, fuzzy
 msgid "Thu"
-msgstr "Jeu"
+msgstr "jeu"
 
 #, fuzzy
 msgid "Thursday"
@@ -405,7 +405,7 @@ msgstr "Essayez d'ajuster votre recherche ou vos filtres pour trouver ce que vou
 
 #, fuzzy
 msgid "Tue"
-msgstr "Mar"
+msgstr "mar"
 
 #, fuzzy
 msgid "Tuesday"
@@ -473,7 +473,7 @@ msgstr "Notification d’avertissement"
 
 #, fuzzy
 msgid "Wed"
-msgstr "Mer"
+msgstr "mer"
 
 #, fuzzy
 msgid "Wednesday"
