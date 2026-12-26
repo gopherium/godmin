@@ -387,7 +387,7 @@ msgstr "j \\d\\e F \\d\\e Y H:i"
 
 #, fuzzy
 msgid "False"
-msgstr "Falso"
+msgstr "False"
 
 #, fuzzy
 msgctxt "February abbreviation"
@@ -845,7 +845,7 @@ msgstr "Hoy, %s, seleccionado"
 
 #, fuzzy
 msgid "True"
-msgstr "Verdadero"
+msgstr "True"
 
 #, fuzzy
 msgid "Try adjusting your search or filters to find what you're looking for."
@@ -918,6 +918,10 @@ msgstr "El valor debe ser un número entero."
 #, fuzzy
 msgid "Value must be one of the elements."
 msgstr "El valor debe ser uno de los elementos."
+
+#, fuzzy
+msgid "Value must be true, false, or undefined"
+msgstr "El valor debe ser true, false o indefinido"
 
 #, fuzzy
 msgctxt "View is used as a noun"

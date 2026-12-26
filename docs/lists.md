@@ -1609,7 +1609,9 @@ language changes. Both also cover "(opens in a new tab)", what a
 screen reader says for the arrow a `Link` from `@wordpress/ui` draws
 with `openInNewTab`, so the links your app draws speak it in the
 loaded language. Both also cover "Dismiss", the name of the close
-button of a WPDS `Notice`.
+button of a WPDS `Notice`. Both also cover "True" and "False", what a
+`boolean` field shows in a list. French reads "Vrai" and "Faux", and
+Spanish keeps the two English words, as WordPress does.
 
 The translations are machine made. They stay marked fuzzy in the
 sources, `src/list-chrome/es-ES.po` and `src/list-chrome/fr-FR.po`

@@ -46,6 +46,7 @@ const catalog: DefaultDomainCatalog = {
 	'Every value must be a string.': ['Chaque valeur doit être une chaine.'],
 	'F j, Y': ['j F Y'],
 	'F j, Y g:i a': ['d F Y G\\hi'],
+	False: ['Faux'],
 	February: ['février'],
 	'February abbreviation\u0004Feb': ['Fév'],
 	Fri: ['ven'],
@@ -103,6 +104,7 @@ const catalog: DefaultDomainCatalog = {
 	"The page you're looking for does not exist": ["La page que vous cherchez n'existe pas"],
 	Thu: ['jeu'],
 	Thursday: ['jeudi'],
+	True: ['Vrai'],
 	"Try adjusting your search or filters to find what you're looking for.": [
 		"Essayez d'ajuster votre recherche ou vos filtres pour trouver ce que vous cherchez.",
 	],
@@ -130,6 +132,7 @@ const catalog: DefaultDomainCatalog = {
 	'Value must be an array.': ['La valeur doit être un tableau.'],
 	'Value must be an integer.': ['La valeur doit être un nombre entier.'],
 	'Value must be one of the elements.': ['La valeur doit être l’un des éléments.'],
+	'Value must be true, false, or undefined': ['La valeur doit être vraie, fausse ou non définie'],
 	'Warning notice': ['Notification d’avertissement'],
 	Wed: ['mer'],
 	Wednesday: ['mercredi'],
