@@ -21,7 +21,7 @@ minor releases may break. Releases are tagged `vX.Y.Z` and publish from CI.
 - The menu and the phone drawer open with the app name over the host the admin is served at, as WordPress's new admin heads its menu.
 - `MenuItem` takes `group`, typed `MenuGroup`, which sets a row under the Content, Design or Manage label.
 - `--godmin-bar-height`, `--godmin-bar-box-width` and `--godmin-nav-drawer-width` size the bar, its title box and the phone drawer.
-- Menu and New show their names in a tooltip painted in the frame's chrome colours.
+- Menu and New show their names in a tooltip.
 - The Spanish and French catalogues translate "Admin", "Menu" and the three section labels.
 - `useAddressNotices` shows the toast a flag in the address names, once, then drops the flag, for a change only a new page load can show.
 - `RouteNotFound` is in the main entry and takes `title`, `children` and `backLink`, typed by `RouteNotFoundProps`.

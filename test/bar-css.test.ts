@@ -3,10 +3,7 @@
 import { expect, test } from 'vitest'
 
 import { blockOf, blocksOf, ruleOf } from './css-rules.js'
-import { base, installedModuleWithStyles } from './styles.js'
-
-/** The WPDS tooltip popup module and the stylesheets it imports. */
-const tooltipPopupWithStyles = installedModuleWithStyles('@wordpress/ui/build-module/tooltip/popup.mjs')
+import { base } from './styles.js'
 
 /** The canvas of a frame with a bar, weighed as the canvas class alone so the small window rules still win. */
 const BAR_CANVAS = ':where(.godmin-layout--bar) .godmin-layout__canvas'
@@ -121,14 +118,14 @@ test('sets the places in flush slots below 782px, with no gap and no end padding
 	expect(group).toMatch(/padding-inline:\s*0;/)
 })
 
-test('squares every place as the WPDS icon button squares itself, its glyph 1px into the border', () => {
-	const button = ruleOf('.godmin-bar__button')
+test('squares every place as the WPDS icon button squares itself, leaving the glyph to that button', () => {
+	const buttonRule = ruleOf('.godmin-bar__button')
 
-	expect(button).toMatch(/--wp-ui-button-aspect-ratio:\s*1;/)
-	expect(button).toMatch(/--wp-ui-button-padding-inline:\s*0px;/)
-	expect(button).toMatch(/--wp-ui-button-min-width:\s*unset;/)
-	expect(button).toMatch(/(?:^|\s)flex:\s*none;/)
-	expect(ruleOf('.godmin-bar__button > svg')).toMatch(/(?:^|\s)margin:\s*-1px;/)
+	expect(buttonRule).toMatch(/--wp-ui-button-aspect-ratio:\s*1;/)
+	expect(buttonRule).toMatch(/--wp-ui-button-padding-inline:\s*0px;/)
+	expect(buttonRule).toMatch(/--wp-ui-button-min-width:\s*unset;/)
+	expect(buttonRule).toMatch(/(?:^|\s)flex:\s*none;/)
+	expect(base).not.toContain('.godmin-bar__button > svg')
 })
 
 test('fits every place below 782px to the 52 by 46 slot of Menu, square cornered and ringed inside it', () => {
@@ -158,14 +155,8 @@ test('stacks the canvas over the sidebar under a bar, so the canvas covers the s
 	expect(canvas).toMatch(/z-index:\s*1;/)
 })
 
-test('lifts the tooltips of the frame over the canvas, through the property the installed WPDS tooltip reads', () => {
-	expect(ruleOf('.godmin-layout')).toMatch(/--wp-ui-tooltip-z-index:\s*2;/)
-	expect(tooltipPopupWithStyles).toMatch(/z-index:var\(--wp-ui-tooltip-z-index,/)
-})
-
-test('maps the bar tooltips from the two tokens the installed WPDS tooltip still paints with', () => {
-	expect(tooltipPopupWithStyles).toMatch(/background-color:var\(--wpds-color-background-surface-neutral-strong,/)
-	expect(tooltipPopupWithStyles).toMatch(/(?:^|[;{])color:var\(--wpds-color-foreground-content-neutral,/)
+test('leaves the tooltips of the bar to WPDS, with no colour and no stacking of their own', () => {
+	expect(base).not.toMatch(/godmin-(?:bar|layout)[\w-]*tip|--wp-ui-tooltip/)
 })
 
 test('sets the canvas flush under the bar and beside the sidebar, 8px from the window end and bottom', () => {
