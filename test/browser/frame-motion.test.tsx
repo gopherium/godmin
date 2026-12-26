@@ -244,7 +244,7 @@ test('opens and closes the drawer at once under reduced motion', async () => {
 	expect(eases).toEqual([])
 })
 
-test('opens the drawer at the right edge of a right to left page, with its shadow on its inner edge', async () => {
+test('opens the drawer at the right edge of a right to left page, with the same shadow on both sides', async () => {
 	document.documentElement.dir = 'rtl'
 	await renderAppAt(390)
 
@@ -252,7 +252,7 @@ test('opens the drawer at the right edge of a right to left page, with its shado
 
 	const box = drawer().getBoundingClientRect()
 	expect([box.left, box.right, box.width]).toEqual([90, 390, 300])
-	expect(getComputedStyle(drawer()).boxShadow).toBe('rgba(0, 0, 0, 0.2) -2px 0px 8px 0px')
+	expect(getComputedStyle(drawer()).boxShadow).toBe('rgba(0, 0, 0, 0.2) 0px 0px 8px 0px')
 	const edges = leftEdges(drawer())
 	await userEvent.keyboard('{Escape}')
 	await drawerClosed()

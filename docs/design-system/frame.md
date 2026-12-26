@@ -129,7 +129,8 @@ with no bar it stands alone in the top bar. The drawer runs from the
 top of the window, over the bar, so it covers Menu. It is a dialog
 named by the sidebar's `label`, "Admin" by default, and it opens with
 [the identity block](#the-menu).
-[The frame](./layout.md#the-frame) gives its size.
+[The frame](./layout.md#the-frame) gives its size, and
+[elevation](./radius-and-elevation.md#elevation) its shadow.
 
 - It slides in from the start edge over `--wpds-motion-duration-md`
   (200ms). Its speed follows the CSS `ease-out` curve, which starts
@@ -144,10 +145,8 @@ named by the sidebar's `label`, "Admin" by default, and it opens with
   strength, a number from 0.1 for a fast flick to 1 for a slow drag.
   So a flick ends in about 20ms, and a slow drag in 200ms at most.
 - In a right-to-left language the drawer opens at the right edge,
-  over Menu, and leaves to the right. Its shadow turns to
-  fall on its inner edge, as [elevation](./radius-and-elevation.md#elevation)
-  gives. The drawer reads the direction from the `dir="rtl"` your app
-  sets on the page, as the stylesheet does.
+  over Menu, and leaves to the right. It reads the direction from the
+  `dir="rtl"` your app sets on the page, as the stylesheet does.
 - Escape and the close button close it while the focus is inside it,
   and so does a tap on the backdrop. The focus then goes back to Menu.
   After a tap, Chrome on Android and Samsung Internet give no focus
@@ -409,10 +408,6 @@ from them on purpose in these places:
 - Escape closes the drawer from inside it. In WordPress's new admin
   Escape closes the drawer only from its backdrop, which the keyboard
   never reaches, so a keyboard reader cannot close it.
-- In a right-to-left language the drawer slides in and out at its own
-  side, the right. WordPress's new admin rests its drawer at the
-  right, but slides it in from the left, across the page, and keeps
-  its shadow on the left.
 - Nothing is spoken on the first load. The Site Editor and
   WordPress's new admin both mean to stay silent there, and speak
   anyway.

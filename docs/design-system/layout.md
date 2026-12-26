@@ -167,15 +167,14 @@ of left or right. `margin-inline-start` is the left margin in English
 and the right margin in Arabic. Such a rule turns around with the text
 and needs nothing more.
 
-CSS has no logical form of a sideways slide, a gradient direction or a
-sideways shadow. Where godmin draws one that must turn around, a
-second rule under `:dir(rtl)`, the CSS selector for right-to-left
-text, turns it. That covers
-[the sidebar slide](./frame.md#the-sidebar-slide),
-[the move that hides the menu](./admin-bar.md#hiding-the-menu), the
-shadow of the drawer and the fade on the page tabs where a tab is cut
-off. The drawer itself opens at the right edge, over Menu, as
-[the drawer](./frame.md#the-drawer) says.
+CSS has no logical form of a sideways slide or a gradient direction.
+Where godmin draws one that must turn around, a second rule under
+`:dir(rtl)`, the CSS selector for right-to-left text, turns it. That
+covers [the sidebar slide](./frame.md#the-sidebar-slide),
+[the move that hides the menu](./admin-bar.md#hiding-the-menu) and the
+fade on the page tabs where a tab is cut off. The drawer itself opens
+at the right edge, over Menu, as [the drawer](./frame.md#the-drawer)
+says.
 
 Chevrons turn around too. A row that opens a sub menu ends in a
 chevron that points to the end, right in English and left in a

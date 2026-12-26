@@ -68,7 +68,7 @@ The theme provider also checks contrast when it works out colors from a seed. It
 A raw color is a value written out, such as `#fff`, in place of a token. It stays the same whatever the seeds. `base.css` writes a few on purpose:
 
 - The backdrop is the dark layer behind the open drawer. It is `#000` at 0.5 opacity, as in the new WordPress admin. godmin sets the opacity through `--backdrop-opacity`, and fades the backdrop to it and back with the drawer, as [the drawer](./frame.md#the-drawer) times it.
-- Shadows are black at a low opacity. [Elevation](./radius-and-elevation.md#elevation) lists them.
+- The shadow of the drawer is black at 0.2 opacity. [Elevation](./radius-and-elevation.md#elevation) gives it in full.
 - The `#000` in `--godmin-page-tabs-fade` and `--godmin-page-tabs-fade-both` is a mask. The mask fades the ends of a long row of tabs. It paints nothing.
 
 The initials avatar paints from a palette of its own, a circle color and a letter color for each entry. [Avatars](../lists.md#avatars) gives the palette and its contrast.
