@@ -160,9 +160,6 @@ body {
 		background: var(--wpds-color-background-surface-neutral-weak);
 		color: var(--wpds-color-foreground-content-neutral);
 		--wp-ui-drawer-z-index: 2;
-		--wp-ui-tooltip-z-index: 2;
-		--godmin-bar-tip-background: var(--wpds-color-background-surface-neutral-strong);
-		--godmin-bar-tip-foreground: var(--wpds-color-foreground-content-neutral);
 	}
 
 	.godmin-layout--small {
@@ -255,10 +252,6 @@ body {
 		flex: none;
 	}
 
-	.godmin-bar__button > svg {
-		margin: -1px;
-	}
-
 	.godmin-layout__topbar {
 		display: flex;
 		flex-shrink: 0;
@@ -267,19 +260,7 @@ body {
 	}
 
 	.godmin-layout__menu {
-		--wp-ui-button-aspect-ratio: 1;
-		--wp-ui-button-padding-inline: 0px;
-		--wp-ui-button-min-width: unset;
 		flex: none;
-	}
-
-	.godmin-layout__menu > svg {
-		margin: -1px;
-	}
-
-	.godmin-bar__tip {
-		background-color: var(--godmin-bar-tip-background);
-		color: var(--godmin-bar-tip-foreground);
 	}
 
 	.godmin-layout__drawer {

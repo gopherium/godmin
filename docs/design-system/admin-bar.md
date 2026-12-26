@@ -277,10 +277,8 @@ order.
   window, so it flips to 4px under the button.
 - It shows 600ms after the pointer rests on the button, the default
   delay of the `@wordpress/ui` tooltip.
-- It paints `--wpds-color-foreground-content-neutral` on
-  `--wpds-color-background-surface-neutral-strong`, read in the chrome
-  theme. The frame sets both through `--godmin-bar-tip-foreground`
-  and `--godmin-bar-tip-background`.
+- It is the tooltip of `@wordpress/ui` as it ships. It takes the theme
+  of `AdminRoot`, not the chrome theme.
 - It sits above the canvas.
 
 ## The canvas under the bar

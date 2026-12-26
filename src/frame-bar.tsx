@@ -1,8 +1,8 @@
 import { __ } from '@wordpress/i18n'
 import { menu, plus } from '@wordpress/icons'
-import { Avatar, Button, Icon, Tooltip, Menu as WpdsMenu } from '@wordpress/ui'
+import { Avatar, Button, IconButton, Menu as WpdsMenu } from '@wordpress/ui'
 import { useContext, useEffect, useLayoutEffect, useRef } from 'react'
-import type { ComponentProps, ComponentPropsWithRef, MouseEvent, ReactElement, ReactNode } from 'react'
+import type { ComponentProps, MouseEvent, ReactElement, ReactNode } from 'react'
 
 import { FrameContext, useDrawer, useFrameRegistry } from './frame-state.js'
 import type { DrawerState } from './frame-state.js'
@@ -56,39 +56,6 @@ export function Bar({ logo, newMenu, account }: FrameBarProps) {
 	)
 }
 
-/** What a button of the bar with a tooltip takes: its name, its glyph and the props of the WPDS button. */
-type FrameIconButtonProps = Omit<ComponentPropsWithRef<typeof Button>, 'children'> & {
-	/** The name of the button and the words of its tooltip. */
-	label: string
-	/** The 24px glyph the button shows. */
-	icon: IconElement
-}
-
-/**
- * Renders a minimal neutral button of the bar named by its label and holding its glyph, with the label in a
- * tooltip drawn inside the frame.
- * @param props - The name, the glyph, the class and the props of the WPDS button.
- * @returns The button element inside its tooltip.
- */
-function FrameIconButton({ label, icon, ref, className = 'godmin-bar__button', ...buttonProps }: FrameIconButtonProps) {
-	const { layout } = useContext(FrameContext)
-	return (
-		<Tooltip.Root>
-			<Tooltip.Trigger
-				ref={ref}
-				render={
-					<Button variant="minimal" tone="neutral" className={className} aria-label={label} {...buttonProps}>
-						<Icon icon={icon} />
-					</Button>
-				}
-			/>
-			<Tooltip.Popup className="godmin-bar__tip" portal={<Tooltip.Portal container={layout} />}>
-				{label}
-			</Tooltip.Popup>
-		</Tooltip.Root>
-	)
-}
-
 /**
  * Renders New, the place that opens the rows the app creates from.
  * @param props - The rows of the menu.
@@ -97,7 +64,17 @@ function FrameIconButton({ label, icon, ref, className = 'godmin-bar__button', .
 function NewMenu({ rows }: { rows: ReactNode }) {
 	return (
 		<WpdsMenu.Root>
-			<WpdsMenu.Trigger render={<FrameIconButton label={__('New')} icon={plus} />} />
+			<WpdsMenu.Trigger
+				render={
+					<IconButton
+						variant="minimal"
+						tone="neutral"
+						className="godmin-bar__button"
+						label={__('New')}
+						icon={plus}
+					/>
+				}
+			/>
 			<WpdsMenu.Popup>{rows}</WpdsMenu.Popup>
 		</WpdsMenu.Root>
 	)
@@ -174,8 +151,10 @@ export function Menu({ label, logo = menu }: { label: string; logo?: IconElement
 	const drawer = useDrawer()
 	const toggleSidebar = useSidebarToggle(isSmallViewport, drawer)
 	return (
-		<FrameIconButton
+		<IconButton
 			ref={drawer.menu}
+			variant="minimal"
+			tone="neutral"
 			className="godmin-layout__menu"
 			label={label}
 			icon={logo}

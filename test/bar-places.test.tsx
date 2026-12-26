@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { plus } from '@wordpress/icons'
-import { Icon, Menu } from '@wordpress/ui'
+import { Icon, IconButton, Menu } from '@wordpress/ui'
 import type { ReactNode } from 'react'
 import { expect, test, vi } from 'vitest'
 
@@ -104,13 +104,20 @@ test('draws no place in a bar with no rows to create and no reader', () => {
 	expect(endButtonNames()).toEqual([])
 })
 
-test('draws every place as a minimal neutral WPDS button squared by the place class', () => {
-	const wpdsClasses = buttonClasses('minimal', undefined, 'neutral')
-	renderBar({ newMenu: newMenuItems(), account: ACCOUNT })
+test('draws New as a minimal neutral WPDS icon button with the place class', () => {
+	const renderResult = render(<IconButton variant="minimal" tone="neutral" label="Glyph" icon={plus} />)
+	const iconButtonClasses = [...barButton('Glyph').classList]
+	renderResult.unmount()
+	renderBar({ newMenu: newMenuItems() })
 
-	for (const name of endButtonNames()) {
-		expect([...barButton(name).classList], name).toEqual([...wpdsClasses, 'godmin-bar__button'])
-	}
+	expect([...barButton('New').classList]).toEqual([...iconButtonClasses, 'godmin-bar__button'])
+})
+
+test('draws Account as a minimal neutral WPDS button squared by the place class', () => {
+	const wpdsClasses = buttonClasses('minimal', undefined, 'neutral')
+	renderBar({ account: ACCOUNT })
+
+	expect([...barButton('Account').classList]).toEqual([...wpdsClasses, 'godmin-bar__button'])
 })
 
 test('draws the WordPress plus glyph in New, at 24px', () => {
@@ -151,7 +158,7 @@ test('names Account and gives it no tooltip, as the new admin draws it', async (
 
 	expect(barButton('Account').getAttribute('aria-haspopup')).toBe('menu')
 	await act(async () => new Promise((resolve) => setTimeout(resolve, 50)))
-	expect(document.querySelector('.godmin-bar__tip')).toBeNull()
+	expect(screen.queryByText('Account')).toBeNull()
 })
 
 test('shows the initials of the reader in Account while no picture shows, from the first and last name', async () => {
@@ -202,13 +209,14 @@ test('puts the focus back on Account once Escape closes its menu', async () => {
 	expect(document.activeElement).toBe(barButton('Account'))
 })
 
-test('shows the name of New in a tooltip drawn inside the frame', async () => {
+test('shows the name of New in the WPDS tooltip, outside the frame', async () => {
 	renderBar({ newMenu: newMenuItems() })
 
 	act(() => barButton('New').focus())
 
-	const tip = await screen.findByText('New', { selector: '.godmin-bar__tip' })
-	expect(tip.closest('.godmin-layout')).not.toBeNull()
+	const tooltip = await screen.findByText('New')
+	expect(tooltip.closest('.godmin-layout')).toBeNull()
+	expect([...tooltip.classList].filter((className) => className.startsWith('godmin'))).toEqual([])
 })
 
 test('keeps an open popup of the bar open as the frame moves to another location', async () => {

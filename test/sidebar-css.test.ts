@@ -103,18 +103,12 @@ test('fits Menu and the places to their slots below 782px with no padding and sq
 	expect(buttonRule).toMatch(/border-radius:\s*0;/)
 })
 
-test('squares Menu from 782px as the WPDS icon button squares itself, keeping its own corners and ring', () => {
-	const menu = ruleOf('.godmin-layout__menu')
-
-	expect(menu).toMatch(/(?:^|\s)flex:\s*none;/)
-	expect(menu).toMatch(/--wp-ui-button-aspect-ratio:\s*1;/)
-	expect(menu).toMatch(/--wp-ui-button-padding-inline:\s*0px;/)
-	expect(menu).toMatch(/--wp-ui-button-min-width:\s*unset;/)
-	expect(menu).not.toMatch(/(?:^|\s)(?:inline-size|block-size|border-radius|outline-offset):/)
-	expect(ruleOf('.godmin-layout__menu > svg')).toMatch(/(?:^|\s)margin:\s*-1px;/)
+test('leaves the square, the corners and the ring of Menu from 782px to the WPDS icon button', () => {
+	expect(ruleOf('.godmin-layout__menu').trim()).toBe('flex: none;')
+	expect(base).not.toContain('.godmin-layout__menu > svg')
 })
 
-test('takes the square of Menu from the installed WPDS icon button, whose glyph sits 1px into the border', () => {
+test('relies on the square the installed WPDS icon button sets, its glyph 1px into the border', () => {
 	const iconButtonWithStyles = installedModuleWithStyles('@wordpress/ui/build-module/icon-button/icon-button.mjs')
 
 	expect(iconButtonWithStyles).toContain(
@@ -135,17 +129,6 @@ test('rings Menu and the places inside their slots below 782px by the ring width
 
 	expect(buttonRule).toMatch(/outline-offset:\s*calc\(-1 \* var\(--wpds-border-width-focus\)\);/)
 	expect(buttonRule).not.toMatch(/(?:^|\s)outline:/)
-})
-
-test('maps the tooltips of the frame to the chrome surface and text, which the frame theme resolves', () => {
-	const frame = ruleOf('.godmin-layout')
-	const tip = ruleOf('.godmin-bar__tip')
-
-	expect(frame).toMatch(/--godmin-bar-tip-background:\s*var\(--wpds-color-background-surface-neutral-strong\);/)
-	expect(frame).toMatch(/--godmin-bar-tip-foreground:\s*var\(--wpds-color-foreground-content-neutral\);/)
-	expect(tip).toMatch(/background-color:\s*var\(--godmin-bar-tip-background\);/)
-	expect(tip).toMatch(/(?:^|\s)color:\s*var\(--godmin-bar-tip-foreground\);/)
-	expect(tip).not.toMatch(/--wpds-/)
 })
 
 test('paints the drawer with the sidebar column fill, the fill of the sticky title row and screen footer', () => {

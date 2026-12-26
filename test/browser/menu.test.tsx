@@ -81,16 +81,6 @@ function boxOf(element: Element): number[] {
 	return [box.x, box.y, box.width, box.height]
 }
 
-/** Returns the colour a token resolves to inside the frame, where the tooltips are drawn. */
-function tokenColourInFrame(property: 'color' | 'backgroundColor', token: string): string {
-	const probe = document.createElement('span')
-	probe.style[property] = `var(${token})`
-	document.querySelector('.godmin-layout')?.append(probe)
-	const colour = getComputedStyle(probe)[property]
-	probe.remove()
-	return colour
-}
-
 /** Returns the element at the middle of another element's box. */
 function elementAtMiddleOf(element: Element): Element | null {
 	const box = element.getBoundingClientRect()
@@ -172,10 +162,11 @@ test('rings Menu 2px outside its square once the keyboard reaches it, as WPDS ri
 
 /**
  * Tells whether the tooltip of Menu shows now.
+ * @param name - The name of Menu, which its tooltip says.
  * @returns Whether it shows or not, in words.
  */
-function menuTooltipStatus(): string {
-	return document.querySelector('.godmin-bar__tip') === null ? 'does not show' : 'shows'
+function menuTooltipStatus(name = 'Menu'): string {
+	return screen.queryByText(name) === null ? 'does not show' : 'shows'
 }
 
 test('keeps the keyboard focus on the one Menu as the window narrows past 782px and widens back', async ({
@@ -222,23 +213,18 @@ test('reshapes Menu at once as the window crosses 782px, the slot below and the 
 	expect(boxOf(menuButton())).toEqual([12, 12, 40, 40])
 })
 
-test('shows the tooltip of Menu under the 46px bar at 390px in the chrome colours, over the canvas', async () => {
+test('shows the tooltip of Menu 4px under the 46px bar at 390px, over the canvas', async () => {
 	await renderFrameAt(390)
 
 	await userEvent.tab()
 
 	expect(document.activeElement).toBe(menuButton())
-	const tooltip = await screen.findByText('Menu', { selector: '.godmin-bar__tip' })
+	const tooltip = await screen.findByText('Menu')
 	await expect
 		.poll(() => [tooltip.getBoundingClientRect().y, Math.round(tooltip.getBoundingClientRect().height)])
 		.toEqual([50, 27])
 	const box = tooltip.getBoundingClientRect()
 	expect(tooltip.contains(document.elementFromPoint(box.x + box.width / 2, box.bottom - 1))).toBe(true)
-	const style = getComputedStyle(tooltip)
-	expect(style.backgroundColor).toBe(
-		tokenColourInFrame('backgroundColor', '--wpds-color-background-surface-neutral-strong'),
-	)
-	expect(style.color).toBe(tokenColourInFrame('color', '--wpds-color-foreground-content-neutral'))
 })
 
 test('tells a screen reader the sidebar shows at 1280 and the drawer is shut at 760, with no press', async () => {
@@ -293,7 +279,8 @@ test.for(DRAWER_CLOSE_ACTIONS)(
 
 		await expect.poll(() => screen.queryByRole('dialog')).toBeNull()
 		await expect.poll(() => document.activeElement).toBe(menuButton(APP_MENU_LABEL))
-		await annotate(`the tooltip of Menu ${menuTooltipStatus()} once ${actionName} gives the focus back`)
+		const tooltipStatus = menuTooltipStatus(APP_MENU_LABEL)
+		await annotate(`the tooltip of Menu ${tooltipStatus} once ${actionName} gives the focus back`)
 	},
 )
 
