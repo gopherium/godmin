@@ -414,7 +414,7 @@ msgstr "La valeur maximale doit être supérieure à la valeur minimale."
 
 #, fuzzy
 msgid "The page you're looking for does not exist"
-msgstr "La page que vous cherchez n'existe pas"
+msgstr "La page que vous recherchez n’existe pas"
 
 #, fuzzy
 msgid "Thu"

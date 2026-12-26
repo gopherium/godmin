@@ -105,7 +105,7 @@ const catalog: DefaultDomainCatalog = {
 	'The max. value must be greater than the min. value.': [
 		'La valeur maximale doit être supérieure à la valeur minimale.',
 	],
-	"The page you're looking for does not exist": ["La page que vous cherchez n'existe pas"],
+	"The page you're looking for does not exist": ['La page que vous recherchez n’existe pas'],
 	Thu: ['jeu'],
 	Thursday: ['jeudi'],
 	"Try adjusting your search or filters to find what you're looking for.": [

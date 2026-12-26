@@ -68,6 +68,7 @@ minor releases may break. Releases are tagged `vX.Y.Z` and publish from CI.
 ### Fixed
 
 - A page picked in the phone drawer moves no focus, as the focus table already says.
+- The French line of the not found screen is the one WordPress shows.
 - The text of a `godmin-table` starts at the right in a right-to-left language, as in the DataViews table.
 - The Spanish and French catalogues hold the words WordPress writes today, such as "(obligatorio)" in lower case after the label of a required field in Spanish, and "Dans 2 jours" for "2 days from now" in French.
 

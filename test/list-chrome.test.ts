@@ -233,7 +233,7 @@ const WORDPRESS_FRAME_WORDS: Record<string, Record<string, string>> = {
 	'fr-FR': {
 		'%1$s ‹ %2$s': '%1$s ‹ %2$s',
 		'Route not found': 'Route introuvable',
-		"The page you're looking for does not exist": "La page que vous cherchez n'existe pas",
+		"The page you're looking for does not exist": 'La page que vous recherchez n’existe pas',
 	},
 }
 
