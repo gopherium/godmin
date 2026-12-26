@@ -183,8 +183,9 @@ places:
 - The root screen of the menu draws no heading. A test that found your
   app's name as the `h1` reads the identity block over the menu. The
   menu's root screen no longer holds the `h1` in any frame, so drop the
-  `headingLevel={2}` a `Page` had for that reason. A `Page` inside
-  another keeps its own in a frame with no bar.
+  `headingLevel={2}` a `Page` had for that reason, and the `level={2}`
+  of a `PageTitle` outside a `Page`. A `Page` inside another keeps its
+  own in a frame with no bar.
 - In a frame with a bar, the screen's title is the `h1` at every width
   and its sections start at `h2`. Neither `headingLevel` nor a
   `PageTitle`'s `level` changes that. A `PageTitle` inside a `Page` is
