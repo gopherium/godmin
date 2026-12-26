@@ -26,6 +26,7 @@ import { FormDialog } from '../../src/form-dialog.js'
 import { Frame } from '../../src/frame.js'
 import { PageBreadcrumb, PageBreadcrumbs } from '../../src/page-breadcrumbs.js'
 import { Page } from '../../src/page.js'
+import { useShownPath } from '../../src/router.js'
 
 /** A write time limit in milliseconds no test here runs into. */
 const LONG_WRITE_TIMEOUT = 60_000
@@ -391,21 +392,25 @@ test('keeps a dialog the screen holds open, with what was typed, as the window c
  */
 function contactsRouter() {
 	const rootRoute = createRootRoute({
-		component: () => (
-			<Frame.Root>
-				<Frame.Bar />
-				<Frame.Canvas>
-					<Outlet />
-				</Frame.Canvas>
-			</Frame.Root>
-		),
+		component: function Layout() {
+			return (
+				<Frame.Root shownPath={useShownPath()}>
+					<Frame.Bar />
+					<Frame.Canvas>
+						<Outlet />
+					</Frame.Canvas>
+				</Frame.Root>
+			)
+		},
 	})
 	const listRoute = createRoute({
 		getParentRoute: () => rootRoute,
 		path: '/contacts',
 		component: () => (
 			<Page title="Contacts" actions={<Button size="compact">Add</Button>}>
-				<p>Rows</p>
+				<RouterLink to="/contacts/$contactId" params={{ contactId: '42' }}>
+					Maria Perez
+				</RouterLink>
 			</Page>
 		),
 	})
@@ -433,7 +438,7 @@ function contactsRouter() {
 	})
 }
 
-test('leaves the focus on the body once Enter on a box link moves the screen, Tab then in the new box', async () => {
+test('puts the focus on the canvas, past the new box, once Enter on a box link moves the screen', async () => {
 	await page.viewport(1280, 800)
 	render(
 		<AdminRoot writeTimeout={LONG_WRITE_TIMEOUT}>
@@ -444,11 +449,12 @@ test('leaves the focus on the body once Enter on a box link moves the screen, Ta
 	link.focus()
 
 	await userEvent.keyboard('{Enter}')
-	await expect.poll(() => find('.godmin-bar__box h1').textContent).toBe('Contacts')
-	const activeElementAfterEnter = document.activeElement
+	await expect.poll(() => document.activeElement).toBe(find('.godmin-layout__canvas'))
+	expect(find('.godmin-bar__box h1').textContent).toBe('Contacts')
 	await userEvent.tab()
+	expect(document.activeElement).toBe(screen.getByRole('link', { name: 'Maria Perez' }))
+	await userEvent.tab({ shift: true })
 
-	expect(activeElementAfterEnter).toBe(document.body)
 	expect(document.activeElement).toBe(within(find('.godmin-bar__box')).getByRole('button', { name: 'Add' }))
 })
 

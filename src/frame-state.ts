@@ -62,6 +62,9 @@ export function useFrameRegistry(): FrameRegistry {
 	return registry
 }
 
+/** What closed the drawer: the reader, a page change, or a layout change, such as a widen or a sidebar that goes. */
+export type DrawerCloseCause = 'reader' | 'page change' | 'layout change'
+
 /** What Menu works: the drawer that holds the sidebar below 782px, and the sidebar it hides from 782px. */
 export interface DrawerState {
 	/** Whether the drawer is open. */
@@ -72,8 +75,14 @@ export interface DrawerState {
 	menu: RefObject<HTMLButtonElement | null>
 	/** Opens the drawer, or closes it as the reader asks. */
 	setOpen: (open: boolean) => void
-	/** Returns where the focus goes as the drawer closes: Menu, or nowhere when the frame closed it. */
+	/** What closed the drawer last. */
+	closeCause: RefObject<DrawerCloseCause>
+	/** Returns where the focus goes as the drawer leaves: Menu, or nowhere when the frame closed it. */
 	finalFocus: () => HTMLElement | null | false
+	/** Whether the drawer is on the page, also while it closes. */
+	isDrawn: boolean
+	/** Tells the frame whether the drawer is on the page. */
+	setIsDrawn: (isDrawn: boolean) => void
 	/** The id of the sidebar nav, which Menu names from 782px. */
 	sidebarId: string
 	/** Whether the reader hid the sidebar with Menu, kept for the page's life and read from 782px only. */

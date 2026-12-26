@@ -199,7 +199,7 @@ function speakLater(title: string, shownPaths: ShownPaths): () => void {
  * @param shownPath - The path the router has finished showing.
  * @returns Whether the path of the address differs from the shown path, never without an address.
  */
-function isMovePending(location: string | undefined, shownPath: string): boolean {
+export function isMovePending(location: string | undefined, shownPath: string): boolean {
 	return location !== undefined && location.split(/[?#]/)[0] !== shownPath
 }
 

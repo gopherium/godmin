@@ -20,7 +20,7 @@ import type { NavigationProps } from '../src/navigation.js'
 import { NavigationList } from '../src/navigation-list.js'
 import { NavigationScreen } from '../src/navigation-screen.js'
 import { installTestEnvironment, renderAdmin } from '../src/testing.js'
-import { clickLink, laterModule, renderSidebarApp, screenWrapper } from './sidebar-app.js'
+import { canvasElement, clickLink, laterModule, renderSidebarApp, screenWrapper } from './sidebar-app.js'
 
 installTestEnvironment()
 
@@ -204,14 +204,14 @@ test('focuses the first link of the root screen after Back on a sub menu reached
 	expect(document.activeElement).toBe(screen.getByRole('link', { name: 'Posts' }))
 })
 
-test('moves no focus on a screen reached by a link elsewhere', async () => {
+test('leaves the focus to the canvas on a screen reached by a link elsewhere', async () => {
 	const router = await renderSidebarApp('/posts')
 	screen.getByRole('link', { name: 'Pages' }).focus()
 
 	await act(() => router.navigate({ to: '/chats' }))
 
 	expect(screenTitle()).toBe('Chats')
-	expect(document.activeElement).toBe(document.body)
+	expect(document.activeElement).toBe(canvasElement())
 })
 
 /** Draws the sub menu of one thing with a drilldown row to another thing, which keeps the same screen. */
@@ -239,7 +239,7 @@ test('forgets the move of a drilldown row that keeps the screen, past a sub menu
 
 	expect(screenTitle()).toBe('Thing')
 	expect(screenWrapper().className).toBe(WRAPPER)
-	expect(document.activeElement).toBe(document.body)
+	expect(document.activeElement).toBe(canvasElement())
 })
 
 /**
@@ -255,7 +255,7 @@ async function clickBlocked(router: Awaited<ReturnType<typeof renderSidebarApp>>
 	unblock()
 }
 
-test('plays no slide and moves no focus on a link elsewhere after the app blocked a drilldown row', async () => {
+test('plays no slide and takes no focus on a link elsewhere after the app blocked a drilldown row', async () => {
 	const router = await renderSidebarApp('/posts')
 	await clickBlocked(router, 'Chats')
 
@@ -263,7 +263,7 @@ test('plays no slide and moves no focus on a link elsewhere after the app blocke
 
 	expect(screenTitle()).toBe('Thing')
 	expect(screenWrapper().className).toBe(WRAPPER)
-	expect(document.activeElement).toBe(document.body)
+	expect(document.activeElement).toBe(canvasElement())
 })
 
 test('plays no slide on a link elsewhere after the app blocked Back', async () => {
@@ -274,7 +274,7 @@ test('plays no slide on a link elsewhere after the app blocked Back', async () =
 
 	expect(screenTitle()).toBe('Thing')
 	expect(screenWrapper().className).toBe(WRAPPER)
-	expect(document.activeElement).toBe(document.body)
+	expect(document.activeElement).toBe(canvasElement())
 })
 
 test('goes to home when Back is pressed on a sub screen that names no back of its own', async () => {

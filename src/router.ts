@@ -65,7 +65,7 @@ export function useFrameLocation(): string {
 }
 
 /**
- * Returns the path the router has finished showing, for a frame to speak the new screen's title on.
+ * Returns the path the router has finished showing, for a frame to speak the new title and move a lost focus on.
  * @returns The pathname of the location the router has drawn, undefined until it has drawn one.
  */
 export function useShownPath(): string | undefined {

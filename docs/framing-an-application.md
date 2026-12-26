@@ -205,7 +205,8 @@ function Layout() {
   [hiding rows](#hiding-rows-a-reader-cannot-open).
 
 `shownPath` and `appName` on `Frame.Root` make the frame speak the
-title of each new screen and set the browser tab title, as
+title of each new screen, move a lost focus there and set the browser
+tab title, as
 [routes and the frame](#routes-and-the-frame) says. `appName` also
 heads the sidebar, as [the sidebar](#the-sidebar) says. `AdminBar` is
 the bar that [the admin bar](#the-admin-bar) builds.
@@ -530,7 +531,10 @@ Two more props of `Frame.Root` tell the reader where they are:
   new screen has been drawn. When it changes, the frame speaks the
   title of the new screen, as
   [what a screen reader hears when the screen changes](./design-system/frame.md#what-a-screen-reader-hears-when-the-screen-changes)
-  says. Without it the frame speaks nothing.
+  says. When the control that held the focus left with the old screen,
+  the frame also moves the focus to the new one, as
+  [where the focus goes when the screen changes](./design-system/frame.md#where-the-focus-goes-when-the-screen-changes)
+  says. Without `shownPath` the frame does neither.
 - `appName` is the name of your app. It heads the sidebar and the
   drawer, as [the sidebar](#the-sidebar) says. The frame also sets the
   browser tab title to the screen title and that name, as

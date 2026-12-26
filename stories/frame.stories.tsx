@@ -255,6 +255,24 @@ export const BackMouseFocus: Story = {
 	},
 }
 
+export const CanvasKeyboardFocus: Story = {
+	name: 'Canvas, keyboard focus',
+	globals: DESKTOP,
+	args: { path: '/posts/new' },
+	play: async ({ canvasElement, userEvent }) => {
+		await within(canvasElement).findByRole('heading', { level: 1, name: 'Add Post' }, { timeout: WAIT })
+		link(canvasElement, 'View Posts').focus()
+		await userEvent.keyboard('{Enter}')
+		await waitForPageTitle(canvasElement, 'Posts')
+		const canvas = find('.godmin-layout__canvas')
+		await waitFor(() => expect(canvas).toHaveFocus(), { timeout: WAIT })
+		await waitForNoAnimations()
+		await expect(canvas.matches(':focus-visible'), 'a keyboard focus').toBe(true)
+		const { outlineStyle, outlineWidth } = getComputedStyle(canvas)
+		await expect([outlineStyle, outlineWidth], 'the ring of the canvas').toEqual(['solid', '2px'])
+	},
+}
+
 export const SubMenuLoading: Story = {
 	name: 'Sub menu loading',
 	globals: DESKTOP,

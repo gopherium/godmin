@@ -6,7 +6,7 @@ import { expect, test } from 'vitest'
 import { commands, page, userEvent } from 'vitest/browser'
 
 import { AdminRoot } from '../../src/admin-root.js'
-import { sidebarAppRouter } from '../sidebar-app.js'
+import { canvasElement, sidebarAppRouter } from '../sidebar-app.js'
 
 /** A write time limit in milliseconds no test here runs into. */
 const LONG_WRITE_TIMEOUT = 60_000
@@ -98,15 +98,15 @@ test('gives the focus back to Menu once a tap on the dimmed page beside the draw
 	await expect.poll(() => document.activeElement).toBe(menuButton())
 })
 
-test('gives the focus back to nothing once a page picked in the drawer closes it', async () => {
+test('moves the focus to the canvas once a page picked in the drawer closes it', async () => {
 	await renderAppAt(390)
 	await openDrawer()
 
 	await userEvent.click(screen.getByRole('link', { name: 'Pages' }))
 
 	expect(await screen.findByText('Pages page')).not.toBeNull()
-	await expect.poll(() => screen.queryByRole('dialog')).toBeNull()
-	expect(document.activeElement).toBe(document.body)
+	await expect.poll(() => document.activeElement).toBe(canvasElement())
+	expect(screen.queryByRole('dialog')).toBeNull()
 })
 
 test('shuts the drawer on a widen past 781px, leaving no scroll lock or inert part, and keeps it shut', async () => {

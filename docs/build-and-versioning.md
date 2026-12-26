@@ -202,12 +202,20 @@ places:
   apart. The `godmin-navigation-item--with-suffix` class is gone. The
   current row has no fill, so a test reads its weight and
   `aria-current`.
-- A page picked in the phone drawer gives the focus back to nothing,
-  so a test that waited for the focus on the menu button after a page
-  pick finds it on the page body. Escape, the close button and a tap
-  on the dimmed page still give it back to the menu button. A window
-  that widens past 781px closes an open drawer, and in a frame with a
-  bar it puts the focus on Menu.
+- When the control that holds the focus leaves with the old screen,
+  such as a link in the trail or in a row of a list, a frame given
+  `shownPath` moves the focus to the canvas, the region named after
+  the new screen. A test that found the focus on the page body then
+  finds it on the canvas, as
+  [where the focus goes when the screen changes](./design-system/frame.md#where-the-focus-goes-when-the-screen-changes)
+  says.
+- A page picked in the phone drawer no longer gives the focus back to
+  the menu button. A test that waited for it there finds it on the
+  canvas once the drawer has left, or on the page body in a frame
+  given no `shownPath`. Escape, the close button and a tap on the
+  dimmed page still give it back to the menu button. A window that
+  widens past 781px closes an open drawer, and in a frame with a bar
+  it puts the focus on Menu.
 - Every `Page` title is the last item of a navigation named
   "Breadcrumbs". A `Page` with no `breadcrumbs` draws one too, holding
   its title alone. A test that counts navigation landmarks finds one
