@@ -237,6 +237,9 @@ const WORDPRESS_FRAME_WORDS: Record<string, Record<string, string>> = {
 	},
 }
 
+/** The name of the breadcrumbs as the WordPress Spanish and French catalogues give it, by language. */
+const WORDPRESS_BREADCRUMBS_NAMES: Record<string, string> = { 'es-ES': 'Migas de pan', 'fr-FR': 'Fils d’Ariane' }
+
 /** The two time-out messages of a busy dialog as the WordPress Spanish and French catalogues give them. */
 const WORDPRESS_TIME_OUT_WORDS: Record<string, Record<string, string>> = {
 	'es-ES': {
@@ -884,6 +887,14 @@ test('words the tab title and the not found screen as the WordPress Spanish and 
 		for (const [key, words] of Object.entries(WORDPRESS_FRAME_WORDS[catalogue.locale])) {
 			expect(catalogue.module[key], `${catalogue.locale} ${key}`).toEqual([words])
 		}
+	}
+})
+
+test('names the breadcrumbs as the WordPress Spanish and French catalogues do', () => {
+	for (const catalogue of CATALOGUES) {
+		expect(catalogue.module['aria label\u0004Breadcrumbs'], catalogue.locale).toEqual([
+			WORDPRESS_BREADCRUMBS_NAMES[catalogue.locale],
+		])
 	}
 })
 

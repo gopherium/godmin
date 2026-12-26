@@ -145,7 +145,7 @@ const catalog: DefaultDomainCatalog = {
 	'a year': ['une année'],
 	am: ['am'],
 	'an hour': ['une heure'],
-	'aria label\u0004Breadcrumbs': ['Fil d’Ariane'],
+	'aria label\u0004Breadcrumbs': ['Fils d’Ariane'],
 	pm: ['pm'],
 	'start of week\u00041': ['1'],
 }
