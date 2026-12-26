@@ -96,7 +96,8 @@ changes the screen, the new screen slides in:
 The distance, the time and the curve are the ones the WordPress Site
 Editor uses for its own sidebar slide. The Site Editor also holds
 still at exactly 782px, since its script tests `max-width: 782px`.
-godmin follows WordPress's stylesheets, which count 782px as wide.
+godmin follows the Site Editor's stylesheets, which count 782px as
+wide.
 
 The slide plays only after a drilldown row or Back in the menu. It
 does not play on the first load, after a row that keeps the same
@@ -272,8 +273,8 @@ shows how.
   second. Two screens further apart are each spoken, in order.
 - The same title on two paths is spoken twice, since the path
   changed.
-- No focus moves. The focus stays where it was, as in WordPress, and
-  the title tells the reader where they are.
+- No focus moves. The focus stays where it was, and the title tells
+  the reader where they are.
 
 ## The tab title
 
@@ -377,16 +378,16 @@ shows how.
 ## No full canvas
 
 godmin has no full canvas. In WordPress a full canvas is the mode
-where an editor takes the whole window. The sidebar goes, and the
-canvas loses its margin, its corners and its shadow. godmin offers
-the `padded` and `bleed` canvas modes only, as
+where an editor takes all the room under the admin bar. The sidebar
+goes, and the canvas loses its margin, its corners and its shadow.
+godmin offers the `padded` and `bleed` canvas modes only, as
 [two canvas modes](../framing-an-application.md#two-canvas-modes)
 says. A screen that needs more room takes `bleed`.
 
 A frame drawn without `Frame.Sidebar` is not a full canvas either.
 With no bar, its canvas keeps its margin on every side, as
 [the canvas](./layout.md#the-canvas) says. With a bar, the canvas sits
-under the bar, as
+right under the bar and keeps 8px from the window's other edges, as
 [the canvas under the bar](./admin-bar.md#the-canvas-under-the-bar)
 says.
 
@@ -428,11 +429,9 @@ from them on purpose in these places:
   it speaks only a title its route loader gives. The Site Editor
   speaks an error at an address it does not know, and godmin is
   closer to that.
-- The frame keeps its bar and its menu around the not found screen
-  and around a create that failed, which shows a heading, the reason
-  and a link back. WordPress's new admin drops its whole frame when a
-  record fails to load. When a create fails, it shows the router's
-  bare error screen in place of the whole admin.
+- A create that failed stays on its own screen, with a heading, the
+  reason and a link back. WordPress's new admin goes back to the list
+  and shows the reason in a snackbar.
 - Under reduced motion no crossfade plays. WordPress's new admin still
   crossfades its screens then.
 - A move that changes only the search or the hash never fades.

@@ -66,7 +66,7 @@ test('renders the title as the level 1 heading, then Back, description, actions,
 	expect(screen.getByText('footer text')).not.toBeNull()
 })
 
-test('names the screen and each of its regions with the names the Site Editor gives them', () => {
+test('gives the screen and each of its regions a class of its own', () => {
 	const { container } = renderFull()
 
 	const block = container.querySelector('.godmin-navigation-screen') as Element
@@ -85,13 +85,13 @@ test('names the screen and each of its regions with the names the Site Editor gi
 	expect(main.nextElementSibling?.textContent).toBe('footer text')
 })
 
-test('draws the screen footer as a footer element, as the Site Editor does', () => {
+test('draws the screen footer as a footer element', () => {
 	const { container } = renderFull()
 
 	expect(container.querySelector('.godmin-navigation-screen__footer')?.tagName).toBe('FOOTER')
 })
 
-test('marks the main region of a screen with a footer, as the Site Editor drops its bottom space', () => {
+test('marks the main region of a screen with a footer, so it drops its bottom space', () => {
 	const { container } = renderFull()
 
 	expect(container.querySelector('.godmin-navigation-screen__main')?.className).toBe(
