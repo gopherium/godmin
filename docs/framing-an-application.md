@@ -97,8 +97,8 @@ function NewItems() {
 			<Menu.Item onClick={() => navigate({ to: '/posts/new' })}>
 				<Menu.ItemLabel>Post</Menu.ItemLabel>
 			</Menu.Item>
-			<Menu.Item disabled>
-				<Menu.ItemLabel>Media</Menu.ItemLabel>
+			<Menu.Item onClick={() => navigate({ to: '/users/new' })}>
+				<Menu.ItemLabel>User</Menu.ItemLabel>
 			</Menu.Item>
 		</>
 	)
@@ -107,14 +107,9 @@ function NewItems() {
 function AccountItems() {
 	const logout = useLogout()
 	return (
-		<>
-			<Menu.Item disabled>
-				<Menu.ItemLabel>Edit profile</Menu.ItemLabel>
-			</Menu.Item>
-			<Menu.Item onClick={() => logout.mutate()}>
-				<Menu.ItemLabel>Log out</Menu.ItemLabel>
-			</Menu.Item>
-		</>
+		<Menu.Item onClick={() => logout.mutate()}>
+			<Menu.ItemLabel>Log out</Menu.ItemLabel>
+		</Menu.Item>
 	)
 }
 
@@ -130,9 +125,8 @@ The rows of New follow WordPress's new admin:
   a create page. The menu closes as the reader presses it. Never use a
   `Menu.LinkItem`, which leaves the menu open.
 - Name a row with a bare singular noun, such as Post.
-- Mark a row `disabled` while its create page is not built yet, as
-  Media is. The reader still reaches it with the arrow keys, and Enter
-  does nothing.
+- Leave out a row whose create page is not built yet, and add it with
+  the page.
 - Leave out a row the reader has no right to use.
 
 `account` takes three fields:
@@ -143,8 +137,7 @@ The rows of New follow WordPress's new admin:
   initials show alone.
 - `menu` holds the rows of the Account menu. godmin draws no rows of
   its own there, so write them as `Menu.Item` rows, as `AccountItems`
-  does. Mark a row `disabled` while it cannot be used yet, as Edit
-  profile is.
+  does. Leave out a row that does not work yet.
 
 The bar draws no Search and no bell until an app can fill them, and
 keeps no space for either. Both then sit between New and Account.

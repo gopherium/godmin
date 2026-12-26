@@ -11,18 +11,13 @@ import { buttonClasses, installTestEnvironment, renderAdmin } from '../src/testi
 
 installTestEnvironment()
 
-/** The reader the tests' bar shows, with the two rows of the new admin's Account menu. */
+/** The reader the tests' bar shows, with the one row of the Account menu. */
 const ACCOUNT: FrameBarAccount = {
 	name: 'Maria Perez',
 	menu: (
-		<>
-			<Menu.Item disabled>
-				<Menu.ItemLabel>Edit profile</Menu.ItemLabel>
-			</Menu.Item>
-			<Menu.Item>
-				<Menu.ItemLabel>Log out</Menu.ItemLabel>
-			</Menu.Item>
-		</>
+		<Menu.Item>
+			<Menu.ItemLabel>Log out</Menu.ItemLabel>
+		</Menu.Item>
 	),
 }
 
@@ -172,47 +167,15 @@ test('hides the avatar of the reader from a screen reader, since the button is n
 	expect(within(barButton('Account')).queryByRole('img')).toBeNull()
 })
 
-test('keeps Edit profile in the Account menu out of use, and lands a keyboard open on Log out', async () => {
+test('lands a keyboard open of Account on Log out, its one row', async () => {
 	renderBar({ account: ACCOUNT })
 	act(() => barButton('Account').focus())
 
 	await userEvent.setup().keyboard('{Enter}')
 
 	const menu = await screen.findByRole('menu')
-	expect(within(menu).getByRole('menuitem', { name: 'Edit profile' }).getAttribute('aria-disabled')).toBe('true')
+	expect(within(menu).getAllByRole('menuitem').map((row) => row.textContent)).toEqual(['Log out'])
 	await waitFor(() => expect(document.activeElement).toBe(within(menu).getByRole('menuitem', { name: 'Log out' })))
-})
-
-test('reaches Edit profile with the up arrow and does nothing on Enter there, the menu still open', async () => {
-	const onEdit = vi.fn()
-	const account: FrameBarAccount = {
-		name: 'Maria Perez',
-		menu: (
-			<>
-				<Menu.Item disabled onClick={onEdit}>
-					<Menu.ItemLabel>Edit profile</Menu.ItemLabel>
-				</Menu.Item>
-				<Menu.Item>
-					<Menu.ItemLabel>Log out</Menu.ItemLabel>
-				</Menu.Item>
-			</>
-		),
-	}
-	renderBar({ account })
-	act(() => barButton('Account').focus())
-	const user = userEvent.setup()
-	await user.keyboard('{Enter}')
-	const menu = await screen.findByRole('menu')
-	await waitFor(() => expect(document.activeElement).toBe(within(menu).getByRole('menuitem', { name: 'Log out' })))
-
-	await user.keyboard('{ArrowUp}')
-	const editProfileItem = within(menu).getByRole('menuitem', { name: 'Edit profile' })
-	await waitFor(() => expect(document.activeElement).toBe(editProfileItem))
-	await user.keyboard('{Enter}')
-
-	expect(onEdit).not.toHaveBeenCalled()
-	expect(screen.getByRole('menu')).toBe(menu)
-	expect(document.activeElement).toBe(editProfileItem)
 })
 
 test('puts the focus back on New once Escape closes its menu', async () => {

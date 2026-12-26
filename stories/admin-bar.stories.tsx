@@ -234,8 +234,7 @@ export const NewOpen: Story = {
 	globals: DESKTOP,
 	play: async () => {
 		const items = within(await openBarMenu('New')).getAllByRole('menuitem')
-		await expect(items.map((item) => item.textContent)).toEqual(['Post', 'Media', 'User'])
-		await expect(items[1]).toHaveAttribute('aria-disabled', 'true')
+		await expect(items.map((item) => item.textContent)).toEqual(['Post', 'User'])
 	},
 }
 
@@ -244,8 +243,7 @@ export const AccountOpen: Story = {
 	globals: DESKTOP,
 	play: async () => {
 		const items = within(await openBarMenu('Account')).getAllByRole('menuitem')
-		await expect(items.map((item) => item.textContent)).toEqual(['Edit profile', 'Log out'])
-		await expect(items[0]).toHaveAttribute('aria-disabled', 'true')
+		await expect(items.map((item) => item.textContent)).toEqual(['Log out'])
 	},
 }
 
