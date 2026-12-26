@@ -148,11 +148,14 @@ today. Change your code in these places:
   ones. In Spanish the label of a required or an optional field ends
   with "(obligatorio)" or "(opcional)", in lower case. The view options
   say "Relación de aspecto original", and the content of a dialog that
-  scrolls is named "Sección con desplazamiento". In French the label of
+  scrolls is named "Sección con desplazamiento". A `boolean` field in a
+  list no longer reads "Verdadero" or "Falso". It reads "True" or
+  "False", the words WordPress keeps in Spanish. In French the label of
   a required field ends with "(Obligatoire)", a date ahead reads
   "Dans 2 jours", a no-break space stands before "ans", a short weekday
   name is in lower case, such as "lun", and the content of a dialog
-  that scrolls is named "Section défilante".
+  that scrolls is named "Section défilante". A `boolean` field in a list
+  no longer stays in English. It reads "Vrai" or "Faux".
 
 ## Upgrading from godmin 0.35.0
 
