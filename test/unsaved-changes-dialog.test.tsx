@@ -10,11 +10,11 @@ import {
 	createRouter,
 	useNavigate,
 } from '@tanstack/react-router'
-import { act, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, screen, waitFor, within } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { InputControl } from '@wordpress/ui'
 import { type ReactElement, useState } from 'react'
-import { expect, onTestFinished, test } from 'vitest'
+import { expect, onTestFinished, test, vi } from 'vitest'
 
 import { UnsavedChangesDialog } from '../src/router'
 import { installTestEnvironment, renderAdmin } from '../src/testing.js'
@@ -132,16 +132,26 @@ function RecordScreenWithPendingSave({ saveAnswer }: { saveAnswer: PendingSave }
 	)
 }
 
+/** What a test sets on the record it opens. */
+interface RecordOptions {
+	/** What the list waits for before it shows, settled at once when left out. */
+	loadList?: () => Promise<void>
+	/** What the record waits for before it shows, settled at once when left out. */
+	loadRecord?: () => Promise<void>
+	/** The screen the record address draws, the record with its save and leave handlers when left out. */
+	recordScreen?: () => ReactElement
+}
+
 /**
  * Renders the record on a memory history, beside a list and a task screen.
- * @param loadList - What the list waits for before it shows, settled at once when left out.
- * @param recordScreen - The screen the record address draws, the record with its save and leave handlers when left out.
+ * @param options - What the list and the record wait for, and the screen of the record.
  * @returns The router, to read where it stands.
  */
-function renderRecord(
-	loadList: () => Promise<void> = async () => undefined,
-	recordScreen: () => ReactElement = RecordScreen,
-) {
+function renderRecord({
+	loadList = async () => undefined,
+	loadRecord = async () => undefined,
+	recordScreen = RecordScreen,
+}: RecordOptions = {}) {
 	const rootRoute = createRootRoute({ component: Outlet })
 	const listRoute = createRoute({
 		getParentRoute: () => rootRoute,
@@ -154,7 +164,13 @@ function renderRecord(
 		path: '/tasks',
 		component: () => <p>Tasks list</p>,
 	})
-	const recordRoute = createRoute({ getParentRoute: () => rootRoute, path: '/contacts/$id', component: recordScreen })
+	const recordRoute = createRoute({
+		getParentRoute: () => rootRoute,
+		path: '/contacts/$id',
+		loader: loadRecord,
+		component: recordScreen,
+		errorComponent: () => <p>The contact could not be loaded.</p>,
+	})
 	const router = createRouter({
 		routeTree: rootRoute.addChildren([listRoute, tasksRoute, recordRoute]),
 		history: createMemoryHistory({ initialEntries: [RECORD] }),
@@ -175,7 +191,7 @@ function cardButton(name: string): HTMLElement {
 
 /** Opens the record and changes its phone, so it holds unsaved work. */
 async function editRecord(loadList?: () => Promise<void>) {
-	const router = renderRecord(loadList)
+	const router = renderRecord({ loadList })
 	const user = userEvent.setup()
 	const field = await screen.findByRole('textbox', { name: 'Phone' })
 	await user.type(field, '0')
@@ -220,13 +236,27 @@ async function askBy(user: ReturnType<typeof userEvent.setup>, name: string): Pr
 	return screen.findByRole('alertdialog')
 }
 
+/** Waits long enough for a move that must not happen to show. */
+async function waitForAnyMove(): Promise<void> {
+	await act(async () => new Promise((resolve) => setTimeout(resolve, 20)))
+}
+
 /**
  * Opens the record whose Save waits on the test, edits and saves it, then presses Contacts, and checks nothing asked.
- * @returns The router, the user, the phone field, the save to answer, and what tells whether a confirm has shown.
+ * @returns The router, the user, the phone field, the save to answer, what reloads the record into its error page, and
+ * what tells whether a confirm has shown.
  */
 async function leaveWhileSaving() {
 	const saveAnswer = pendingSave()
-	const router = renderRecord(undefined, () => <RecordScreenWithPendingSave saveAnswer={saveAnswer} />)
+	const loadRecord = vi.fn(async () => undefined)
+	const router = renderRecord({
+		loadRecord,
+		recordScreen: () => <RecordScreenWithPendingSave saveAnswer={saveAnswer} />,
+	})
+	const reloadIntoErrorPage = async () => {
+		loadRecord.mockRejectedValue(new Error('The server is down.'))
+		await act(async () => router.invalidate())
+	}
 	const user = userEvent.setup()
 	const hasConfirmShown = watchForConfirm()
 	const field = await screen.findByRole('textbox', { name: 'Phone' })
@@ -234,10 +264,10 @@ async function leaveWhileSaving() {
 	await user.click(screen.getByRole('button', { name: 'Save' }))
 
 	await user.click(screen.getByRole('link', { name: 'Contacts' }))
-	await act(async () => new Promise((done) => setTimeout(done, 20)))
+	await waitForAnyMove()
 
 	expect([hasConfirmShown(), router.state.location.pathname]).toEqual([false, RECORD])
-	return { router, user, field, saveAnswer, hasConfirmShown }
+	return { router, user, field, saveAnswer, reloadIntoErrorPage, hasConfirmShown }
 }
 
 test('asks nothing before a link leaves a record with no unsaved work', async () => {
@@ -392,4 +422,44 @@ test('waits for a running save before a link leaves, then asks once the save fai
 
 	await screen.findByRole('alertdialog')
 	expect([(field as HTMLInputElement).value, router.state.location.pathname]).toEqual([`${STORED_PHONE}0`, RECORD])
+})
+
+test('leaves by the link pressed during a save once the record turns into its error page', async () => {
+	const { router, reloadIntoErrorPage, hasConfirmShown } = await leaveWhileSaving()
+
+	await reloadIntoErrorPage()
+
+	await screen.findByText('Contacts list')
+	expect([router.state.location.pathname, hasConfirmShown()]).toEqual(['/contacts', false])
+})
+
+test('stays on the error page the record turns into while the confirm still waits on the reader', async () => {
+	const { router, saveAnswer, reloadIntoErrorPage } = await leaveWhileSaving()
+	await act(async () => saveAnswer.reject(new Error('The customer is closed.')))
+	await screen.findByRole('alertdialog')
+
+	await reloadIntoErrorPage()
+	await waitForAnyMove()
+
+	screen.getByText('The contact could not be loaded.')
+	expect([router.state.location.pathname, card()]).toEqual([RECORD, null])
+})
+
+test('stays where the app moved during a save, past a link pressed before', async () => {
+	const { router } = await leaveWhileSaving()
+
+	await act(async () => router.navigate({ to: '/tasks', ignoreBlocker: true }))
+	await waitForAnyMove()
+
+	screen.getByText('Tasks list')
+	expect(router.state.location.pathname).toBe('/tasks')
+})
+
+test('keeps the address of the record when the whole app unmounts during a save, as at a sign out', async () => {
+	const { router } = await leaveWhileSaving()
+
+	cleanup()
+	await waitForAnyMove()
+
+	expect(router.history.location.pathname).toBe(RECORD)
 })
