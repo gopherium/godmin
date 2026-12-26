@@ -171,7 +171,7 @@ function partsOf(rows: readonly ShownRow[], drawsRows: boolean): ListPart[] {
 }
 
 /**
- * Returns the name of a section in the reader language, the words of WordPress's new admin.
+ * Returns the name of a section in the reader language.
  * @param group - The section.
  * @returns Its name.
  */
@@ -217,7 +217,7 @@ interface MenuSectionProps {
 }
 
 /**
- * Renders a menu section as WordPress's new admin does: a group named by its small label, over a list of its rows.
+ * Renders a menu section: a group named by its small label, over a list of its rows.
  * @param props - The section, its rows and the id of the sub menu route shown now.
  * @returns The section element.
  */

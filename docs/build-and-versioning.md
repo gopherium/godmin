@@ -129,11 +129,12 @@ it installs godmin.
 
 ## Upgrading from godmin 0.36.0
 
-This release adds the admin bar of WordPress's new admin, folds the
-menu into the drawer at 782px and gives the menu WordPress's rows and
-sections, headed by your app's name. A `godmin-table` looks as the
-DataViews 22.2 table does, and the Spanish and French catalogues hold
-the words WordPress writes today. Change your code in these places:
+This release adds an admin bar and folds the menu into the drawer
+below 782px. The menu takes WordPress's rows, can sort them into
+sections, and opens with your app's name. A `godmin-table` looks as
+the DataViews 22.2 table does, and the Spanish and French catalogues
+hold the words WordPress writes today. Change your code in these
+places:
 
 - `SIDEBAR_BREAKPOINT` is gone. A rule that changed at 1024px now
   changes at `EDGE_BREAKPOINT`, where the menu folds into the drawer,
