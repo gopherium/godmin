@@ -599,8 +599,20 @@ no title box, as
 [the not found screen](./design-system/frame.md#the-not-found-screen)
 says. A route's own `notFoundComponent` still wins.
 
+Draw your frame in the root route. The not found screen then shows
+inside it, also when a page's `beforeLoad` or `loader` throws
+`notFound()`. When a route under the root draws the frame instead:
+
+- At an address no route serves, the screen can show without the
+  frame, since TanStack Router draws it in the root route.
+- Give no `notFoundComponent` to that route or to a route above it.
+  TanStack Router draws it in place of the frame when a page throws
+  `notFound()`.
+
 `RouteNotFound` comes from the main entry, so a screen can draw it in
-its failure branch too. It takes three props, each optional:
+its failure branch too. Never throw `notFound()` from the component of
+a screen, since that takes the whole frame away. `RouteNotFound` takes
+three props, each optional:
 
 - `title` is the heading, "Route not found" when left out.
 - `children` sits under the band in place of the line.
@@ -628,11 +640,6 @@ if (draft.isError) {
 	)
 }
 ```
-
-Never throw `notFound()` from a route's `beforeLoad`. TanStack Router
-hands it to the route above, which draws the not found screen in
-place of its own component. When that route draws your frame, the
-frame is gone.
 
 `@tanstack/react-router` is an optional peer dependency, any 1.x
 release from 1.170.44, needed only for this entry point. The main entry point
