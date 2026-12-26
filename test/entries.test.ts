@@ -388,7 +388,7 @@ test('the main entry hands out the reader the bar shows, rows to create and an a
 	expectTypeOf<MainEntry.FrameBarAccount>().toEqualTypeOf<{ name: string; avatarUrl?: string; menu: ReactNode }>()
 })
 
-test('the router entry hands out the three sections a menu row may name, those of the new admin', () => {
+test('the router entry hands out the three sections a menu row may name', () => {
 	expectTypeOf<RouterEntry.MenuGroup>().toEqualTypeOf<'content' | 'design' | 'manage'>()
 	expectTypeOf<RouterEntry.MenuItem['group']>().toEqualTypeOf<RouterEntry.MenuGroup | undefined>()
 })

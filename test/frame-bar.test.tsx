@@ -82,7 +82,7 @@ function iconButtonPartsOf(icon: IconElement): IconButtonParts {
 	return parts
 }
 
-test('names Menu "Menu", the word of the new admin and of the WordPress phone admin bar', () => {
+test('names Menu "Menu", the word of the WordPress phone admin bar', () => {
 	renderPhoneFrame()
 
 	expect(screen.getByRole('button', { name: 'Menu' })).not.toBeNull()

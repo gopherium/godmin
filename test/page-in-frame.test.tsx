@@ -267,7 +267,7 @@ function RecordScreen() {
 	)
 }
 
-test('draws the title in the box at the body size of the links, 13px at weight 400, as the new admin does', () => {
+test('draws the title in the box at the body size of the links, 13px at weight 400', () => {
 	const bodyClasses = sampledClasses(<Text id="sample" variant="body-md" />)
 
 	renderAdmin(frameTree(<Page title="Contacts">body</Page>))

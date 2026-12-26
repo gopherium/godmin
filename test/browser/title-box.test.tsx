@@ -255,7 +255,7 @@ test('sets the trail in the box at 13px and weight 400 on a 20px line, the slash
 	expect(boxOf('.godmin-bar__box h1')[3]).toBe(20)
 	expect(getComputedStyle(find('.godmin-bar__box a')).display).toBe('inline')
 	expect(boxOf('.godmin-bar__box a')[3]).toBeLessThan(20)
-	await annotate(`the link is ${boxOf('.godmin-bar__box a')[3]}px tall, the new admin's 15px in its font`)
+	await annotate(`the link is ${boxOf('.godmin-bar__box a')[3]}px tall`)
 })
 
 test('sets the link, the slash and the title of the trail in the box on one baseline', async () => {
