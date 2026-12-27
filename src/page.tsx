@@ -11,7 +11,7 @@ import { LoadingScreen } from './loading.js'
 import { PageBreadcrumbs, TrailEndProvider } from './page-breadcrumbs.js'
 import { useReportTitle } from './screen-title.js'
 import { TitleBox } from './title-box.js'
-import { useWideList } from './wide-list.js'
+import { WIDE_LIST_CLASS, useWideList } from './wide-list.js'
 
 type TextVariant = ComponentProps<typeof Text>['variant']
 
@@ -231,7 +231,7 @@ function PageList({
 	useImperativeHandle(listRef, () => listElement.current as HTMLDivElement, [])
 	return (
 		<div
-			className={isWide ? 'godmin-page__list godmin-page__list--wide' : 'godmin-page__list'}
+			className={isWide ? `godmin-page__list ${WIDE_LIST_CLASS}` : 'godmin-page__list'}
 			ref={listElement}
 			{...listAttributes(label, listRef !== undefined)}
 		>
