@@ -82,9 +82,10 @@ function adminMenuRouter(path: string) {
 	})
 }
 
-/** The canvas mode, the address of the menu, whose row is current, and the content of the sample admin. */
+/** The canvas mode, whether the bar shows, the menu's address, whose row is current, and the content of the admin. */
 interface AdminProps {
 	canvas?: CanvasMode
+	hasBar?: boolean
 	menuPath?: string
 	children: ReactNode
 }
@@ -101,12 +102,12 @@ function useMenuPathname(menuRouter: ReturnType<typeof adminMenuRouter>): string
 	)
 }
 
-/** Renders an admin frame with the bar, a sidebar of menu rows, none current at the home address, and a canvas. */
-export function Admin({ canvas, menuPath = '/', children }: AdminProps) {
+/** Renders an admin frame with a bar by default, a menu of rows, none current at the home address, and a canvas. */
+export function Admin({ canvas, hasBar = true, menuPath = '/', children }: AdminProps) {
 	const [menuRouter] = useState(() => adminMenuRouter(menuPath))
 	return (
 		<Frame.Root location={useMenuPathname(menuRouter)} appName="Acme">
-			<AdminBar />
+			{hasBar && <AdminBar />}
 			<Frame.Sidebar>
 				<RouterProvider router={menuRouter} />
 			</Frame.Sidebar>
