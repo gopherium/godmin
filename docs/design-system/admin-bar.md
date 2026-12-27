@@ -187,11 +187,8 @@ below 782px, the same actions show in the page header.
 - An action in the box sits outside the page's form. So a submit
   button there names its form with `form`, set to the `id` of the
   form it sends.
-- An action mounts again when the window crosses 782px, as
-  [across 782px](#across-782px) says. So the screen holds a dialog's
-  open state and any running work, such as an upload, and the action
-  only sets them. [A form dialog](../lists.md#a-form-dialog) shows
-  such a screen.
+- An action keeps its state and its focus when the window crosses
+  782px, as [across 782px](#across-782px) says.
 - React draws the box into the bar through a portal, React's way to
   draw a part somewhere else in the document. So an event from
   an action still bubbles to the React parents of its `Page`, though
@@ -330,12 +327,13 @@ When the window crosses 782px, either way:
 - The bar and its buttons change their look at once, with no motion.
 - Menu is one element at both widths, so it keeps the focus.
 - An open popup of a place stays open and follows its place.
-- The title, the trail and the actions move between the box and the
-  page header. So the actions mount again, and an open More options
-  menu closes.
-- A file dialog that a `FileButton` among the actions opened is lost
-  the same way. The file the reader picks then never reaches
-  `onChoose`. A phone turned on its side can cross 782px like this.
+- The actions move between the box and the page header as they are, so
+  they keep their state and their focus. An open More options menu
+  stays open and follows its button. A file the reader picks after the
+  crossing, such as on a phone turned on its side, still reaches the
+  `onChoose` of its `FileButton`.
+- The trail and its title are drawn again. A link of the trail that
+  had the focus loses it.
 - The drawer closes when the window widens past 781px. The focus goes
   to Menu when it sat in the drawer.
 - A hidden menu stays hidden, and a shown one stays shown.

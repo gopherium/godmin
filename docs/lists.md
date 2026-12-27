@@ -939,7 +939,7 @@ function DeleteButton({ post }: { post: Post }) {
 }
 ```
 
-When such a button is one of a `Page`'s actions, keep `asking` and
+When a More options item asks in place of a button, keep `asking` and
 `deleting` in the screen instead, as [a form dialog](#a-form-dialog)
 shows.
 
@@ -1155,13 +1155,9 @@ Render the dialog only while you ask, as the example does. Keep the
 state of the fields in the dialog's own component, as
 `AddProjectDialog` does, so each new ask starts with empty fields.
 
-The screen holds `adding`, and the action only sets it. From
-`EDGE_BREAKPOINT` up, in a frame with a bar, the action sits in the
-bar's title box, and below that width in the page header. So the
-action mounts again when the window crosses that width, and a dialog
-kept inside it would close. A More options item closes its menu as
-it is pressed, so a dialog it opens lives in the screen too. Keep any
-work that still runs, such as an upload, in the screen the same way.
+The screen holds `adding`, and the action only sets it. A dialog that
+a More options item opens needs this. The item leaves the page as its
+menu closes, and a dialog kept inside it would go with it.
 
 `title` is the heading beside the close icon, and `description` an
 optional help sentence before the fields. `submitLabel` names the

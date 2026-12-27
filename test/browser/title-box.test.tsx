@@ -328,7 +328,7 @@ test('shows exactly one of the page header and the box from 778px to 786px and b
 })
 
 /**
- * Renders a list whose Add opens a dialog the screen holds, so the dialog outlives the action.
+ * Renders a list whose Add opens a dialog the screen holds.
  * @returns The page element.
  */
 function ContactsWithDialog() {

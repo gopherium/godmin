@@ -200,6 +200,10 @@ test('sets the actions at the end of the box in a row 4px apart, the start colum
 	expect(end).toMatch(/gap:\s*var\(--wpds-dimension-gap-xs\);/)
 })
 
+test('lays the actions out as items of the row they sit in, the element that moves them drawing no box', () => {
+	expect(ruleOf('.godmin-page__actions')).toMatch(/display:\s*contents;/)
+})
+
 test('keeps the trail in the box on one centred line, which may shrink to nothing', () => {
 	expect(ruleOf(BOX_TRAIL)).toMatch(/min-inline-size:\s*0;/)
 	expect(ruleOf(`${BOX_TRAIL} ul`)).toMatch(/flex-wrap:\s*nowrap;/)

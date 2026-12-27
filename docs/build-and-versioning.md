@@ -253,11 +253,6 @@ places:
 - The title box sits outside any form in the page, so a submit button
   in `actions` names its form with `form`, the `id` of that form, as
   [saving](./design-system/record-pages.md#saving) says.
-- In a frame with a bar, actions mount again when the window crosses
-  782px, so an action keeps no state it cannot lose. Hold a dialog's
-  open state and any running work, such as an upload, in the screen,
-  and let the action only set it, as
-  [a form dialog](./lists.md#a-form-dialog) shows.
 - Put the main action first and every other action in a More options
   menu after it. On a record page Save comes first, then More options.
   Move a control that is not an action, such as a day pager, into the

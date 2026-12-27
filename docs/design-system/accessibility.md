@@ -89,7 +89,8 @@ frame moves focus in these cases only:
 | Closes the drawer with Escape, its close button or a tap on the backdrop | Menu. After a tap, Chrome on Android and Samsung Internet give it back to nothing |
 | Presses Escape in the popup of New or Account, or picks a row in it, even one that opens a page | The place that opened the popup |
 | Widens the window to `EDGE_BREAKPOINT` or more with the drawer open | Menu in a frame with a bar. Nowhere in a frame with no bar. The drawer shuts and the sidebar takes its place |
-| Resizes the window across `EDGE_BREAKPOINT` with the focus on an action of the page header or the title box | Nowhere. The actions move between the two and mount again, so the action that held the focus is gone |
+| Resizes the window across `EDGE_BREAKPOINT` with the focus on an action of the page header or the title box | It stays on the action, which moves between the two |
+| Resizes the window across `EDGE_BREAKPOINT` with the focus on a breadcrumb of the page header or the title box | Nowhere in a frame with a bar. The breadcrumbs are drawn again in the other place, so the link that held the focus is gone. In a frame with no bar it stays on the link |
 
 [Hiding the menu](./admin-bar.md#hiding-the-menu) on the admin bar
 page shows how Menu hides the menu, and

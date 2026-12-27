@@ -61,7 +61,7 @@ other action, as
 shows. On a record page Save is the main action. A control that is
 not an action, such as a pager, goes in the page.
 
-From 782px the actions sit in the bar, outside the page. Three things
+From 782px the actions sit in the bar, outside the page. Two things
 follow from that:
 
 - A submit button in `actions` sits outside any `form` around the
@@ -72,13 +72,10 @@ follow from that:
   to the components around the `Page`, such as an `onKeyDown` on a
   wrapper of yours. But a `form` element around the `Page` holds none
   of its buttons.
-- The actions mount again when the window crosses 782px, since they
-  move between the box and the header. So an action keeps no state it
-  cannot lose. The screen holds a dialog's open state and any running
-  work, such as an upload, and the action only sets them. The same
-  goes for a More options item, since the menu closes when an item is
-  pressed. [A form dialog](./lists.md#a-form-dialog) shows a screen
-  that holds its dialog.
+
+When the window crosses 782px, the actions move between the box and
+the header as they are. They keep their state and their focus, and a
+menu or a dialog one of them opened stays open.
 
 `subtitle` renders as one grey line under the title and the actions,
 the way WordPress sets the sentence under a page title. From 782px in

@@ -821,6 +821,10 @@ body {
 		min-block-size: var(--wpds-dimension-size-md);
 	}
 
+	.godmin-page__actions {
+		display: contents;
+	}
+
 	.godmin-page__breadcrumbs {
 		overflow-wrap: anywhere;
 	}

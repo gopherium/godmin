@@ -5,6 +5,7 @@ import { resetLocaleData, setLocaleData } from '@wordpress/i18n'
 import { Text } from '@wordpress/ui'
 import { createRef } from 'react'
 import type { ReactNode } from 'react'
+import { renderToString } from 'react-dom/server'
 import { afterEach, expect, test, vi } from 'vitest'
 
 import spanish from '../src/list-chrome/es-ES.js'
@@ -176,6 +177,17 @@ test('renders the actions beside the title', () => {
 	)
 
 	expect(screen.getByRole('button', { name: 'New report' })).not.toBeNull()
+})
+
+test('renders the title and the actions on a server', () => {
+	const html = renderToString(
+		<Page title="Contacts" actions={<button type="button">Add</button>}>
+			rows
+		</Page>,
+	)
+
+	expect(html).toContain('Contacts</h1>')
+	expect(html).toContain('<button type="button">Add</button>')
 })
 
 test('sets the title and the actions in the page head, the first row of the page header', () => {
