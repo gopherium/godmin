@@ -250,22 +250,6 @@ test('lays the bar out as its start, its middle and its end, in that order', () 
 	])
 })
 
-test('marks the frame as laid out around a bar while one is drawn, and drops the mark once it goes', () => {
-	const renderResult = renderAdmin(barFrame())
-
-	expect(classesOf(frameElement())).toContain('godmin-layout--bar')
-
-	renderResult.rerender(barFrame(false))
-
-	expect(classesOf(frameElement())).not.toContain('godmin-layout--bar')
-})
-
-test('marks a frame with a bar and no sidebar as laid out around the bar', () => {
-	renderAdmin(barFrame(true, false))
-
-	expect(classesOf(frameElement())).toContain('godmin-layout--bar')
-})
-
 test('keeps the same bar on both sides of 782px, so the window crossing the fold redraws nothing in it', () => {
 	setViewport({ width: 1280 })
 	renderAdmin(barFrame())
@@ -274,7 +258,6 @@ test('keeps the same bar on both sides of 782px, so the window crossing the fold
 	act(() => setViewport({ width: 781 }))
 
 	expect(screen.getByRole('banner')).toBe(bar)
-	expect(classesOf(frameElement())).toContain('godmin-layout--bar')
 
 	act(() => setViewport({ width: 782 }))
 

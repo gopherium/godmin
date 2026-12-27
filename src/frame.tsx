@@ -176,7 +176,6 @@ function frameClasses(
 	const canMenuHideSidebar = hasBar && hasSidebar && !isSmallViewport
 	const modifierClasses = [
 		isSmallViewport ? ' godmin-layout--small' : '',
-		hasBar ? ' godmin-layout--bar' : '',
 		canMenuHideSidebar && drawer.isSidebarHidden ? ' godmin-layout--menu-hidden' : '',
 		canMenuHideSidebar && drawer.isSidebarMoving ? ' godmin-layout--menu-moving' : '',
 	]
