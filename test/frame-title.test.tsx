@@ -13,6 +13,7 @@ import {
 	useParams,
 } from '@tanstack/react-router'
 import { act, screen, waitFor } from '@testing-library/react'
+import { speak } from '@wordpress/a11y'
 import { resetLocaleData, setLocaleData } from '@wordpress/i18n'
 import { StrictMode, useEffect, useLayoutEffect, useState } from 'react'
 import type { ReactNode } from 'react'
@@ -25,6 +26,7 @@ import { RouteNotFound } from '../src/route-not-found.js'
 import { routerDefaults, useFrameLocation, useShownPath } from '../src/router.js'
 import { TITLE_WAIT } from '../src/screen-title.js'
 import { getAnnouncement, installTestEnvironment, renderAdmin, setViewport } from '../src/testing.js'
+import type { Politeness } from '../src/testing.js'
 
 installTestEnvironment()
 
@@ -221,6 +223,7 @@ function titleAppRouter(path: string, options: TitleAppOptions = {}) {
 		childRoute('/contacts', screenWithTitle('Contacts')),
 		childRoute('/people', screenWithTitle('Contacts')),
 		childRoute('/settings', screenWithTitle('Settings')),
+		childRoute('/untitled', screenWithTitle('')),
 		childRoute('/bare', LateTitleScreen),
 		childRoute('/plain', () => <p>Plain screen</p>),
 		childRoute('/thread', Thread),
@@ -300,6 +303,14 @@ function SignInPageTitledInEffect() {
 function SignInPageTitledInLayoutEffect() {
 	useLayoutEffect(() => {
 		document.title = 'Log in to Acme'
+	}, [])
+	return <h1>Log in</h1>
+}
+
+/** Draws a sign-in page that speaks a message in a layout effect. */
+function SignInPageThatSpeaks() {
+	useLayoutEffect(() => {
+		speak('You are logged out', 'assertive')
 	}, [])
 	return <h1>Log in</h1>
 }
@@ -970,6 +981,22 @@ function pressButton(name: string): void {
 	act(() => screen.getByRole('button', { name }).click())
 }
 
+/** Draws the test admin with a button that logs the reader out, and waits for its first screen. */
+async function renderAdminWithLogOut(
+	router: ReturnType<typeof titleAppRouter>,
+	signInPage: ReactNode,
+): Promise<void> {
+	renderAdmin(<AdminUntilLogOut router={router} signInPage={signInPage} />)
+	await waitFor(() => expect(document.querySelector('.godmin-layout__canvas')).not.toBeNull())
+	await waitForAnimationFrames()
+}
+
+/** Logs the reader out and waits for the sign-in page. */
+async function logOut(): Promise<void> {
+	pressButton('Log out')
+	await screen.findByRole('heading', { name: 'Log in' })
+}
+
 /** Draws an address of the test admin, logs the reader out, and returns the tab title before and after. */
 async function tabTitlesBeforeAndAfterLogOut(
 	path: string,
@@ -977,12 +1004,9 @@ async function tabTitlesBeforeAndAfterLogOut(
 	signInPage: ReactNode,
 ): Promise<string[]> {
 	document.title = 'Static title'
-	renderAdmin(<AdminUntilLogOut router={titleAppRouter(path, { appName })} signInPage={signInPage} />)
-	await waitFor(() => expect(document.querySelector('.godmin-layout__canvas')).not.toBeNull())
-	await waitForAnimationFrames()
+	await renderAdminWithLogOut(titleAppRouter(path, { appName }), signInPage)
 	const tabTitleBeforeLogOut = document.title
-	pressButton('Log out')
-	await screen.findByRole('heading', { name: 'Log in' })
+	await logOut()
 	return [tabTitleBeforeLogOut, document.title]
 }
 
@@ -1017,6 +1041,69 @@ test.each([
 	const tabTitles = await tabTitlesBeforeAndAfterLogOut(path, appName, <h1>Log in</h1>)
 
 	expect(tabTitles).toEqual(['Static title', 'Static title'])
+})
+
+/** Returns the message in the live region of an urgency, and whether the heading before the regions is hidden. */
+function liveRegionState(politeness: Politeness): { message: string; isHeadingHidden: boolean } {
+	return {
+		message: getAnnouncement(politeness),
+		isHeadingHidden: document.getElementById('a11y-speak-intro-text')?.hasAttribute('hidden') === true,
+	}
+}
+
+test.each([
+	{ message: 'the last title', paths: ['/contacts', '/contacts/c1'], spokenText: 'Maria Perez' },
+	{ message: 'a repeated title', paths: ['/contacts/c1', '/contacts', '/people'], spokenText: 'Contacts\u00a0' },
+])('empties $message out of the live region once the reader logs out', async ({ paths, spokenText }) => {
+	const router = titleAppRouter('/settings')
+	await renderAdminWithLogOut(router, <h1>Log in</h1>)
+	for (const path of paths) {
+		await moveTo(router, path)
+	}
+	const regionStateBeforeLogOut = liveRegionState('assertive')
+
+	await logOut()
+
+	expect(regionStateBeforeLogOut).toEqual({ message: spokenText, isHeadingHidden: false })
+	expect(liveRegionState('assertive')).toEqual({ message: '', isHeadingHidden: true })
+})
+
+test.each(['assertive', 'polite'] as const)(
+	'keeps an %s message spoken after the last title once the reader logs out',
+	async (politeness) => {
+		const router = titleAppRouter('/contacts')
+		await renderAdminWithLogOut(router, <h1>Log in</h1>)
+		await moveTo(router, '/contacts/c1')
+		speak('Logging out', politeness)
+
+		await logOut()
+
+		expect(liveRegionState(politeness)).toEqual({ message: 'Logging out', isHeadingHidden: false })
+	},
+)
+
+test('keeps the message a sign-in page speaks as it takes the place of the frame', async () => {
+	const router = titleAppRouter('/contacts')
+	await renderAdminWithLogOut(router, <SignInPageThatSpeaks />)
+	await moveTo(router, '/contacts/c1')
+
+	await logOut()
+
+	expect(liveRegionState('assertive')).toEqual({ message: 'You are logged out', isHeadingHidden: false })
+})
+
+test.each([
+	{ frame: 'that spoke no title', path: '/contacts' },
+	{ frame: 'that spoke an empty title last', path: '/untitled' },
+])('keeps a toast message once the reader logs out of a frame $frame', async ({ path }) => {
+	const router = titleAppRouter('/contacts')
+	await renderAdminWithLogOut(router, <h1>Log in</h1>)
+	await moveTo(router, path)
+	speak('Contact saved')
+
+	await logOut()
+
+	expect(liveRegionState('polite')).toEqual({ message: 'Contact saved', isHeadingHidden: false })
 })
 
 test('sets the tab title to the screen title and the app name under StrictMode', async () => {

@@ -17,6 +17,13 @@ function writeHeading() {
 }
 
 /**
+ * Hides the live region heading, when the page holds one.
+ */
+export function hideAnnouncerHeading(): void {
+	document.getElementById(HEADING_ID)?.setAttribute('hidden', '')
+}
+
+/**
  * Keeps the live region heading in the loaded language while the caller is mounted.
  */
 export function useAnnouncerHeading() {

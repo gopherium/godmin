@@ -154,6 +154,10 @@ places:
   alone when the frame leaves the page, such as after a log out. A test
   that found the last screen's title in the tab there finds your app's
   name.
+- In a frame given `shownPath`, the last title spoken leaves the live
+  region with the frame, such as after a log out. A test that found the
+  last screen's title with `getAnnouncement('assertive')` there finds
+  an empty string.
 - Render `Frame.Bar` first inside `Frame.Root` to draw the admin bar,
   as [the admin bar](./framing-an-application.md#the-admin-bar) shows.
   Without it, the frame keeps the top bar below 782px and shows no
