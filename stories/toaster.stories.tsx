@@ -4,10 +4,9 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Button, Stack } from '@wordpress/ui'
 import { expect, waitFor, within } from 'storybook/test'
 
-import { Frame } from '../src/frame.js'
-import { NavigationScreen } from '../src/navigation-screen.js'
 import { Page } from '../src/page.js'
 import { Toaster, useToaster } from '../src/toaster.js'
+import { Admin } from './frames.js'
 
 /** How long every toast of a story stays. */
 const TEN_MINUTES = 600_000
@@ -56,21 +55,14 @@ function ToastButtons() {
 	)
 }
 
-/** Renders an admin page with a sidebar and a canvas holding the toast buttons. */
+/** Renders the sample admin in a frame with no bar, on a page of the toast buttons. */
 function ToastPage() {
 	return (
-		<Frame.Root location="/">
-			<Frame.Sidebar>
-				<NavigationScreen title="Admin">
-					<p>Menu</p>
-				</NavigationScreen>
-			</Frame.Sidebar>
-			<Frame.Canvas>
-				<Page title="Toasts">
-					<ToastButtons />
-				</Page>
-			</Frame.Canvas>
-		</Frame.Root>
+		<Admin hasBar={false}>
+			<Page title="Toasts">
+				<ToastButtons />
+			</Page>
+		</Admin>
 	)
 }
 
