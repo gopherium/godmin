@@ -180,8 +180,9 @@ picture of the page to the next, as WordPress's new admin does.
 [Routes and the frame](../framing-an-application.md#routes-and-the-frame)
 shows how to pass it.
 
-- The page fades as one picture, the bar and the menu included. The
-  canvas fades as a picture of its own.
+- The page fades as one picture, the bar and the menu included. A
+  toast, an open popup and a dialog are part of that picture, so they
+  stay over the canvas while the page fades.
 - It plays on every move to another path, after the browser's Back
   and Forward buttons too.
 - Nothing plays on the first load, or on a move that keeps the same
@@ -489,6 +490,8 @@ from them on purpose in these places:
 - A move that changes only the search or the hash never fades.
   WordPress's new admin fades on every change of the address after
   the first load.
+- The canvas fades with the rest of the page. WordPress's new admin
+  gives its canvas a picture of its own above 782px.
 - A record holds its title for 1 second at most. The Site Editor and
   WordPress's new admin wait as long as the record takes, so a request
   that hangs leaves the reader in silence, or with the last screen's

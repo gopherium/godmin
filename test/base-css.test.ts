@@ -1053,18 +1053,6 @@ function drawerPictureRule(pseudoElement: string): string {
 	return base.match(selector)?.[1] ?? ''
 }
 
-test('names the canvas a picture of its own in the crossfade, only while the reader allows motion', () => {
-	const pictureBlocks = blocksOf('@media not (prefers-reduced-motion)').filter((body) =>
-		body.includes('view-transition-name: godmin-canvas;'),
-	)
-
-	expect(pictureBlocks).toHaveLength(1)
-	expect(ruleOf('.godmin-layout__canvas', pictureBlocks[0]).replace(/\s+/g, ' ').trim()).toBe(
-		'view-transition-name: godmin-canvas;',
-	)
-	expect(base.split('view-transition-name: godmin-canvas;')).toHaveLength(2)
-})
-
 test('stops every picture of the crossfade for a reader who asks for less motion', () => {
 	expect(guardedBy(/animation:\s*none;/)).toEqual([
 		'::view-transition-group(*)',
@@ -1073,7 +1061,10 @@ test('stops every picture of the crossfade for a reader who asks for less motion
 	])
 })
 
-test('gives the drawer and its backdrop pictures of their own under two names', () => {
+test('gives only the drawer and its backdrop pictures of their own, so toasts and dialogs stay over the canvas', () => {
+	const pictureNames = [...base.matchAll(/view-transition-name:\s*([^;]+);/g)].map((found) => found[1])
+
+	expect(pictureNames).toEqual(['godmin-drawer', 'godmin-drawer-backdrop'])
 	expect(ruleOf('.godmin-layout__drawer')).toMatch(/view-transition-name:\s*godmin-drawer;/)
 	expect(ruleOf(DRAWER_BACKDROP)).toMatch(/view-transition-name:\s*godmin-drawer-backdrop;/)
 })
