@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { resetLocaleData, setLocaleData } from '@wordpress/i18n'
 import { people, post } from '@wordpress/icons'
 import { Text } from '@wordpress/ui'
@@ -560,6 +560,28 @@ test('shows a section at the place of its first row and gathers there every row 
 
 	expect(await sectionsOf(rows)).toEqual(['Content: Posts, Profile', 'Manage: Users'])
 })
+
+test.each([
+	{ laterPart: 'the section after it', group: 'manage' as const, laterPartText: 'Manage: Users' },
+	{ laterPart: 'the row with no section after it', group: undefined, laterPartText: 'Users' },
+])(
+	'keeps a section before $laterPart for a reader who cannot open its first row, as for one who can',
+	async ({ group, laterPartText }) => {
+		const rows: MenuItem[] = [
+			{ label: 'Posts', to: '/posts', group: 'content' },
+			{ label: 'Things', to: '/things', group: 'design' },
+			{ label: 'Users', to: '/users', group },
+			{ label: 'Profile', to: '/profile', group: 'design' },
+		]
+		const partsForAnyReader = await sectionsOf(rows)
+		cleanup()
+
+		const partsForReaderWithNoThings = await sectionsOf(rows, (capability) => capability !== 'list_things')
+
+		expect(partsForAnyReader).toEqual(['Content: Posts', 'Design: Things, Profile', laterPartText])
+		expect(partsForReaderWithNoThings).toEqual(['Content: Posts', 'Design: Profile', laterPartText])
+	},
+)
 
 test('keeps a row with no section at its own place, in a list of its own and never inside a section', async () => {
 	const rows: MenuItem[] = [
