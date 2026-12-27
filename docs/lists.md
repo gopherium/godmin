@@ -230,9 +230,9 @@ WordPress list does. A reader adds and removes columns in View
 options.
 
 When the columns need more room than the list has, the table scrolls
-sideways inside the list. A table with checkboxes keeps its checkbox
-and title columns frozen at the start edge while the other columns
-scroll under them, as
+sideways inside the list. Where the list is wide enough, a table with
+checkboxes keeps its checkbox and title columns frozen at the start
+edge while the other columns scroll under them, as
 [a wide table](./design-system/lists.md#a-wide-table) shows. You add
 nothing for it.
 

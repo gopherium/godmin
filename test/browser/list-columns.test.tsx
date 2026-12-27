@@ -5,7 +5,6 @@ import { render, screen, within } from '@testing-library/react'
 import { expect, test } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 
-import { EDGE_BREAKPOINT } from '../../src/breakpoints.js'
 import * as stories from '../../stories/lists.stories.js'
 import { backgroundOf, boxOf, edgesOf, find, middleAcross, middleDown, onTop } from '../../stories/measure.js'
 
@@ -18,10 +17,16 @@ const SHIFT = 160
 const SCROLLER = '.godmin-page__list .dataviews-layout__container'
 
 /** The window widths a list opens on the same columns at, from the widest. */
-const WIDTHS = [1920, 1280, 783, 782]
+const WIDTHS = [1920, 1280, 999, 783, 782]
 
-/** The window widths past EDGE_BREAKPOINT a wide table freezes its checkbox and title at. */
-const FROZEN_WIDTHS = WIDTHS.filter((width) => width > EDGE_BREAKPOINT)
+/** The window widths a wide table beside the menu freezes its checkbox and title at, 999 the narrowest that does. */
+const WIDTHS_WITH_FROZEN_TITLE = [1920, 1280, 999]
+
+/** The placement and the end line of a title that is not frozen. */
+const UNFROZEN_TITLE = { position: 'static', line: 'none' }
+
+/** The placement and the end line of a frozen title. */
+const FROZEN_TITLE = { position: 'sticky', line: '""' }
 
 /** Waits until GodMin marks the list wide, failing when it never does. */
 async function waitForWideList(): Promise<void> {
@@ -52,7 +57,7 @@ function titlePlacement(): { position: string; line: string } {
 	return { position: getComputedStyle(title).position, line: getComputedStyle(title, '::after').content }
 }
 
-test('shows the same columns at 1920, 1280, 783 and 782', async () => {
+test('shows the same columns at 1920, 1280, 999, 783 and 782', async () => {
 	render(<WideTable />)
 	const headerWordsByWidth: string[][] = []
 
@@ -67,15 +72,32 @@ test('shows the same columns at 1920, 1280, 783 and 782', async () => {
 	expect(headerWordsByWidth).toEqual(WIDTHS.map(() => headerWordsByWidth[0]))
 })
 
-test('freezes nothing at 782 and freezes the title at 783', async () => {
+test('freezes the title of a list beside the menu once the list is wider than 750px', async () => {
 	render(<WideTable />)
 
-	await page.viewport(782, 800)
+	await page.viewport(998, 800)
 	await waitForWideList()
-	expect(titlePlacement()).toEqual({ position: 'static', line: 'none' })
+	expect(boxOf('.godmin-page__list .dataviews-wrapper').width).toBe(750)
+	expect(titlePlacement()).toEqual(UNFROZEN_TITLE)
 
+	await page.viewport(999, 800)
+	await expect.poll(titlePlacement).toEqual(FROZEN_TITLE)
+})
+
+test('freezes the title at 783 once the menu hides, and at no narrower width', async () => {
 	await page.viewport(783, 800)
-	await expect.poll(titlePlacement).toEqual({ position: 'sticky', line: '""' })
+	render(<WideTable />)
+	await waitForWideList()
+	expect(titlePlacement()).toEqual(UNFROZEN_TITLE)
+
+	await userEvent.click(screen.getByRole('button', { name: 'Menu' }))
+	await expect.poll(titlePlacement).toEqual(FROZEN_TITLE)
+
+	for (const width of [782, 781]) {
+		await page.viewport(width, 800)
+		await expect.poll(titlePlacement, { message: `the title at ${width}` }).toEqual(UNFROZEN_TITLE)
+		expect(boxOf('.godmin-page__list .dataviews-wrapper').width, `the list at ${width}`).toBeGreaterThan(750)
+	}
 })
 
 test('keeps the checkbox and title frozen and the actions pinned at 1920', async () => {
@@ -131,10 +153,10 @@ test('paints the frozen title over a cell drawn with opacity that scrolls under 
 	expect(onTop(titleAfterScroll.cell, overlapX, middleDown(titleAfterScroll.box))).toBe(true)
 })
 
-test('draws the checkbox column of a wide table 16px wide after the 24px gutter at 1920, 1280 and 783', async () => {
+test('draws the checkbox column of a wide table 16px wide after the 24px gutter at 1920, 1280 and 999', async () => {
 	render(<WideTable />)
 
-	for (const width of FROZEN_WIDTHS) {
+	for (const width of WIDTHS_WITH_FROZEN_TITLE) {
 		await page.viewport(width, 800)
 		await waitForWideList()
 		const checkboxEdge = edgesOf('Report 1').checkbox
@@ -191,7 +213,7 @@ test('leaves a table that fits unfrozen', async () => {
 
 	expect(overflow()).toBe(0)
 	expect(document.querySelector('.godmin-page__list--wide')).toBeNull()
-	expect(titlePlacement()).toEqual({ position: 'static', line: 'none' })
+	expect(titlePlacement()).toEqual(UNFROZEN_TITLE)
 })
 
 test.each([
