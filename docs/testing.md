@@ -74,6 +74,18 @@ focus is on the canvas then, the region named after the new screen, as
 [where the focus goes when the screen changes](./design-system/frame.md#where-the-focus-goes-when-the-screen-changes)
 says.
 
+On the way back from a screen drawn with no frame, such as a full page
+editor, the frame speaks and moves the focus only when the browser
+says the reader has used the page. jsdom never says so. A test of that
+way back says it first:
+
+```ts
+Object.defineProperty(navigator, 'userActivation', {
+	configurable: true,
+	value: { hasBeenActive: true },
+})
+```
+
 A notice in a `Notice.List` is not spoken through `@wordpress/a11y`,
 so `getAnnouncement()` never holds it. The list speaks through two
 hidden regions of its own. Read the `status` role for a notice

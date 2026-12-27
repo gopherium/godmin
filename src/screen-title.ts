@@ -234,9 +234,18 @@ export function isMovePending(location: string | undefined, shownPath: string): 
 }
 
 /**
+ * Tells whether a frame opens after the first load, such as once the reader leaves an editor drawn with no frame.
+ * @param shownPath - The path the router has finished showing as the frame opens.
+ * @returns Whether a path has shown and the reader has used the page, false where the browser cannot tell.
+ */
+export function isFrameOpenedAfterFirstLoad(shownPath: string | undefined): boolean {
+	return shownPath !== undefined && 'userActivation' in navigator && navigator.userActivation.hasBeenActive
+}
+
+/**
  * Speaks the title of each screen a new path shows, and of a not found screen that replaces the screen of a path,
- * never during the first load, which lasts until the frame first holds a title it would speak with no move pending,
- * and clears the last one once the frame leaves the page.
+ * never during the first load, which lasts until the frame first holds a title it would speak with no move pending
+ * unless the frame opened after it, and clears the last one once the frame leaves the page.
  * @param title - The title to speak, undefined while no screen reports one or it still waits.
  * @param isNotFound - Whether the title is the one of the not found screen.
  * @param shownPath - The path the router has finished showing.
@@ -248,7 +257,12 @@ function useSpokenTitle(
 	shownPath: string | undefined,
 	location: string | undefined,
 ): void {
-	const shownPaths = useRef<ShownPaths>({ isFirstLoadOver: false, shouldSpeakTitle: false, isNotFound: false })
+	const shownPaths = useRef<ShownPaths>({
+		path: shownPath,
+		isFirstLoadOver: isFrameOpenedAfterFirstLoad(shownPath),
+		shouldSpeakTitle: false,
+		isNotFound: false,
+	})
 	const isPending = shownPath !== undefined && isMovePending(location, shownPath)
 	useEffect(() => {
 		if (shownPath === undefined) {

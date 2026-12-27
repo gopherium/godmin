@@ -239,11 +239,20 @@ shows how.
   one turn of the browser's drawing. The wait lets a toast from the
   same click show first.
 - Nothing is spoken on the first load. The first load lasts until the
-  first screen shows a title. So a landing screen that shows a
-  `LoadingScreen` and then sends the reader on stays silent, and so
-  does a route that checks access and sends the reader home.
+  first screen shows a title. So a landing screen inside the frame
+  that shows a `LoadingScreen` and then sends the reader on stays
+  silent, and so does a route that checks access and sends the reader
+  home.
 - A move the reader makes before the first screen shows a title is
   silent too. The next move speaks.
+- A screen drawn with no frame, such as a full page editor or a log in
+  page with a route of its own, takes the frame off the page. On the
+  way back a screen reader hears the title of the screen the frame
+  shows.
+- When your app draws its log in page in place of the router, the
+  screen after the first log in is silent, as on the first load. So is
+  the screen after a later log in, unless it shows another path than
+  the one the reader left.
 - Nothing is spoken when only the search or the hash changes, such as
   a search, a filter, a sort or another page of a list. A move that
   ends on the same path is silent too.
@@ -311,8 +320,13 @@ named after the new screen.
 - A move that ends on the path it started from moves a lost focus too,
   such as a link to a screen that sends the reader back.
 - No focus moves before the reader first uses the frame. So the first
-  load moves none, and neither does a landing screen that sends the
-  reader on.
+  load moves none, and neither does a landing screen inside the frame
+  that sends the reader on.
+- On the way back from a screen drawn with no frame, such as a full
+  page editor, a lost focus moves too, since the reader has used the
+  page. After a log in it moves only when the title is spoken, as
+  [the section above](#what-a-screen-reader-hears-when-the-screen-changes)
+  says.
 - Away from the drawer, no focus moves when only the search or the
   hash changes. After a run a list places the focus itself, as
   [where focus goes](./accessibility.md#where-focus-goes) says.
@@ -477,10 +491,11 @@ from them on purpose in these places:
   canvas once the drawer has left. WordPress's new admin looks for a
   lost focus only as the new screen shows. When the pressed row still
   slides out then, the focus is lost as that row leaves.
-- No focus moves before the reader first uses the frame, or, away from
-  the drawer, when only the search or the hash changes. WordPress's
-  new admin moves a lost focus on every change of the address after
-  the first load.
+- No focus moves before the reader first uses the frame, but for the
+  way back from a screen drawn with no frame. Away from the drawer,
+  none moves when only the search or the hash changes. WordPress's new
+  admin moves a lost focus on every change of the address after the
+  first load.
 - The not found screen says its title, also for a record that is
   missing or failed to load. WordPress's new admin draws the same
   screen but speaks nothing there, or the last screen's title, since
