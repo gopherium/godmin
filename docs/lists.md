@@ -1453,7 +1453,9 @@ import { IconButton, Menu } from '@wordpress/ui'
 					render={<IconButton variant="minimal" tone="neutral" size="compact" icon={moreHorizontal} label="More options" />}
 				/>
 				<Menu.Popup positioner={<Menu.Positioner align="end" />}>
-					<Menu.Item onClick={exportAll}>Export</Menu.Item>
+					<Menu.Item onClick={exportAll}>
+						<Menu.ItemLabel>Export</Menu.ItemLabel>
+					</Menu.Item>
 				</Menu.Popup>
 			</Menu.Root>
 		</>
