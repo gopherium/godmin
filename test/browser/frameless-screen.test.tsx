@@ -12,12 +12,12 @@ import { canvasElement } from '../sidebar-app.js'
 /** A write time limit in milliseconds no test here runs into. */
 const LONG_WRITE_TIMEOUT = 60_000
 
-/** Draws the admin in a window 1280px wide. */
-async function renderEditorApp(): Promise<void> {
+/** Draws the admin at an address in a window 1280px wide. */
+async function renderEditorAppAt(path: '/contacts' | '/editor'): Promise<void> {
 	await page.viewport(1280, 800)
 	render(
 		<AdminRoot writeTimeout={LONG_WRITE_TIMEOUT}>
-			<RouterProvider router={editorAppRouter('/contacts')} />
+			<RouterProvider router={editorAppRouter(path)} />
 		</AdminRoot>,
 	)
 }
@@ -27,13 +27,21 @@ async function clickLink(name: string): Promise<void> {
 	await userEvent.click(await screen.findByRole('link', { name }))
 }
 
+/** Reaches the first control of a screen, a link, with Tab once the screen shows it, and presses Enter on it. */
+async function pressEnterOnLink(name: string): Promise<void> {
+	const link = await screen.findByRole('link', { name })
+	await userEvent.tab()
+	expect(document.activeElement).toBe(link)
+	await userEvent.keyboard('{Enter}')
+}
+
 /** Returns the distance of the canvas from the start edge of the window. */
 function canvasStart(): number {
 	return canvasElement().getBoundingClientRect().x
 }
 
 test('keeps the canvas over the hidden sidebar as the reader comes back from a screen with no frame', async () => {
-	await renderEditorApp()
+	await renderEditorAppAt('/contacts')
 	await userEvent.click(await screen.findByRole('button', { name: 'Menu' }))
 	await expect.poll(canvasStart).toBe(8)
 	await clickLink('Edit Maria Perez')
@@ -46,3 +54,19 @@ test('keeps the canvas over the hidden sidebar as the reader comes back from a s
 	expect(canvasStart()).toBe(8)
 	expect(screen.queryByRole('link', { name: 'All contacts' })).toBeNull()
 })
+
+test.each([
+	{ press: 'Enter', openLink: pressEnterOnLink, isRinged: true },
+	{ press: 'a click', openLink: clickLink, isRinged: false },
+])(
+	'speaks the title and focuses the canvas once $press brings the reader from a screen with no frame, ringed $isRinged',
+	async ({ openLink, isRinged }) => {
+		await renderEditorAppAt('/editor')
+
+		await openLink('Back to contacts')
+
+		await expect.poll(() => document.getElementById('a11y-speak-assertive')?.textContent?.trim()).toBe('Contacts')
+		expect(document.activeElement).toBe(canvasElement())
+		expect(canvasElement().matches(':focus-visible')).toBe(isRinged)
+	},
+)

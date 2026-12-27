@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react'
 
 import type { DrawerState } from './frame-state.js'
-import { isMovePending } from './screen-title.js'
+import { isFrameOpenedAfterFirstLoad, isMovePending } from './screen-title.js'
 
 /** The handlers that tell a frame its reader has used it. */
 interface FrameUseHandlers {
@@ -25,7 +25,7 @@ function moveLostFocusToCanvas(layout: HTMLElement | null): void {
 
 /**
  * Moves the focus to the canvas once the control that had it left with the old screen or with the phone drawer,
- * never while the drawer is on the page and never before the reader has used the frame.
+ * never while the drawer is on the page and never before the reader has used the frame or the page it opened on.
  * @param layout - The frame element, null before it is drawn.
  * @param location - The address the router moves to.
  * @param shownPath - The path the router has finished showing, no focus moved without it.
@@ -39,7 +39,7 @@ export function useCanvasFocus(
 	{ isDrawn, closeCause }: Pick<DrawerState, 'isDrawn' | 'closeCause'>,
 ): FrameUseHandlers {
 	const previousState = useRef({ shownPath, isDrawn })
-	const isFrameUsed = useRef(false)
+	const isFrameUsed = useRef(isFrameOpenedAfterFirstLoad(shownPath))
 	useEffect(() => {
 		if (shownPath === undefined || isMovePending(location, shownPath)) {
 			previousState.current.shownPath = undefined
