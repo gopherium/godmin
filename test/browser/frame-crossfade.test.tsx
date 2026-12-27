@@ -18,12 +18,16 @@ import { AdminRoot } from '../../src/admin-root.js'
 import { Frame } from '../../src/frame.js'
 import { Page } from '../../src/page.js'
 import { routerDefaults, useFrameLocation, useShownPath } from '../../src/router.js'
+import { Toaster, useToaster } from '../../src/toaster.js'
 
 /** A write time limit in milliseconds no test here runs into. */
 const LONG_WRITE_TIMEOUT = 60_000
 
-/** The picture the canvas fades as, apart from the rest of the page. */
-const CANVAS_PICTURE = '::view-transition-new(godmin-canvas)'
+/** How many milliseconds a toast stays, longer than any test here takes. */
+const TOAST_DURATION = 60_000
+
+/** The pictures of a crossfade of the whole page, the old one fading out as the new one fades in. */
+const PAGE_PICTURES = ['::view-transition-group(root)', '::view-transition-new(root)', '::view-transition-old(root)']
 
 /** The CSS query a browser matches when it gives view transitions their types. */
 const VIEW_TRANSITION_TYPES_QUERY = 'selector(:active-view-transition-type(a))'
@@ -43,14 +47,15 @@ afterEach(() => {
 })
 
 /**
- * Returns the pseudo elements of the view transition animations running now.
- * @returns The pseudo element of each, such as ::view-transition-new(godmin-canvas).
+ * Returns the pseudo elements of the view transition animations running now, each once, in alphabetical order.
+ * @returns The pseudo elements, such as ::view-transition-new(root).
  */
 function runningPictures(): string[] {
-	return document
+	const pseudoElements = document
 		.getAnimations()
 		.map((animation) => (animation.effect as KeyframeEffect | null)?.pseudoElement ?? '')
 		.filter((pseudoElement) => pseudoElement.startsWith('::view-transition'))
+	return [...new Set(pseudoElements)].sort()
 }
 
 /**
@@ -83,6 +88,37 @@ function recordCrossfades(isPausedOnceReady = false): Crossfade[] {
 		Reflect.deleteProperty(document, 'startViewTransition')
 	})
 	return crossfades
+}
+
+/**
+ * Returns the lowest red value a screenshot of the window has inside an element, 0 for black and 255 for white.
+ * @param element - The element.
+ * @returns The red value of its darkest pixel.
+ */
+async function lowestRedValueIn(element: Element): Promise<number> {
+	const image = new Image()
+	image.src = `data:image/png;base64,${await page.screenshot({ save: false })}`
+	await image.decode()
+	const box = element.getBoundingClientRect()
+	const context = new OffscreenCanvas(image.width, image.height).getContext('2d') as OffscreenCanvasRenderingContext2D
+	context.drawImage(image, 0, 0)
+	const channelValues = context.getImageData(box.x, box.y, box.width, box.height).data
+	return Math.min(...channelValues.filter((_value, index) => index % 4 === 0))
+}
+
+/** Renders the Posts screen, with a link that changes only the search and a button that raises a toast. */
+function PostsScreen() {
+	const toaster = useToaster()
+	return (
+		<Page title="Posts">
+			<Link to="/posts" search={{ search: 'hello' }}>
+				Search posts
+			</Link>
+			<button type="button" onClick={() => toaster.show('Posts saved.')}>
+				Save
+			</button>
+		</Page>
+	)
 }
 
 /** Renders the Pages screen, with a button that counts its presses. */
@@ -127,13 +163,7 @@ function crossfadeRouter(path: string) {
 		validateSearch: (search: Record<string, unknown>) => ({
 			search: typeof search.search === 'string' ? search.search : undefined,
 		}),
-		component: () => (
-			<Page title="Posts">
-				<Link to="/posts" search={{ search: 'hello' }}>
-					Search posts
-				</Link>
-			</Page>
-		),
+		component: PostsScreen,
 	})
 	const pagesRoute = createRoute({ getParentRoute: () => rootRoute, path: '/pages', component: PagesScreen })
 	return createRouter({
@@ -155,7 +185,9 @@ async function renderCrossfadeApp(path: string, width: number, title: string) {
 	const router = crossfadeRouter(path)
 	render(
 		<AdminRoot writeTimeout={LONG_WRITE_TIMEOUT}>
-			<RouterProvider router={router} />
+			<Toaster dismissAfter={TOAST_DURATION}>
+				<RouterProvider router={router} />
+			</Toaster>
 		</AdminRoot>,
 	)
 	await screen.findByRole('heading', { level: 1, name: title })
@@ -167,7 +199,7 @@ test('runs in an engine that gives view transitions their types', () => {
 	expect(CSS.supports(VIEW_TRANSITION_TYPES_QUERY)).toBe(true)
 })
 
-test('crossfades a move to another path, the canvas a picture of its own over the page', async () => {
+test('crossfades a move to another path, the whole page as one picture', async () => {
 	await renderCrossfadeApp('/posts', 1280, 'Posts')
 	const crossfades = recordCrossfades()
 
@@ -177,8 +209,20 @@ test('crossfades a move to another path, the canvas a picture of its own over th
 	await expect.poll(() => crossfades.length).toBe(1)
 	await crossfades[0].transition.finished
 	expect(crossfades[0].types).toEqual(['navigate'])
-	expect(crossfades[0].pictures).toContain(CANVAS_PICTURE)
-	expect(crossfades[0].pictures).toContain('::view-transition-new(root)')
+	expect(crossfades[0].pictures).toEqual(PAGE_PICTURES)
+})
+
+test('keeps a toast in view while the page fades', async () => {
+	await renderCrossfadeApp('/posts', 1280, 'Posts')
+	await userEvent.click(screen.getByRole('button', { name: 'Save' }))
+	const toast = await screen.findByRole('button', { name: 'Posts saved.' })
+	document.getAnimations().forEach((animation) => animation.finish())
+	const crossfades = recordCrossfades(true)
+
+	await userEvent.click(screen.getByRole('link', { name: 'Pages' }))
+
+	await expect.poll(() => crossfades[0]?.pictures).toEqual(PAGE_PICTURES)
+	expect(await lowestRedValueIn(toast), 'the letters of the toast').toBeLessThan(128)
 })
 
 test('starts no crossfade on the first load or on a move that changes only the search', async () => {
@@ -228,7 +272,7 @@ test('crossfades browser Back to the page before', async () => {
 	await screen.findByRole('heading', { level: 1, name: 'Posts' })
 	await expect.poll(() => crossfades.length).toBe(2)
 	await crossfades[1].transition.finished
-	expect(crossfades[1].pictures).toContain(CANVAS_PICTURE)
+	expect(crossfades[1].pictures).toEqual(PAGE_PICTURES)
 })
 
 test('takes a press on the new screen once the crossfade ends, the root taking any press made during it', async () => {
@@ -261,6 +305,5 @@ test('keeps the phone drawer live over the fading page as a page picked in it cl
 	await expect.poll(() => crossfades.length).toBe(1)
 	await crossfades[0].transition.ready
 	await crossfades[0].transition.finished
-	expect(crossfades[0].pictures).toContain(CANVAS_PICTURE)
-	expect(crossfades[0].pictures.filter((picture) => picture.includes('godmin-drawer'))).toEqual([])
+	expect(crossfades[0].pictures).toEqual(PAGE_PICTURES)
 })

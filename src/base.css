@@ -444,12 +444,6 @@ body {
 		}
 	}
 
-	@media not (prefers-reduced-motion) {
-		.godmin-layout__canvas {
-			view-transition-name: godmin-canvas;
-		}
-	}
-
 	.godmin-layout__notices {
 		display: flex;
 		flex: none;
