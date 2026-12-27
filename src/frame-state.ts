@@ -1,4 +1,4 @@
-import { createContext, useContext } from 'react'
+import { createContext, useContext, useState } from 'react'
 import type { RefObject } from 'react'
 
 import { createNavigationState } from './navigation-state.js'
@@ -60,6 +60,21 @@ export function useFrameRegistry(): FrameRegistry {
 		throw new Error(NO_BAR_FRAME)
 	}
 	return registry
+}
+
+/** Whether the reader hid the sidebar with Menu, and what hides it or shows it again. */
+export type SidebarHiddenState = [isSidebarHidden: boolean, setIsSidebarHidden: (isHidden: boolean) => void]
+
+/** The hidden sidebar an AdminRoot keeps for every frame drawn in it, undefined outside any AdminRoot. */
+export const SidebarHiddenContext = createContext<SidebarHiddenState | undefined>(undefined)
+
+/**
+ * Returns whether the reader hid the sidebar, kept by the AdminRoot around the frame, else by the frame alone.
+ * @returns Whether the sidebar is hidden, and what hides it or shows it again.
+ */
+export function useSidebarHidden(): SidebarHiddenState {
+	const frameSidebarHiddenState = useState(false)
+	return useContext(SidebarHiddenContext) ?? frameSidebarHiddenState
 }
 
 /** What closed the drawer: the reader, a page change, or a layout change, such as a widen or a sidebar that goes. */

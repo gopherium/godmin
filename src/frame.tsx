@@ -9,7 +9,14 @@ import type { ComponentProps, ReactNode } from 'react'
 import { SMALL_VIEWPORT } from './breakpoints.js'
 import { useCanvasFocus } from './canvas-focus.js'
 import { Bar, Menu } from './frame-bar.js'
-import { DrawerContext, FrameContext, FrameRegistryContext, useDrawer, useFrameRegistry } from './frame-state.js'
+import {
+	DrawerContext,
+	FrameContext,
+	FrameRegistryContext,
+	useDrawer,
+	useFrameRegistry,
+	useSidebarHidden,
+} from './frame-state.js'
 import type { DrawerCloseCause, DrawerState, FrameRegistry } from './frame-state.js'
 import { NavigationStateContext, createNavigationState, takeDrawerStays } from './navigation-state.js'
 import type { NavigationState } from './navigation-state.js'
@@ -80,7 +87,7 @@ function useSidebarMove({ isSmallViewport, hasSidebar }: FrameShape): [boolean, 
 function useFrameDrawer(shape: FrameShape, location: string | undefined, navigation: NavigationState): DrawerState {
 	const { isSmallViewport, hasBar, hasSidebar } = shape
 	const [open, setDrawerOpen] = useState(false)
-	const [isSidebarHidden, setIsSidebarHidden] = useState(false)
+	const [isSidebarHidden, setIsSidebarHidden] = useSidebarHidden()
 	const [isSidebarMoving, startMove] = useSidebarMove(shape)
 	const id = useId()
 	const sidebarId = useId()
