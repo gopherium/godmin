@@ -51,9 +51,10 @@ name. Pass `label` to give both another name.
 ## The admin bar
 
 `Frame.Bar` draws the admin bar across the top of the frame. Render it
-first inside `Frame.Root`, so it comes first in the Tab order, as it
-does on screen. Draw one bar per frame. `Frame.Bar` throws outside a
-`Frame.Root`, since the frame lays it out.
+first, straight inside `Frame.Root`, with nothing around it, not even
+a `ThemeProvider`. The frame then lays it out, and it comes first in
+the Tab order, as it does on screen. Draw one bar per frame.
+`Frame.Bar` throws outside a `Frame.Root`, since the frame lays it out.
 [The bar](./design-system/admin-bar.md#the-bar) gives how each part of
 it looks.
 

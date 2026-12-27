@@ -194,6 +194,18 @@ test('leaves a table that fits unfrozen', async () => {
 	expect(titlePlacement()).toEqual({ position: 'static', line: 'none' })
 })
 
+test.each([
+	{ columns: 2, width: 1100 },
+	{ columns: 3, width: 1280 },
+	{ columns: 4, width: 1480 },
+])('opens a table of $columns columns that fits at $width unfrozen, its rows drawn with the frame', async (row) => {
+	await page.viewport(row.width, 800)
+	render(<WideTable columns={row.columns} />)
+
+	await expect.poll(overflow).toBe(0)
+	expect(document.querySelector('.godmin-page__list--wide')).toBeNull()
+})
+
 test("holds the frozen title at the right edge right to left, by godmin's logical properties only", async () => {
 	render(
 		<div dir="rtl">

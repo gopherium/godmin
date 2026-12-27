@@ -501,9 +501,11 @@ const MENU_HIDING = '.godmin-layout--menu-moving > .godmin-layout__sidebar--hidd
 /** The rule that moves the start of the canvas while a press of Menu hides or shows the sidebar. */
 const CANVAS_MOVING = ':where(.godmin-layout--menu-moving) .godmin-layout__canvas'
 
+/** A frame with a bar. */
+const BAR_FRAME = '.godmin-layout:has(> .godmin-bar)'
+
 /** The rule that keeps the canvas off the start edge in a frame with a bar and no sidebar. */
-const BAR_CANVAS_WITHOUT_SIDEBAR =
-	':where(.godmin-layout--bar:not(:has(> .godmin-layout__sidebar))) .godmin-layout__canvas'
+const BAR_CANVAS_WITHOUT_SIDEBAR = `:where(${BAR_FRAME}:not(:has(> .godmin-layout__sidebar))) .godmin-layout__canvas`
 
 /** The trail of the screen inside the title box. */
 const BOX_TRAIL = '.godmin-bar__box > .godmin-page__breadcrumbs'
@@ -521,7 +523,7 @@ const ADMIN_BAR: ValueTable = { page: 'admin-bar.md', values: valuesOf([
 	[MENU_MOVING, 'transition-timing-function', 'Hiding the menu', 'A hide moves'],
 	[MENU_HIDING, 'transition-timing-function', 'Hiding the menu', 'A hide moves'],
 	[MENU_HIDING, 'transition-delay', 'Hiding the menu', 'A hide moves'],
-	['.godmin-layout--bar > .godmin-layout__sidebar--hidden', 'transform', 'Hiding the menu', 'A hide moves'],
+	[`${BAR_FRAME} > .godmin-layout__sidebar--hidden`, 'transform', 'Hiding the menu', 'A hide moves'],
 	[CANVAS_MOVING, 'transition', 'Hiding the menu', 'The canvas start moves'],
 	[':root', '--godmin-bar-box-width', 'The title box', 'The box is'],
 	['.godmin-bar__box', 'block-size', 'The title box', 'tall, 12px'],

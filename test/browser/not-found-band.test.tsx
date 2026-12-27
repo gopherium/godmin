@@ -41,7 +41,7 @@ async function renderTallNotFoundAt(width: number, canvasMode: CanvasMode = 'pad
 			</Frame.Root>
 		</AdminRoot>,
 	)
-	await expect.poll(() => document.querySelector('.godmin-layout--bar .godmin-not-found__header')).not.toBeNull()
+	await expect.poll(() => document.querySelector('.godmin-not-found__header')).not.toBeNull()
 }
 
 /** Returns the canvas of the frame. */
