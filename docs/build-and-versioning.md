@@ -281,6 +281,9 @@ places:
   bar, 8px from the window's end and bottom. `--godmin-canvas-margin`
   sets the space around the canvas only in a frame with no bar, so
   check again anything you lined up with the canvas through it.
+- Between 782px and 1023px the menu was a drawer and now sits beside
+  the canvas, so your screens are narrower there. Look at each one at
+  782px and 820px, and check that no part is squeezed.
 - From 782px the menu sits beside the canvas, so a table in a
   `godmin-table-scroll` box can draw its rows as a list on a wide
   window. While the menu shows in a frame with a bar, it does so on a
