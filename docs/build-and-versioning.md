@@ -136,6 +136,9 @@ the DataViews 22.2 table does, and the Spanish and French catalogues
 hold the words WordPress writes today. Change your code in these
 places:
 
+- `react-dom` is a required peer now, in the same window as `react`.
+  Add it next to `react` in every package of yours that installs
+  godmin, such as one that holds shared screens.
 - `SIDEBAR_BREAKPOINT` is gone. A rule that changed at 1024px now
   changes at `EDGE_BREAKPOINT`, where the menu folds into the drawer,
   and `SMALL_VIEWPORT` reads `(max-width: 781px)`.
