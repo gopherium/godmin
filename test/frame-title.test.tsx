@@ -14,7 +14,7 @@ import {
 } from '@tanstack/react-router'
 import { act, screen, waitFor } from '@testing-library/react'
 import { resetLocaleData, setLocaleData } from '@wordpress/i18n'
-import { StrictMode, useEffect, useState } from 'react'
+import { StrictMode, useEffect, useLayoutEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { afterEach, expect, test, vi } from 'vitest'
 
@@ -262,6 +262,54 @@ async function renderTitleApp(path: string, options: TitleAppOptions = {}) {
 	await waitFor(() => expect(document.querySelector('.godmin-layout__canvas')).not.toBeNull())
 	await waitForAnimationFrames()
 	return router
+}
+
+/** Draws the test admin until the reader logs out, then the sign-in page in its place. */
+function AdminUntilLogOut({
+	router,
+	signInPage,
+}: {
+	router: ReturnType<typeof titleAppRouter>
+	signInPage: ReactNode
+}) {
+	const [isSignedIn, setIsSignedIn] = useState(true)
+	if (!isSignedIn) {
+		return signInPage
+	}
+	return (
+		<>
+			<button onClick={() => setIsSignedIn(false)}>Log out</button>
+			<RouterProvider router={router} />
+		</>
+	)
+}
+
+/** Draws a sign-in page that sets its own tab title in an effect. */
+function SignInPageTitledInEffect() {
+	useEffect(() => {
+		document.title = 'Log in to Acme'
+	}, [])
+	return <h1>Log in</h1>
+}
+
+/** Draws a sign-in page that sets its own tab title in a layout effect. */
+function SignInPageTitledInLayoutEffect() {
+	useLayoutEffect(() => {
+		document.title = 'Log in to Acme'
+	}, [])
+	return <h1>Log in</h1>
+}
+
+/** Draws a sign-in page that sets its own tab title through a title element, which leaves on a press. */
+function SignInPageWithTitleElement() {
+	const [hasTitleElement, setHasTitleElement] = useState(true)
+	return (
+		<>
+			{hasTitleElement ? <title>Log in to Acme</title> : null}
+			<h1>Log in</h1>
+			<button onClick={() => setHasTitleElement(false)}>Forgot password</button>
+		</>
+	)
 }
 
 /** Starts recording every message spoken assertively, and returns the reader of what was spoken so far. */
@@ -850,6 +898,66 @@ test('leaves the tab title alone in a frame given no app name', async () => {
 	await moveTo(router, '/settings')
 
 	expect(document.title).toBe('Static title')
+})
+
+/** Presses the button of a name. */
+function pressButton(name: string): void {
+	act(() => screen.getByRole('button', { name }).click())
+}
+
+/** Draws an address of the test admin, logs the reader out, and returns the tab title before and after. */
+async function tabTitlesBeforeAndAfterLogOut(
+	path: string,
+	appName: string | undefined,
+	signInPage: ReactNode,
+): Promise<string[]> {
+	document.title = 'Static title'
+	renderAdmin(<AdminUntilLogOut router={titleAppRouter(path, { appName })} signInPage={signInPage} />)
+	await waitFor(() => expect(document.querySelector('.godmin-layout__canvas')).not.toBeNull())
+	await waitForAnimationFrames()
+	const tabTitleBeforeLogOut = document.title
+	pressButton('Log out')
+	await screen.findByRole('heading', { name: 'Log in' })
+	return [tabTitleBeforeLogOut, document.title]
+}
+
+test('names the tab after the app alone once the reader logs out on a record', async () => {
+	const tabTitles = await tabTitlesBeforeAndAfterLogOut('/contacts/c1', 'Acme', <h1>Log in</h1>)
+
+	expect(tabTitles).toEqual(['Maria Perez ‹ Acme', 'Acme'])
+})
+
+test.each([
+	{ source: 'an effect', signInPage: <SignInPageTitledInEffect /> },
+	{ source: 'a layout effect', signInPage: <SignInPageTitledInLayoutEffect /> },
+	{ source: 'a title element', signInPage: <SignInPageWithTitleElement /> },
+])('keeps the tab title a sign-in page sets through $source once the reader logs out', async ({ signInPage }) => {
+	const tabTitles = await tabTitlesBeforeAndAfterLogOut('/contacts/c1', 'Acme', signInPage)
+
+	expect(tabTitles).toEqual(['Maria Perez ‹ Acme', 'Log in to Acme'])
+})
+
+test('names the tab after the app alone once the title element of a sign-in page leaves', async () => {
+	await tabTitlesBeforeAndAfterLogOut('/contacts/c1', 'Acme', <SignInPageWithTitleElement />)
+
+	pressButton('Forgot password')
+
+	expect(document.title).toBe('Acme')
+})
+
+test.each([
+	{ frame: 'given no app name', path: '/contacts/c1', appName: undefined },
+	{ frame: 'whose screen reports no title', path: '/plain', appName: 'Acme' },
+])('leaves the tab title alone once the reader logs out of a frame $frame', async ({ path, appName }) => {
+	const tabTitles = await tabTitlesBeforeAndAfterLogOut(path, appName, <h1>Log in</h1>)
+
+	expect(tabTitles).toEqual(['Static title', 'Static title'])
+})
+
+test('sets the tab title to the screen title and the app name under StrictMode', async () => {
+	await renderTitleApp('/contacts', { appName: 'Acme', strict: true })
+
+	expect(document.title).toBe('Contacts ‹ Acme')
 })
 
 test('reads the tab title pattern from the reader language, so a right to left catalogue can turn it', async () => {
