@@ -325,6 +325,10 @@ without the word WordPress at the end.
   title yet, or its title waits for its record, the tab keeps the
   last one. After 1 second the tab takes the title the page shows
   then, such as the kind of record.
+- When the frame leaves the page, such as after a log out, the tab
+  goes back to the app name alone. So the sign-in page never shows the
+  name of the last record in the tab. A sign-in page that sets a tab
+  title of its own keeps it.
 - godmin translates the pattern `%1$s ‹ %2$s`, so a right-to-left
   translation can turn it around.
 - Without `appName` godmin leaves the tab title alone.

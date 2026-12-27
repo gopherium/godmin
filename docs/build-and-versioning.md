@@ -150,6 +150,10 @@ places:
   `account`. The menu shows no version, so show yours on a screen of
   your own. A test that read `.godmin-sidebar__footer` or
   `.godmin-sidebar__footer-note` finds neither now.
+- In a frame given `appName`, the tab title goes back to the app name
+  alone when the frame leaves the page, such as after a log out. A test
+  that found the last screen's title in the tab there finds your app's
+  name.
 - Render `Frame.Bar` first inside `Frame.Root` to draw the admin bar,
   as [the admin bar](./framing-an-application.md#the-admin-bar) shows.
   Without it, the frame keeps the top bar below 782px and shows no

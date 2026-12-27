@@ -245,17 +245,40 @@ function useSpokenTitle(
 	}, [title, isNotFound, shownPath, isPending])
 }
 
+/** The last tab title a frame set. */
+interface FrameTabTitle {
+	/** The title element that holds it, null before the frame sets one. */
+	element: Element | null
+	/** Its text. */
+	text: string
+}
+
 /**
- * Sets the tab title to the screen title and the app name, through the translated pattern.
+ * Sets the tab title to the screen title and the app name, through the translated pattern, and puts the app name alone
+ * in its place once the frame leaves the page.
  * @param title - The screen title, undefined while no screen reports one or it still waits.
  * @param appName - The name of the app, undefined to leave the tab title alone.
  */
 function useTabTitle(title: string | undefined, appName: string | undefined): void {
+	const frameTabTitle = useRef<FrameTabTitle>({ element: null, text: '' })
 	useEffect(() => {
 		if (title !== undefined && appName !== undefined) {
-			document.title = sprintf(__('%1$s ‹ %2$s'), title, appName)
+			const text = sprintf(__('%1$s ‹ %2$s'), title, appName)
+			document.title = text
+			frameTabTitle.current = { element: document.querySelector('head > title'), text }
 		}
 	}, [title, appName])
+	useEffect(() => {
+		if (appName === undefined) {
+			return
+		}
+		return () => {
+			const { element, text } = frameTabTitle.current
+			if (element?.textContent === text) {
+				element.textContent = appName
+			}
+		}
+	}, [appName])
 }
 
 /** What a frame hands the part that speaks its titles. */
