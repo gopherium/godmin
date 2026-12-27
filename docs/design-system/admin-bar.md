@@ -96,8 +96,9 @@ shows it again. Below 782px Menu opens the drawer instead.
   of the menu, which is Back on a sub menu. A pointer press, and every
   hide, leave the focus on Menu.
 - The menu stays hidden as the reader moves between screens, goes
-  Back or Forward, or takes the window below 782px and back. A reload
-  shows it again.
+  Back or Forward, or takes the window below 782px and back. It stays
+  hidden after a screen drawn with no frame too, such as a full page
+  editor. A reload shows it again.
 - The motion plays only after a press of Menu. Nothing moves on the
   first load, or when the window crosses 782px.
 - In a right-to-left language the start edge is the right, so the

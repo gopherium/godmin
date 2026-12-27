@@ -62,7 +62,8 @@ The bar holds, from start to end:
 
 - Menu, while the frame draws a `Frame.Sidebar`. On a wide screen it
   hides the sidebar and shows it again. The sidebar stays hidden from
-  page to page until Menu shows it or the page reloads. On a small
+  page to page until Menu shows it or the page reloads. `AdminRoot`
+  keeps it so, also after a screen you draw with no frame. On a small
   screen Menu opens the drawer. `menuLabel` on `Frame.Sidebar` names
   it.
 - The title box, on a wide screen. It shows the screen's trail, its

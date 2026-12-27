@@ -96,6 +96,7 @@ const ENGINE_TESTS = [
 	'test/browser/frame-bar.test.tsx',
 	'test/browser/frame-crossfade.test.tsx',
 	'test/browser/frame-menu.test.tsx',
+	'test/browser/frameless-screen.test.tsx',
 	'test/browser/menu.test.tsx',
 	'test/browser/menu-head.test.tsx',
 	'test/browser/menu-rows.test.tsx',
