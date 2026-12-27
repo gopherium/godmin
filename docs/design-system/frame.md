@@ -275,6 +275,12 @@ shows how.
   second. Two screens further apart are each spoken, in order.
 - The same title on two paths is spoken twice, since the path
   changed.
+- The last title spoken stays in a live region, a part of the page
+  only a screen reader meets, until another message takes its place.
+  When the frame leaves the page, such as after a log out, the frame
+  takes that title out. So the sign-in page does not keep the title of
+  the last record there. A message spoken after that title stays, such
+  as a toast's.
 - When the focus moves to the canvas, a screen reader also says the
   canvas's name. That is the same title, or the kind of record while a
   record loads. The next section says when the focus moves there.

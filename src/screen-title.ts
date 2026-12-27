@@ -13,6 +13,11 @@ import {
 	useSyncExternalStore,
 } from 'react'
 
+import { hideAnnouncerHeading } from './announcer-heading.js'
+
+/** The id `@wordpress/a11y` gives the live region it speaks assertive messages into. */
+const ASSERTIVE_REGION_ID = 'a11y-speak-assertive'
+
 /** How long in milliseconds a waiting title holds after the shown path changes, before the frame takes it as it is. */
 export const TITLE_WAIT = 1000
 
@@ -159,6 +164,8 @@ interface ShownPaths {
 	isFirstLoadOver: boolean
 	/** Whether the title of the path shown is still to be spoken. */
 	shouldSpeakTitle: boolean
+	/** The text the last title put in the assertive region, undefined before the first is spoken. */
+	spokenText?: string
 }
 
 /**
@@ -185,11 +192,24 @@ function speakLater(title: string, shownPaths: ShownPaths): () => void {
 		secondFrame = requestAnimationFrame(() => {
 			shownPaths.shouldSpeakTitle = false
 			speak(title, 'assertive')
+			shownPaths.spokenText = document.getElementById(ASSERTIVE_REGION_ID)?.textContent
 		})
 	})
 	return () => {
 		cancelAnimationFrame(firstFrame)
 		cancelAnimationFrame(secondFrame)
+	}
+}
+
+/**
+ * Empties the assertive region and hides the live region heading while the region holds the last title spoken.
+ * @param shownPaths - What the frame keeps of the paths shown.
+ */
+function clearSpokenTitle({ spokenText }: ShownPaths): void {
+	const region = document.getElementById(ASSERTIVE_REGION_ID)
+	if (spokenText && region?.textContent === spokenText) {
+		region.textContent = ''
+		hideAnnouncerHeading()
 	}
 }
 
@@ -205,7 +225,7 @@ export function isMovePending(location: string | undefined, shownPath: string): 
 
 /**
  * Speaks the title of each screen a new path shows, never during the first load, which lasts until the frame
- * first holds a title it would speak with no move pending.
+ * first holds a title it would speak with no move pending, and clears the last one once the frame leaves the page.
  * @param title - The title to speak, undefined while no screen reports one or it still waits.
  * @param shownPath - The path the router has finished showing.
  * @param location - The address the router moves to.
@@ -227,6 +247,10 @@ function useSpokenTitle(title: string | undefined, shownPath: string | undefined
 		}
 		return shownPaths.current.shouldSpeakTitle ? speakLater(title, shownPaths.current) : undefined
 	}, [title, shownPath, isPending])
+	useEffect(() => {
+		const framePaths = shownPaths.current
+		return () => clearSpokenTitle(framePaths)
+	}, [])
 }
 
 /** The last tab title a frame set. */
