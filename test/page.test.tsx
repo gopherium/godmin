@@ -22,15 +22,15 @@ afterEach(() => {
 
 /**
  * Gives the DataViews scroll box the widths a browser would measure, which jsdom leaves at zero.
- * @param layout - The width the box shows and the width of everything in it, read again on every measure.
+ * @param widths - The width the box shows and the width its rows take, read again on every measure.
  */
-function measureScrollBox(layout: { shown: number; full: number }): void {
+function setScrollBoxWidths(widths: { boxWidth: number; rowsWidth: number }): void {
 	const isBox = (element: Element) => element.classList.contains('dataviews-layout__container')
 	vi.spyOn(Element.prototype, 'clientWidth', 'get').mockImplementation(function (this: Element) {
-		return isBox(this) ? layout.shown : 0
+		return isBox(this) ? widths.boxWidth : 0
 	})
 	vi.spyOn(Element.prototype, 'scrollWidth', 'get').mockImplementation(function (this: Element) {
-		return isBox(this) ? layout.full : 0
+		return isBox(this) ? widths.rowsWidth : 0
 	})
 }
 
@@ -542,8 +542,8 @@ test('sets no group around a body that is not a list, even given a label', () =>
 })
 
 test('marks the list wrapper wide while its table is wider than its space, and drops the mark as it fits', async () => {
-	const layout = { shown: 964, full: 1980 }
-	measureScrollBox(layout)
+	const widths = { boxWidth: 964, rowsWidth: 1980 }
+	setScrollBoxWidths(widths)
 	const { container, rerender } = renderAdmin(
 		<ReportsPage>
 			<table className="dataviews-view-table" />
@@ -553,7 +553,7 @@ test('marks the list wrapper wide while its table is wider than its space, and d
 
 	expect(list.className).toBe('godmin-page__list godmin-page__list--wide')
 
-	layout.full = 964
+	widths.rowsWidth = 964
 	rerender(
 		<ReportsPage>
 			<div className="dataviews-no-results">No reports yet</div>

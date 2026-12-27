@@ -95,6 +95,10 @@ are. `Page` marks such a list `godmin-page__list--wide`.
 - A table that fits freezes nothing and draws no line after its title,
   as a WordPress table that fits. Nor does a table with no checkbox
   column, or one whose title the reader hid in View options.
+- A frozen title can take more room than the same title with no
+  freeze. So godmin asks whether every column fits with nothing
+  frozen, and the title unfreezes as soon as they do, such as once the
+  menu hides.
 - In a right-to-left page the frozen columns hold the right edge and
   the actions the left.
 

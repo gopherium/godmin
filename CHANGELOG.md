@@ -76,6 +76,7 @@ minor releases may break. Releases are tagged `vX.Y.Z` and publish from CI.
 - The Spanish and French catalogues hold the words WordPress writes today, such as "(obligatorio)" in lower case after the label of a required field in Spanish, and "Dans 2 jours" for "2 days from now" in French.
 - A yes or no field reads "Vrai" or "Faux" in French, where it stayed in English, and "True" or "False" in Spanish, as in WordPress.
 - A move `UnsavedChangesDialog` holds during a save goes on when the page turns into its error page, where the reader had to press the link again.
+- A wide list unfreezes its checkbox and title as soon as every column has room without the freeze, such as once the menu hides, where it kept them frozen and the last column cut.
 
 ## [0.36.0] - 2026-12-23
 

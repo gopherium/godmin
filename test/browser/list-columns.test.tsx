@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { composeStories } from '@storybook/react-vite'
-import { render, within } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { expect, test } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 
@@ -204,6 +204,32 @@ test.each([
 
 	await expect.poll(overflow).toBe(0)
 	expect(document.querySelector('.godmin-page__list--wide')).toBeNull()
+})
+
+test('unfreezes the title once the menu hides and leaves room for every column', async () => {
+	await page.viewport(1024, 800)
+	render(<WideTable columns={3} />)
+	await waitForWideList()
+
+	await userEvent.click(screen.getByRole('button', { name: 'Menu' }))
+
+	await expect.poll(overflow).toBe(0)
+	expect(document.querySelector('.godmin-page__list--wide')).toBeNull()
+})
+
+test('keeps a wide table scrolled to its end as a column goes', async () => {
+	await page.viewport(1280, 800)
+	const { rerender } = render(<WideTable columns={8} />)
+	await waitForWideList()
+	const endOfEightColumns = overflow()
+	rerender(<WideTable columns={9} />)
+	await expect.poll(overflow).toBeGreaterThan(endOfEightColumns)
+	find(SCROLLER).scrollLeft = endOfEightColumns
+
+	rerender(<WideTable columns={8} />)
+
+	await expect.poll(overflow).toBe(endOfEightColumns)
+	expect(find(SCROLLER).scrollLeft).toBe(endOfEightColumns)
 })
 
 test("holds the frozen title at the right edge right to left, by godmin's logical properties only", async () => {
