@@ -1146,14 +1146,16 @@ test('the lists page gives the empty state values the installed design system se
 	expect([...tokens, sideBySidePhrase].filter((part) => !section.includes(part))).toEqual([])
 })
 
-test('the lists page names the breakpoint the frozen columns start above, as the stylesheet opens their block', () => {
-	const opens = stylesheet.lastIndexOf('@media (', stylesheet.indexOf('.godmin-page__list--wide'))
-	const width = Number(groupOf(/^@media \(width > (\d+)px\)/.exec(stylesheet.slice(opens))))
-	const edge = Object.entries(breakpoints).find(([, value]) => value === width)?.[0]
+test('the lists page names the breakpoint and the list width the frozen columns start above, as the sheet does', () => {
+	const blockStart = stylesheet.lastIndexOf('@media (', stylesheet.indexOf('.godmin-page__list--wide'))
+	const windowWidth = Number(groupOf(/^@media \(width > (\d+)px\)/.exec(stylesheet.slice(blockStart))))
+	const breakpointName = Object.entries(breakpoints).find(([, value]) => value === windowWidth)?.[0]
+	const listWidth = groupOf(/@container dataviews-wrapper \(width > (\d+px)\)/.exec(stylesheet))
 	const section = (sections.get('lists.md')?.get('A wide table') ?? '').replace(/\s+/g, ' ')
 
-	expect(edge, `no breakpoint is ${width}, the widest window the block leaves out`).toBeDefined()
-	expect(section).toContain(`Wider than \`${edge}\``)
+	expect(breakpointName, `no breakpoint is ${windowWidth}, the widest window the block leaves out`).toBeDefined()
+	expect(section).toContain(`In a window wider than \`${breakpointName}\``)
+	expect(section).toContain(`a list wider than ${listWidth}`)
 })
 
 test('the pages name the breakpoint an open part pads less below, as the stylesheet opens its container query', () => {

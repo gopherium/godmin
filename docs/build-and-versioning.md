@@ -299,6 +299,12 @@ places:
   782px is 8px more. Hiding the menu gives the canvas its width back,
   so the table takes its columns as the menu hides. A test that reads a
   table's columns opens a wider window.
+- A wide list keeps its checkbox and title frozen only while the list
+  itself is wider than 750px. While the menu shows in a frame with a
+  bar, that is from a 999px window on a list page with no `aside`, and
+  from 1047px to 1119px and from 1471px on one with an `aside`. In a
+  frame with no bar each of these widths is 8px more. A test that
+  reads a frozen column opens one of these windows.
 - `routerDefaults()` crossfades the page between screens, as
   [the crossfade between screens](./design-system/frame.md#the-crossfade-between-screens)
   says. A press made while it plays, 250ms in current browsers, lands

@@ -61,6 +61,7 @@ minor releases may break. Releases are tagged `vX.Y.Z` and publish from CI.
 - **Breaking.** The actions column of a `godmin-table` keeps 36px at its start and sets what it holds at its end, as the DataViews 22.2 actions column does. A `Stack` of buttons fills its cell, so give it `justify="flex-end"`.
 - The title link of a `godmin-table` and the label that opens one of its rows are underlined under the pointer, no longer blue, as DataViews 22.2 draws its titles.
 - The focus ring of both sits as far out as it is wide, with `--wpds-border-radius-sm` corners, as DataViews 22.2 draws it.
+- A wide list freezes its checkbox and title only when the list itself is wider than 750px, so a narrower one, such as beside the menu in an 820px window, keeps room for its other columns.
 - A list page's own `godmin-table` with no `godmin-table__actions` cell keeps 32px at the end of its rows, as DataViews 22.2 does in a table with no row actions.
 - A narrow `godmin-table` draws the values of the row under the pointer in `--wpds-color-foreground-interactive-neutral-active`, as the DataViews 22.2 list does.
 - The action of a toast takes a press 12px past its words on every side, as the snackbar of components 45 does.

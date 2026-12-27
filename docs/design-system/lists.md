@@ -71,15 +71,18 @@ are. `Page` marks such a list `godmin-page__list--wide`.
   hides under it, a 1px line in
   `--wpds-color-stroke-surface-neutral-weak` marks its other side.
   DataViews draws both.
-- Wider than `EDGE_BREAKPOINT`, a table with checkboxes keeps the
-  checkbox column and the title column frozen at the start edge, as
-  in Jetpack Forms. DataViews keeps `--wpds-dimension-padding-2xl`
-  (24px) free at the start of each row, and the checkbox column after
-  it is `--wpds-dimension-size-2xs` (16px) wide, as DataViews draws
-  it. The title starts after them, so it lines up with the title of
-  a table that fits. The frozen cells paint over the fade DataViews
-  draws at the start edge once the rows scroll.
-- The title column keeps at least 280px and
+- In a window wider than `EDGE_BREAKPOINT`, a table with checkboxes
+  in a list wider than 750px keeps the checkbox column and the title
+  column frozen at the start edge, as in Jetpack Forms. A narrower
+  list, such as one beside the menu in an 820px window, freezes
+  neither, so its other columns keep their room. DataViews keeps
+  `--wpds-dimension-padding-2xl` (24px) free at the start of each row,
+  and the checkbox column after it is `--wpds-dimension-size-2xs`
+  (16px) wide, as DataViews draws it. The title starts after them, so
+  it lines up with the title of a table that fits. The frozen cells
+  paint over the fade DataViews draws at the start edge once the rows
+  scroll.
+- The frozen title column keeps at least 280px and
   `--wpds-dimension-padding-2xl` free at its end, where a line
   `--wpds-border-width-xs` (1px) wide in
   `--wpds-color-stroke-surface-neutral-weak` marks it.
