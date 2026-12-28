@@ -21,8 +21,8 @@ works out every shade it needs from it:
 
 - The chrome seed paints the chrome, the part of the
   [frame](./layout.md#the-frame) around your screens. That is the
-  bar, the sidebar and the drawer. A frame with no bar shows a top
-  bar on a small screen in its place.
+  bar, the sidebar and the drawer. A frame with a sidebar and no bar
+  shows a top bar on a small screen in its place.
 - The canvas seed paints the canvas, the panel that shows the current
   screen.
 - The accent is the color of primary buttons, ticked checkboxes and

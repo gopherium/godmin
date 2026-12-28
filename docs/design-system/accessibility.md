@@ -82,12 +82,13 @@ sidebar and Menu move focus in these cases only:
 | Opens a sub menu with a drilldown row | Back. On a screen with no Back, the first control the Tab key reaches. On a screen with no control, the screen itself, so focus stays in the sidebar |
 | Presses Back | The drilldown row that opened the sub menu, even after the reader opened pages inside it. When that row is gone, or the sub menu opened another way, the first control of the screen Back lands on |
 | Opens a page with any other link | Nowhere. The sidebar moves no focus, and a drawer it closes gives the focus back to nothing |
-| Shows the hidden menu with Enter or Space on Menu | The first link or button of the menu, such as Back on a sub menu |
-| Shows the hidden menu with a click or a tap, or hides the menu | It stays on Menu |
+| Shows the hidden menu with Enter or Space on Menu | The first link or button of the menu that is not disabled, such as Back on a sub menu |
+| Shows the hidden menu with a click or a tap, or hides the menu | Menu |
 | Closes the drawer with Escape, its close button or a tap on the backdrop | Menu. After a tap, Chrome on Android and Samsung Internet give it back to nothing |
 | Presses Escape in the popup of New, Notifications or Account | The place that opened the popup |
 | Widens the window to `EDGE_BREAKPOINT` or more with the drawer open | Menu in a frame with a bar. Nowhere in a frame with no bar. The drawer shuts and the sidebar takes its place |
-| Resizes the window across `EDGE_BREAKPOINT` with the focus on an action of the page header or the title box | Nowhere. The actions move between the two and mount again, so the action that held the focus is gone |
+| Resizes the window across `EDGE_BREAKPOINT` with the focus on an action of the page header or the title box | It stays on the action, which moves between the two |
+| Resizes the window across `EDGE_BREAKPOINT` with the focus on a breadcrumb of the page header or the title box | Nowhere in a frame with a bar. The breadcrumbs are drawn again in the other place, so the link that held the focus is gone. In a frame with no bar it stays on the link |
 
 [Hiding the menu](./admin-bar.md#hiding-the-menu) on the admin bar
 page shows how Menu hides the menu, and
@@ -319,8 +320,10 @@ gives no label a fixed width:
   ellipsis first, and they move once it reaches its smallest width.
   A form row and the header line of a log list wrap the same way.
 - The title box keeps its trail on one line. Only the title shrinks,
-  and a long one ends in an ellipsis. The links and the actions keep
-  their room.
+  and a long one ends in an ellipsis. The actions keep their room.
+  Links too long for the box are cut before the actions, and the
+  reader scrolls to them.
+  [The title box](./admin-bar.md#the-title-box) says how.
 - The page tabs keep each label on one line. A tab row too long for
   its page scrolls and fades the edge it cuts.
 

@@ -46,9 +46,9 @@ Below `EDGE_BREAKPOINT` (782px) the frame turns into a column, with
 the canvas under the bar or the top bar:
 
 - The bar takes its phone shape, as
-  [on a phone](./admin-bar.md#on-a-phone) gives. A frame with no bar
-  shows a top bar of the same height instead. Its Menu fills the same
-  slot as the bar's Menu and stands alone in it.
+  [on a phone](./admin-bar.md#on-a-phone) gives. A frame with a
+  sidebar and no bar shows a top bar of the same height instead. Its
+  Menu fills the same slot as the bar's Menu and stands alone in it.
 - The sidebar folds into the drawer. Menu opens it, a panel that
   slides in over the page from the start edge.
   [The drawer](./frame.md#the-drawer) gives how it moves. It holds the
@@ -105,7 +105,7 @@ as wide. A rule for the screens below it asks for one pixel less, as
 | Export | Value | What changes below it |
 | --- | --- | --- |
 | `HUGE_BREAKPOINT` | `1440` | Nothing in the frame. It is the WordPress huge breakpoint, for rules of your own |
-| `EDGE_BREAKPOINT` | `782` | The bar takes its phone shape, or the top bar shows in a frame with no bar, as [on a phone](./admin-bar.md#on-a-phone) shows. The title box gives way to the page header. The sidebar folds into the drawer, and the canvas meets the screen edges. It is the WordPress medium breakpoint. A wide list table freezes its checkbox and title only above this width, as [a wide table](./lists.md#a-wide-table) shows. A sub menu shows at once, with no slide, as [the sidebar slide](./frame.md#the-sidebar-slide) shows |
+| `EDGE_BREAKPOINT` | `782` | The bar takes its phone shape, or the top bar shows in a frame with a sidebar and no bar, as [on a phone](./admin-bar.md#on-a-phone) shows. The title box gives way to the page header. The sidebar folds into the drawer, and the canvas meets the screen edges. It is the WordPress medium breakpoint. A wide list table freezes its checkbox and title only above this width, as [a wide table](./lists.md#a-wide-table) shows. A sub menu shows at once, with no slide, as [the sidebar slide](./frame.md#the-sidebar-slide) shows |
 | `DENSE_BREAKPOINT` | `640` | The canvas side gutter narrows to 16px. A list from `useListView` takes its phone layout, as [the view in the address](../lists.md#the-view-in-the-address) shows. A `godmin-table-scroll` region narrower than this draws its rows as a list and pads each row that opens under its row less, as [tables that stay custom](./lists.md#tables-that-stay-custom) gives |
 | `SHEET_BREAKPOINT` | `600` | Toasts widen to the screen, as [toasts](./toasts.md#size) show. It is the WordPress small breakpoint |
 | `TITLE_BREAKPOINT` | `404` | Nothing in the frame. The WordPress editor drops the document title from its header here, for an editor header of your own |
@@ -142,9 +142,9 @@ for a 20px gap.
 
 The frame's own sizes are plain values, not tokens. They are the bar
 height, the title box width, the sidebar width, the drawer width, the
-canvas margin, the side gutter and the top bar. Under a bar the canvas
-also keeps 8px from the window's end and bottom edges. The sidebar
-menu sets most of its spacing in plain pixels too, as
+canvas margin, the side gutter and the top bar. From 782px the canvas
+under a bar also keeps 8px from the window's end and bottom edges. The
+sidebar menu sets most of its spacing in plain pixels too, as
 [the menu](./frame.md#the-menu) gives. The first six sizes have custom
 properties of their own, which
 [public custom properties](./custom-properties.md#public-custom-properties)

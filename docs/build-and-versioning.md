@@ -174,9 +174,10 @@ the words WordPress writes today. Change your code in these places:
   rings on any focus except while it is pressed, so a test that
   expected its ring for the keyboard only meets it after a click too.
 - The root screen of the menu draws no heading. A test that found your
-  app's name as the `h1` reads the identity block over the menu. Drop
-  `headingLevel={2}` from every `Page`, since the menu's root screen no
-  longer holds the `h1` in any frame.
+  app's name as the `h1` reads the identity block over the menu. The
+  menu's root screen no longer holds the `h1` in any frame, so drop the
+  `headingLevel={2}` a `Page` had for that reason. A `Page` inside
+  another keeps its own in a frame with no bar.
 - In a frame with a bar, the screen's title is the `h1` at every width
   and its sections start at `h2`. Neither `headingLevel` nor a
   `PageTitle`'s `level` changes that, and a `PageTitle` inside a `Page`
@@ -207,11 +208,6 @@ the words WordPress writes today. Change your code in these places:
 - The title box sits outside any form in the page, so a submit button
   in `actions` names its form with `form`, the `id` of that form, as
   [saving](./design-system/record-pages.md#saving) says.
-- In a frame with a bar, actions mount again when the window crosses
-  782px, so an action keeps no state it cannot lose. Hold a dialog's
-  open state and any running work, such as an upload, in the screen,
-  and let the action only set it, as
-  [a form dialog](./lists.md#a-form-dialog) shows.
 - Put the main action first and every other action in a More options
   menu after it. On a record page Save comes first, then More options.
   Move a control that is not an action, such as a day pager, into the
@@ -219,9 +215,11 @@ the words WordPress writes today. Change your code in these places:
 - Pass `isList` in place of `list` to a `Page` whose content is a
   list.
 - In a frame with a bar, from 782px, a `PageTitle` outside any `Page`
-  names the title box and draws nothing where it stands. Pass
-  `isRecordLoading` while the record it names still loads. A header
-  of your own that held only the title is then empty, so hide it when
+  names the title box and draws nothing where it stands. Give it one
+  string. A title that holds an element, or text beside a value as in
+  `Conversation {number}`, stays in place and names no box. Pass
+  `isRecordLoading` while the record it names still loads. A header of
+  your own that held only the title is then empty, so hide it when
   empty, for example with `:empty`.
 - `FileButton` is outline, neutral and compact by default. A
   `FileButton` that should stay solid passes `variant="solid"` and

@@ -23,8 +23,9 @@ A region exists because you render its element. There is no
 `showSidebar` flag, so an application without navigation simply does
 not render a `Frame.Sidebar`. That frame is still not a full canvas,
 as [no full canvas](./design-system/frame.md#no-full-canvas) says.
-The bar works the same way. A frame with no `Frame.Bar` has no bar,
-and on a small screen it shows a top bar in its place.
+The bar works the same way. A frame with no `Frame.Bar` has no bar.
+With a `Frame.Sidebar` it shows a top bar on a small screen in its
+place.
 
 Every component's props interface is exported under its own name,
 `FrameRootProps`, `FrameBarProps`, `FrameSidebarProps` and
@@ -79,7 +80,11 @@ The bar holds, from start to end:
   Its type is `ReactElement<ComponentProps<'svg'>>`, the type the
   design system's `Icon` takes for its `icon`. Without it Menu shows
   the menu glyph.
-- `newMenu` holds the rows of New. Without it there is no New.
+- `newMenu` holds the rows of New. Without it, or when it is `false`,
+  `null` or empty, there is no New. When you pass a component of your
+  own, such as `<NewItems />`, New shows even if that component draws
+  no row. So check there what the reader can create, as in
+  `newMenu={canCreate && <NewItems />}`.
 - `account` is the reader Account shows. Without it there is no
   Account.
 
@@ -400,8 +405,8 @@ As the screen gets narrower, the frame changes at two of the widths
 
 - The bar takes its phone shape, as
   [on a phone](./design-system/admin-bar.md#on-a-phone) says. A frame
-  with no bar shows a top bar instead, like the WordPress admin bar on
-  a phone.
+  with a sidebar and no bar shows a top bar instead, like the
+  WordPress admin bar on a phone.
 - The sidebar goes away. Menu, in the bar or in the top bar, opens the
   same menu in a drawer, headed by the name of your app.
 - The title box gives way to the page header. The screen's trail, its

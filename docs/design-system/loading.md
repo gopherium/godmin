@@ -54,12 +54,12 @@ When it shows and where it sits depend on what is around it:
 - Inside a `Page` it shows at once, with no wait and no fade, as a
   WordPress screen shows the spinner under its title. The spinner
   sits at the top of the page content, centred across. The title
-  stays on screen. Below 782px, or in a frame with no bar, the title
-  sits above the spinner, with the page's own gap between them. From
-  782px in a frame with a bar the title stays in the bar, so the
-  spinner sits under the subtitle, or at the top of the page when
-  there is none. In a page with an `aside` it sits at the top of its
-  column, centred across that column.
+  stays on screen. Below 782px, or in a frame with no bar, the spinner
+  sits under the title, the subtitle and the tabs, with the page's own
+  gap above it. From 782px in a frame with a bar the title stays in
+  the bar, so the spinner sits under the subtitle and the tabs, or at
+  the top of the page when it has neither. In a page with an `aside`
+  it sits at the top of its column, centred across that column.
 - Inside a dialog it shows at once too, and takes only the space it
   gets.
 - Inside a sub menu it shows at once too, under the title row of its

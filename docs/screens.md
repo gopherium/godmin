@@ -61,7 +61,7 @@ other action, as
 shows. On a record page Save is the main action. A control that is
 not an action, such as a pager, goes in the page.
 
-From 782px the actions sit in the bar, outside the page. Three things
+From 782px the actions sit in the bar, outside the page. Two things
 follow from that:
 
 - A submit button in `actions` sits outside any `form` around the
@@ -72,13 +72,10 @@ follow from that:
   to the components around the `Page`, such as an `onKeyDown` on a
   wrapper of yours. But a `form` element around the `Page` holds none
   of its buttons.
-- The actions mount again when the window crosses 782px, since they
-  move between the box and the header. So an action keeps no state it
-  cannot lose. The screen holds a dialog's open state and any running
-  work, such as an upload, and the action only sets them. The same
-  goes for a More options item, since the menu closes when an item is
-  pressed. [A form dialog](./lists.md#a-form-dialog) shows a screen
-  that holds its dialog.
+
+When the window crosses 782px, the actions move between the box and
+the header as they are. They keep their state and their focus, and a
+menu or a dialog one of them opened stays open.
 
 `subtitle` renders as one grey line under the title and the actions,
 the way WordPress sets the sentence under a page title. From 782px in
@@ -141,11 +138,12 @@ the row a dialog opened from.
 
 A screen that fills the canvas edge to edge builds its own layout
 and uses `PageTitle` directly, so the page still gets its heading.
-Give it plain text, since that text is also what a screen reader
+Give it one string, since that text is also what a screen reader
 hears when the screen opens:
 
 ```tsx
 <PageTitle>Conversations</PageTitle>
+<PageTitle>{`Conversation ${number}`}</PageTitle>
 ```
 
 It draws the large heading by default. Pass `variant` to change the
@@ -157,8 +155,9 @@ text size. In a frame with a bar:
 - Outside any `Page` it is the `h1` at every width, whatever `level`
   says. Inside a `Page` it is an `h2`, since the title of that `Page`
   is the `h1`.
-- A child that is not plain text reports no title, so it stays in the
-  page and claims no box.
+- A title that is not one string reports nothing, so it stays in the
+  page and claims no box. That is one that holds an element, or text
+  beside a value, as in `Conversation {number}`.
 - Beside a deeper `Page` it claims no box and stays an `h1` in the
   page, so the screen shows two. Draw one or the other.
 
@@ -261,7 +260,9 @@ title there itself.
 
 Pass `PageBreadcrumbs` straight to `breadcrumbs`, with no element of
 your own around it. The styles of the header and of the box find the
-trail only there, so a wrapper loses them.
+trail only there, so a wrapper loses them. When what you pass draws no
+`PageBreadcrumbs`, as while a component of yours still loads, the page
+draws the title itself after it.
 
 No breadcrumb is the current page, yet a router link can mark itself
 as one for screen readers. TanStack Router counts a link to
@@ -313,12 +314,22 @@ is the `h1` at every width, and its sections start at `h2`. Neither
 title is then an `h2`, and its own sections sit one level under it.
 
 In a frame with no bar, or outside any frame, `headingLevel` and
-`level` set the level, 1 by default. Leave both at their defaults.
-The root screen of
+`level` set the level, 1 by default. The root screen of
 [the sidebar menu](./framing-an-application.md#the-sidebar-menu)
 draws no heading in any frame, so the screen's title is the `h1`
 there too. A sub menu's title is also an `h1`, as WordPress's new
 admin draws it.
+
+So leave both at their defaults, except on a `Page` inside another
+one. Pass that one `headingLevel={2}`, so the screen keeps one `h1`:
+
+```tsx
+<Page title="Settings">
+	<Page title="General" headingLevel={2}>
+		<GeneralFields />
+	</Page>
+</Page>
+```
 
 Every title inside a `Page` whose title is an `h2`, such as a
 `SectionTitle`, moves down one level.

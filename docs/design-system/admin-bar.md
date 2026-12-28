@@ -20,8 +20,8 @@ differs from WordPress on purpose. Other pages keep the rest:
 - [godmin's own words](../framing-an-application.md#godmins-own-words): the words the bar says.
 
 A frame with no `Frame.Bar` has no bar. Its `Page` keeps a header of
-its own, and below 782px a top bar holds Menu, as
-[the frame](./layout.md#the-frame) says.
+its own. When it has a `Frame.Sidebar`, a top bar holds Menu below
+782px, as [the frame](./layout.md#the-frame) says.
 
 ## The bar
 
@@ -93,8 +93,8 @@ shows it again. Below 782px Menu opens the drawer instead.
 - A show makes the sidebar visible at once. It slides back over the
   same time and curve, and the canvas start slides back with it.
 - A show from the keyboard puts the focus on the first link or button
-  of the menu, which is Back on a sub menu. A pointer press, and every
-  hide, leave the focus on Menu.
+  of the menu that is not disabled, which is Back on a sub menu. A
+  pointer press, and every hide, put the focus on Menu.
 - The menu stays hidden as the reader moves between screens, goes
   Back or Forward, or takes the window below 782px and back. A reload
   shows it again.
@@ -127,8 +127,8 @@ Below 782px both stay in the page header, as
   wide as what it holds.
 - Behind it is `--wpds-color-background-surface-neutral-weak`, the
   chrome surface the bar shows.
-- The trail sits on one line in the middle of its column. Its links
-  and slashes take `--wpds-typography-font-size-md` (13px) at
+- The trail sits on one line. Its links and slashes take
+  `--wpds-typography-font-size-md` (13px) at
   `--wpds-typography-font-weight-default` (400) on a
   `--wpds-typography-line-height-sm` (20px) line.
 - Each slash paints `--wpds-color-foreground-content-neutral-weak`.
@@ -138,7 +138,10 @@ Below 782px both stay in the page header, as
   [the heading outline](./typography.md#the-heading-outline) says. It
   takes the `body-md` style, the size, weight and line of the links.
 - Only the title shrinks, with an ellipsis at its end. The links keep
-  their whole width.
+  their whole width. Links too long for the box are cut before the
+  actions. The reader scrolls the trail sideways to reach them, as
+  with a swipe or a touchpad. A link the keyboard moves to scrolls
+  into view by itself.
 - No item of the trail sets its own `dir`, so the trail reads in the
   page's direction.
 - The deepest title owns the box. That is the `title` of the
@@ -155,8 +158,8 @@ Below 782px both stay in the page header, as
 - With no `breadcrumbs`, a `Page` draws a trail of its own, a
   navigation named "Breadcrumbs" that holds its title alone.
 - Pass `PageBreadcrumbs` straight to the `breadcrumbs` of a `Page`,
-  with no element of your own around it. The box styles the trail
-  only as its direct child, so a wrapper loses the box's look.
+  with no element of your own around it. The styles of the box find
+  the trail only there, so a wrapper loses the box's look.
 
 ## Actions in the box
 
@@ -185,11 +188,8 @@ below 782px, the same actions show in the page header.
 - An action in the box sits outside the page's form. So a submit
   button there names its form with `form`, set to the `id` of the
   form it sends.
-- An action mounts again when the window crosses 782px, as
-  [across 782px](#across-782px) says. So the screen holds a dialog's
-  open state and any running work, such as an upload, and the action
-  only sets them. [A form dialog](../lists.md#a-form-dialog) shows
-  such a screen.
+- An action keeps its state and its focus when the window crosses
+  782px, as [across 782px](#across-782px) says.
 - React draws the box into the bar through a portal, React's way to
   draw a part somewhere else in the document. So an event from
   an action still bubbles to the React parents of its `Page`, though
@@ -224,8 +224,9 @@ in WordPress's order.
 
 ## New
 
-- New shows when your app passes `newMenu` to `Frame.Bar`. It shows
-  the `plus` glyph and is named "New".
+- New shows when your app passes `newMenu` to `Frame.Bar`, and not
+  when what it passes is `false`, `null` or empty. It shows the `plus`
+  glyph and is named "New".
 - Each row of `newMenu` is a WPDS `Menu.Item` whose press navigates to
   a create page. The press closes the menu.
 - Never pass a `Menu.LinkItem`. It keeps its menu open after a click,
@@ -293,9 +294,11 @@ in WordPress's order.
 ## The canvas under the bar
 
 - The canvas sits right under the bar.
-- It keeps 8px from the window's end and bottom edges, and no space
-  beside the sidebar.
-- In a frame with no sidebar it keeps 8px from the start edge too.
+- From 782px it keeps 8px from the window's end and bottom edges, and
+  no space beside the sidebar. Below 782px it meets the window's
+  edges.
+- From 782px in a frame with no sidebar it keeps 8px from the start
+  edge too.
 - While the menu is hidden, its start sits 8px from the window's
   start edge, as [hiding the menu](#hiding-the-menu) gives.
 - `--godmin-canvas-margin` changes none of this. It sets the canvas
@@ -340,12 +343,13 @@ When the window crosses 782px, either way:
 - The bar and its buttons change their look at once, with no motion.
 - Menu is one element at both widths, so it keeps the focus.
 - An open popup of a place stays open and follows its place.
-- The title, the trail and the actions move between the box and the
-  page header. So the actions mount again, and an open More options
-  menu closes.
-- A file dialog that a `FileButton` among the actions opened is lost
-  the same way. The file the reader picks then never reaches
-  `onChoose`. A phone turned on its side can cross 782px like this.
+- The actions move between the box and the page header as they are, so
+  they keep their state and their focus. An open More options menu
+  stays open and follows its button. A file the reader picks after the
+  crossing, such as on a phone turned on its side, still reaches the
+  `onChoose` of its `FileButton`.
+- The trail and its title are drawn again. A link of the trail that
+  had the focus loses it.
 - The drawer closes when the window widens past 781px. The focus goes
   to Menu when it sat in the drawer.
 - A hidden menu stays hidden, and a shown one stays shown.
@@ -380,7 +384,6 @@ these places:
   shows its logo there.
 - The box's start column stays empty. WordPress shows the site icon
   there.
-- A resize across 782px mounts the box's actions again.
 - While a record loads, the box names its kind. WordPress waits for
   the record before it shows the screen.
 - Trail links match their address exactly, as

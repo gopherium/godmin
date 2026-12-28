@@ -13,7 +13,7 @@ godmin does not pick a color for each part of the screen. It picks three seed co
 | Canvas | `canvasColor` on `Frame.Root` | `{ background: '#fcfcfc' }` |
 | Accent | `color` on `AdminRoot` | `{ primary: '#3858e9' }` |
 
-- The chrome is the part of the frame around the canvas: [the bar](./admin-bar.md) across the top, the sidebar, and the drawer that the Menu button opens on a small screen. Its dark seed is godmin's own. A frame with no bar shows a top bar on a small screen instead of the bar.
+- The chrome is the part of the frame around the canvas: [the bar](./admin-bar.md) across the top, the sidebar, and the drawer that the Menu button opens on a small screen. Its dark seed is godmin's own. A frame with a sidebar and no bar shows a top bar on a small screen instead of the bar.
 - The canvas is the panel that shows the current screen. Its seed is the design system's default background.
 - The accent is the design system's own blue. It paints the brand tokens, such as `--wpds-color-foreground-interactive-brand`. So it also paints the text of a sidebar row under the pointer, on focus and on the current page. It paints the focus ring too, `--wpds-color-stroke-focus`. The focus ring is the outline that shows which control has keyboard focus.
 
