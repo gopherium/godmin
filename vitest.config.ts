@@ -163,6 +163,7 @@ export default defineConfig({
 				extends: true,
 				test: {
 					name: 'engines',
+					sequence: { groupOrder: 1 },
 					include: ENGINE_TESTS,
 					setupFiles: ['test/browser/setup.ts'],
 					browser: {
