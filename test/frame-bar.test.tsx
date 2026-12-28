@@ -479,6 +479,15 @@ test('skips a disabled button as a keyboard press moves the focus into the sideb
 	expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Collapse' }))
 })
 
+test('moves the focus from the sidebar to Menu on a press that hides it', () => {
+	renderAdmin(menuFrame())
+	act(() => screen.getByRole('link', { name: 'First row' }).focus())
+
+	fireEvent.click(menuButton(), { detail: 1 })
+
+	expect(document.activeElement).toBe(menuButton())
+})
+
 test('leaves the focus on Menu after a pointer press that shows the sidebar', () => {
 	renderAdmin(menuFrame())
 	act(() => menuButton().focus())
