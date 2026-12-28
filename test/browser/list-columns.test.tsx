@@ -146,23 +146,28 @@ test('draws the checkbox column of a wide table 16px wide after the 24px gutter 
 	}
 })
 
-test('starts the frozen title at 1920 where a table that fits starts it, before and after a scroll', async () => {
-	await page.viewport(1920, 1080)
-	const fitting = render(<WideTable columns={2} />)
-	const plain = edgesOf('Report 1')
-	const start = plain.title.box.left - plain.checkbox.box.left
-	fitting.unmount()
+test('starts the frozen title at 1280 where a table that fits starts it, before and after a scroll', async () => {
+	await page.viewport(1280, 800)
+	const fittingTable = render(<WideTable columns={2} />)
+	const fittingTableEdges = edgesOf('Report 1')
+	const titleOffset = fittingTableEdges.title.box.left - fittingTableEdges.checkbox.box.left
+	fittingTable.unmount()
 	render(<WideTable />)
 	await wideRegion()
-	const before = edgesOf('Report 1')
+	const edgesBeforeScroll = edgesOf('Report 1')
+	const checkboxLeft = edgesBeforeScroll.checkbox.box.left
 
 	find(SCROLLER).scrollLeft = SHIFT
-	const after = edgesOf('Report 1')
+	const edgesAfterScroll = edgesOf('Report 1')
 
-	expect(start, 'the title of a table that fits starts after its checkbox column').toBeGreaterThan(0)
-	near(before.title.box.left - before.checkbox.box.left, start, 'the frozen title')
-	near(before.titleHeader.box.left - before.checkbox.box.left, start, 'the frozen title header')
-	near(after.title.box.left - after.checkbox.box.left, start, 'the frozen title once scrolled')
+	expect(titleOffset, 'the title of a table that fits starts after its checkbox column').toBeGreaterThan(0)
+	near(edgesBeforeScroll.title.box.left - checkboxLeft, titleOffset, 'the frozen title')
+	near(edgesBeforeScroll.titleHeader.box.left - checkboxLeft, titleOffset, 'the frozen title header')
+	near(
+		edgesAfterScroll.title.box.left - edgesAfterScroll.checkbox.box.left,
+		titleOffset,
+		'the frozen title once scrolled',
+	)
 })
 
 test('keeps the header row over the frozen cells as the rows scroll down with no row ticked', async () => {
