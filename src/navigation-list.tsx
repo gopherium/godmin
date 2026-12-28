@@ -89,6 +89,8 @@ interface ShownRow {
 	row: MenuItem
 	/** The section of the item, whatever section a fallback names. */
 	group: MenuGroup | undefined
+	/** The place of the item among all the items, as itemPlace gives it. */
+	place: number
 }
 
 /** One part of a list: a section and its rows, or rows outside every section. */
@@ -100,40 +102,45 @@ interface ListPart {
 }
 
 /**
- * Returns the part a row joins: its section, the list of rows with no section just before it, or a new part.
- * @param parts - The parts so far, in order, which a new part joins at the end.
- * @param sections - The part of each section shown so far, which a new section joins.
- * @param group - The section of the row, undefined outside every section.
- * @returns The part.
+ * Returns the place of an item, the same for every reader: that of the first item of its section, else its own.
+ * @param items - Every item of the screen, those the reader does not see too.
+ * @param index - The index of the item among them.
+ * @returns The index of the item its place comes from.
  */
-function partFor(parts: ListPart[], sections: Map<MenuGroup, ListPart>, group: MenuGroup | undefined): ListPart {
-	const last = parts.at(-1)
-	const found = group === undefined ? last : sections.get(group)
-	if (found !== undefined && found.group === group) {
-		return found
-	}
-	const part: ListPart = { group, rows: [] }
-	parts.push(part)
-	if (group !== undefined) {
-		sections.set(group, part)
-	}
-	return part
+function itemPlace(items: readonly MenuItem[], index: number): number {
+	const { group } = items[index]
+	return group === undefined ? index : items.findIndex((item) => item.group === group)
 }
 
 /**
- * Splits the shown rows into the sections and lists of a screen, each section at the place of its first row.
- * @param rows - The rows the reader sees, in the order given.
+ * Returns the part a row joins: the last one when it holds the same section, or no section either, else a new part.
+ * @param parts - The parts so far, in order, which a new part joins at the end.
+ * @param group - The section of the row, undefined outside every section.
+ * @returns The part.
+ */
+function partFor(parts: ListPart[], group: MenuGroup | undefined): ListPart {
+	const lastPart = parts.at(-1)
+	if (lastPart !== undefined && lastPart.group === group) {
+		return lastPart
+	}
+	const newPart: ListPart = { group, rows: [] }
+	parts.push(newPart)
+	return newPart
+}
+
+/**
+ * Splits the shown rows into the sections and lists of a screen.
+ * @param rows - The rows the reader sees, in the order of their places.
  * @param drawsRows - Whether the app draws rows of its own after them.
  * @returns The parts, in order.
  */
 function partsOf(rows: readonly ShownRow[], drawsRows: boolean): ListPart[] {
 	const parts: ListPart[] = []
-	const sections = new Map<MenuGroup, ListPart>()
 	for (const { row, group } of rows) {
-		partFor(parts, sections, group).rows.push(row)
+		partFor(parts, group).rows.push(row)
 	}
 	if (drawsRows || parts.length === 0) {
-		partFor(parts, sections, undefined)
+		partFor(parts, undefined)
 	}
 	return parts
 }
@@ -224,10 +231,12 @@ export function NavigationList({ items = [], children }: NavigationListProps) {
 	const shownSubMenuId = useRouterState({
 		select: (state): string | undefined => findSidebarMatch(state.matches)?.routeId,
 	})
-	const rows = items.flatMap((item): ShownRow[] => {
-		const row = shownRow(item, canAccess)
-		return row === undefined ? [] : [{ row, group: item.group }]
-	})
+	const rows = items
+		.flatMap((item, index): ShownRow[] => {
+			const row = shownRow(item, canAccess)
+			return row === undefined ? [] : [{ row, group: item.group, place: itemPlace(items, index) }]
+		})
+		.sort((firstRow, secondRow) => firstRow.place - secondRow.place)
 	const appRows = Children.toArray(children)
 	const needsIconPlaceholder =
 		rows.some(({ row }) => row.icon !== undefined) || appRows.some((child) => showsIcon(child, router, can))

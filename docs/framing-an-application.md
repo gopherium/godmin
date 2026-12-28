@@ -259,7 +259,9 @@ const menu: MenuItem[] = [
 ```
 
 - Rows keep the order you give. A section shows at the place of its
-  first row and gathers every row that names it.
+  first row and gathers every row that names it. It keeps that place
+  for a reader who may not open the first row, so the sections come in
+  one order for every reader.
 - A row with no `group` stays at its own place, outside every section.
   The rows you draw as children of a `NavigationList` come after
   everything, outside every section too.
