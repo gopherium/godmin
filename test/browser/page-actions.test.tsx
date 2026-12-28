@@ -50,6 +50,12 @@ async function resizeTo(width: number, action: HTMLElement): Promise<void> {
 		.toEqual({ windowWidth: width, isInPlace: true })
 }
 
+/** Presses a button with the keyboard, so it holds the focus in every browser. */
+async function pressWithKeyboard(button: HTMLElement): Promise<void> {
+	button.focus()
+	await userEvent.keyboard('{Enter}')
+}
+
 /** Renders a button that counts its presses. */
 function PressCounter() {
 	const [pressCount, setPressCount] = useState(0)
@@ -63,7 +69,7 @@ function PressCounter() {
 test('keeps the state and the focus of an action as the window crosses 782px both ways', async () => {
 	await drawAt(1280, <Page title="Contacts" actions={<PressCounter />}>Rows</Page>)
 	const counter = await screen.findByRole('button', { name: 'Pressed 0' })
-	await userEvent.click(counter)
+	await pressWithKeyboard(counter)
 
 	for (const [index, width] of CROSSING_WIDTHS.entries()) {
 		await resizeTo(width, counter)
@@ -120,7 +126,7 @@ test('keeps the dialog an action holds open across 782px, and gives the focus ba
 	await commands.reduceMotion(true)
 	await drawAt(1280, <Page title="Maria Perez" actions={<RenameAction />}>Notes</Page>)
 	const renameButton = await screen.findByRole('button', { name: 'Rename' })
-	await userEvent.click(renameButton)
+	await pressWithKeyboard(renameButton)
 	await userEvent.type(await screen.findByRole('textbox', { name: 'Name' }), 'Maria')
 
 	await resizeTo(781, renameButton)
@@ -220,7 +226,7 @@ interface PressedReload {
 	finishReload: () => Promise<unknown>
 }
 
-/** Draws a contact at a width, presses its Reload with the pointer, and waits until a fallback replaces its page. */
+/** Draws a contact at a width, presses its Reload with the keyboard, and waits until a fallback replaces its page. */
 async function pressReloadAt(width: number, fallback: ReactNode = <p>Loading the contact</p>): Promise<PressedReload> {
 	let showNotes: (notes: string) => void = () => {}
 	const reloadedNotes = new Promise<string>((resolve) => {
@@ -233,7 +239,7 @@ async function pressReloadAt(width: number, fallback: ReactNode = <p>Loading the
 		</Suspense>,
 	)
 	const reloadButton = await screen.findByRole('button', { name: 'Reload' })
-	await userEvent.click(reloadButton)
+	await pressWithKeyboard(reloadButton)
 	await expect.poll(() => reloadButton.checkVisibility()).toBe(false)
 	const finishReload = () => {
 		showNotes('Second notes')

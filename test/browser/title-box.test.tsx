@@ -369,7 +369,8 @@ test.each([
 ])('keeps a dialog and what was typed as the window $resize, then the focus on Add again', async ({ widths }) => {
 	await commands.reduceMotion(true)
 	await drawAt(1280, <ContactsWithDialog />)
-	await userEvent.click(screen.getByRole('button', { name: 'Add contact' }))
+	screen.getByRole('button', { name: 'Add contact' }).focus()
+	await userEvent.keyboard('{Enter}')
 	const nameInput = await screen.findByRole('textbox', { name: 'Name' })
 	await userEvent.type(nameInput, 'Maria Perez')
 
