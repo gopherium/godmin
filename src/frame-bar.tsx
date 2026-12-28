@@ -156,7 +156,7 @@ function menuAriaProps(isSmallViewport: boolean, drawer: DrawerState) {
 
 /**
  * Returns the press of Menu, which opens the drawer below 782px and hides or shows the sidebar from 782px,
- * moving the focus to the sidebar's first link or button once a keyboard press shows it.
+ * moving the focus to the sidebar's first link or button in use once a keyboard press shows it.
  * @param isSmallViewport - Whether the window is narrower than 782px.
  * @param drawer - What Menu works.
  * @returns The press handler.
@@ -168,7 +168,7 @@ function useSidebarToggle(isSmallViewport: boolean, drawer: DrawerState): (event
 		if (!isSidebarHidden && shouldFocusSidebar.current) {
 			shouldFocusSidebar.current = false
 			const sidebar = document.getElementById(sidebarId) as HTMLElement
-			sidebar.querySelector<HTMLElement>('a[href], button')?.focus()
+			sidebar.querySelector<HTMLElement>('a[href], button:not(:disabled)')?.focus()
 		}
 	}, [isSidebarHidden, sidebarId])
 	return (event) => {
