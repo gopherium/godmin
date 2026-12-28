@@ -1,5 +1,5 @@
 import { Link, Text } from '@wordpress/ui'
-import { createContext, useContext } from 'react'
+import { createContext, useContext, useLayoutEffect } from 'react'
 import type { ComponentProps, ReactNode } from 'react'
 
 /** The title a trail ends with, its heading level and where the trail sits. */
@@ -10,6 +10,8 @@ interface TrailEnd {
 	level: 1 | 2
 	/** Whether the trail sits in the box of the bar, where the title takes the body size of the links. */
 	isInTitleBox: boolean
+	/** Tells the Page its title is drawn, and returns what tells it the title is gone. */
+	registerTitle?: () => () => void
 }
 
 /** The title the trail of a Page ends with, undefined outside the trail of any Page. */
@@ -17,11 +19,12 @@ const TrailEndContext = createContext<TrailEnd | undefined>(undefined)
 
 /**
  * Hands a trail the title it ends with.
- * @param props - The title, its heading level, whether the trail sits in the box of the bar, and the trail.
+ * @param props - The title, its heading level, whether the trail sits in the box of the bar, what tells the Page its
+ * title is drawn, and the trail.
  * @returns The trail, ending with the title.
  */
-export function TrailEndProvider({ title, level, isInTitleBox, children }: TrailEnd & { children: ReactNode }) {
-	return <TrailEndContext.Provider value={{ title, level, isInTitleBox }}>{children}</TrailEndContext.Provider>
+export function TrailEndProvider({ children, ...trailEnd }: TrailEnd & { children: ReactNode }) {
+	return <TrailEndContext.Provider value={trailEnd}>{children}</TrailEndContext.Provider>
 }
 
 export interface PageBreadcrumbsProps {
@@ -52,10 +55,12 @@ export function PageBreadcrumbs({ label, children }: PageBreadcrumbsProps) {
 /**
  * Renders the title a trail ends with as its last list item, a heading with no link, at the heading size in a page
  * header and at the body size in the box of the bar.
- * @param props - The title, its heading level and whether the trail sits in the box of the bar.
+ * @param props - The title, its heading level, whether the trail sits in the box of the bar, and what tells the Page
+ * its title is drawn.
  * @returns The list item element.
  */
-function TrailTitleItem({ title, level, isInTitleBox }: TrailEnd) {
+function TrailTitleItem({ title, level, isInTitleBox, registerTitle }: TrailEnd) {
+	useLayoutEffect(() => registerTitle?.(), [registerTitle])
 	const Heading = level === 1 ? 'h1' : 'h2'
 	return (
 		<li className="godmin-page__current">

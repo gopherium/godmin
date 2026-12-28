@@ -609,6 +609,31 @@ test.each([
 	expect(saveButton.isConnected).toBe(false)
 })
 
+/**
+ * Renders breadcrumbs that draw nothing, as while the record they lead back from loads.
+ * @returns Nothing.
+ */
+function EmptyBreadcrumbs() {
+	return null
+}
+
+test.each([
+	{ place: 'the box', width: 1280, titleContainer: titleBox },
+	{ place: 'the page header', width: 781, titleContainer: pageHeader },
+])('keeps the title in $place while the breadcrumbs of its page draw nothing', ({ width, titleContainer }) => {
+	setViewport({ width })
+	renderAdmin(
+		frameTree(
+			<Page title="Contact" breadcrumbs={<EmptyBreadcrumbs />}>
+				body
+			</Page>,
+		),
+	)
+
+	expect(within(titleContainer() as HTMLElement).getByRole('heading', { level: 1, name: 'Contact' })).not.toBeNull()
+	expect(headingOutline()).toEqual([['H1', 'Contact']])
+})
+
 test.each([
 	{ place: 'in a frame with a bar below 782px', width: 781, tree: frameTree(<Page title="Contacts">body</Page>) },
 	{ place: 'in a frame with no bar', width: 1280, tree: frameTree(<Page title="Contacts">body</Page>, false) },

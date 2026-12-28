@@ -190,6 +190,17 @@ test('renders the title and the actions on a server', () => {
 	expect(html).toContain('<button type="button">Add</button>')
 })
 
+test('renders the title of a page with breadcrumbs once on a server', () => {
+	const html = renderToString(
+		<Page title="Maria Perez" breadcrumbs={CONTACTS_TRAIL}>
+			body
+		</Page>,
+	)
+
+	expect(html.match(/<h1/g)).toHaveLength(1)
+	expect(html).toContain('Maria Perez</h1>')
+})
+
 test('sets the title and the actions in the page head, the first row of the page header', () => {
 	const { container } = renderAdmin(
 		<Page title="Reports" actions={<button type="button">New report</button>}>

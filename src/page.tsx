@@ -2,10 +2,22 @@
    beside the type they share. */
 import { _x } from '@wordpress/i18n'
 import { Button, Notice, Stack, Text } from '@wordpress/ui'
-import { Children, Fragment, createContext, isValidElement, useContext, useImperativeHandle, useRef } from 'react'
+import {
+	Children,
+	Suspense,
+	createContext,
+	isValidElement,
+	useCallback,
+	useContext,
+	useImperativeHandle,
+	useLayoutEffect,
+	useRef,
+	useState,
+} from 'react'
 import type { ComponentProps, HTMLAttributes, ReactNode, Ref } from 'react'
 import { createPortal } from 'react-dom'
 
+import { isEmptyNode } from './empty-node.js'
 import { FrameContext } from './frame-state.js'
 import { LoadingScreen } from './loading.js'
 import { useActionsSlot, usePageActions } from './page-actions.js'
@@ -232,17 +244,28 @@ function ListRegion({
 	)
 }
 
+/** Whether the breadcrumbs of a page draw its title, and the function a trail registers the title with. */
+interface TrailTitle {
+	/** Whether the breadcrumbs draw no title. */
+	isTitleMissing: boolean
+	/** Tells the page its title is drawn, and returns what tells it the title is gone. */
+	registerTitle: () => () => void
+}
+
 /**
- * Tells whether a page has breadcrumbs to draw, looking inside the fragments it was given.
+ * Watches whether the breadcrumbs of a page draw its title.
  * @param breadcrumbs - What the page was given.
- * @returns Whether it holds anything that renders.
+ * @returns Whether the title is missing, and the function a trail registers it with.
  */
-function hasBreadcrumbs(breadcrumbs: ReactNode): boolean {
-	return Children.toArray(breadcrumbs).some((child) =>
-		isValidElement<{ children?: ReactNode }>(child) && child.type === Fragment
-			? hasBreadcrumbs(child.props.children)
-			: true,
-	)
+function useTrailTitle(breadcrumbs: ReactNode): TrailTitle {
+	const [isMounted, setIsMounted] = useState(false)
+	const [titleCount, setTitleCount] = useState(0)
+	const registerTitle = useCallback(() => {
+		setTitleCount((count) => count + 1)
+		return () => setTitleCount((count) => count - 1)
+	}, [])
+	useLayoutEffect(() => setIsMounted(true), [])
+	return { isTitleMissing: isMounted ? titleCount === 0 : isEmptyNode(breadcrumbs), registerTitle }
 }
 
 /** What the trail of a page is drawn from. */
@@ -258,15 +281,24 @@ interface PageTrailProps {
 }
 
 /**
- * Renders the trail of a page ending with its title: the breadcrumbs it was given, or a trail of its own.
+ * Renders the trail of a page ending with its title: the breadcrumbs it was given, then a trail of its own while they
+ * draw no title or still wait on a promise.
  * @param props - The title, its heading level, the breadcrumbs and whether the trail sits in the box of the bar.
  * @returns The trail.
  */
-function PageTrail({ title, level, breadcrumbs, isInTitleBox }: PageTrailProps) {
+function PageTrail({ breadcrumbs, ...trailEnd }: PageTrailProps) {
+	const { isTitleMissing, registerTitle } = useTrailTitle(breadcrumbs)
 	return (
-		<TrailEndProvider title={title} level={level} isInTitleBox={isInTitleBox}>
-			{hasBreadcrumbs(breadcrumbs) ? breadcrumbs : <TitleOnlyBreadcrumbs />}
-		</TrailEndProvider>
+		<>
+			<TrailEndProvider {...trailEnd} registerTitle={registerTitle}>
+				<Suspense fallback={null}>{breadcrumbs}</Suspense>
+			</TrailEndProvider>
+			{isTitleMissing ? (
+				<TrailEndProvider {...trailEnd}>
+					<TitleOnlyBreadcrumbs />
+				</TrailEndProvider>
+			) : null}
+		</>
 	)
 }
 
