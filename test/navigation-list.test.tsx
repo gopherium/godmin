@@ -12,6 +12,7 @@ import { useCanAccess } from '../src/menu-item.js'
 import type { MenuItem } from '../src/menu-item.js'
 import { NavigationItem } from '../src/navigation-item.js'
 import { NavigationList } from '../src/navigation-list.js'
+import { ScreenContext } from '../src/navigation-state.js'
 import type { Can } from '../src/navigation-state.js'
 import { installTestEnvironment } from '../src/testing.js'
 import { holdsEvery, renderRows } from './sidebar-routes.js'
@@ -432,6 +433,45 @@ test('keeps a row the app draws its own link when the section above it goes, so 
 	expect(screen.queryByRole('group')).toBeNull()
 	expect(screen.getByRole('link', { name: 'Profile' })).toBe(profile)
 })
+
+/**
+ * Draws a row with no section on both sides of the Manage section, and a button that takes that section away or back.
+ * @returns The button that changes what the reader may open, and the list.
+ */
+function ChangingAccess() {
+	const [canListUsers, setCanListUsers] = useState(true)
+	return (
+		<ScreenContext.Provider value={{ can: () => canListUsers }}>
+			<button type="button" onClick={() => setCanListUsers(!canListUsers)}>
+				Change the access
+			</button>
+			<NavigationList
+				items={[
+					{ label: 'Posts', to: '/posts' },
+					{ label: 'Users', to: '/users', group: 'manage' },
+					{ label: 'Profile', to: '/profile' },
+				]}
+			/>
+		</ScreenContext.Provider>
+	)
+}
+
+test.each(['Posts', 'Profile'])(
+	'keeps the focus on %s, a row with no section, as the section beside it goes and comes back',
+	async (label) => {
+		await renderRows('/posts', <ChangingAccess />)
+		const row = screen.getByRole('link', { name: label })
+		row.focus()
+
+		fireEvent.click(screen.getByRole('button', { name: 'Change the access' }))
+		expect(screen.queryByRole('group')).toBeNull()
+		expect(document.activeElement).toBe(row)
+
+		fireEvent.click(screen.getByRole('button', { name: 'Change the access' }))
+		expect(screen.getByRole('group', { name: 'Manage' })).not.toBeNull()
+		expect(document.activeElement).toBe(row)
+	},
+)
 
 /** The rows the access check is asked about, each named by what it asks for. */
 const askedRows: Record<string, Pick<MenuItem, 'to' | 'capability'>> = {

@@ -83,18 +83,22 @@ function DataRow({ item, shownSubMenuId }: { item: MenuItem; shownSubMenuId: str
 	)
 }
 
-/** A row of data the reader sees, in the section of the item it stands for. */
+/** A row of data the reader sees, in the part of the item it stands for. */
 interface ShownRow {
 	/** The row drawn, the item or one of its fallbacks. */
 	row: MenuItem
 	/** The section of the item, whatever section a fallback names. */
 	group: MenuGroup | undefined
+	/** The key of the part the item sits in, as itemPartKey gives it. */
+	partKey: string
 	/** The place of the item among all the items, as itemPlace gives it. */
 	place: number
 }
 
 /** One part of a list: a section and its rows, or rows outside every section. */
 interface ListPart {
+	/** The key of the part, the same for every reader. */
+	key: string
 	/** The section, undefined for rows outside every section. */
 	group: MenuGroup | undefined
 	/** The rows of the part, in the order given. */
@@ -112,18 +116,39 @@ function itemPlace(items: readonly MenuItem[], index: number): number {
 	return group === undefined ? index : items.findIndex((item) => item.group === group)
 }
 
+/** The key of the list after every section, which holds the rows the app draws. */
+const LAST_LIST_KEY = 'rows-last'
+
 /**
- * Returns the part a row joins: the last one when it holds the same section, or no section either, else a new part.
+ * Returns the key of the part an item sits in, the same for every reader: its section, else the section after it.
+ * @param items - Every item of the screen, those the reader does not see too.
+ * @param index - The index of the item among them.
+ * @returns The key.
+ */
+function itemPartKey(items: readonly MenuItem[], index: number): string {
+	const { group } = items[index]
+	if (group !== undefined) {
+		return group
+	}
+	const nextSectionItem = items.find(
+		(item, itemIndex) => itemIndex > index && item.group !== undefined && itemPlace(items, itemIndex) === itemIndex,
+	)
+	return nextSectionItem === undefined ? LAST_LIST_KEY : `rows-before-${nextSectionItem.group}`
+}
+
+/**
+ * Returns the part a row joins: the last one when it has the same key, else a new part.
  * @param parts - The parts so far, in order, which a new part joins at the end.
+ * @param key - The key of the part the row sits in.
  * @param group - The section of the row, undefined outside every section.
  * @returns The part.
  */
-function partFor(parts: ListPart[], group: MenuGroup | undefined): ListPart {
+function partFor(parts: ListPart[], key: string, group: MenuGroup | undefined): ListPart {
 	const lastPart = parts.at(-1)
-	if (lastPart !== undefined && lastPart.group === group) {
+	if (lastPart !== undefined && lastPart.key === key) {
 		return lastPart
 	}
-	const newPart: ListPart = { group, rows: [] }
+	const newPart: ListPart = { key, group, rows: [] }
 	parts.push(newPart)
 	return newPart
 }
@@ -136,24 +161,13 @@ function partFor(parts: ListPart[], group: MenuGroup | undefined): ListPart {
  */
 function partsOf(rows: readonly ShownRow[], drawsRows: boolean): ListPart[] {
 	const parts: ListPart[] = []
-	for (const { row, group } of rows) {
-		partFor(parts, group).rows.push(row)
+	for (const { row, group, partKey } of rows) {
+		partFor(parts, partKey, group).rows.push(row)
 	}
 	if (drawsRows || parts.length === 0) {
-		partFor(parts, undefined)
+		partFor(parts, LAST_LIST_KEY, undefined)
 	}
 	return parts
-}
-
-/**
- * Returns the key of a list of rows with no section, from the section after it, or one the last list always keeps.
- * @param parts - The parts of the screen, in order.
- * @param index - The place of the list among them.
- * @returns The key.
- */
-function listKey(parts: readonly ListPart[], index: number): string {
-	const next = parts.at(index + 1)
-	return next === undefined ? 'rows-last' : `rows-before-${next.group}`
 }
 
 /**
@@ -234,7 +248,10 @@ export function NavigationList({ items = [], children }: NavigationListProps) {
 	const rows = items
 		.flatMap((item, index): ShownRow[] => {
 			const row = shownRow(item, canAccess)
-			return row === undefined ? [] : [{ row, group: item.group, place: itemPlace(items, index) }]
+			const { group } = item
+			return row === undefined
+				? []
+				: [{ row, group, partKey: itemPartKey(items, index), place: itemPlace(items, index) }]
 		})
 		.sort((firstRow, secondRow) => firstRow.place - secondRow.place)
 	const appRows = Children.toArray(children)
@@ -243,18 +260,13 @@ export function NavigationList({ items = [], children }: NavigationListProps) {
 	const parts = partsOf(rows, appRows.length > 0)
 	return (
 		<IconPlaceholderContext.Provider value={needsIconPlaceholder}>
-			{parts.map((part, index) =>
-				part.group === undefined ? (
-					<RowList key={listKey(parts, index)} rows={part.rows} shownSubMenuId={shownSubMenuId}>
-						{index === parts.length - 1 ? children : null}
+			{parts.map(({ key, group, rows: partRows }) =>
+				group === undefined ? (
+					<RowList key={key} rows={partRows} shownSubMenuId={shownSubMenuId}>
+						{key === LAST_LIST_KEY ? children : null}
 					</RowList>
 				) : (
-					<MenuSection
-						key={part.group}
-						group={part.group}
-						rows={part.rows}
-						shownSubMenuId={shownSubMenuId}
-					/>
+					<MenuSection key={key} group={group} rows={partRows} shownSubMenuId={shownSubMenuId} />
 				),
 			)}
 		</IconPlaceholderContext.Provider>
