@@ -8,6 +8,7 @@ import { createPortal } from 'react-dom'
 
 import { FrameContext } from './frame-state.js'
 import { LoadingScreen } from './loading.js'
+import { useActionsSlot, usePageActions } from './page-actions.js'
 import { PageBreadcrumbs, TrailEndProvider } from './page-breadcrumbs.js'
 import { useReportTitle } from './screen-title.js'
 import { TitleBox } from './title-box.js'
@@ -54,20 +55,20 @@ const IN_PAGE: TitlePlace = { kind: 'page' }
 const PENDING_PLACE: TitlePlace = { kind: 'pending' }
 
 /**
- * Returns where a screen draws its title: in the page below 782px or once another title is deeper, nowhere until
- * the frame answers, then in the box of the bar, or in the page with no bar.
+ * Returns where a screen draws its title: in the page at once below 782px under a bar, else nowhere until the frame
+ * answers, then in the box of the bar, or in the page with no bar or once another title is deeper.
  * @param isDeepest - Whether the screen's title is the deepest, undefined until the frame answers.
  * @returns The place of the title.
  */
 function useTitlePlace(isDeepest: boolean | undefined): TitlePlace {
 	const { isSmallViewport, slot } = useContext(FrameContext)
-	if (isSmallViewport || isDeepest === false) {
+	if (isSmallViewport && slot !== null) {
 		return IN_PAGE
 	}
 	if (isDeepest === undefined) {
 		return PENDING_PLACE
 	}
-	return slot === null ? IN_PAGE : { kind: 'box', slot }
+	return slot === null || !isDeepest ? IN_PAGE : { kind: 'box', slot }
 }
 
 /**
@@ -286,42 +287,99 @@ interface PageHeaderProps {
 }
 
 /**
- * Renders the top of a page: its trail and actions in the box of the bar with its subtitle as the page's first line,
- * or a header holding all three, or nothing until the frame answers.
+ * Renders the header a page draws above its content: its trail and its actions in one row, and its subtitle under them.
+ * @param props - The trail, the actions, undefined for a page with none, the ref of their row, and the subtitle.
+ * @returns The header element.
+ */
+function InPageHeader({
+	trail,
+	actions,
+	actionsRef,
+	subtitle,
+}: {
+	trail: ReactNode
+	actions: ReactNode
+	actionsRef?: Ref<HTMLDivElement>
+	subtitle: ReactNode
+}) {
+	return (
+		<Stack direction="column" render={<header />} className="godmin-page__header">
+			<Stack direction="row" wrap="wrap" gap="md" align="center" justify="space-between" className="godmin-page__head">
+				{trail}
+				{actions !== undefined && (
+					<Stack direction="row" gap="sm" align="center" ref={actionsRef}>
+						{actions}
+					</Stack>
+				)}
+			</Stack>
+			{subtitle}
+		</Stack>
+	)
+}
+
+/**
+ * Renders the top of a page under a bar: its trail and actions in the box of the bar with its subtitle as the page's
+ * first line, or the header, its actions the same ones in both.
+ * @param props - The middle of the bar, whether the title is drawn there, the trail, the actions and the subtitle.
+ * @returns The box drawn into the bar or the header, and the actions drawn into either.
+ */
+function PageHeaderUnderBar({
+	slot,
+	isInTitleBox,
+	trail,
+	actions,
+	subtitle,
+}: {
+	slot: HTMLElement
+	isInTitleBox: boolean
+	trail: ReactNode
+	actions: ReactNode
+	subtitle: ReactNode
+}) {
+	const { actionsPortal, actionsPlaceRef } = usePageActions(actions, slot)
+	return (
+		<>
+			{isInTitleBox ? (
+				<>
+					{createPortal(<TitleBox trail={trail} actionsRef={actionsPlaceRef} />, slot)}
+					{subtitle}
+				</>
+			) : (
+				<InPageHeader
+					trail={trail}
+					actions={actions === undefined ? undefined : null}
+					actionsRef={actionsPlaceRef}
+					subtitle={subtitle}
+				/>
+			)}
+			{actionsPortal}
+		</>
+	)
+}
+
+/**
+ * Renders the top of a page: its title, trail, actions and subtitle, or nothing until the frame answers.
  * @param props - Where the title is drawn, the title, its level, the breadcrumbs, the actions and the subtitle.
  * @returns The box drawn into the bar beside the subtitle, the header, or nothing.
  */
 function PageHeader({ place, title, level, breadcrumbs, actions, subtitle }: PageHeaderProps) {
+	const actionsSlot = useActionsSlot(useContext(FrameContext).slot)
 	if (place.kind === 'pending') {
 		return null
 	}
-	const trail = <PageTrail title={title} level={level} breadcrumbs={breadcrumbs} isInTitleBox={place.kind === 'box'} />
+	const isInTitleBox = place.kind === 'box'
+	const trail = <PageTrail title={title} level={level} breadcrumbs={breadcrumbs} isInTitleBox={isInTitleBox} />
 	const subtitleParagraph =
 		subtitle === undefined ? null : (
 			<Text variant="body-md" render={<p />} className="godmin-page__subtitle">
 				{subtitle}
 			</Text>
 		)
-	if (place.kind === 'box') {
-		return (
-			<>
-				{createPortal(<TitleBox trail={trail} actions={actions} />, place.slot)}
-				{subtitleParagraph}
-			</>
-		)
-	}
-	return (
-		<Stack direction="column" render={<header />} className="godmin-page__header">
-			<Stack direction="row" wrap="wrap" gap="md" align="center" justify="space-between" className="godmin-page__head">
-				{trail}
-				{actions !== undefined && (
-					<Stack direction="row" gap="sm" align="center">
-						{actions}
-					</Stack>
-				)}
-			</Stack>
-			{subtitleParagraph}
-		</Stack>
+	const parts = { trail, actions, subtitle: subtitleParagraph }
+	return actionsSlot === null ? (
+		<InPageHeader {...parts} />
+	) : (
+		<PageHeaderUnderBar slot={actionsSlot} isInTitleBox={isInTitleBox} {...parts} />
 	)
 }
 

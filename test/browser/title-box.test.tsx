@@ -327,7 +327,7 @@ test('shows exactly one of the page header and the box from 778px to 786px and b
 })
 
 /**
- * Renders a list whose Add opens a dialog the screen holds, so the dialog outlives the action.
+ * Renders a list whose Add opens a dialog the screen holds.
  * @returns The page element.
  */
 function ContactsWithDialog() {
@@ -363,14 +363,17 @@ function ContactsWithDialog() {
 	)
 }
 
-test('keeps a dialog the screen holds open, with what was typed, as the window crosses 782px both ways', async () => {
+test.each([
+	{ resize: 'narrows past 782px', widths: [781] },
+	{ resize: 'narrows past 782px and widens back', widths: [781, 782] },
+])('keeps a dialog and what was typed as the window $resize, then the focus on Add again', async ({ widths }) => {
 	await commands.reduceMotion(true)
 	await drawAt(1280, <ContactsWithDialog />)
 	await userEvent.click(screen.getByRole('button', { name: 'Add contact' }))
 	const nameInput = await screen.findByRole('textbox', { name: 'Name' })
 	await userEvent.type(nameInput, 'Maria Perez')
 
-	for (const width of [781, 782]) {
+	for (const width of widths) {
 		await page.viewport(width, 800)
 		await expect
 			.poll(() => ({
@@ -383,6 +386,11 @@ test('keeps a dialog the screen holds open, with what was typed, as the window c
 		expect(screen.getByRole('dialog', { name: 'Add Contact' })).not.toBeNull()
 		expect((screen.getByRole('textbox', { name: 'Name' }) as HTMLInputElement).value).toBe('Maria Perez')
 	}
+
+	await userEvent.keyboard('{Escape}')
+
+	await expect.poll(() => screen.queryByRole('dialog')).toBeNull()
+	await expect.poll(() => document.activeElement).toBe(screen.getByRole('button', { name: 'Add contact' }))
 })
 
 /**

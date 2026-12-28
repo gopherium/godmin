@@ -97,6 +97,7 @@ const ENGINE_TESTS = [
 	'test/browser/menu-head.test.tsx',
 	'test/browser/menu-rows.test.tsx',
 	'test/browser/menu-sections.test.tsx',
+	'test/browser/page-actions.test.tsx',
 	'test/browser/settings-form.test.tsx',
 	'test/browser/title-box.test.tsx',
 ]

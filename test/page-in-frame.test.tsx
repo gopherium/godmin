@@ -3,9 +3,9 @@
 import { act, fireEvent, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Text } from '@wordpress/ui'
-import { Suspense, use, useLayoutEffect, useState } from 'react'
+import { StrictMode, Suspense, startTransition, use, useLayoutEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { afterEach, expect, test, vi } from 'vitest'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
 import { Frame } from '../src/frame.js'
 import { LoadingScreen } from '../src/loading.js'
@@ -226,7 +226,7 @@ function pageHeader(): HTMLElement | null {
 /** How many times each counted action mounted and unmounted, by its name. */
 const mountCounts = new Map<string, { mounts: number; unmounts: number }>()
 
-afterEach(() => {
+beforeEach(() => {
 	mountCounts.clear()
 })
 
@@ -295,7 +295,8 @@ test('draws the trail, the title and the actions of the Page in a box in the mid
 	expect(screen.getByText('body').closest('.godmin-layout__canvas')).not.toBeNull()
 })
 
-test('draws neither the page header nor the box on the first render of a Page, from 782px', () => {
+test.each([1280, 781])('draws neither the page header nor the box on the first render of a Page at %ipx', (width) => {
+	setViewport({ width })
 	const headerOrTitleBoxAtMount: Array<Element | null> = []
 	/**
 	 * Notes what the page drew around it once it first mounts.
@@ -316,7 +317,34 @@ test('draws neither the page header nor the box on the first render of a Page, f
 	)
 
 	expect(headerOrTitleBoxAtMount).toEqual([null])
-	expect(titleBox()).not.toBeNull()
+	expect(titleBox() ?? pageHeader()).not.toBeNull()
+})
+
+test.each([1280, 781])('mounts the actions once as a frame with a bar opens at %ipx', (width) => {
+	setViewport({ width })
+	renderAdmin(frameTree(<Page title="Contacts" actions={<MountCountingButton name="Add" />}>body</Page>))
+
+	expect(mountCountsOf('Add')).toEqual({ mounts: 1, unmounts: 0 })
+})
+
+test.each([1280, 781])('hands each event of an action to the parts around its Page once at %ipx', (width) => {
+	const events: string[] = []
+	setViewport({ width })
+	renderAdmin(
+		frameTree(
+			<form onClick={() => events.push('click')} onKeyDown={({ key }) => events.push(key)}>
+				<Page title="Contacts" actions={<button type="button">Add</button>}>
+					body
+				</Page>
+			</form>,
+		),
+	)
+	const addButton = screen.getByRole('button', { name: 'Add' })
+
+	fireEvent.click(addButton)
+	fireEvent.keyDown(addButton, { key: '?' })
+
+	expect(events).toEqual(['click', '?'])
 })
 
 test('mounts the actions once as a screen opens, and keeps them while its title follows each keystroke', async () => {
@@ -457,24 +485,128 @@ test('sets the subtitle as the first line of a Page that names the screen in the
 	expect(titleBox()?.textContent).not.toContain('Everyone')
 })
 
-test('moves the actions into the page header below 782px and back into the box from 782px, one copy at a time', () => {
+test('moves the one copy of the actions into the page header below 782px and back into the box from 782px', () => {
 	setViewport({ width: 1280 })
 	renderAdmin(frameTree(<Page title="Contacts" actions={<MountCountingButton name="Add" />}>body</Page>))
+	const addButton = screen.getByRole('button', { name: 'Add' })
 
 	act(() => setViewport({ width: 781 }))
-	const addButtonsAt781 = screen.getAllByRole('button', { name: 'Add' })
-	const titleBoxAt781 = titleBox()
+
+	expect(screen.getByRole('button', { name: 'Add' })).toBe(addButton)
+	expect(pageHeader()?.contains(addButton)).toBe(true)
+	expect(titleBox()).toBeNull()
 
 	act(() => setViewport({ width: 782 }))
-	const addButtonsAt782 = screen.getAllByRole('button', { name: 'Add' })
 
-	expect(addButtonsAt781).toHaveLength(1)
-	expect(titleBoxAt781).toBeNull()
-	expect(addButtonsAt781[0].closest('.godmin-page__header')).not.toBeNull()
-	expect(addButtonsAt782).toHaveLength(1)
-	expect(titleBox()?.contains(addButtonsAt782[0])).toBe(true)
+	expect(screen.getByRole('button', { name: 'Add' })).toBe(addButton)
+	expect(titleBox()?.contains(addButton)).toBe(true)
 	expect(pageHeader()).toBeNull()
-	expect(mountCountsOf('Add')).toEqual({ mounts: 3, unmounts: 2 })
+	expect(mountCountsOf('Add')).toEqual({ mounts: 1, unmounts: 0 })
+})
+
+test.each([false, true])('keeps the focus on an action as the window crosses 782px, StrictMode %s', (isStrictMode) => {
+	const app = frameTree(<Page title="Contacts" actions={<MountCountingButton name="Add" />}>body</Page>)
+	setViewport({ width: 1280 })
+	renderAdmin(isStrictMode ? <StrictMode>{app}</StrictMode> : app)
+	const addButton = screen.getByRole('button', { name: 'Add' })
+	addButton.focus()
+
+	for (const width of [781, 782]) {
+		act(() => setViewport({ width }))
+
+		expect(document.activeElement, `the focus at ${width}`).toBe(addButton)
+	}
+})
+
+test.each([false, true])('gives an action the reader left no focus back later, StrictMode %s', (isStrictMode) => {
+	const contactsTitled = (title: string) => {
+		const app = frameTree(
+			<Page title={title} actions={<MountCountingButton name="Add" />}>
+				body
+			</Page>,
+		)
+		return isStrictMode ? <StrictMode>{app}</StrictMode> : app
+	}
+	setViewport({ width: 1280 })
+	const { rerender } = renderAdmin(contactsTitled('Contacts'))
+	const addButton = screen.getByRole('button', { name: 'Add' })
+	addButton.focus()
+	act(() => setViewport({ width: 781 }))
+	addButton.blur()
+
+	rerender(contactsTitled('Contacts (42)'))
+	const focusAfterDrawing = document.activeElement
+	act(() => setViewport({ width: 782 }))
+
+	expect(focusAfterDrawing).toBe(document.body)
+	expect(document.activeElement).toBe(document.body)
+})
+
+test('draws the actions in the box of a bar that comes, and in the page header once the bar goes', () => {
+	const page = (
+		<Page title="Contacts" actions={<button type="button">Add</button>}>
+			body
+		</Page>
+	)
+	const { rerender } = renderAdmin(frameTree(page, false))
+	expect(within(pageHeader() as HTMLElement).getByRole('button', { name: 'Add' })).not.toBeNull()
+
+	rerender(frameTree(page))
+	expect(within(titleBox() as HTMLElement).getByRole('button', { name: 'Add' })).not.toBeNull()
+	expect(pageHeader()).toBeNull()
+
+	rerender(frameTree(page, false))
+	expect(within(pageHeader() as HTMLElement).getByRole('button', { name: 'Add' })).not.toBeNull()
+	expect(screen.getAllByRole('button', { name: 'Add' })).toHaveLength(1)
+})
+
+/**
+ * Renders a search field that takes the focus as it mounts, and hands over whether it is in the document by then.
+ * @param props - What takes the answer.
+ * @returns The field.
+ */
+function FocusedSearchField({ onMount }: { onMount: (isInDocument: boolean) => void }) {
+	const field = useRef<HTMLInputElement>(null)
+	useLayoutEffect(() => {
+		const input = field.current as HTMLInputElement
+		onMount(input.isConnected)
+		input.focus()
+	}, [onMount])
+	return <input ref={field} type="search" aria-label="Search" />
+}
+
+test.each([
+	{ place: 'the box', width: 1280, isStrictMode: false },
+	{ place: 'the box in strict mode', width: 1280, isStrictMode: true },
+	{ place: 'the page header', width: 781, isStrictMode: false },
+	{ place: 'the page header in strict mode', width: 781, isStrictMode: true },
+])('mounts an action in $place, so it can take the focus as its page opens', ({ width, isStrictMode }) => {
+	const inDocumentAtMount: boolean[] = []
+	const onMount = (isInDocument: boolean) => void inDocumentAtMount.push(isInDocument)
+	const app = frameTree(<Page title="Contacts" actions={<FocusedSearchField onMount={onMount} />}>body</Page>)
+	setViewport({ width })
+
+	renderAdmin(isStrictMode ? <StrictMode>{app}</StrictMode> : app)
+
+	expect(new Set(inDocumentAtMount)).toEqual(new Set([true]))
+	expect(document.activeElement).toBe(screen.getByRole('searchbox', { name: 'Search' }))
+})
+
+test.each([
+	{ place: 'the box', width: 1280, actionsPlace: titleBox },
+	{ place: 'the page header', width: 781, actionsPlace: pageHeader },
+])('draws in $place the actions a page gets once its record loads, and takes them away again', (row) => {
+	setViewport({ width: row.width })
+	const { rerender } = renderAdmin(frameTree(<Page title="Contact">body</Page>))
+
+	rerender(frameTree(<Page title="Contact" actions={<button type="button">Save</button>}>body</Page>))
+	const saveButton = screen.getByRole('button', { name: 'Save' })
+
+	expect(row.actionsPlace()?.contains(saveButton)).toBe(true)
+
+	rerender(frameTree(<Page title="Contact">body</Page>))
+
+	expect(saveButton.isConnected).toBe(false)
 })
 
 test.each([
@@ -729,22 +861,22 @@ function SuspendingBody({ promise }: { promise?: Promise<void> }) {
 }
 
 /**
- * Renders a page whose Load action makes its body wait on a promise that never settles, outside any transition.
- * @param props - The title of the page.
+ * Renders a page whose Load action makes its body wait on a promise, outside any transition.
+ * @param props - The title of the page, and the promise, one that never settles when absent.
  * @returns The page element.
  */
-function SuspendingPage({ title }: { title: string }) {
-	const [promise, setPromise] = useState<Promise<void>>()
+function SuspendingPage({ title, promise }: { title: string; promise?: Promise<void> }) {
+	const [bodyPromise, setBodyPromise] = useState<Promise<void>>()
 	return (
 		<Page
 			title={title}
 			actions={
-				<button type="button" onClick={() => setPromise(new Promise<void>(() => {}))}>
+				<button type="button" onClick={() => setBodyPromise(promise ?? new Promise<void>(() => {}))}>
 					Load
 				</button>
 			}
 		>
-			<SuspendingBody promise={promise} />
+			<SuspendingBody promise={bodyPromise} />
 		</Page>
 	)
 }
@@ -771,6 +903,73 @@ test('hides the box of a Page that a Suspense boundary hides, so no stale box or
 	expect(screen.getByText('Loading')).not.toBeNull()
 	expect(visibleTitleBoxes()).toEqual([])
 	expect(screen.queryByRole('button', { name: 'Load' })).toBeNull()
+})
+
+test.each([1280, 781])('keeps an action and its focus as a boundary around the frame hides it, %ipx', async (width) => {
+	let finishLoading = () => {}
+	const promise = new Promise<void>((resolve) => {
+		finishLoading = resolve
+	})
+	setViewport({ width })
+	renderAdmin(
+		<Suspense fallback={<p>Loading</p>}>{frameTree(<SuspendingPage title="General" promise={promise} />)}</Suspense>,
+	)
+	const loadButton = screen.getByRole('button', { name: 'Load' })
+	loadButton.focus()
+	fireEvent.click(loadButton)
+	expect(screen.queryByRole('button', { name: 'Load' })).toBeNull()
+	loadButton.blur()
+
+	await act(async () => finishLoading())
+
+	expect(screen.getByRole('button', { name: 'Load' })).toBe(loadButton)
+	expect(document.activeElement).toBe(loadButton)
+	expect((titleBox() ?? pageHeader())?.contains(loadButton)).toBe(true)
+})
+
+/**
+ * Renders a Save button once a promise settles.
+ * @param props - The promise to wait on.
+ * @returns The button element.
+ */
+function SuspendingSave({ promise }: { promise: Promise<void> }) {
+	use(promise)
+	return <button type="button">Save</button>
+}
+
+test('keeps a screen below 782px until the actions of the next one are ready, as a transition opens it', async () => {
+	let finishLoading = () => {}
+	const promise = new Promise<void>((resolve) => {
+		finishLoading = resolve
+	})
+	const screenTree = (page: ReactNode) => frameTree(<Suspense fallback={<p>Loading</p>}>{page}</Suspense>)
+	setViewport({ width: 781 })
+	const { rerender } = renderAdmin(
+		screenTree(
+			<Page key="contacts" title="Contacts">
+				Rows
+			</Page>,
+		),
+	)
+
+	await act(async () =>
+		startTransition(() =>
+			rerender(
+				screenTree(
+					<Page key="contact" title="Maria Perez" actions={<SuspendingSave promise={promise} />}>
+						Details
+					</Page>,
+				),
+			),
+		),
+	)
+	expect(headingOutline()).toEqual([['H1', 'Contacts']])
+	expect(screen.queryByText('Loading')).toBeNull()
+
+	await act(async () => finishLoading())
+
+	expect(headingOutline()).toEqual([['H1', 'Maria Perez']])
+	expect(pageHeader()?.contains(screen.getByRole('button', { name: 'Save' }))).toBe(true)
 })
 
 test('leaves one box, the outer Page, once a Suspense boundary hides the inner Page that named the screen', () => {
