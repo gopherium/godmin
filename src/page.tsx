@@ -109,7 +109,8 @@ function TitleOnlyBreadcrumbs() {
 /**
  * Renders a screen's title as the page heading, and reports its text to the frame when no Page holds it. From
  * 782px in a frame with a bar, while that text is the deepest title, it shows in the box of the bar instead. In a
- * frame with a bar it is the h1 outside any Page and an h2 inside one, whatever its level says.
+ * frame with a bar it is the h1, or an h2 inside a Page or while another title names the screen, whatever its level
+ * says.
  * @param props - The title text, the type scale to render it at, its heading level outside a frame with a bar, 1 when
  * absent, and whether it only names the kind of record while the record loads, false when absent.
  * @returns The page title element, the box drawn into the bar, or nothing.
@@ -127,8 +128,10 @@ export function PageTitle({
 }) {
 	const isOutsidePage = useContext(PageDepthContext) === 0
 	const reportedTitle = isOutsidePage && typeof children === 'string' ? children : undefined
-	const place = useTitlePlace(useReportTitle(reportedTitle, 0, isRecordLoading))
-	const titleLevel = useTitleLevel(level, !isOutsidePage)
+	const isDeepest = useReportTitle(reportedTitle, 0, isRecordLoading)
+	const place = useTitlePlace(isDeepest)
+	const isOutranked = !isOutsidePage || (reportedTitle !== undefined && isDeepest === false)
+	const titleLevel = useTitleLevel(level, isOutranked)
 	if (place.kind === 'pending') {
 		return null
 	}

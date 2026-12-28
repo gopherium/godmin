@@ -87,7 +87,7 @@ decide the level. Both are 1 when absent, so the page title is the
 | Section title inside a section | `h3` | `h3` |
 | Empty list title | `h2` | `h2` |
 | Title of a `Page` that holds a deeper `Page` | `h2`, with its sections and empty list from `h3` | `h1` |
-| A `PageTitle` inside a `Page` | `h2` | `h1` |
+| A `PageTitle` inside a `Page`, or one of a single string beside a `Page` | `h2` | `h1` |
 
 Anywhere else, a `Page` at `headingLevel` 2 moves every title inside
 it one level down, and a `PageTitle` at `level` 2 is an `h2`. Only the
@@ -95,8 +95,7 @@ element changes. Each title keeps its size, so a section looks the
 same at every level. [Heading levels](../screens.md#heading-levels)
 shows the code.
 
-A lone `PageTitle` stays the `h1` even beside a deeper `Page`. So give
-each screen one title, from a `Page` or from a `PageTitle`.
+Give each screen one title, from a `Page` or from a `PageTitle`.
 
 On a small screen the title box gives way to the page header. In a
 frame with a bar the page header's title stays the screen's `h1`, so

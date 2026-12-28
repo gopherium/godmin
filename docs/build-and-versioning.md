@@ -180,9 +180,10 @@ the words WordPress writes today. Change your code in these places:
   another keeps its own in a frame with no bar.
 - In a frame with a bar, the screen's title is the `h1` at every width
   and its sections start at `h2`. Neither `headingLevel` nor a
-  `PageTitle`'s `level` changes that, and a `PageTitle` inside a `Page`
-  is an `h2`. The not found screen that `routerDefaults()` gives is a
-  `Page` too, so a test finds "Route not found" at level 1 there.
+  `PageTitle`'s `level` changes that. A `PageTitle` inside a `Page` is
+  an `h2`, and so is one of a single string beside a `Page`. The not
+  found screen that `routerDefaults()` gives is a `Page` too, so a test
+  finds "Route not found" at level 1 there.
 - Menu rows lose about 7.9px above and below and sit 4px apart. The
   `godmin-navigation-item--with-suffix` class is gone. The current row
   has no fill, so a test reads its weight and `aria-current`.

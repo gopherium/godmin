@@ -875,6 +875,23 @@ test('leaves the box to a Page beside a PageTitle drawn outside it, drawing that
 	expect(screen.getByRole('heading', { name: 'Conversation' }).closest('.godmin-layout__canvas')).not.toBeNull()
 })
 
+test.each([1280, 781])('draws a PageTitle beside a Page as an h2 in a frame with a bar at %ipx', (width) => {
+	setViewport({ width })
+	renderAdmin(
+		frameTree(
+			<>
+				<PageTitle>Conversation</PageTitle>
+				<Page title="Contacts">body</Page>
+			</>,
+		),
+	)
+
+	expect(headingOutline().toSorted()).toEqual([
+		['H1', 'Contacts'],
+		['H2', 'Conversation'],
+	])
+})
+
 /**
  * Renders the body of a page, which waits on a promise once it is given one.
  * @param props - The promise to wait on, nothing to wait on when absent.

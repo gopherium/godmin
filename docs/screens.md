@@ -152,14 +152,14 @@ text size. In a frame with a bar:
 - From 782px a `PageTitle` outside any `Page` names the screen in the
   bar's title box and draws nothing where it stands. Below 782px it
   draws in place.
-- Outside any `Page` it is the `h1` at every width, whatever `level`
-  says. Inside a `Page` it is an `h2`, since the title of that `Page`
-  is the `h1`.
+- On a screen with no `Page` it is the `h1` at every width, whatever
+  `level` says. Inside a `Page` it is an `h2`, since the title of that
+  `Page` is the `h1`.
 - A title that is not one string reports nothing, so it stays in the
   page and claims no box. That is one that holds an element, or text
   beside a value, as in `Conversation {number}`.
-- Beside a deeper `Page` it claims no box and stays an `h1` in the
-  page, so the screen shows two. Draw one or the other.
+- Beside a `Page` a title of one string claims no box and is an `h2`
+  in the page, so the screen shows two titles. Draw one or the other.
 
 In a frame with no bar, or outside any frame, `level` sets the
 heading level, 1 by default.
