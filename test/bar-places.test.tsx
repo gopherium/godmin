@@ -115,11 +115,31 @@ test.each([
 	{ label: 'null', newMenu: null },
 	{ label: 'an empty string', newMenu: '' },
 	{ label: 'an empty list', newMenu: [] },
+	{ label: 'an empty set', newMenu: new Set<ReactNode>() },
+	{ label: 'a set holding false', newMenu: new Set([false]) },
 	{ label: 'a fragment holding nothing', newMenu: <>{false}</> },
 ])('draws no New in a bar given $label for its rows', ({ newMenu }) => {
 	renderBar({ newMenu })
 
 	expect(endButtonNames()).toEqual(['Notifications'])
+})
+
+/**
+ * Yields one row of New.
+ * @yields The row.
+ */
+function* contactRows(): Generator<ReactElement> {
+	yield (
+		<Menu.Item key="contact">
+			<Menu.ItemLabel>Contact</Menu.ItemLabel>
+		</Menu.Item>
+	)
+}
+
+test('draws New in a bar given a generator of its rows', () => {
+	renderBar({ newMenu: contactRows() })
+
+	expect(endButtonNames()).toEqual(['New', 'Notifications'])
 })
 
 test('draws the bar and the canvas while the rows of New are a promise that has not settled', async () => {
