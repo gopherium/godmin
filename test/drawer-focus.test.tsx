@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import { act, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { Button, Dialog } from '@wordpress/ui'
 import { expect, test } from 'vitest'
@@ -39,6 +39,45 @@ function renderPhoneFrame() {
 function menuButton(): HTMLElement {
 	return screen.getByRole('button', { name: 'Menu' })
 }
+
+/**
+ * Presses Menu with a pointer.
+ * @param pointerType - The kind of pointer.
+ */
+function pressMenu(pointerType: string) {
+	fireEvent.pointerDown(menuButton(), { pointerType })
+	fireEvent.click(menuButton(), { detail: 1 })
+}
+
+test('puts the focus on the drawer itself once a touch opens it, so no row looks picked', async () => {
+	renderPhoneFrame()
+
+	pressMenu('touch')
+
+	const drawer = await screen.findByRole('dialog', { name: 'Admin' })
+	await waitFor(() => expect(document.activeElement).toBe(drawer))
+})
+
+test('puts the focus on the first row once a mouse opens the drawer', async () => {
+	renderPhoneFrame()
+
+	pressMenu('mouse')
+
+	const firstRow = await screen.findByRole('link', { name: 'Posts' })
+	await waitFor(() => expect(document.activeElement).toBe(firstRow))
+})
+
+test('puts the focus on the first row once the keyboard opens the drawer, after a touch on the page too', async () => {
+	const user = userEvent.setup()
+	renderPhoneFrame()
+	fireEvent.pointerDown(screen.getByRole('button', { name: 'Refresh' }), { pointerType: 'touch' })
+	act(() => menuButton().focus())
+
+	await user.keyboard('{Enter}')
+
+	const firstRow = await screen.findByRole('link', { name: 'Posts' })
+	await waitFor(() => expect(document.activeElement).toBe(firstRow))
+})
 
 test('gives the focus to nothing once a widen shuts the drawer, after the reader closed a dialog too', async () => {
 	const user = userEvent.setup()

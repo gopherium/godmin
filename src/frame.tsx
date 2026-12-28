@@ -14,6 +14,7 @@ import { NavigationStateContext, createNavigationState, takeDrawerStays } from '
 import type { NavigationState } from './navigation-state.js'
 import { ScreenTitleContext, TitleWatch, createScreenTitles } from './screen-title.js'
 import { siteAddress } from './site-address.js'
+import { useInteractionType } from './use-interaction-type.js'
 import { useMediaQuery } from './use-media-query.js'
 
 type ThemeColor = ComponentProps<typeof ThemeProvider>['color']
@@ -219,12 +220,16 @@ function drawerSide(layout: HTMLElement | null): 'left' | 'right' {
  */
 function SidebarDrawer({ drawer, label, children }: { drawer: DrawerState; label: string; children: ReactNode }) {
 	const { layout } = useContext(FrameContext)
+	const popup = useRef<HTMLDivElement>(null)
+	const interactionType = useInteractionType()
 	return (
 		<Drawer.Root open={drawer.open} onOpenChange={drawer.setOpen} swipeDirection={drawerSide(layout)}>
 			<Drawer.Popup
+				ref={popup}
 				id={drawer.id}
 				className="godmin-layout__drawer"
 				portal={<Drawer.Portal container={layout} />}
+				initialFocus={() => (interactionType.current === 'touch' ? popup.current : true)}
 				finalFocus={() => drawer.finalFocus() ?? false}
 			>
 				<VisuallyHidden render={<Drawer.Title />}>{label}</VisuallyHidden>
