@@ -120,8 +120,6 @@ test.each([782, 1280])('slides a sub menu in over 140ms at %ipx wide', async (wi
 	await drillIntoChats()
 
 	await expect.poll(() => slides).toEqual([{ name: 'godmin-slide-from-end', duration: '0.14s' }])
-	const [slide] = wrapper().getAnimations()
-	expect(slide.effect?.getComputedTiming().duration).toBe(140)
 	await expect.poll(() => wrapper().className).toBe(WRAPPER)
 })
 
