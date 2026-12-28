@@ -4,6 +4,7 @@ import { Avatar, Button, Icon, Popover, Tooltip, Menu as WpdsMenu } from '@wordp
 import { useContext, useEffect, useLayoutEffect, useRef } from 'react'
 import type { ComponentProps, ComponentPropsWithRef, MouseEvent, ReactElement, ReactNode } from 'react'
 
+import { isEmptyNode } from './empty-node.js'
 import { FrameContext, useDrawer, useFrameRegistry } from './frame-state.js'
 import type { DrawerState } from './frame-state.js'
 
@@ -23,7 +24,7 @@ export interface FrameBarAccount {
 export interface FrameBarProps {
 	/** A 24px glyph Menu shows, godmin's menu glyph when absent. */
 	logo?: IconElement
-	/** The rows of New, each a WPDS Menu.Item whose press navigates. No New when absent. */
+	/** The rows of New, each a WPDS Menu.Item whose press navigates. No New when absent or empty. */
 	newMenu?: ReactNode
 	/** The reader the Account button shows. No Account when absent. */
 	account?: FrameBarAccount
@@ -48,7 +49,7 @@ export function Bar({ logo, newMenu, account }: FrameBarProps) {
 			<div className="godmin-bar__middle" ref={middle} />
 			<div className="godmin-bar__end">
 				<div className="godmin-bar__global">
-					{newMenu === undefined ? null : <NewMenu rows={newMenu} />}
+					{isEmptyNode(newMenu) ? null : <NewMenu rows={newMenu} />}
 					<Notifications />
 					{account === undefined ? null : <AccountMenu account={account} />}
 				</div>

@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import userEvent from '@testing-library/user-event'
 import { bell, plus } from '@wordpress/icons'
 import { Icon, Menu } from '@wordpress/ui'
-import type { ReactNode } from 'react'
+import type { ReactElement, ReactNode } from 'react'
 import { expect, test, vi } from 'vitest'
 
 import { Frame } from '../src/frame.js'
@@ -108,6 +108,29 @@ test('draws the bell in every bar, New only with rows to create and Account only
 	renderBar()
 
 	expect(endButtonNames()).toEqual(['Notifications'])
+})
+
+test.each([
+	{ label: 'false', newMenu: false },
+	{ label: 'null', newMenu: null },
+	{ label: 'an empty string', newMenu: '' },
+	{ label: 'an empty list', newMenu: [] },
+	{ label: 'a fragment holding nothing', newMenu: <>{false}</> },
+])('draws no New in a bar given $label for its rows', ({ newMenu }) => {
+	renderBar({ newMenu })
+
+	expect(endButtonNames()).toEqual(['Notifications'])
+})
+
+test('draws the bar and the canvas while the rows of New are a promise that has not settled', async () => {
+	const newMenu = new Promise<ReactElement>(() => {})
+
+	await act(async () => {
+		renderBar({ newMenu })
+	})
+
+	expect(endButtonNames()).toEqual(['New', 'Notifications'])
+	expect(screen.getByText('Canvas content')).not.toBeNull()
 })
 
 test('draws every place as a minimal neutral WPDS button squared by the place class', () => {
