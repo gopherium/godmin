@@ -971,6 +971,30 @@ test.each([1280, 781])('keeps an action and its focus as a boundary around the f
 	expect((titleBox() ?? pageHeader())?.contains(loadButton)).toBe(true)
 })
 
+test('leaves the focus on the page once the reader left a field that stops its focus events', async () => {
+	let finishLoading = () => {}
+	const promise = new Promise<void>((resolve) => {
+		finishLoading = resolve
+	})
+	renderAdmin(
+		<>
+			<input aria-label="Search" onFocus={(event) => event.stopPropagation()} />
+			<Suspense fallback={<p>Loading</p>}>{frameTree(<SuspendingPage title="General" promise={promise} />)}</Suspense>
+		</>,
+	)
+	const loadButton = screen.getByRole('button', { name: 'Load' })
+	loadButton.focus()
+	fireEvent.click(loadButton)
+	const searchField = screen.getByRole('textbox', { name: 'Search' })
+	searchField.focus()
+	searchField.blur()
+
+	await act(async () => finishLoading())
+
+	expect(screen.getByRole('button', { name: 'Load' })).toBe(loadButton)
+	expect(document.activeElement).toBe(document.body)
+})
+
 /**
  * Renders a Save button once a promise settles.
  * @param props - The promise to wait on.

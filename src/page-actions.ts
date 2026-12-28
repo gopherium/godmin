@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import { useCallback, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { ReactNode, ReactPortal, RefCallback } from 'react'
 import { createPortal } from 'react-dom'
 
@@ -44,6 +44,7 @@ export function useActionsSlot(slot: HTMLElement | null): HTMLElement | null {
 export function usePageActions(actions: ReactNode, slot: HTMLElement): PageActions {
 	const [element] = useState(createActionsElement)
 	const focusedAction = useRef<HTMLElement | null>(null)
+	const nextFocusedElement = useRef<HTMLElement | null>(null)
 	const actionsPlaceRef = useCallback(
 		(place: HTMLElement) => {
 			if (element.parentElement !== place) {
@@ -55,12 +56,20 @@ export function usePageActions(actions: ReactNode, slot: HTMLElement): PageActio
 			return () => {
 				const { activeElement } = document
 				focusedAction.current = element.contains(activeElement) ? (activeElement as HTMLElement) : null
+				nextFocusedElement.current = null
 			}
 		},
 		[element],
 	)
+	useEffect(() => {
+		const recordFocusedElement = ({ target }: FocusEvent) => {
+			nextFocusedElement.current = target as HTMLElement
+		}
+		document.addEventListener('focusin', recordFocusedElement, { capture: true })
+		return () => document.removeEventListener('focusin', recordFocusedElement, { capture: true })
+	}, [])
 	useLayoutEffect(() => {
-		if (document.activeElement === document.body) {
+		if (document.activeElement === document.body && !nextFocusedElement.current?.isConnected) {
 			focusedAction.current?.focus({ preventScroll: true })
 		}
 		focusedAction.current = null

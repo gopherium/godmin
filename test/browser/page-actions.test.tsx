@@ -220,15 +220,15 @@ interface PressedReload {
 	finishReload: () => Promise<unknown>
 }
 
-/** Draws a contact at a width, presses its Reload with the pointer, and waits until its page is hidden. */
-async function pressReloadAt(width: number): Promise<PressedReload> {
+/** Draws a contact at a width, presses its Reload with the pointer, and waits until a fallback replaces its page. */
+async function pressReloadAt(width: number, fallback: ReactNode = <p>Loading the contact</p>): Promise<PressedReload> {
 	let showNotes: (notes: string) => void = () => {}
 	const reloadedNotes = new Promise<string>((resolve) => {
 		showNotes = resolve
 	})
 	await drawAt(
 		width,
-		<Suspense fallback={<p>Loading the contact</p>}>
+		<Suspense fallback={fallback}>
 			<ReloadingContact reloadedNotes={reloadedNotes} />
 		</Suspense>,
 	)
@@ -250,6 +250,15 @@ test.each([1280, 390])('gives the focus back to the action that made its page wa
 	await expect.poll(() => document.activeElement).toBe(reloadButton)
 })
 
+test('gives the focus back to the action once the fallback that took it is gone', async () => {
+	const { reloadButton, finishReload } = await pressReloadAt(1280, <button type="button">Cancel</button>)
+	screen.getByRole('button', { name: 'Cancel' }).focus()
+
+	await finishReload()
+
+	await expect.poll(() => document.activeElement).toBe(reloadButton)
+})
+
 test('leaves the focus where the reader moved it while the page waited', async () => {
 	const { reloadButton, finishReload } = await pressReloadAt(1280)
 	const menuLink = screen.getByRole('link', { name: 'First row' })
@@ -259,4 +268,16 @@ test('leaves the focus where the reader moved it while the page waited', async (
 
 	await expect.poll(() => reloadButton.checkVisibility()).toBe(true)
 	expect(document.activeElement).toBe(menuLink)
+})
+
+test('leaves the focus on the page once the reader left the link they moved it to while the page waited', async () => {
+	const { reloadButton, finishReload } = await pressReloadAt(1280)
+	const menuLink = screen.getByRole('link', { name: 'First row' })
+	menuLink.focus()
+	menuLink.blur()
+
+	await finishReload()
+
+	await expect.poll(() => reloadButton.checkVisibility()).toBe(true)
+	expect(document.activeElement).toBe(document.body)
 })
