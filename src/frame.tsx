@@ -225,7 +225,7 @@ function SidebarDrawer({ drawer, label, children }: { drawer: DrawerState; label
 				id={drawer.id}
 				className="godmin-layout__drawer"
 				portal={<Drawer.Portal container={layout} />}
-				finalFocus={drawer.finalFocus}
+				finalFocus={() => drawer.finalFocus() ?? false}
 			>
 				<VisuallyHidden render={<Drawer.Title />}>{label}</VisuallyHidden>
 				{children}
