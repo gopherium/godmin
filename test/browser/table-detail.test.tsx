@@ -591,9 +591,7 @@ function readings(transitions: CSSTransition[]): [string, number, string][] {
 async function motionOf(row: FieldRow) {
 	row.toggle.click()
 	await expect.poll(() => row.part, { message: `the ${row.label} row in the page` }).not.toBeNull()
-	const fade = await transitionsOf(row.shownPart)
-	const growth = await transitionsOf(row.growth)
-	const turn = await transitionsOf(row.chevron)
+	const [fade, growth, turn] = await Promise.all([row.shownPart, row.growth, row.chevron].map(transitionsOf))
 	return { fade, growth, turn, all: [...fade, ...growth, ...turn] }
 }
 
