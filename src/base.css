@@ -833,6 +833,10 @@ body {
 		overflow-wrap: anywhere;
 	}
 
+	.godmin-page__head > .godmin-page__breadcrumbs {
+		margin-inline-end: auto;
+	}
+
 	.godmin-page__breadcrumbs:has(.godmin-page__current:not(:only-child)) {
 		flex: 1 1 calc(var(--wpds-dimension-surface-width-xs) / 2);
 		min-inline-size: 0;
@@ -907,36 +911,47 @@ body {
 		gap: var(--wpds-dimension-gap-xs);
 	}
 
-	.godmin-bar__box > .godmin-page__breadcrumbs {
+	.godmin-bar__box-trail {
+		display: flex;
+		align-items: center;
+		gap: var(--wpds-dimension-gap-sm);
+		margin: calc(-1 * var(--wpds-dimension-padding-xs));
+		padding: var(--wpds-dimension-padding-xs);
+		overflow: auto hidden;
+		scroll-padding-inline: var(--wpds-dimension-padding-sm);
+		scrollbar-width: none;
+		white-space: nowrap;
+	}
+
+	.godmin-bar__box-trail > .godmin-page__breadcrumbs {
 		min-inline-size: 0;
 	}
 
-	.godmin-bar__box > .godmin-page__breadcrumbs ul {
+	.godmin-bar__box-trail > .godmin-page__breadcrumbs ul {
 		flex-wrap: nowrap;
-		justify-content: center;
 	}
 
-	.godmin-bar__box > .godmin-page__breadcrumbs li {
+	.godmin-bar__box-trail > .godmin-page__breadcrumbs li {
 		font-size: var(--wpds-typography-font-size-md);
 		line-height: var(--wpds-typography-line-height-sm);
 	}
 
-	.godmin-bar__box > .godmin-page__breadcrumbs li:not(.godmin-page__current) {
+	.godmin-bar__box-trail > .godmin-page__breadcrumbs li:not(.godmin-page__current) {
 		max-inline-size: none;
 	}
 
-	.godmin-bar__box > .godmin-page__breadcrumbs .godmin-page__current {
+	.godmin-bar__box-trail > .godmin-page__breadcrumbs .godmin-page__current {
 		flex: 0 1 auto;
 		min-inline-size: 0;
 	}
 
-	.godmin-bar__box > .godmin-page__breadcrumbs :is(a, .godmin-page__separator) {
+	.godmin-bar__box-trail > .godmin-page__breadcrumbs :is(a, .godmin-page__separator) {
 		font-size: var(--wpds-typography-font-size-md);
 		font-weight: var(--wpds-typography-font-weight-default);
 		line-height: var(--wpds-typography-line-height-sm);
 	}
 
-	.godmin-bar__box > .godmin-page__breadcrumbs .godmin-page__title {
+	.godmin-bar__box-trail > .godmin-page__breadcrumbs .godmin-page__title {
 		margin: 0;
 		padding: 0;
 		overflow: hidden;
@@ -944,7 +959,7 @@ body {
 		white-space: nowrap;
 	}
 
-	.godmin-bar__box > .godmin-page__breadcrumbs .godmin-page__separator {
+	.godmin-bar__box-trail > .godmin-page__breadcrumbs .godmin-page__separator {
 		color: var(--wpds-color-foreground-content-neutral-weak);
 	}
 

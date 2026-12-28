@@ -5,11 +5,13 @@ import userEvent from '@testing-library/user-event'
 import { Text } from '@wordpress/ui'
 import { StrictMode, Suspense, startTransition, use, useLayoutEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
 import { Frame } from '../src/frame.js'
 import { LoadingScreen } from '../src/loading.js'
 import { NavigationScreen } from '../src/navigation-screen.js'
+import { PageBreadcrumb, PageBreadcrumbs } from '../src/page-breadcrumbs.js'
 import { Page, PageTitle, SectionTitle } from '../src/page.js'
 import { ScreenTitleContext, createScreenTitles } from '../src/screen-title.js'
 import type { ScreenTitles } from '../src/screen-title.js'
@@ -283,11 +285,11 @@ test('draws the trail, the title and the actions of the Page in a box in the mid
 	const trail = within(screen.getByRole('banner')).getByRole('navigation', { name: 'Breadcrumbs' })
 	expect([...box.children].map((part) => part.classList[0])).toEqual([
 		'godmin-bar__box-start',
-		'godmin-page__breadcrumbs',
+		'godmin-bar__box-trail',
 		'godmin-bar__box-end',
 	])
 	expect(box.firstElementChild?.childNodes).toHaveLength(0)
-	expect(box.children[1]).toBe(trail)
+	expect([...box.children[1].childNodes]).toEqual([trail])
 	expect(within(trail).getByRole('heading', { level: 1, name: 'Contacts' })).not.toBeNull()
 	expect(box.lastElementChild?.textContent).toBe('Add')
 	expect(screen.getAllByRole('navigation', { name: 'Breadcrumbs' })).toHaveLength(1)
@@ -995,6 +997,58 @@ test('keeps a screen below 782px until the actions of the next one are ready, as
 
 	expect(headingOutline()).toEqual([['H1', 'Maria Perez']])
 	expect(pageHeader()?.contains(screen.getByRole('button', { name: 'Save' }))).toBe(true)
+})
+
+/** The options of a scroll that moves no further than it takes to show an element. */
+const NEAREST_EDGE = { block: 'nearest', inline: 'nearest' }
+
+/** A record of the contacts, its trail holding one link. */
+const CONTACT_PAGE = (
+	<Page
+		title="Maria Perez"
+		breadcrumbs={
+			<PageBreadcrumbs label="Breadcrumbs">
+				<PageBreadcrumb href="#contacts">Contacts</PageBreadcrumb>
+			</PageBreadcrumbs>
+		}
+	>
+		Details
+	</Page>
+)
+
+test.each([
+	{ focus: 'that shows its ring, as the keyboard gives it', showsRing: true, calls: [[NEAREST_EDGE]] },
+	{ focus: 'that shows no ring, as a press gives it', showsRing: false, calls: [] },
+])('scrolls the trail in the box to a link only for a focus $focus', ({ showsRing, calls }) => {
+	renderAdmin(frameTree(CONTACT_PAGE))
+	const link = within(titleBox() as HTMLElement).getByRole('link', { name: 'Contacts' })
+	const scrollIntoView = vi.fn()
+	link.scrollIntoView = scrollIntoView
+	const matches = vi.spyOn(link, 'matches').mockReturnValue(showsRing)
+
+	link.focus()
+
+	expect(matches).toHaveBeenCalledWith(':focus-visible')
+	expect(scrollIntoView.mock.calls).toEqual(calls)
+})
+
+test('leaves a popup opened from the breadcrumbs of an app where it is as a row of it takes the focus', () => {
+	const popupRow = createPortal(<button type="button">Archived contacts</button>, document.body)
+	renderAdmin(
+		frameTree(
+			<Page title="Maria Perez" breadcrumbs={<span>All contacts{popupRow}</span>}>
+				Details
+			</Page>,
+		),
+	)
+	const row = screen.getByRole('button', { name: 'Archived contacts' })
+	const scrollIntoView = vi.fn()
+	row.scrollIntoView = scrollIntoView
+
+	row.focus()
+
+	expect(document.activeElement).toBe(row)
+	expect(scrollIntoView).not.toHaveBeenCalled()
 })
 
 test('leaves one box, the outer Page, once a Suspense boundary hides the inner Page that named the screen', () => {

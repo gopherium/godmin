@@ -494,7 +494,7 @@ const BAR_CANVAS_WITHOUT_SIDEBAR =
 	':where(.godmin-layout--bar:not(:has(> .godmin-layout__sidebar))) .godmin-layout__canvas'
 
 /** The trail of the screen inside the title box. */
-const BOX_TRAIL = '.godmin-bar__box > .godmin-page__breadcrumbs'
+const BOX_TRAIL = '.godmin-bar__box-trail > .godmin-page__breadcrumbs'
 
 /** The rule that gives the bar its height below `EDGE_BREAKPOINT`, from the block that opens it. */
 const PHONE_BAR = '@media (max-width: 781px) {\n\t\t:root'

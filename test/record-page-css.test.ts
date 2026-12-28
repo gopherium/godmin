@@ -144,8 +144,11 @@ test('lets a title with no links before it wrap as any heading does, with no flo
 /** The rules of the stylesheet below 782px. */
 const smallViewportRules = () => blockOf('@media (max-width: 781px)')
 
+/** The column of the trail in the box of the bar. */
+const TRAIL_COLUMN = '.godmin-bar__box-trail'
+
 /** The trail inside the box of the bar. */
-const BOX_TRAIL = '.godmin-bar__box > .godmin-page__breadcrumbs'
+const BOX_TRAIL = `${TRAIL_COLUMN} > .godmin-page__breadcrumbs`
 
 test('names the width of the box on the root, 480px or two fifths of the window, as the new admin sizes it', () => {
 	expect(ruleOf(':root')).toMatch(/--godmin-bar-box-width:\s*min\(480px, 40vw\);/)
@@ -204,10 +207,35 @@ test('lays the actions out as items of the row they sit in, the element that mov
 	expect(ruleOf('.godmin-page__actions')).toMatch(/display:\s*contents;/)
 })
 
-test('keeps the trail in the box on one centred line, which may shrink to nothing', () => {
+test('keeps the trail in the box on one line, which may shrink to nothing', () => {
 	expect(ruleOf(BOX_TRAIL)).toMatch(/min-inline-size:\s*0;/)
 	expect(ruleOf(`${BOX_TRAIL} ul`)).toMatch(/flex-wrap:\s*nowrap;/)
-	expect(ruleOf(`${BOX_TRAIL} ul`)).toMatch(/justify-content:\s*center;/)
+})
+
+test('cuts a trail too long for the box at the end of its column, which scrolls with no scrollbar', () => {
+	const column = ruleOf(TRAIL_COLUMN)
+
+	expect(column).toMatch(/overflow:\s*auto hidden;/)
+	expect(column).toMatch(/scrollbar-width:\s*none;/)
+	expect(ruleOf(`${BOX_TRAIL} ul`)).not.toMatch(/justify-content/)
+})
+
+test('leaves 4px around the trail in its column for the ring of a link, and 8px beside one it scrolls to', () => {
+	const column = ruleOf(TRAIL_COLUMN)
+
+	expect(column).toMatch(/margin:\s*calc\(-1 \* var\(--wpds-dimension-padding-xs\)\);/)
+	expect(column).toMatch(/\spadding:\s*var\(--wpds-dimension-padding-xs\);/)
+	expect(column).toMatch(/scroll-padding-inline:\s*var\(--wpds-dimension-padding-sm\);/)
+})
+
+test('keeps links an app draws itself in the row of the title, in the box and in the page header', () => {
+	const column = ruleOf(TRAIL_COLUMN)
+
+	expect(column).toMatch(/display:\s*flex;/)
+	expect(column).toMatch(/align-items:\s*center;/)
+	expect(column).toMatch(/gap:\s*var\(--wpds-dimension-gap-sm\);/)
+	expect(column).toMatch(/white-space:\s*nowrap;/)
+	expect(ruleOf('.godmin-page__head > .godmin-page__breadcrumbs')).toMatch(/margin-inline-end:\s*auto;/)
 })
 
 test('keeps every link of the trail in the box whole, so only the title shrinks', () => {

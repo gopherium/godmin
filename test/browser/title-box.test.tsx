@@ -18,7 +18,7 @@ import { moreHorizontal } from '@wordpress/icons'
 import { Button, Icon, IconButton, InputControl, Menu } from '@wordpress/ui'
 import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
-import { afterEach, expect, test } from 'vitest'
+import { afterEach, expect, test, vi } from 'vitest'
 import { commands, page, userEvent } from 'vitest/browser'
 
 import { AdminRoot } from '../../src/admin-root.js'
@@ -483,6 +483,140 @@ test.each([1920, 1280, 1024, 782])('leaves the title no room behind three long l
 	await drawAt(width, <Contact links={LONG_LINKS} />)
 
 	expect(find('.godmin-bar__box h1').clientWidth).toBe(0)
+})
+
+/**
+ * Returns the side edges of an element.
+ * @param element - The element.
+ * @returns Its left and right edge in pixels from the left of the window.
+ */
+function sideEdges(element: Element): { left: number; right: number } {
+	const { left, right } = element.getBoundingClientRect()
+	return { left, right }
+}
+
+test.each([1920, 1280, 1024, 782])('ends a trail too long for the box before Save at %ipx', async (width) => {
+	await drawAt(width, <Contact links={LONG_LINKS} />)
+
+	const trailColumn = find('.godmin-bar__box-trail')
+	const [firstLink] = within(trailColumn).getAllByRole('link')
+	expect(getComputedStyle(trailColumn).overflow).toBe('auto hidden')
+	expect(sideEdges(trailColumn).right).toBeLessThan(sideEdges(screen.getByRole('button', { name: 'Save' })).left)
+	expect(sideEdges(firstLink).left).toBeGreaterThan(sideEdges(find('.godmin-bar__box')).left)
+	for (const link of trailColumn.querySelectorAll('li:not(.godmin-page__current)')) {
+		expect(link.scrollWidth, link.textContent ?? '').toBeLessThanOrEqual(link.clientWidth)
+	}
+})
+
+test.each([1280, 782])(
+	'shows each link of a long trail whole, 4px around it for its ring, as Tab and Shift+Tab reach it at %ipx',
+	async (width) => {
+		await drawAt(width, <Contact links={LONG_LINKS} />)
+		const trailColumn = find('.godmin-bar__box-trail')
+		const focusedLinks: (string | null)[] = []
+		within(trailColumn).getByRole('link', { name: LONG_LINKS[0] }).focus()
+
+		for (const shift of [false, false, true, true]) {
+			await userEvent.tab({ shift })
+			const link = document.activeElement as HTMLElement
+			const smallestGap = () =>
+				Math.min(
+					sideEdges(link).left - sideEdges(trailColumn).left,
+					sideEdges(trailColumn).right - sideEdges(link).right,
+				)
+			await expect.poll(smallestGap, { message: `beside ${link.textContent}` }).toBeGreaterThan(3.9)
+			focusedLinks.push(link.textContent)
+		}
+
+		expect(focusedLinks).toEqual([LONG_LINKS[1], LONG_LINKS[2], LONG_LINKS[1], LONG_LINKS[0]])
+	},
+)
+
+test('goes on to Save with Tab after a click on the title, which takes no focus itself', async () => {
+	await drawAt(1280, <Contact />)
+
+	await userEvent.click(find('.godmin-bar__box h1'))
+	const activeElementAfterClick = document.activeElement
+	await userEvent.tab()
+
+	expect(activeElementAfterClick).toBe(document.body)
+	expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Save' }))
+})
+
+/** Three links whose last one is cut by the end of the box at 782px. */
+const SETTINGS_LINKS = ['Settings', 'Email channels', 'Northern region']
+
+test('follows a link cut by the end of the box once its visible part is pressed, the trail staying still', async () => {
+	await drawAt(782, <Contact links={SETTINGS_LINKS} />)
+	const trailColumn = find('.godmin-bar__box-trail')
+	const lastLink = within(trailColumn).getByRole('link', { name: SETTINGS_LINKS[2] })
+	const columnEdges = sideEdges(trailColumn)
+	const linkEdges = sideEdges(lastLink)
+	const onClick = vi.fn((event: Event) => event.preventDefault())
+	lastLink.addEventListener('click', onClick)
+	expect(linkEdges.right).toBeGreaterThan(columnEdges.right)
+
+	await userEvent.click(trailColumn, { position: { x: linkEdges.left + 3 - columnEdges.left, y: 14 } })
+
+	expect(onClick).toHaveBeenCalledOnce()
+	expect(trailColumn.scrollLeft).toBe(0)
+})
+
+test('scrolls a trail too long for the box under a wheel that turns sideways', async () => {
+	await drawAt(782, <Contact links={LONG_LINKS} />)
+	const trailColumn = find('.godmin-bar__box-trail')
+	const scrollLeftAfterWheel = async () => {
+		await userEvent.wheel(trailColumn, { delta: { x: 100 } })
+		return trailColumn.scrollLeft
+	}
+
+	await expect.poll(scrollLeftAfterWheel, { timeout: 5_000 }).toBeGreaterThan(0)
+})
+
+/**
+ * Renders a record of the contacts whose way back is a link an app draws itself, with Save at its end.
+ * @param props - The title.
+ * @returns The page element.
+ */
+function ContactWithAppLink({ title }: { title: string }) {
+	return (
+		<Page
+			title={title}
+			breadcrumbs={<a href="#contacts">All contacts</a>}
+			actions={<Button size="compact">Save</Button>}
+		>
+			<p>Details</p>
+		</Page>
+	)
+}
+
+test.each([1280, 782])('cuts a long title between a link an app draws and Save at %ipx', async (width) => {
+	await drawAt(width, <ContactWithAppLink title={LONG_TITLE} />)
+
+	const box = find('.godmin-bar__box')
+	const title = within(box).getByRole('heading', { level: 1 })
+	const saveEdges = sideEdges(within(box).getByRole('button', { name: 'Save' }))
+	expect(title.scrollWidth).toBeGreaterThan(title.clientWidth)
+	expect(title.clientWidth).toBeGreaterThan(0)
+	expect(sideEdges(within(box).getByRole('link')).right).toBeLessThan(sideEdges(title).left)
+	expect(sideEdges(title).right).toBeLessThan(saveEdges.left)
+	expect(saveEdges.right).toBeLessThan(sideEdges(box).right)
+})
+
+test('keeps the links of an app, the title and Save in one row of the box', async () => {
+	await drawAt(782, <ContactWithAppLink title="Maria Perez" />)
+
+	const box = find('.godmin-bar__box')
+	const [link, title, save] = [
+		within(box).getByRole('link', { name: 'All contacts' }),
+		within(box).getByRole('heading', { level: 1, name: 'Maria Perez' }),
+		within(box).getByRole('button', { name: 'Save' }),
+	].map((element) => element.getBoundingClientRect())
+	expect(link.right).toBeLessThan(title.left)
+	expect(title.right).toBeLessThan(save.left)
+	for (const rect of [link, title, save]) {
+		expect(Math.abs(rect.top + rect.height / 2 - 32)).toBeLessThan(2)
+	}
 })
 
 /**
