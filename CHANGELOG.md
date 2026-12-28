@@ -20,7 +20,7 @@ minor releases may break. Releases are tagged `vX.Y.Z` and publish from CI.
 - The phone menu button paints with the minimal neutral roles of `@wordpress/ui`, and rings inside its slot on any focus except while pressed.
 - The phone menu button tells a screen reader whether the drawer is open, and no longer says it opens a dialog.
 - The phone drawer closes when the window widens past 781px.
-- A sub menu's title row has a 24px Back and a 15px title, as WordPress's new admin draws it.
+- A sub menu's title row has a 24px Back and a 15px title, and scrolls away with the rows, as WordPress's new admin draws it.
 - The menu keeps no space for a scrollbar.
 - **Breaking.** `SIDEBAR_BREAKPOINT` is gone and `SMALL_VIEWPORT` reads `(max-width: 781px)`, so the menu folds into the drawer below 782px.
 - **Breaking.** `--godmin-nav-sidebar-width` is 240px and no longer sizes the drawer.
