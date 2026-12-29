@@ -80,6 +80,10 @@ msgid "AM"
 msgstr "AM"
 
 #, fuzzy
+msgid "Account"
+msgstr "Compte"
+
+#, fuzzy
 msgid "Add item"
 msgstr "Ajouter un élément"
 
@@ -108,6 +112,11 @@ msgstr "août"
 #, fuzzy
 msgid "Back"
 msgstr "Retour"
+
+#, fuzzy
+msgctxt "aria label"
+msgid "Breadcrumbs"
+msgstr "Fil d’Ariane"
 
 #, fuzzy
 msgid "Close"
@@ -303,6 +312,10 @@ msgstr "lun"
 #, fuzzy
 msgid "Monday"
 msgstr "lundi"
+
+#, fuzzy
+msgid "New"
+msgstr "Nouveau"
 
 #, fuzzy
 msgid "No items found"
@@ -502,6 +515,10 @@ msgstr "mer"
 #, fuzzy
 msgid "Wednesday"
 msgstr "mercredi"
+
+#, fuzzy
+msgid "You’re all caught up."
+msgstr "Vous êtes à jour."
 
 #, fuzzy
 msgid "a day"

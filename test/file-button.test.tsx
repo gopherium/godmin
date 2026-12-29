@@ -2,7 +2,7 @@
 
 import { fireEvent, render, screen } from '@testing-library/react'
 import { people, upload } from '@wordpress/icons'
-import { Button, Icon } from '@wordpress/ui'
+import { Icon } from '@wordpress/ui'
 import type { ComponentProps } from 'react'
 import { expect, test, vi } from 'vitest'
 
@@ -58,17 +58,48 @@ function iconOutlines(icon: ComponentProps<typeof Icon>['icon']): string[] {
 	return drawn
 }
 
-test('draws a compact solid button, as a page header button', () => {
+test("draws an outline, neutral, compact button, as a list's main action in the title box", () => {
 	const { button } = renderButton()
-	const { container, unmount } = render(
-		<Button variant="solid" size="compact">
-			probe
-		</Button>,
-	)
-	const sample = (container.firstElementChild as Element).className
-	unmount()
 
-	expect(button.className).toBe(sample)
+	expect([...button.classList]).toEqual(buttonClasses('outline', 'compact', 'neutral'))
+})
+
+test('takes the neutral tone beside a variant it is given with no tone', () => {
+	expect([...renderButton({ variant: 'solid' }).button.classList]).toEqual(buttonClasses('solid', 'compact', 'neutral'))
+})
+
+test('stays solid in the brand tone when it is given both, as an app keeps its old look', () => {
+	expect([...renderButton({ variant: 'solid', tone: 'brand' }).button.classList]).toEqual(
+		buttonClasses('solid', 'compact', 'brand'),
+	)
+})
+
+test('names itself with the full name it is given while it shows its short word', () => {
+	renderAdmin(
+		<FileButton onChoose={vi.fn()} inputLabel="Contacts file" label="Upload file and import">
+			Upload
+		</FileButton>,
+	)
+
+	const button = screen.getByRole('button', { name: 'Upload file and import' })
+	expect(button.textContent).toBe('Upload')
+	expect(screen.getAllByLabelText('Contacts file')).toEqual([document.querySelector('input[type="file"]')])
+})
+
+test('keeps its full name while an upload runs', () => {
+	renderAdmin(
+		<FileButton onChoose={vi.fn()} label="Upload file and import" loading>
+			Upload
+		</FileButton>,
+	)
+
+	expect(screen.getByRole('button', { name: 'Upload file and import' }).getAttribute('aria-disabled')).toBe('true')
+})
+
+test('carries no name of its own with no full name given, its label naming it', () => {
+	const { button } = renderButton()
+
+	expect(button.hasAttribute('aria-label')).toBe(false)
 })
 
 test('draws the variant, tone and size it is given, as a dialog header button', () => {
@@ -167,7 +198,7 @@ test('draws no icon when none is given', () => {
 })
 
 test('keeps the button from a second press while an upload runs', () => {
-	const { button, input } = renderButton({ busy: true })
+	const { button, input } = renderButton({ loading: true })
 	const open = vi.spyOn(input, 'click')
 
 	fireEvent.click(button)

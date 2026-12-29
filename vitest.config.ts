@@ -90,12 +90,23 @@ const SHOT_STYLE = [
 
 /** The browser tests that run in Chromium, Firefox and WebKit. */
 const ENGINE_TESTS = [
+	'test/browser/bar-places.test.tsx',
+	'test/browser/frame-bar.test.tsx',
 	'test/browser/frame-menu.test.tsx',
+	'test/browser/menu.test.tsx',
 	'test/browser/menu-head.test.tsx',
 	'test/browser/menu-rows.test.tsx',
 	'test/browser/menu-sections.test.tsx',
+	'test/browser/page-actions.test.tsx',
 	'test/browser/settings-form.test.tsx',
+	'test/browser/title-box.test.tsx',
 ]
+
+/** The longest time in milliseconds a poll of an engine test waits for its value in WebKit. */
+const WEBKIT_POLL_TIMEOUT = 10_000
+
+/** The longest time in milliseconds an engine test runs in WebKit. */
+const WEBKIT_TEST_TIMEOUT = 30_000
 
 /** Returns a fresh headless Chromium setup with grayscale text and no font hinting, its default arguments less any left out. */
 function chromium(leftOut: string[] = []) {
@@ -152,13 +163,22 @@ export default defineConfig({
 				extends: true,
 				test: {
 					name: 'engines',
+					sequence: { groupOrder: 1 },
 					include: ENGINE_TESTS,
 					setupFiles: ['test/browser/setup.ts'],
 					browser: {
 						enabled: true,
 						headless: true,
 						provider: playwright(),
-						instances: [{ browser: 'chromium' }, { browser: 'firefox' }, { browser: 'webkit' }],
+						instances: [
+							{ browser: 'chromium' },
+							{ browser: 'firefox' },
+							{
+								browser: 'webkit',
+								expect: { poll: { timeout: WEBKIT_POLL_TIMEOUT } },
+								testTimeout: WEBKIT_TEST_TIMEOUT,
+							},
+						],
 						viewport: { width: 1280, height: 800 },
 						commands: { reduceMotion },
 					},

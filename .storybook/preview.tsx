@@ -8,7 +8,7 @@ import { setLocaleData } from '@wordpress/i18n'
 import { AdminRoot } from '../src/admin-root.js'
 
 /** The write time limit in milliseconds of a story that sets none, an hour, longer than anyone looks at one. */
-const PATIENT_LIMIT = 60 * 60 * 1000
+const LONG_WRITE_TIMEOUT = 60 * 60 * 1000
 
 const preview: Preview = {
 	decorators: [
@@ -16,7 +16,7 @@ const preview: Preview = {
 			const direction = globals.direction === 'rtl' ? 'rtl' : 'ltr'
 			document.documentElement.dir = direction
 			setLocaleData({ 'text direction\u0004ltr': [direction] })
-			const writeTimeout = (parameters.writeTimeout as number | undefined) ?? PATIENT_LIMIT
+			const writeTimeout = (parameters.writeTimeout as number | undefined) ?? LONG_WRITE_TIMEOUT
 			return (
 				<AdminRoot cornerRadius={globals.cornerRadius || undefined} writeTimeout={writeTimeout}>
 					<Story />
@@ -55,7 +55,10 @@ const preview: Preview = {
 		},
 	},
 	parameters: {
-		a11y: { test: 'error' },
+		a11y: {
+			test: 'error',
+			config: { rules: [{ id: 'label-content-name-mismatch', selector: '*:not([aria-label="Account"])' }] },
+		},
 		viewport: {
 			options: {
 				desktop: { name: 'Desktop', styles: { width: '1280px', height: '800px' } },

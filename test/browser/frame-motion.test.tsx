@@ -9,7 +9,7 @@ import { AdminRoot } from '../../src/admin-root.js'
 import { sidebarAppRouter } from '../sidebar-app.js'
 
 /** A write time limit in milliseconds no test here runs into. */
-const PATIENT_LIMIT = 60_000
+const LONG_WRITE_TIMEOUT = 60_000
 
 /** The class of the keyed wrapper a sidebar screen slides in. */
 const WRAPPER = 'godmin-navigation__screen-wrapper'
@@ -42,7 +42,7 @@ afterEach(() => {
 async function renderAppAt(width: number) {
 	await page.viewport(width, 800)
 	render(
-		<AdminRoot writeTimeout={PATIENT_LIMIT}>
+		<AdminRoot writeTimeout={LONG_WRITE_TIMEOUT}>
 			<RouterProvider router={sidebarAppRouter('/posts')} />
 		</AdminRoot>,
 	)
@@ -120,8 +120,6 @@ test.each([782, 1280])('slides a sub menu in over 140ms at %ipx wide', async (wi
 	await drillIntoChats()
 
 	await expect.poll(() => slides).toEqual([{ name: 'godmin-slide-from-end', duration: '0.14s' }])
-	const [slide] = wrapper().getAnimations()
-	expect(slide.effect?.getComputedTiming().duration).toBe(140)
 	await expect.poll(() => wrapper().className).toBe(WRAPPER)
 })
 

@@ -9,7 +9,7 @@ import { AdminRoot } from '../../src/admin-root.js'
 import { sidebarAppRouter } from '../sidebar-app.js'
 
 /** A write time limit in milliseconds no test here runs into. */
-const PATIENT_LIMIT = 60_000
+const LONG_WRITE_TIMEOUT = 60_000
 
 /** Where a part sits in the window and how big it is, rounded to whole pixels. */
 type Box = [x: number, y: number, width: number, height: number]
@@ -18,7 +18,7 @@ type Box = [x: number, y: number, width: number, height: number]
 async function renderAppAt(path: string, width: number) {
 	await page.viewport(width, 800)
 	render(
-		<AdminRoot writeTimeout={PATIENT_LIMIT}>
+		<AdminRoot writeTimeout={LONG_WRITE_TIMEOUT}>
 			<RouterProvider router={sidebarAppRouter(path)} />
 		</AdminRoot>,
 	)

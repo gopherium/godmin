@@ -23,7 +23,7 @@ interface TitleReport {
 	/** How many Pages hold the one that reports, 1 for a Page inside no other, 0 for a PageTitle outside any Page. */
 	depth: number
 	/** Whether the Page holds nothing but one LoadingScreen, so its title only names the kind of record. */
-	waiting: boolean
+	isRecordLoading: boolean
 }
 
 /** The titles the mounted screens of one frame report. */
@@ -80,38 +80,75 @@ export function createScreenTitles(): ScreenTitles {
 }
 
 /**
+ * Listens to the titles of no frame, for a part drawn outside any frame.
+ * @returns The function that stops listening, which has nothing to stop.
+ */
+function subscribeToNothing(): () => void {
+	return () => {}
+}
+
+/**
+ * Returns whether a report is the deepest the frame holds.
+ * @param titles - The titles of the frame, undefined outside any frame.
+ * @param title - The title the part reports, undefined for a part that reports none.
+ * @param report - The report the part made, undefined until it is made.
+ * @returns False with no frame or no title, undefined until the report is made, then whether it is the deepest.
+ */
+function isDeepestReport(
+	titles: ScreenTitles | undefined,
+	title: string | undefined,
+	report: TitleReport | undefined,
+): boolean | undefined {
+	if (titles === undefined || title === undefined) {
+		return false
+	}
+	return report === undefined ? undefined : titles.deepest() === report
+}
+
+/**
  * Reports a screen title to the frame around it while the screen is mounted.
  * @param title - The title, undefined for a screen that reports none.
  * @param depth - How many Pages hold the one that reports.
- * @param waiting - Whether the title only names the kind of record while the record loads.
+ * @param isRecordLoading - Whether the title only names the kind of record while the record loads.
+ * @returns Undefined until its report is made, then whether its report is the deepest, false with none.
  */
-export function useReportTitle(title: string | undefined, depth: number, waiting: boolean): void {
+export function useReportTitle(
+	title: string | undefined,
+	depth: number,
+	isRecordLoading: boolean,
+): boolean | undefined {
 	const titles = useContext(ScreenTitleContext)
+	const [currentReport, setCurrentReport] = useState<TitleReport>()
 	useLayoutEffect(() => {
 		if (titles === undefined || title === undefined) {
+			setCurrentReport(undefined)
 			return
 		}
-		return titles.report({ title, depth, waiting })
-	}, [titles, title, depth, waiting])
+		const report = { title, depth, isRecordLoading }
+		setCurrentReport(report)
+		return titles.report(report)
+	}, [titles, title, depth, isRecordLoading])
+	const isDeepest = () => isDeepestReport(titles, title, currentReport)
+	return useSyncExternalStore(titles?.subscribe ?? subscribeToNothing, isDeepest, isDeepest)
 }
 
 /**
  * Tells whether a waiting title still holds, for at most TITLE_WAIT after the shown path changes.
- * @param waiting - Whether the title only names the kind of record.
+ * @param isRecordLoading - Whether the title only names the kind of record.
  * @param shownPath - The path the router has finished showing.
  * @returns Whether the title waits and the cap has not passed since this wait began.
  */
-function useHeld(waiting: boolean, shownPath: string | undefined): boolean {
-	const wait = useMemo(() => ({ waiting, shownPath }), [waiting, shownPath])
-	const [capped, setCapped] = useState<typeof wait>()
+function useIsTitleDelayed(isRecordLoading: boolean, shownPath: string | undefined): boolean {
+	const titleDelay = useMemo(() => ({ isRecordLoading, shownPath }), [isRecordLoading, shownPath])
+	const [expiredDelay, setExpiredDelay] = useState<typeof titleDelay>()
 	useEffect(() => {
-		if (!wait.waiting) {
+		if (!titleDelay.isRecordLoading) {
 			return
 		}
-		const timer = setTimeout(() => setCapped(wait), TITLE_WAIT)
+		const timer = setTimeout(() => setExpiredDelay(titleDelay), TITLE_WAIT)
 		return () => clearTimeout(timer)
-	}, [wait])
-	return waiting && capped !== wait
+	}, [titleDelay])
+	return isRecordLoading && expiredDelay !== titleDelay
 }
 
 /** What a frame keeps of the paths its router showed. */
@@ -223,9 +260,9 @@ interface TitleWatchProps {
  * @returns Nothing.
  */
 export function TitleWatch({ titles, shownPath, location, appName }: TitleWatchProps): null {
-	const shown = useSyncExternalStore(titles.subscribe, titles.deepest)
-	const held = useHeld(shown?.waiting === true, shownPath)
-	const title = held ? undefined : shown?.title
+	const deepestReport = useSyncExternalStore(titles.subscribe, titles.deepest)
+	const isTitleDelayed = useIsTitleDelayed(deepestReport?.isRecordLoading === true, shownPath)
+	const title = isTitleDelayed ? undefined : deepestReport?.title
 	useTabTitle(title, appName)
 	useSpokenTitle(title, shownPath, location)
 	return null

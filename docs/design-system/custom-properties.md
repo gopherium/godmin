@@ -9,13 +9,14 @@ with `var()`. Some people call it a CSS variable.
 
 `base.css` sets a few of its own. The public ones are yours to read.
 The ones set on `:root`, the top element of the page, are also yours
-to change. The internal ones are not yours to read or change.
+to change, all but `--godmin-bar-height`. That one is yours to read
+only. The internal ones are not yours to read or change.
 
 ## Public custom properties
 
 The canvas is the panel that shows the current screen.
-[The frame](./layout.md#the-frame) and [the canvas](./layout.md#the-canvas)
-give the five sizes below, and
+[The frame](./layout.md#the-frame), [the canvas](./layout.md#the-canvas)
+and [the admin bar](./admin-bar.md) give the seven sizes below, and
 [the sidebar slide](./frame.md#the-sidebar-slide) gives the two slide
 values. This table says where each one is set and what it changes.
 
@@ -23,9 +24,11 @@ values. This table says where each one is set and what it changes.
 | --- | --- | --- |
 | `--godmin-nav-sidebar-width` | `:root` | The width of the sidebar, 240px |
 | `--godmin-nav-drawer-width` | `:root` | The width of the drawer that takes the sidebar's place on a small screen, 300px |
-| `--godmin-canvas-margin` | `:root` | The space around the canvas |
-| `--godmin-canvas-gutter` | the canvas | The canvas padding left and right. A `Page` with `list` and no `aside` reaches out by it to the canvas edges. A record page's columns reach out by it too |
-| `--godmin-canvas-gutter-block` | the canvas | The canvas padding above and below. The band of notices above the screen keeps this space under it. A `Page` with `list` and no `aside` reaches down by it to the canvas bottom. A record page's columns reach down by it too |
+| `--godmin-bar-height` | `:root` | The height of the bar `Frame.Bar` draws across the top of the frame, 64px, and 46px below `EDGE_BREAKPOINT`. Yours to read only |
+| `--godmin-bar-box-width` | `:root` | The width of the box in the middle of the bar that names the screen, `min(480px, 40vw)` |
+| `--godmin-canvas-margin` | `:root` | The space around the canvas in a frame with no bar |
+| `--godmin-canvas-gutter` | the canvas | The canvas padding left and right. A `Page` with `isList` and no `aside` reaches out by it to the canvas edges. A record page's columns reach out by it too |
+| `--godmin-canvas-gutter-block` | the canvas | The canvas padding above and below. The band of notices above the screen keeps this space under it. A `Page` with `isList` and no `aside` reaches down by it to the canvas bottom. A record page's columns reach down by it too |
 | `--godmin-navigation-slide-distance` | `:root` | How far a sidebar screen moves as it slides in, on a window `EDGE_BREAKPOINT` wide or wider |
 | `--godmin-navigation-slide-duration` | `:root` | How long that slide takes, on the same windows |
 
@@ -33,8 +36,9 @@ values. This table says where each one is set and what it changes.
 
 A value set on `:root` reaches every element on the page.
 
-To change one of the five on `:root`, write a plain rule in your own
-stylesheet. For example, a wider sidebar:
+Six of the properties on `:root` are yours to change. To change one,
+write a plain rule in your own stylesheet. For example, a wider
+sidebar:
 
 ```css
 :root { --godmin-nav-sidebar-width: 320px }
@@ -57,8 +61,9 @@ do not read or set them in your app.
 - `--godmin-menu-count-size` sizes the count `MenuCount` draws. It is
   set on the count itself.
 - `--godmin-bar-tip-background` and `--godmin-bar-tip-foreground` hold
-  the chrome surface and text colors the tooltip of Menu paints with.
-  They are set on the frame, so they take the chrome theme's values.
+  the chrome surface and text colors the bar's tooltips paint with,
+  those of Menu, New and Notifications. They are set on the frame, so
+  they take the chrome theme's values.
 - `--godmin-page-tabs-start`, `--godmin-page-tabs-end`,
   `--godmin-page-tabs-fade-width`, `--godmin-page-tabs-fade` and
   `--godmin-page-tabs-fade-both` fade an end of a `PageTabs` row where

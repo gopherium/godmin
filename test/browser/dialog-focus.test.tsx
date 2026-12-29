@@ -132,7 +132,7 @@ function ListBench({ writes }: { writes: Writes }) {
 	return (
 		<Page
 			title="Reports"
-			list
+			isList
 			listLabel="Reports"
 			listRef={region}
 			actions={
@@ -340,6 +340,24 @@ async function left(popup: HTMLElement): Promise<void> {
 	await frames(3)
 }
 
+/** Waits for a dialog to start leaving and returns the transitions it leaves with. */
+async function exitTransitionsOf(popup: HTMLElement): Promise<Animation[]> {
+	return new Promise((resolve) => {
+		const watcher = new MutationObserver(() => {
+			watcher.disconnect()
+			resolve(popup.getAnimations())
+		})
+		watcher.observe(popup, { attributeFilter: ['data-ending-style'] })
+	})
+}
+
+/** Waits for a dialog to start leaving, pauses it there and returns the transitions it leaves with. */
+async function pauseExit(popup: HTMLElement): Promise<Animation[]> {
+	const transitions = await exitTransitionsOf(popup)
+	transitions.forEach((transition) => transition.pause())
+	return transitions
+}
+
 /** Waits for the card to end its entry and returns the middle of a control, in the page's own terms. */
 async function middleOf(control: HTMLElement, popup: HTMLElement): Promise<[number, number]> {
 	await Promise.all(popup.getAnimations().map(async (transition) => transition.finished))
@@ -377,13 +395,17 @@ test('keeps the focus in the popup through the exit, then lands on the control t
 	const { popup, cancel } = await askFrom('Row A')
 	await Promise.all(popup.getAnimations().map(async (transition) => transition.finished))
 	const focus = sampleFocus()
+	const finishedExit = exitTransitionsOf(popup).then(async (transitions) => {
+		await Promise.all(transitions.map(async (transition) => transition.finished))
+		focus.stop()
+		return { transitions, focusedElements: [...focus.seen] }
+	})
 
 	await userEvent.keyboard('{Enter}')
 
-	await expect.poll(() => popup.getAnimations().length).toBeGreaterThan(0)
-	await Promise.all(popup.getAnimations().map(async (transition) => transition.finished))
-	focus.stop()
-	expect([...focus.seen]).toEqual([cancel])
+	const { transitions, focusedElements } = await finishedExit
+	expect(transitions.length).toBeGreaterThan(0)
+	expect(focusedElements).toEqual([cancel])
 	await left(popup)
 	expect(document.activeElement).toBe(pageControl('Row A'))
 })
@@ -550,17 +572,18 @@ test('lands the focus on the row as a row form leaves, once a reload that ended 
 	await expect.poll(() => document.activeElement).toBe(name)
 	await Promise.all(popup.getAnimations().map(async (transition) => transition.finished))
 
+	const pausedExit = pauseExit(popup)
 	await userEvent.keyboard('{Enter}')
 	await expect.poll(() => writes.ended.size).toBe(1)
 	writes.ended.forEach((end) => end())
-	await expect.poll(() => popup.getAnimations().length).toBeGreaterThan(0)
-	popup.getAnimations().forEach((transition) => transition.pause())
+	const exitTransitions = await pausedExit
+	expect(exitTransitions.length).toBeGreaterThan(0)
 	writes.reloaded([])
 	await expect.poll(rowsInert).toBe(false)
 	await frames(3)
 	expect(document.activeElement, 'the focus once the list reloaded, the card still leaving').toBe(opener)
 
-	popup.getAnimations().forEach((transition) => transition.finish())
+	exitTransitions.forEach((transition) => transition.finish())
 	await left(popup)
 	expect(document.activeElement, 'the focus once the card left').toBe(opener)
 })
@@ -886,16 +909,17 @@ test.each([
 	const { popup, save, title } = await formInFocus()
 	await Promise.all(popup.getAnimations().map(async (transition) => transition.finished))
 
+	const pausedExit = pauseExit(popup)
 	await close()
-	await expect.poll(() => popup.getAnimations().length).toBeGreaterThan(0)
-	popup.getAnimations().forEach((transition) => transition.pause())
+	const exitTransitions = await pausedExit
+	expect(exitTransitions.length).toBeGreaterThan(0)
 	await userEvent.click(save, { force: true })
 	title.focus()
 	await userEvent.keyboard('{Enter}')
 	await frames(3)
 
 	expect(onSubmit).not.toHaveBeenCalled()
-	popup.getAnimations().forEach((transition) => transition.finish())
+	exitTransitions.forEach((transition) => transition.finish())
 	await left(popup)
 })
 
