@@ -126,6 +126,9 @@ export function useAddressNotices(notices: readonly AddressNotice[]): void {
 /** The media query of a reader who asks for less motion. */
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)'
 
+/** The CSS query a browser matches when it gives view transitions their types. */
+const VIEW_TRANSITION_TYPES_QUERY = 'selector(:active-view-transition-type(a))'
+
 /** What the router tells of a move: where it comes from, undefined on the first load, and whether its path changes. */
 interface LocationChange {
 	fromLocation?: ParsedLocation
@@ -136,7 +139,7 @@ interface LocationChange {
 interface RouterDefaults {
 	defaultPreload: 'intent'
 	defaultNotFoundComponent: () => ReactNode
-	defaultViewTransition: { types: (change: LocationChange) => string[] | false }
+	defaultViewTransition: { types: (change: LocationChange) => string[] | false } | false
 }
 
 /**
@@ -166,13 +169,23 @@ function viewTransitionTypesOf(change: LocationChange): string[] | false {
 }
 
 /**
+ * Tells whether the browser gives view transitions their types, without which the router fades every move.
+ * @returns Whether it does, false where no browser answers.
+ */
+function hasViewTransitionTypes(): boolean {
+	const { CSS: css }: { CSS?: Partial<typeof CSS> } = globalThis
+	return css?.supports?.(VIEW_TRANSITION_TYPES_QUERY) === true
+}
+
+/**
  * Returns the options a router spreads into createRouter, as WordPress's new admin sets them.
- * @returns Preload on intent, the Route not found screen, the crossfade between screens, and no pending screen.
+ * @returns Preload on intent, the Route not found screen, the crossfade between screens in a browser that can leave
+ * it out of a move, and no pending screen.
  */
 export function routerDefaults(): RouterDefaults {
 	return {
 		defaultPreload: 'intent',
 		defaultNotFoundComponent: RouteNotFound,
-		defaultViewTransition: { types: viewTransitionTypesOf },
+		defaultViewTransition: hasViewTransitionTypes() && { types: viewTransitionTypesOf },
 	}
 }

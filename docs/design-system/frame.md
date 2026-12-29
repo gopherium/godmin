@@ -185,7 +185,8 @@ shows how to pass it.
   search, a filter, a sort or another page of a list never fades.
 - Nothing plays when the reader asks for less motion, as
   [reduced motion](#reduced-motion) says, or in a browser without view
-  transitions. The new screen then shows at once.
+  transitions or without their types, such as Firefox 146. The new
+  screen then shows at once.
 - godmin sets no length and no curve, so the browser's default runs.
   That is 250ms in current browsers.
 - The phone drawer and its backdrop take pictures of their own that

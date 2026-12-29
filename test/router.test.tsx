@@ -16,7 +16,7 @@ import userEvent from '@testing-library/user-event'
 import { resetLocaleData, setLocaleData } from '@wordpress/i18n'
 import { useEffect } from 'react'
 import type { ReactNode } from 'react'
-import { afterEach, expect, test, vi } from 'vitest'
+import { afterEach, expect, onTestFinished, test, vi } from 'vitest'
 
 import spanish from '../src/list-chrome/es-ES.js'
 import { routerDefaults, useAddressNotices, useCanvas, useFrameLocation, useShownPath } from '../src/router.js'
@@ -107,12 +107,36 @@ test('follows a move that changes only the search, so the drawer closes on it', 
 	expect(screen.getByTestId('location').textContent).toBe('/threads?status=trash')
 })
 
+/** Gives the browser of a test view transitions that know their types, or none that do. */
+function setViewTransitionTypes(isSupported: boolean) {
+	const supports = vi.spyOn(CSS, 'supports')
+	supports.mockImplementation((query) => isSupported && query === 'selector(:active-view-transition-type(a))')
+	onTestFinished(() => supports.mockRestore())
+}
+
 test('routerDefaults asks for preload on intent, the not found screen and the crossfade, and no pending screen', () => {
+	setViewTransitionTypes(true)
+
 	expect(routerDefaults()).toStrictEqual({
 		defaultPreload: 'intent',
 		defaultNotFoundComponent: expect.any(Function),
 		defaultViewTransition: { types: expect.any(Function) },
 	})
+})
+
+test('routerDefaults asks for no crossfade in a browser whose view transitions have no types', () => {
+	setViewTransitionTypes(false)
+
+	expect(routerDefaults().defaultViewTransition).toBe(false)
+})
+
+test('routerDefaults asks for no crossfade where nothing answers a CSS query', () => {
+	vi.stubGlobal('CSS', undefined)
+	onTestFinished(() => {
+		vi.unstubAllGlobals()
+	})
+
+	expect(routerDefaults().defaultViewTransition).toBe(false)
 })
 
 /**
@@ -130,7 +154,9 @@ function locationAt(pathname: string): ParsedLocation {
  * @returns The types of the crossfade, or false for none.
  */
 function crossfadeTypesOf(move: { fromLocation?: ParsedLocation; pathChanged: boolean }): string[] | false {
-	return routerDefaults().defaultViewTransition.types(move)
+	setViewTransitionTypes(true)
+	const { defaultViewTransition } = routerDefaults()
+	return defaultViewTransition && defaultViewTransition.types(move)
 }
 
 test('plays no crossfade on the first load', () => {

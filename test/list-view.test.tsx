@@ -248,7 +248,7 @@ test('a changed view replaces the address, so Back leaves the list', async () =>
 	expect(router.history.length).toBe(1)
 })
 
-test('a changed view starts no crossfade, even in a browser with view transitions and no types', async () => {
+test('a changed view starts no crossfade, even in a router that crossfades every move', async () => {
 	const startViewTransition = vi.fn((update: () => unknown) => {
 		void update()
 		return { finished: Promise.resolve(), ready: Promise.resolve(), updateCallbackDone: Promise.resolve() }
@@ -270,6 +270,7 @@ test('a changed view starts no crossfade, even in a browser with view transition
 				routeTree: rootRoute.addChildren([peopleRoute]),
 				history: createMemoryHistory({ initialEntries: ['/people'] }),
 				...routerDefaults(),
+				defaultViewTransition: true,
 			})}
 		/>,
 	)

@@ -11,7 +11,7 @@ import {
 } from '@tanstack/react-router'
 import { render, screen, within } from '@testing-library/react'
 import { useState } from 'react'
-import { afterEach, expect, test } from 'vitest'
+import { afterEach, expect, test, vi } from 'vitest'
 import { commands, page, userEvent } from 'vitest/browser'
 
 import { AdminRoot } from '../../src/admin-root.js'
@@ -196,6 +196,20 @@ test('starts no crossfade for a reader who asks for less motion', async () => {
 	await renderCrossfadeApp('/posts', 1280, 'Posts')
 	const crossfades = recordCrossfades()
 
+	await userEvent.click(screen.getByRole('link', { name: 'Pages' }))
+
+	await screen.findByRole('heading', { level: 1, name: 'Pages' })
+	expect(crossfades).toEqual([])
+})
+
+test('starts no crossfade in a browser whose view transitions have no types', async () => {
+	const supports = vi.spyOn(CSS, 'supports').mockReturnValue(false)
+	undo.push(() => supports.mockRestore())
+	const crossfades = recordCrossfades()
+	const router = await renderCrossfadeApp('/posts', 1280, 'Posts')
+
+	await userEvent.click(screen.getByRole('link', { name: 'Search posts' }))
+	await expect.poll(() => router.state.location.search).toEqual({ search: 'hello' })
 	await userEvent.click(screen.getByRole('link', { name: 'Pages' }))
 
 	await screen.findByRole('heading', { level: 1, name: 'Pages' })
