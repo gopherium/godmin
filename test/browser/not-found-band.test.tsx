@@ -143,12 +143,28 @@ test.each([
 	},
 )
 
-test.each([1280, 390])('lets the wheel scroll the not found screen on a bleed canvas at %ipx', async (width) => {
-	await renderCanvasAt(width, { children: TALL_NOT_FOUND, canvas: 'bleed' })
+test.each([
+	{ place: 'alone', width: 1280, children: TALL_NOT_FOUND },
+	{ place: 'alone', width: 390, children: TALL_NOT_FOUND },
+	{ place: 'inside a Page', width: 1280, children: <Page title="Posts">{TALL_NOT_FOUND}</Page> },
+	{ place: 'inside a Page', width: 390, children: <Page title="Posts">{TALL_NOT_FOUND}</Page> },
+	{ place: 'inside an element of the app', width: 1280, children: <div>{TALL_NOT_FOUND}</div> },
+	{ place: 'inside an element of the app', width: 390, children: <div>{TALL_NOT_FOUND}</div> },
+])('lets the wheel scroll the not found screen $place on a bleed canvas at $width px', async ({ width, children }) => {
+	await renderCanvasAt(width, { children, canvas: 'bleed' })
 	const canvas = canvasElement()
 
 	await userEvent.wheel(canvas, { delta: { y: SCROLL_DISTANCE } })
 	await expect.poll(() => canvas.scrollTop, { message: 'the canvas scrolled' }).toBeGreaterThan(0)
 
 	await expect.poll(() => bandBox().top, { message: 'the band top' }).toBeCloseTo(canvasInnerTop(), 0)
+})
+
+test('hides the overflow of a Page on a bleed canvas again once its not found screen leaves', async () => {
+	await renderCanvasAt(1280, { children: <Page title="Posts">{TALL_NOT_FOUND}</Page>, canvas: 'bleed' })
+	expect(getComputedStyle(canvasElement()).overflowY).toBe('auto')
+
+	document.querySelector('.godmin-not-found')?.remove()
+
+	expect(getComputedStyle(canvasElement()).overflowY).toBe('hidden')
 })

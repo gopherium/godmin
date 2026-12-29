@@ -457,7 +457,7 @@ const DRAWER_MOTION = '@media not (prefers-reduced-motion) {\n\t\t.godmin-layout
 const BACKDROP_SWIPING = "[role='presentation'][data-swiping]:has(+ * > .godmin-layout__drawer)"
 
 /** The rule that lets a bleed canvas scroll the not found screen it shows. */
-const BLEED_CANVAS_WITH_NOT_FOUND = '.godmin-layout__canvas--bleed:has(> .godmin-not-found)'
+const BLEED_CANVAS_WITH_NOT_FOUND = '.godmin-layout__canvas--bleed:has(.godmin-not-found)'
 
 /** Each frame value the frame page gives. */
 const FRAME: ValueTable = { page: 'frame.md', values: valuesOf([

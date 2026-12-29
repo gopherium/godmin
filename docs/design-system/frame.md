@@ -340,7 +340,8 @@ shows how.
 - The canvas scrolls the screen when the screen is taller than it. A
   bleed canvas hides what overflows it for every other screen, but it
   scrolls the not found screen with `overflow-y: auto`, as a padded
-  canvas does.
+  canvas does, also when a `Page` or an element of your own holds that
+  screen.
 - The band is padded `--wpds-dimension-padding-lg` (16px) above and
   below and `--wpds-dimension-padding-2xl` (24px) at each side.
 - The row of the title is at least `--wpds-dimension-size-md` (32px)

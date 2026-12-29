@@ -15,6 +15,9 @@ installTestEnvironment()
 /** The line the not found screen shows when it is given no content of its own. */
 const NOT_FOUND_LINE = "The page you're looking for does not exist"
 
+/** The rule that lets a bleed canvas scroll the not found screen it shows. */
+const BLEED_CANVAS_WITH_NOT_FOUND = '.godmin-layout__canvas--bleed:has(.godmin-not-found)'
+
 /**
  * Returns the header band of the not found screen.
  * @returns The band element.
@@ -142,7 +145,7 @@ test('cancels the canvas gutters so the band reaches the edges, keeping the gap 
 })
 
 test('lets a bleed canvas scroll the not found screen as a padded canvas does, and hide any other overflow', () => {
-	expect(ruleOf('.godmin-layout__canvas--bleed:has(> .godmin-not-found)').trim()).toBe('overflow-y: auto;')
+	expect(ruleOf(BLEED_CANVAS_WITH_NOT_FOUND).trim()).toBe('overflow-y: auto;')
 	expect(ruleOf('.godmin-layout__canvas')).toContain('overflow-y: auto;')
 	expect(ruleOf('.godmin-layout__canvas--bleed')).toContain('overflow: hidden;')
 })

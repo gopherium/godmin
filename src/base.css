@@ -427,7 +427,7 @@ body {
 		overflow: hidden;
 	}
 
-	.godmin-layout__canvas--bleed:has(> .godmin-not-found) {
+	.godmin-layout__canvas--bleed:has(.godmin-not-found) {
 		overflow-y: auto;
 	}
 
