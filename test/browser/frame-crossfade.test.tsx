@@ -230,9 +230,7 @@ test('crossfades browser Back to the page before', async () => {
 	expect(crossfades[0].pictures).toContain(CANVAS_PICTURE)
 })
 
-test('takes a press on the new screen once the crossfade ends, the root taking any press made during it', async ({
-	annotate,
-}) => {
+test('takes a press on the new screen once the crossfade ends, the root taking any press made during it', async () => {
 	await renderCrossfadeApp('/posts', 1280, 'Posts')
 	const crossfades = recordCrossfades(true)
 	await userEvent.click(screen.getByRole('link', { name: 'Pages' }))
@@ -240,7 +238,7 @@ test('takes a press on the new screen once the crossfade ends, the root taking a
 	await expect.poll(() => crossfades[0]?.pictures.length ?? 0).toBeGreaterThan(0)
 	const buttonBox = pressCountButton.getBoundingClientRect()
 	const pressTarget = document.elementFromPoint(buttonBox.x + buttonBox.width / 2, buttonBox.y + buttonBox.height / 2)
-	await annotate(`a press while the crossfade plays lands on ${pressTarget?.tagName ?? 'nothing'}`)
+	expect(pressTarget).toBe(document.documentElement)
 	document.getAnimations().forEach((animation) => animation.finish())
 	await crossfades[0].transition.finished
 
