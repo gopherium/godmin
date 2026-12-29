@@ -168,6 +168,7 @@ test('rings Menu and each place inside its slot at 390px in Tab order, then Tab 
 
 test('fills the whole square slot of a place at 390px on focus, clear at rest, with square corners', async () => {
 	await renderFrameAt(390)
+	await userEvent.hover(screen.getByRole('button', { name: 'Canvas action' }))
 	await commands.reduceMotion(true)
 	await userEvent.tab()
 
