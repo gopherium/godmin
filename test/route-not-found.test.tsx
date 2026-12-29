@@ -5,7 +5,7 @@ import { Text } from '@wordpress/ui'
 import { expect, test } from 'vitest'
 
 import { Frame } from '../src/frame.js'
-import { ErrorNotice, Page } from '../src/page.js'
+import { ErrorNotice, Page, SectionTitle } from '../src/page.js'
 import { RouteNotFound } from '../src/route-not-found.js'
 import { installTestEnvironment, renderAdmin, setViewport } from '../src/testing.js'
 import { ruleOf } from './css-rules.js'
@@ -115,6 +115,27 @@ test('reports its title one level under the Page around it, drawing no box and l
 	expect(within(pageHeader).getByRole('heading', { level: 2, name: 'Section' })).not.toBeNull()
 	expect(screen.getByRole('region', { name: 'Route not found' })).not.toBeNull()
 	expect(document.title).toBe('Route not found ‹ Acme')
+})
+
+test('draws its sections as h2 under its h1, also inside a Page whose own title is an h2', () => {
+	const notFoundScreen = (
+		<RouteNotFound>
+			<SectionTitle>What you can do</SectionTitle>
+		</RouteNotFound>
+	)
+	const { unmount } = renderAdmin(notFoundScreen)
+	expect(screen.getByRole('heading', { level: 2, name: 'What you can do' })).not.toBeNull()
+	unmount()
+
+	renderAdmin(
+		<Page title="Posts" headingLevel={2}>
+			<SectionTitle>Drafts</SectionTitle>
+			{notFoundScreen}
+		</Page>,
+	)
+
+	expect(screen.getByRole('heading', { level: 3, name: 'Drafts' })).not.toBeNull()
+	expect(screen.getByRole('heading', { level: 2, name: 'What you can do' })).not.toBeNull()
 })
 
 test.each([781, 1280])('keeps its band and its h1 in the page at %ipx in a frame with a bar', (width) => {

@@ -333,8 +333,9 @@ one. Pass that one `headingLevel={2}`, so the screen keeps one `h1`:
 </Page>
 ```
 
-Every title inside a `Page` whose title is an `h2`, such as a
-`SectionTitle`, moves down one level.
+Every section title and empty list title that belongs to a `Page`
+whose title is an `h2` moves down one level. A deeper `Page` or the
+not found screen inside it sets its own levels.
 [The heading outline](./design-system/typography.md#the-heading-outline)
 gives the level each title takes.
 

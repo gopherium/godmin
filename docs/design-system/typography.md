@@ -80,7 +80,8 @@ decide the level. Both are 1 when absent, so the page title is the
 
 [The not found screen](./frame.md#the-not-found-screen) is no `Page`.
 Its title is the screen's title and always an `h1`, in a frame or
-outside one.
+outside one. Its sections start from `h2`, also when a `Page` holds
+it.
 
 | Title | In a frame with a bar | Anywhere else, at the default level |
 | --- | --- | --- |
@@ -94,11 +95,11 @@ outside one.
 | Title of a `Page` that holds a deeper `Page` | `h2`, with its sections and empty list from `h3` | `h1` |
 | A `PageTitle` inside a `Page`, or one of a single string beside a `Page` | `h2` | `h1` |
 
-Anywhere else, a `Page` at `headingLevel` 2 moves every title inside
-it one level down, and a `PageTitle` at `level` 2 is an `h2`. Only the
-element changes. Each title keeps its size, so a section looks the
-same at every level. [Heading levels](../screens.md#heading-levels)
-shows the code.
+Anywhere else, a `Page` at `headingLevel` 2 moves its own sections and
+empty lists one level down, and a `PageTitle` at `level` 2 is an `h2`.
+Only the element changes. Each title keeps its size, so a section
+looks the same at every level.
+[Heading levels](../screens.md#heading-levels) shows the code.
 
 Give each screen one title, from a `Page` or from a `PageTitle`.
 

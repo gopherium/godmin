@@ -3,7 +3,7 @@ import { Stack, Text } from '@wordpress/ui'
 import type { ReactNode } from 'react'
 
 import { isEmptyNode } from './empty-node.js'
-import { usePageDepth } from './page.js'
+import { PageLevelContext, usePageDepth } from './page.js'
 import { useReportTitle } from './screen-title.js'
 
 /** The title, the content and the link back of the not found screen. */
@@ -32,20 +32,22 @@ export function RouteNotFound({ title = __('Route not found'), children, backLin
 					</Text>
 				</Stack>
 			</Stack>
-			<Stack direction="column" gap="lg" className="godmin-not-found__content">
-				{isEmptyNode(children) ? (
-					<Text variant="body-md" render={<p />}>
-						{__("The page you're looking for does not exist")}
-					</Text>
-				) : (
-					children
-				)}
-				{isEmptyNode(backLink) ? null : (
-					<Text variant="body-md" render={<p />}>
-						{backLink}
-					</Text>
-				)}
-			</Stack>
+			<PageLevelContext.Provider value={1}>
+				<Stack direction="column" gap="lg" className="godmin-not-found__content">
+					{isEmptyNode(children) ? (
+						<Text variant="body-md" render={<p />}>
+							{__("The page you're looking for does not exist")}
+						</Text>
+					) : (
+						children
+					)}
+					{isEmptyNode(backLink) ? null : (
+						<Text variant="body-md" render={<p />}>
+							{backLink}
+						</Text>
+					)}
+				</Stack>
+			</PageLevelContext.Provider>
 		</div>
 	)
 }

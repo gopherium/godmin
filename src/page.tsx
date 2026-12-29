@@ -34,8 +34,8 @@ type PageLevel = 1 | 2
 /** The heading element a level renders as. */
 type HeadingTag = 'h1' | 'h2' | 'h3' | 'h4'
 
-/** The level of the title of the Page around a part, which its sections sit under, 1 outside any Page. */
-const PageLevelContext = createContext<PageLevel>(1)
+/** The level of the title of the Page or not found screen around a part, which its sections sit under, 1 by default. */
+export const PageLevelContext = createContext<PageLevel>(1)
 
 /** How many Pages hold a part, 0 outside any Page. */
 const PageDepthContext = createContext(0)
