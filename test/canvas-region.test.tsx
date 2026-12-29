@@ -34,11 +34,12 @@ function canvasElement(): HTMLElement {
 	return document.querySelector('.godmin-layout__canvas') as HTMLElement
 }
 
-test('draws the canvas as a div, never a main', () => {
+test('draws the canvas as a section, never a main, so a header inside it is no banner of the page', () => {
 	renderAdmin(canvasFrame(<Page title="Contacts">Rows</Page>))
 
 	expect(screen.queryByRole('main')).toBeNull()
-	expect(canvasElement().tagName).toBe('DIV')
+	expect(canvasElement().tagName).toBe('SECTION')
+	expect(canvasElement().hasAttribute('role')).toBe(false)
 })
 
 test.each([

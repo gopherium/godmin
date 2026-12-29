@@ -392,15 +392,10 @@ function Canvas({ children, canvas = 'padded', notices }: FrameCanvasProps) {
 			: 'godmin-layout__canvas'
 	return (
 		<ThemeProvider color={color}>
-			<div
-				className={classes}
-				style={{ isolation: 'isolate' }}
-				role={screenTitle === undefined ? undefined : 'region'}
-				aria-label={screenTitle}
-			>
+			<section className={classes} style={{ isolation: 'isolate' }} aria-label={screenTitle}>
 				<Notices notices={notices} canvas={canvas} />
 				{children}
-			</div>
+			</section>
 		</ThemeProvider>
 	)
 }
