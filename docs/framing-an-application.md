@@ -561,8 +561,9 @@ Two more props of `Frame.Root` tell the reader where they are:
   Without it the frame leaves the tab title alone.
 
 The title the frame speaks is the same title the bar's title box
-shows on a wide screen. It also names the screen region, the canvas,
-which a screen reader lists among the
+shows on a wide screen, except on the not found screen, which claims
+no box. It also names the screen region, the canvas, which a screen
+reader lists among the
 [landmarks](./design-system/accessibility.md#landmarks-and-names).
 
 The frame compares the path of `location` with `shownPath`. While the

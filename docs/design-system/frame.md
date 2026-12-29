@@ -226,9 +226,9 @@ shows how.
   among the landmarks, as
   [landmarks and names](./accessibility.md#landmarks-and-names) says.
   That name changes at once, so while a record loads it is the kind of
-  record. From 782px in a frame with a bar, the title also names the
-  bar's title box, as [the title box](./admin-bar.md#the-title-box)
-  says.
+  record. From 782px in a frame with a bar, the title of every screen
+  but the not found one also names the bar's title box, as
+  [the title box](./admin-bar.md#the-title-box) says.
 - It is spoken assertively, so it breaks in at once. It comes two
   animation frames after the new screen shows. An animation frame is
   one turn of the browser's drawing. The wait lets a toast from the
