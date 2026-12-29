@@ -171,6 +171,7 @@ function barButton(name: string): HTMLElement {
 async function openBarPopup(name: string, role: 'menu' | 'dialog'): Promise<HTMLElement> {
 	barButton(name).click()
 	const popup = await within(document.body).findByRole(role, {}, { timeout: WAIT })
+	await waitFor(() => expect(getComputedStyle(popup).opacity, 'the popup has faded in').toBe('1'), { timeout: WAIT })
 	await waitForNoAnimations()
 	await expect(document.querySelector('.godmin-bar__tip'), 'no tooltip over the popup').toBeNull()
 	return popup
