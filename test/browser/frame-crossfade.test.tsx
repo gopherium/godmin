@@ -218,16 +218,17 @@ test('starts no crossfade in a browser whose view transitions have no types', as
 
 test('crossfades browser Back to the page before', async () => {
 	const router = await renderCrossfadeApp('/posts', 1280, 'Posts')
+	const crossfades = recordCrossfades()
 	await userEvent.click(screen.getByRole('link', { name: 'Pages' }))
 	await screen.findByRole('heading', { level: 1, name: 'Pages' })
-	const crossfades = recordCrossfades()
+	await crossfades[0].transition.finished
 
 	router.history.back()
 
 	await screen.findByRole('heading', { level: 1, name: 'Posts' })
-	await expect.poll(() => crossfades.length).toBe(1)
-	await crossfades[0].transition.finished
-	expect(crossfades[0].pictures).toContain(CANVAS_PICTURE)
+	await expect.poll(() => crossfades.length).toBe(2)
+	await crossfades[1].transition.finished
+	expect(crossfades[1].pictures).toContain(CANVAS_PICTURE)
 })
 
 test('takes a press on the new screen once the crossfade ends, the root taking any press made during it', async () => {
