@@ -628,9 +628,10 @@ inside it, also when a page's `beforeLoad` or `loader` throws
 
 - At an address no route serves, the screen can show without the
   frame, since TanStack Router draws it in the root route.
-- Give no `notFoundComponent` to that route or to a route above it.
-  TanStack Router draws it in place of the frame when a page throws
-  `notFound()`.
+- When a page throws `notFound()`, the screen shows inside the frame,
+  as long as neither that route nor a route above it has a
+  `notFoundComponent`. TanStack Router draws such a component in place
+  of the frame.
 
 `RouteNotFound` comes from the main entry, so a screen can draw it in
 its failure branch too. Never throw `notFound()` from the component of

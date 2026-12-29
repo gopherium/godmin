@@ -9,6 +9,7 @@ import {
 	createRoute,
 	createRouter,
 	lazyRouteComponent,
+	notFound,
 } from '@tanstack/react-router'
 import type { ParsedLocation } from '@tanstack/react-router'
 import { act, screen, waitFor } from '@testing-library/react'
@@ -18,6 +19,7 @@ import { useEffect } from 'react'
 import type { ReactNode } from 'react'
 import { afterEach, expect, onTestFinished, test, vi } from 'vitest'
 
+import { Frame } from '../src/frame.js'
 import spanish from '../src/list-chrome/es-ES.js'
 import { routerDefaults, useAddressNotices, useCanvas, useFrameLocation, useShownPath } from '../src/router.js'
 import type { AddressNotice } from '../src/router.js'
@@ -433,8 +435,8 @@ test('reads the address on its first draw only, so a later move that adds a flag
 })
 
 /** Draws a router spread with the defaults at an address no route serves, the root's own not found screen if any. */
-function renderUnknownAddress(notFound?: () => ReactNode) {
-	const rootRoute = createRootRoute({ component: () => <Outlet />, notFoundComponent: notFound })
+function renderUnknownAddress(notFoundComponent?: () => ReactNode) {
+	const rootRoute = createRootRoute({ component: () => <Outlet />, notFoundComponent })
 	const threads = createRoute({ getParentRoute: () => rootRoute, path: '/threads', component: () => <p>Threads</p> })
 	const router = createRouter({
 		routeTree: rootRoute.addChildren([threads]),
@@ -467,6 +469,50 @@ test('lets a not found screen a route draws itself win over the default', async 
 
 	expect(await screen.findByText('Own not found')).not.toBeNull()
 	expect(screen.queryByRole('heading', { name: 'Route not found' })).toBeNull()
+})
+
+/** Draws a router spread with the defaults whose frame sits under the root route and whose page throws notFound(). */
+function renderMissingPage(hook: 'beforeLoad' | 'loader', notFoundComponent?: () => ReactNode) {
+	const throwNotFound = () => {
+		throw notFound()
+	}
+	const rootRoute = createRootRoute()
+	const frameRoute = createRoute({
+		getParentRoute: () => rootRoute,
+		id: 'frame',
+		component: () => (
+			<Frame.Root>
+				<Frame.Canvas>
+					<Outlet />
+				</Frame.Canvas>
+			</Frame.Root>
+		),
+		notFoundComponent,
+	})
+	const missingPage = createRoute({ getParentRoute: () => frameRoute, path: '/posts/9', [hook]: throwNotFound })
+	const router = createRouter({
+		routeTree: rootRoute.addChildren([frameRoute.addChildren([missingPage])]),
+		history: createMemoryHistory({ initialEntries: ['/posts/9'] }),
+		...routerDefaults(),
+	})
+	return renderAdmin(<RouterProvider router={router} />)
+}
+
+test.each(['beforeLoad', 'loader'] as const)(
+	'draws Route not found inside a frame under the root when the %s of a page throws notFound()',
+	async (hook) => {
+		renderMissingPage(hook)
+
+		const heading = await screen.findByRole('heading', { level: 1, name: 'Route not found' })
+		expect(heading.closest('.godmin-layout__canvas')).not.toBeNull()
+	},
+)
+
+test('draws the not found screen of the frame route in place of the frame when a page throws notFound()', async () => {
+	renderMissingPage('loader', () => <p>Own not found</p>)
+
+	expect(await screen.findByText('Own not found')).not.toBeNull()
+	expect(document.querySelector('.godmin-layout')).toBeNull()
 })
 
 test('a router spread with the defaults loads a hovered link before the click, as WordPress does', async () => {
