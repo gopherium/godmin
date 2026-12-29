@@ -395,7 +395,6 @@ function Canvas({ children, canvas = 'padded', notices }: FrameCanvasProps) {
 			<div
 				className={classes}
 				style={{ isolation: 'isolate' }}
-				tabIndex={-1}
 				role={screenTitle === undefined ? undefined : 'region'}
 				aria-label={screenTitle}
 			>

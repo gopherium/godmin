@@ -44,17 +44,17 @@ test('draws the canvas as a div, never a main', () => {
 test.each([
 	{ frameKind: 'with a bar', hasBar: true },
 	{ frameKind: 'with no bar', hasBar: false },
-])('names the canvas a region after the Page it shows in a frame $frameKind, out of the tab order', ({ hasBar }) => {
+])('names the canvas a region after the Page it shows in a frame $frameKind, with no tabindex', ({ hasBar }) => {
 	renderAdmin(canvasFrame(<Page title="Contacts">Rows</Page>, hasBar))
 
 	expect(screen.getByRole('region', { name: 'Contacts' })).toBe(canvasElement())
-	expect(canvasElement().getAttribute('tabindex')).toBe('-1')
+	expect(canvasElement().hasAttribute('tabindex')).toBe(false)
 })
 
-test('keeps the canvas out of the tab order with no role and no name while no screen reports a title', () => {
+test('gives the canvas no tabindex, no role and no name while no screen reports a title', () => {
 	renderAdmin(canvasFrame(<p>Plain text</p>))
 
-	expect(canvasElement().getAttribute('tabindex')).toBe('-1')
+	expect(canvasElement().hasAttribute('tabindex')).toBe(false)
 	expect(canvasElement().hasAttribute('role')).toBe(false)
 	expect(canvasElement().hasAttribute('aria-label')).toBe(false)
 	expect(screen.queryByRole('region')).toBeNull()

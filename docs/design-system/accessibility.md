@@ -102,6 +102,10 @@ reader hears the new screen's title instead, as
 [what a screen reader hears when the screen changes](./frame.md#what-a-screen-reader-hears-when-the-screen-changes)
 says.
 
+Tab stops on a screen that holds only text and is taller than the
+canvas, so the keyboard can scroll it. Safari does not stop there, so
+give such a screen a link or a button.
+
 Some parts go away, or turn inert, while they hold focus. godmin then
 moves focus to a part that stays, so the keyboard reader keeps their
 place:
