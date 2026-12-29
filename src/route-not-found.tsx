@@ -22,7 +22,7 @@ export interface RouteNotFoundProps {
  * @returns The not found screen, its title in a header band and never in the box of the bar.
  */
 export function RouteNotFound({ title = __('Route not found'), children, backLink }: RouteNotFoundProps = {}) {
-	useReportTitle(title, usePageDepth() + 1, false)
+	useReportTitle(title, usePageDepth() + 1, false, true)
 	return (
 		<div className="godmin-not-found">
 			<Stack direction="column" className="godmin-not-found__header">

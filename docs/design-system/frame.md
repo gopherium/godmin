@@ -266,7 +266,9 @@ shows how.
 - The [not found screen](#the-not-found-screen) says its title. That
   is "Route not found" at an address no route serves and for a record
   that is missing or failed to load. A create that failed says its own
-  title, such as "Add Post".
+  title, such as "Add Post". It is spoken also when the screen takes
+  the place of one whose title was spoken already, such as a record
+  that fails after that 1 second.
 - Two screens that show less than two animation frames apart, such as
   after two fast presses of the browser's Back button, say only the
   second. Two screens further apart are each spoken, in order.

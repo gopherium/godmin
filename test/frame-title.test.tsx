@@ -21,6 +21,7 @@ import { afterEach, expect, test, vi } from 'vitest'
 import { Frame } from '../src/frame.js'
 import { LoadingScreen } from '../src/loading.js'
 import { Page, PageTitle } from '../src/page.js'
+import { RouteNotFound } from '../src/route-not-found.js'
 import { routerDefaults, useFrameLocation, useShownPath } from '../src/router.js'
 import { TITLE_WAIT } from '../src/screen-title.js'
 import { getAnnouncement, installTestEnvironment, renderAdmin, setViewport } from '../src/testing.js'
@@ -65,7 +66,7 @@ interface TitleAppOptions {
 	thread?: Promise<void>
 }
 
-/** The name each record shows once it has loaded, by its id. */
+/** The name each record shows once it has loaded, by its id, any other id a record that is missing. */
 const RECORD_NAMES: Record<string, string> = { c1: 'Maria Perez', c2: 'Second contact' }
 
 /** The watchers of the assertive region the tests start, stopped after each test. */
@@ -140,10 +141,13 @@ function LoadingRecord({ layout }: { layout: RecordLayout }) {
 	return <Page title="Contact">{layout === 'wrapped' ? <div>{spinner}</div> : spinner}</Page>
 }
 
-/** Draws one record: the loading layout until its record arrives, then a page named after it. */
+/** Draws one record: the loading layout until its fetch ends, then a page named after it or the not found screen. */
 function RecordPage({ id, promise, layout }: { id: string; promise?: Promise<void>; layout: RecordLayout }) {
 	if (!useSettled(promise)) {
 		return <LoadingRecord layout={layout} />
+	}
+	if (!Object.hasOwn(RECORD_NAMES, id)) {
+		return <RouteNotFound />
 	}
 	return (
 		<Page title={RECORD_NAMES[id]}>
@@ -740,12 +744,22 @@ function fakeCapClock(): void {
 	vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
 }
 
+/** The record a test moves to, and how its admin is drawn. */
+interface LoadingRecordOptions extends TitleAppOptions {
+	/** The id of the record, c1 when absent. */
+	contactId?: string
+}
+
 /** Moves to a record whose fetch holds, with the clock of the cap faked, and returns what is spoken. */
-async function moveToLoadingRecord(recordFetch: Promise<void>, appName?: string) {
-	const router = await renderTitleApp('/contacts', { records: { c1: recordFetch, c2: new Promise(() => {}) }, appName })
+async function moveToLoadingRecord(
+	recordFetch: Promise<void>,
+	{ contactId = 'c1', ...options }: LoadingRecordOptions = {},
+) {
+	const records = { c2: new Promise<void>(() => {}), [contactId]: recordFetch }
+	const router = await renderTitleApp('/contacts', { ...options, records })
 	const assertiveMessages = recordAssertiveMessages()
 	fakeCapClock()
-	await moveTo(router, '/contacts/$contactId', { params: { contactId: 'c1' } })
+	await moveTo(router, '/contacts/$contactId', { params: { contactId } })
 	return { router, assertiveMessages }
 }
 
@@ -770,6 +784,57 @@ test('speaks the placeholder of a held record at the cap, not a millisecond befo
 
 	expect(screen.getByRole('heading', { name: 'Maria Perez' })).not.toBeNull()
 	expect(assertiveMessages()).toEqual(['Contact'])
+})
+
+test.each([
+	{ moment: 'before the cap', wait: TITLE_WAIT - 1, messages: ['Route not found'] },
+	{ moment: 'after the cap', wait: TITLE_WAIT, messages: ['Contact', 'Route not found'] },
+])('speaks Route not found once for a record that turns out missing $moment', async ({ wait, messages }) => {
+	const recordFetch = deferredPromise()
+	const { assertiveMessages } = await moveToLoadingRecord(recordFetch.promise, { contactId: 'missing' })
+	await advance(wait)
+
+	await act(async () => {
+		recordFetch.resolve()
+	})
+	await waitForAnimationFrames()
+	await advance(TITLE_WAIT)
+
+	expect(assertiveMessages()).toEqual(messages)
+})
+
+test('speaks only the screen the reader went to when a record turns out missing during a held move', async () => {
+	const recordFetch = deferredPromise()
+	const toolsLoader = deferredPromise()
+	const options = { contactId: 'missing', tools: toolsLoader.promise }
+	const { router, assertiveMessages } = await moveToLoadingRecord(recordFetch.promise, options)
+	await advance(TITLE_WAIT)
+	await startMove(router, '/tools')
+
+	await act(async () => {
+		recordFetch.resolve()
+	})
+	await waitForAnimationFrames()
+	expect(screen.getByRole('heading', { name: 'Route not found' })).not.toBeNull()
+	expect(assertiveMessages()).toEqual(['Contact'])
+	await act(async () => {
+		toolsLoader.resolve()
+	})
+	await waitForAnimationFrames()
+
+	expect(assertiveMessages()).toEqual(['Contact', 'Tools'])
+})
+
+test('speaks Route not found once when the reader starts a move from it and comes back before it shows', async () => {
+	const router = await renderTitleApp('/contacts', { tools: new Promise(() => {}) })
+	const assertiveMessages = recordAssertiveMessages()
+	await moveTo(router, '/gone')
+
+	await startMove(router, '/tools')
+	await moveTo(router, '/gone')
+
+	expect(router.state.location.pathname).toBe('/gone')
+	expect(assertiveMessages()).toEqual(['Route not found'])
 })
 
 test('holds the next record again after one that reached the cap', async () => {
@@ -832,7 +897,7 @@ test('keeps the last tab title on a screen with no Page', async () => {
 })
 
 test('keeps the last tab title while a record waits, and sets the placeholder at the cap', async () => {
-	const { router } = await moveToLoadingRecord(new Promise(() => {}), 'Acme')
+	const { router } = await moveToLoadingRecord(new Promise(() => {}), { appName: 'Acme' })
 	expect(router.state.location.pathname).toBe('/contacts/c1')
 	expect(document.title).toBe('Contacts ‹ Acme')
 
