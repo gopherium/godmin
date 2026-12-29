@@ -2,6 +2,7 @@ import { __ } from '@wordpress/i18n'
 import { Stack, Text } from '@wordpress/ui'
 import type { ReactNode } from 'react'
 
+import { isEmptyNode } from './empty-node.js'
 import { usePageDepth } from './page.js'
 import { useReportTitle } from './screen-title.js'
 
@@ -32,12 +33,14 @@ export function RouteNotFound({ title = __('Route not found'), children, backLin
 				</Stack>
 			</Stack>
 			<Stack direction="column" gap="lg" className="godmin-not-found__content">
-				{children ?? (
+				{isEmptyNode(children) ? (
 					<Text variant="body-md" render={<p />}>
 						{__("The page you're looking for does not exist")}
 					</Text>
+				) : (
+					children
 				)}
-				{backLink === undefined ? null : (
+				{isEmptyNode(backLink) ? null : (
 					<Text variant="body-md" render={<p />}>
 						{backLink}
 					</Text>

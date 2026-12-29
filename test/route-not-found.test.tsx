@@ -83,6 +83,20 @@ test('draws the link back it is given in a paragraph of body text after its cont
 	expect(notFoundContent().querySelectorAll('p')).toHaveLength(1)
 })
 
+test.each([
+	{ nodeKind: 'false', emptyNode: false },
+	{ nodeKind: 'null', emptyNode: null },
+	{ nodeKind: 'an empty string', emptyNode: '' },
+])(
+	'draws the line alone when its content and its link back are $nodeKind',
+	({ emptyNode }) => {
+		renderAdmin(<RouteNotFound backLink={emptyNode}>{emptyNode}</RouteNotFound>)
+
+		const paragraphs = [...notFoundContent().querySelectorAll('p')]
+		expect(paragraphs.map((paragraph) => paragraph.textContent)).toEqual([NOT_FOUND_LINE])
+	},
+)
+
 test('reports its title one level under the Page around it, drawing no box and leaving that Page its header', () => {
 	renderAdmin(
 		<Frame.Root appName="Acme">
