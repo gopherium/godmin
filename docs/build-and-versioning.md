@@ -303,8 +303,9 @@ the words WordPress writes today. Change your code in these places:
   no longer stays in English. It reads "Vrai" or "Faux".
 
 TypeScript points at `SIDEBAR_BREAKPOINT`, `footer`, `footerNote`,
-`brand`, `Navigation`'s `title`, `Page`'s `list` and `FileButton`'s
-`busy`. The rest changes what the reader sees and what a test meets.
+`brand`, `Navigation`'s `title`, `Page`'s `list`, `FileButton`'s
+`busy`, and the `region` and `refreshing` of `useListRun`. The rest
+changes what the reader sees and what a test meets.
 
 ## Upgrading from godmin 0.35.0
 
