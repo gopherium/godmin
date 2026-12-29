@@ -326,9 +326,9 @@ a create that failed.
 [Routes and the frame](../framing-an-application.md#routes-and-the-frame)
 shows how.
 
-- It shows in the canvas, with the bar and the menu around it. For a
-  record, the menu row of its list stays current, as
-  [the sidebar marks](#the-sidebar-marks) says.
+- It shows in the canvas, with the bar and the menu around it, when
+  the root route draws your frame. For a record, the menu row of its
+  list stays current, as [the sidebar marks](#the-sidebar-marks) says.
 - It claims no title box, so the bar's title box stays empty, and it
   draws no trail.
 - Its title heads a band across the top of the canvas. The band
