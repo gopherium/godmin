@@ -850,9 +850,9 @@ const restoreWords: BulkWords<Post> = {
 }
 
 callback: (posts) =>
-	bulk(posts, (post) => trashPost(post.id), {
+	bulkRun(posts, (post) => trashPost(post.id), {
 		...trashWords,
-		undo: (done) => ({ label: 'Undo', onAct: () => void bulk(done, (post) => restorePost(post.id), restoreWords) }),
+		undo: (done) => ({ label: 'Undo', onAct: () => void bulkRun(done, (post) => restorePost(post.id), restoreWords) }),
 	})
 ```
 
@@ -1342,7 +1342,7 @@ The action's `callback` stores the rows in `postsToTag`, as
 - The promise ends before the reload ends, so the dialog closes
   without waiting for the list.
 
-Pass the dialog's signal as the fourth argument of `write`. A call
+Pass the dialog's signal as the fourth argument of `dialogRun`. A call
 still running when the signal fires counts as failed at once, and its
 error is the signal's reason, whose `message` holds the time-out
 words. So one item stays with your `failed` words, and several items
