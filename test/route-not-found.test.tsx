@@ -130,12 +130,15 @@ test('pads the band 16px by 24px over a 1px weak line on the strong surface, sti
 	expect(ruleOf('.godmin-not-found__head')).toContain('min-block-size: var(--wpds-dimension-size-md);')
 })
 
-test('cancels the canvas gutters so the band reaches the canvas edges, keeping the gap under notices', () => {
+test('cancels the canvas gutters so the band reaches the edges, keeping the gap under notices and in a Page', () => {
 	const screenRule = ruleOf('.godmin-not-found')
+	const underNotices = ':where(.godmin-layout__notices:not(:empty)) + .godmin-not-found'
+	const insidePage = '.godmin-page .godmin-not-found:not(.godmin-page__main > :first-child)'
 
 	expect(screenRule).toContain('margin-inline: calc(-1 * var(--godmin-canvas-gutter, 0px));')
 	expect(screenRule).toContain('margin-block-start: calc(-1 * var(--godmin-canvas-gutter-block, 0px));')
-	expect(ruleOf(':where(.godmin-layout__notices) + .godmin-not-found')).toContain('margin-block-start: 0;')
+	expect(ruleOf(`${underNotices},\n\t${insidePage}`).trim()).toBe('margin-block-start: 0;')
+	expect(ruleOf('.godmin-page > .godmin-page__list > .godmin-not-found').trim()).toBe('margin-inline: 0;')
 })
 
 test('lets a bleed canvas scroll the not found screen as a padded canvas does, and hide any other overflow', () => {

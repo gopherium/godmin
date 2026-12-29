@@ -335,7 +335,8 @@ shows how.
   reaches both sides of the canvas and stays at the top as the screen
   scrolls. When the canvas shows
   [notices](../framing-an-application.md#notices-for-the-whole-application),
-  the band starts below them.
+  the band starts below them. Inside a `Page` it starts below what
+  that `Page` draws above it.
 - The canvas scrolls the screen when the screen is taller than it. A
   bleed canvas hides what overflows it for every other screen, but it
   scrolls the not found screen with `overflow-y: auto`, as a padded

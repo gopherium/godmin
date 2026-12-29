@@ -1297,8 +1297,13 @@ body {
 		margin-block-start: calc(-1 * var(--godmin-canvas-gutter-block, 0px));
 	}
 
-	:where(.godmin-layout__notices) + .godmin-not-found {
+	:where(.godmin-layout__notices:not(:empty)) + .godmin-not-found,
+	.godmin-page .godmin-not-found:not(.godmin-page__main > :first-child) {
 		margin-block-start: 0;
+	}
+
+	.godmin-page > .godmin-page__list > .godmin-not-found {
+		margin-inline: 0;
 	}
 
 	.godmin-not-found__header {
