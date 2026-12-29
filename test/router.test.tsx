@@ -398,6 +398,30 @@ test('keeps the base path when it drops the flags, for an app served under a pre
 	expect(toastMessages()).toEqual(['Profile updated.'])
 })
 
+test('keeps an address no route serves when the layout around it drops the flags', async () => {
+	function NoticeLayout() {
+		useAddressNotices([PROFILE_NOTICE])
+		return <Outlet />
+	}
+	const rootRoute = createRootRoute({ component: NoticeLayout })
+	const threads = createRoute({ getParentRoute: () => rootRoute, path: '/threads', component: () => <Outlet /> })
+	const router = createRouter({
+		routeTree: rootRoute.addChildren([threads]),
+		history: createMemoryHistory({ initialEntries: ['/threads/9/gone?updated=1&tab=email'] }),
+		...routerDefaults(),
+	})
+
+	renderAdmin(
+		<Toaster>
+			<RouterProvider router={router} />
+		</Toaster>,
+	)
+
+	await waitFor(() => expect(router.history.location.href).toBe('/threads/9/gone?tab=email'))
+	expect(toastMessages()).toEqual(['Profile updated.'])
+	expect(await screen.findByRole('heading', { level: 1, name: 'Route not found' })).not.toBeNull()
+})
+
 test('reads the address on its first draw only, so a later move that adds a flag raises nothing', async () => {
 	const router = routerWithNoticeScreens('/profile')
 	await renderNoticeScreen(router)

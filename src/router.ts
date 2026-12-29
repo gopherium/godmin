@@ -114,6 +114,7 @@ export function useAddressNotices(notices: readonly AddressNotice[]): void {
 		const keysToDrop = new Set(noticesInAddress.map((notice) => notice.searchKey))
 		void navigate({
 			to: '.',
+			unsafeRelative: 'path',
 			search: (currentSearch: Record<string, unknown>) => searchWithout(currentSearch, keysToDrop),
 			hash: true,
 			replace: true,
