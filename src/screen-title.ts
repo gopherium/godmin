@@ -244,8 +244,9 @@ export function isFrameOpenedAfterFirstLoad(shownPath: string | undefined): bool
 
 /**
  * Speaks the title of each screen a new path shows, and of a not found screen that replaces the screen of a path,
- * never during the first load, which lasts until the frame first holds a title it would speak with no move pending
- * unless the frame opened after it, and clears the last one once the frame leaves the page.
+ * never while a move is pending and never during the first load, which lasts until the frame first holds a title it
+ * would speak with no move pending unless the frame opened after it, and clears the last one once the frame leaves the
+ * page.
  * @param title - The title to speak, undefined while no screen reports one or it still waits.
  * @param isNotFound - Whether the title is the one of the not found screen.
  * @param shownPath - The path the router has finished showing.
@@ -276,7 +277,7 @@ function useSpokenTitle(
 			shownPaths.current.isFirstLoadOver = !isPending
 			return
 		}
-		return shownPaths.current.shouldSpeakTitle ? speakLater(title, shownPaths.current) : undefined
+		return shownPaths.current.shouldSpeakTitle && !isPending ? speakLater(title, shownPaths.current) : undefined
 	}, [title, isNotFound, shownPath, isPending])
 	useEffect(() => {
 		const framePaths = shownPaths.current

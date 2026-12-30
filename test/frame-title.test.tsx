@@ -743,6 +743,30 @@ test('speaks only the second of two screens that show less than two frames apart
 	expect(assertiveMessages()).toEqual(['General'])
 })
 
+test.each([
+	{ path: '/settings', title: 'Settings' },
+	{ path: '/gone', title: 'Route not found' },
+])('keeps $title silent once a held move starts, until the reader comes back', async ({ path, title }) => {
+	const router = await renderTitleApp('/contacts', { tools: new Promise(() => {}) })
+	const assertiveMessages = recordAssertiveMessages()
+	holdFrames()
+
+	await act(() => router.navigate({ to: path }))
+	runFrame()
+	await act(async () => {
+		void router.navigate({ to: '/tools' })
+	})
+	runFrame()
+	runFrame()
+	runFrame()
+	expect(assertiveMessages()).toEqual([])
+	await act(() => router.navigate({ to: path }))
+	runFrame()
+	runFrame()
+
+	expect(assertiveMessages()).toEqual([title])
+})
+
 test('speaks both of two screens that show two frames apart, in order', async () => {
 	const router = await renderTitleApp('/contacts')
 	const assertiveMessages = recordAssertiveMessages()
@@ -882,6 +906,26 @@ test('speaks only the screen the reader went to when a record turns out missing 
 	await waitForAnimationFrames()
 
 	expect(assertiveMessages()).toEqual(['Contact', 'Tools'])
+})
+
+test('speaks only the screen the reader went to when the name of a record arrives during a held move', async () => {
+	const recordFetch = deferredPromise()
+	const toolsLoader = deferredPromise()
+	const { router, assertiveMessages } = await moveToLoadingRecord(recordFetch.promise, { tools: toolsLoader.promise })
+	await startMove(router, '/tools')
+
+	await act(async () => {
+		recordFetch.resolve()
+	})
+	await waitForAnimationFrames()
+	expect(screen.getByRole('heading', { name: 'Maria Perez' })).not.toBeNull()
+	expect(assertiveMessages()).toEqual([])
+	await act(async () => {
+		toolsLoader.resolve()
+	})
+	await waitForAnimationFrames()
+
+	expect(assertiveMessages()).toEqual(['Tools'])
 })
 
 test('speaks Route not found once when the reader starts a move from it and comes back before it shows', async () => {

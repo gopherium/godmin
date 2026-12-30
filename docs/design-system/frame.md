@@ -287,6 +287,10 @@ shows how.
 - Two screens that show less than two animation frames apart, such as
   after two fast presses of the browser's Back button, say only the
   second. Two screens further apart are each spoken, in order.
+- A title that is not spoken yet when the reader leaves its screen
+  stays silent, such as the name of a record that arrives while the
+  next screen loads. It is spoken if the reader comes back before that
+  screen shows.
 - The same title on two paths is spoken twice, since the path
   changed.
 - The last title spoken stays in a live region, a part of the page
