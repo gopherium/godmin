@@ -22,7 +22,7 @@ async function renderAppAt(width: number) {
 			<RouterProvider router={sidebarAppRouter('/posts')} />
 		</AdminRoot>,
 	)
-	await screen.findByRole('main')
+	await expect.poll(() => document.querySelector('.godmin-layout__canvas')).not.toBeNull()
 }
 
 /** Returns Menu, also while the open drawer hides it from assistive technology. */
@@ -60,7 +60,7 @@ test('fills the 52 by 46 slot at the start of the top bar with Menu, its 24px gl
 test('paints Menu at rest as a WPDS minimal neutral button, the interactive neutral glyph on no fill', async () => {
 	await renderAppAt(390)
 
-	await userEvent.hover(screen.getByRole('main'))
+	await userEvent.hover(document.querySelector('.godmin-layout__canvas') as HTMLElement)
 
 	const style = getComputedStyle(menuButton())
 	expect(style.color).toBe(tokenColourInFrame('color', '--wpds-color-foreground-interactive-neutral'))

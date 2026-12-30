@@ -78,22 +78,28 @@ Anywhere else, in a frame with no bar or outside any frame, they
 decide the level. Both are 1 when absent, so the page title is the
 `h1`.
 
+[The not found screen](./frame.md#the-not-found-screen) is no `Page`.
+Its title is the screen's title and always an `h1`, in a frame or
+outside one. Its sections start from `h2`, also when a `Page` holds
+it.
+
 | Title | In a frame with a bar | Anywhere else, at the default level |
 | --- | --- | --- |
 | Sub menu title | `h1` | `h1` |
 | The main menu | No heading | No heading |
 | The screen's title | `h1` | `h1` |
+| Title of the not found screen | `h1` | `h1` |
 | Section title | `h2` | `h2` |
 | Section title inside a section | `h3` | `h3` |
 | Empty list title | `h2` | `h2` |
 | Title of a `Page` that holds a deeper `Page` | `h2`, with its sections and empty list from `h3` | `h1` |
 | A `PageTitle` inside a `Page`, or one of a single string beside a `Page` | `h2` | `h1` |
 
-Anywhere else, a `Page` at `headingLevel` 2 moves every title inside
-it one level down, and a `PageTitle` at `level` 2 is an `h2`. Only the
-element changes. Each title keeps its size, so a section looks the
-same at every level. [Heading levels](../screens.md#heading-levels)
-shows the code.
+Anywhere else, a `Page` at `headingLevel` 2 moves its own sections and
+empty lists one level down, and a `PageTitle` at `level` 2 is an `h2`.
+Only the element changes. Each title keeps its size, so a section
+looks the same at every level.
+[Heading levels](../screens.md#heading-levels) shows the code.
 
 Give each screen one title, from a `Page` or from a `PageTitle`.
 

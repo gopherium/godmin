@@ -561,7 +561,10 @@ Two more props of `Frame.Root` tell the reader where they are:
   Without it the frame leaves the tab title alone.
 
 The title the frame speaks is the same title the bar's title box
-shows on a wide screen.
+shows on a wide screen, except on the not found screen, which claims
+no box. It also names the screen region, the canvas, which a screen
+reader lists among the
+[landmarks](./design-system/accessibility.md#landmarks-and-names).
 
 The frame compares the path of `location` with `shownPath`. While the
 two differ, the reader is still on the way to the next screen, so the
@@ -605,13 +608,63 @@ keyboard reaches it.
 [Moving between pages](./design-system/loading.md#moving-between-pages)
 says what the reader sees while it loads.
 
-An address no route serves then shows the not found screen of
-WordPress's new admin, a `Page` titled "Route not found" with the
-line "The page you're looking for does not exist". In a frame with a
-bar its title is the screen's `h1`, which the title box shows on a
-wide screen. In a frame with no bar its title is an `h2`, since the
-not found screen asks for level 2 itself. A route's own
-`notFoundComponent` still wins.
+The page also crossfades from one screen to the next, as
+[the crossfade between screens](./design-system/frame.md#the-crossfade-between-screens)
+says. Nothing fades on the first load, on a move that changes only
+the search or the hash, or when the reader asks for reduced motion.
+The address changes `useListView` makes, such as a search, a sort or
+a new page of the list, never fade either.
+
+An address no route serves then shows `RouteNotFound`, the not found
+screen of WordPress's new admin. Its title, "Route not found", is an
+`h1` in a header band, over the line "The page you're looking for
+does not exist". It shows in the canvas, inside the frame, and claims
+no title box, as
+[the not found screen](./design-system/frame.md#the-not-found-screen)
+says. A route's own `notFoundComponent` still wins.
+
+Draw your frame in the root route. The not found screen then shows
+inside it, also when a page's `beforeLoad` or `loader` throws
+`notFound()`. When a route under the root draws the frame instead:
+
+- At an address no route serves, the screen can show without the
+  frame, since TanStack Router draws it in the root route.
+- When a page throws `notFound()`, the screen shows inside the frame,
+  as long as neither that route nor a route above it has a
+  `notFoundComponent`. TanStack Router draws such a component in place
+  of the frame.
+
+`RouteNotFound` comes from the main entry, so a screen can draw it in
+its failure branch too. Never throw `notFound()` from the component of
+a screen, since that takes the whole frame away. `RouteNotFound` takes
+three props, each optional:
+
+- `title` is the heading, "Route not found" when left out.
+- `children` sits under the band in place of the line.
+- `backLink` is a link drawn under them, such as one back to the
+  list, as a line of body text. There is none when left out. Pass
+  the `Link` of `@wordpress/ui` drawing your router's link, so it
+  takes WordPress's link colour.
+
+A record that is missing or failed to load needs none of them. A
+create that failed passes all three:
+
+```tsx
+import { Link as RouterLink } from '@tanstack/react-router'
+import { Link } from '@wordpress/ui'
+import { ErrorNotice, RouteNotFound } from '@gopherium/godmin'
+
+if (draft.isError) {
+	return (
+		<RouteNotFound
+			title="Add Post"
+			backLink={<Link render={<RouterLink to="/posts" />}>View Posts</Link>}
+		>
+			<ErrorNotice>The draft could not be created.</ErrorNotice>
+		</RouteNotFound>
+	)
+}
+```
 
 `@tanstack/react-router` is an optional peer dependency, any 1.x
 release from 1.170.44, needed only for this entry point. The main entry point

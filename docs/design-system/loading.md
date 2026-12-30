@@ -131,8 +131,9 @@ These follow
   [A list that loads](../lists.md#a-list-that-loads) shows how.
 - A page that fetches its own data after it opens shows a list or a
   screen loading, as above.
-- The next page replaces the old one at once, with no fade and no
-  slide.
+- The old page fades into the next one, as
+  [the crossfade between screens](./frame.md#the-crossfade-between-screens)
+  says.
 - Once the next page shows, a screen reader hears its title, as
   [what a screen reader hears when the screen changes](./frame.md#what-a-screen-reader-hears-when-the-screen-changes)
   says.

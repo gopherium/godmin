@@ -155,11 +155,11 @@ const FROZEN_CELLS = ':is(.dataviews-view-table__checkbox-column, .dataviews-vie
 /** The box godmin sets the title and description of a list row in. */
 const PRIMARY = '.godmin-page__list .dataviews-view-table tbody .dataviews-view-table__primary-column-content'
 
-/** The ring a list region draws while it holds a keyboard focus. */
+/** The WordPress region ring a list draws while it holds a keyboard focus. */
 const REGION_RING = '.godmin-page__list:focus-visible::after'
 
-/** The list region itself while it holds a keyboard focus. */
-const REGION_FOCUS = '.godmin-page__list:focus-visible'
+/** The list itself while it holds a keyboard focus. */
+const LIST_FOCUS_VISIBLE = '.godmin-page__list:focus-visible'
 
 /** The module of the installed DataViews that waits before the spinner of a first load. */
 const LAYOUT_MODULE = '@wordpress/dataviews/build-module/components/dataviews-layout/index.mjs'
@@ -283,12 +283,14 @@ const TABLE_WITH_NO_ACTIONS = '.godmin-table:where(:not(:has(> * > tr > .godmin-
 const LAST_CELL_WITH_NO_ACTIONS =
 	`.godmin-page > .godmin-page__list ${TABLE_WITH_NO_ACTIONS} tr${OUTER_ROW_FILTER} > :last-child`
 
-/** The rule that pads the open part in a narrow region, from the container query that opens it. */
+/** The rule that pads the open part in a narrow scroll box, from the container query that opens it. */
 const NARROW_DETAIL = `@container godmin-table (max-width: ${breakpoints.DENSE_BREAKPOINT - 1}px) {\n\t\t${DETAIL_BODY}`
 
-/** A row of a table in a region under 640px wide, drawn as an item of the DataViews list, and that item held. */
+/** A row of a table in a scroll box under 640px wide, drawn as an item of the DataViews list. */
 const LIST_ITEM = '.godmin-table > tbody > tr:not(.godmin-table__detail)'
-const LIST_HELD = `${LIST_ITEM}:is(:hover, :has(:focus-visible))`
+
+/** That list item while under the pointer or while it holds the keyboard focus. */
+const LIST_ITEM_HOVER_OR_FOCUS = `${LIST_ITEM}:is(:hover, :has(:focus-visible))`
 
 /** The box of the first cell of a list item, the box of its actions cell, a button in it, and a text button there. */
 const FIRST_BOX = `${LIST_ITEM} > :first-child > .godmin-table__cell`
@@ -344,7 +346,7 @@ const LISTS: ValueTable = { page: 'lists.md', values: valuesOf([
 	[REGION_RING, 'outline', 'After a write of your own', 'draws the ring'],
 	[REGION_RING, 'outline-offset', 'After a write of your own', 'draws the ring'],
 	[REGION_RING, 'box-shadow', 'After a write of your own', 'draws the ring'],
-	[REGION_FOCUS, 'outline', 'After a write of your own', "browser's own ring"],
+	[LIST_FOCUS_VISIBLE, 'outline', 'After a write of your own', "browser's own ring"],
 	['.godmin-table', 'font-size', 'Tables that stay custom', 'Text in'],
 	['.godmin-table', 'line-height', 'Tables that stay custom', 'Text in'],
 	['.godmin-table', 'color', 'Tables that stay custom', 'A body cell draws'],
@@ -383,8 +385,8 @@ const LISTS: ValueTable = { page: 'lists.md', values: valuesOf([
 	[`${LIST_ITEM} > *`, 'font-size', 'Tables that stay custom', VALUES],
 	[`${LIST_ITEM} > *`, 'line-height', 'Tables that stay custom', VALUES],
 	[`${LIST_ITEM} > *`, 'color', 'Tables that stay custom', VALUES],
-	[LIST_HELD, 'background', 'Tables that stay custom', VALUES],
-	[`${LIST_HELD} > *`, 'color', 'Tables that stay custom', VALUES],
+	[LIST_ITEM_HOVER_OR_FOCUS, 'background', 'Tables that stay custom', VALUES],
+	[`${LIST_ITEM_HOVER_OR_FOCUS} > *`, 'color', 'Tables that stay custom', VALUES],
 	[BOX_BEFORE_NOTE, 'margin-block-start', 'Tables that stay custom', 'takes a line of its own after the values'],
 	[NOTE, 'margin-block-start', 'Tables that stay custom', 'takes a line of its own after the values'],
 	[TOGGLE, 'line-height', 'Tables that stay custom', 'The label that opens a row'],
@@ -405,7 +407,7 @@ const LISTS: ValueTable = { page: 'lists.md', values: valuesOf([
 	[DETAIL_BODY, 'overflow', 'Tables that stay custom', 'Like the card it clips'],
 	[DETAIL_BODY, 'overflow-wrap', 'Tables that stay custom', 'Like the card it clips'],
 	[DETAIL_BODY, 'text-align', 'Tables that stay custom', 'Like the card it clips'],
-	[NARROW_DETAIL, 'padding', 'Tables that stay custom', 'In a region under'],
+	[NARROW_DETAIL, 'padding', 'Tables that stay custom', 'In a box under'],
 	[DETAIL_BODY, 'position', 'Tables that stay custom', 'stays inside the width'],
 	[DETAIL_BODY, 'inset-inline-start', 'Tables that stay custom', 'stays inside the width'],
 	[DETAIL_BODY, 'max-inline-size', 'Tables that stay custom', 'stays inside the width'],
@@ -454,6 +456,9 @@ const DRAWER_MOTION = '@media not (prefers-reduced-motion) {\n\t\t.godmin-layout
 /** The rule that lets the backdrop of the phone drawer follow a finger that drags the drawer. */
 const BACKDROP_SWIPING = "[role='presentation'][data-swiping]:has(+ * > .godmin-layout__drawer)"
 
+/** The rule that lets a bleed canvas scroll the not found screen it shows. */
+const BLEED_CANVAS_WITH_NOT_FOUND = '.godmin-layout__canvas--bleed:has(.godmin-not-found)'
+
 /** Each frame value the frame page gives. */
 const FRAME: ValueTable = { page: 'frame.md', values: valuesOf([
 	['.godmin-sidebar__identity', 'padding', 'The menu', 'The block is padded'],
@@ -478,6 +483,12 @@ const FRAME: ValueTable = { page: 'frame.md', values: valuesOf([
 	['.godmin-layout__drawer[data-ending-style]', 'transition-duration', 'The drawer', 'lets go'],
 	[BACKDROP_SWIPING, 'transition-duration', 'The drawer', 'drags'],
 	['.godmin-layout', 'height', 'The frame on a phone', 'the browser leaves'],
+	[BLEED_CANVAS_WITH_NOT_FOUND, 'overflow-y', 'The not found screen', 'A bleed canvas hides'],
+	['.godmin-not-found__header', 'padding', 'The not found screen', 'The band is padded'],
+	['.godmin-not-found__header', 'border-block-end', 'The not found screen', 'A line runs under the band'],
+	['.godmin-not-found__header', 'background-color', 'The not found screen', 'Behind the band'],
+	['.godmin-not-found__head', 'min-block-size', 'The not found screen', 'The row of the title'],
+	['.godmin-not-found__content', 'padding', 'The not found screen', 'Under the band'],
 ]) }
 
 /** The rule that times the sidebar while a press of Menu hides or shows it. */
@@ -544,6 +555,7 @@ const SPOKEN = 'What a screen reader hears when the screen changes'
 const FRAME_LOOKS = [
 	['motion.md', 'The sidebar slide'],
 	['motion.md', 'The phone drawer'],
+	['motion.md', 'Between screens'],
 	['motion.md', 'Reduced motion'],
 	['layout.md', 'The frame'],
 	['layout.md', 'Breakpoints'],
@@ -648,7 +660,7 @@ function toastHint(): string {
 }
 
 /** A value with what its page and the stylesheet give for it. */
-interface ValueGiven extends PageValue {
+interface ValuePassage extends PageValue {
 	/** The file name of the page. */
 	page: string
 	/** The bullet or paragraph of the page that gives the value, its spaces made single, empty when missing. */
@@ -692,16 +704,19 @@ function passagesOf(section: string | undefined): string[] {
 }
 
 /** Returns each value of a page with the passage that gives it and the parts the stylesheet sets. */
-function valuesGiven({ page, values }: ValueTable): ValueGiven[] {
+function valuePassagesOf({ page, values }: ValueTable): ValuePassage[] {
 	return values.map((value) => {
 		const passages = passagesOf(sections.get(page)?.get(value.heading))
-		const set = (ruleValue(value.selector, value.property) ?? '').replace(/\s+/g, ' ').trim()
-		const held = [...(set.match(/--wpds-[a-z0-9-]*[a-z0-9]/g) ?? []), ...(set.match(TIMINGS) ?? [])]
+		const declaredValue = (ruleValue(value.selector, value.property) ?? '').replace(/\s+/g, ' ').trim()
+		const tokensAndTimings = [
+			...(declaredValue.match(/--wpds-[a-z0-9-]*[a-z0-9]/g) ?? []),
+			...(declaredValue.match(TIMINGS) ?? []),
+		]
 		return {
 			...value,
 			page,
 			passage: passages.find((passage) => passage.includes(value.phrase)) ?? '',
-			parts: held.length > 0 ? held : set.split(',').map((layer) => layer.trim()),
+			parts: tokensAndTimings.length > 0 ? tokensAndTimings : declaredValue.split(',').map((layer) => layer.trim()),
 		}
 	})
 }
@@ -827,18 +842,18 @@ test('the toasts page gives how long each kind of toast stays, as the toaster se
 	expect(page).toContain(`${Number(toasterValue('ACTION_DISMISS_AFTER')) / 1000} seconds`)
 })
 
-test.each(VALUE_TABLES.flatMap(valuesGiven))(
+test.each(VALUE_TABLES.flatMap(valuePassagesOf))(
 	'the $page page gives the $selector $property as the stylesheet sets it',
-	(given) => {
-		expect(ruleValue(given.selector, given.property), 'the stylesheet sets the value').toBeDefined()
-		expect(given.passage, `the ${given.heading} section says nothing with "${given.phrase}"`).not.toBe('')
-		expect(given.parts.filter((part) => !given.passage.includes(part))).toEqual([])
+	(pageValue) => {
+		expect(ruleValue(pageValue.selector, pageValue.property), 'the stylesheet sets the value').toBeDefined()
+		expect(pageValue.passage, `the ${pageValue.heading} section says nothing with "${pageValue.phrase}"`).not.toBe('')
+		expect(pageValue.parts.filter((part) => !pageValue.passage.includes(part))).toEqual([])
 	},
 )
 
 test.each(VALUE_TABLES)('the $page page names no design token beside a value the stylesheet lacks', (table) => {
 	const used = new Map<string, string[]>()
-	for (const { passage, parts } of valuesGiven(table)) {
+	for (const { passage, parts } of valuePassagesOf(table)) {
 		used.set(passage, [...(used.get(passage) ?? []), ...parts])
 	}
 	const extra = [...used].flatMap(([passage, parts]) =>
@@ -882,13 +897,13 @@ test('the loading page pulses the bulk bar with the rows and the footer, as the 
 })
 
 test('the loading page says the first load spinner of a list is the ui Spinner the installed components draw', () => {
-	const spinner = installedFile(SPINNER_MODULE)
-	const drawn = groupOf(/import \{ Spinner as (\S+) \} from "@wordpress\/ui";/.exec(spinner))
-	const first = passagesOf(loading.get('A list')).find((text) => text.includes('`@wordpress/components`')) ?? ''
+	const spinnerSource = installedFile(SPINNER_MODULE)
+	const spinnerAlias = groupOf(/import \{ Spinner as (\S+) \} from "@wordpress\/ui";/.exec(spinnerSource))
+	const spinnerPassage = passagesOf(loading.get('A list')).find((text) => text.includes('`@wordpress/components`')) ?? ''
 
-	expect(spinner).toContain(`return /* @__PURE__ */ jsx(${drawn}, {`)
-	expect(first).toContain('the `Spinner` of `@wordpress/ui`')
-	expect(first).not.toMatch(/quarter circle|accent color|grey ring/)
+	expect(spinnerSource).toContain(`return /* @__PURE__ */ jsx(${spinnerAlias}, {`)
+	expect(spinnerPassage).toContain('the `Spinner` of `@wordpress/ui`')
+	expect(spinnerPassage).not.toMatch(/quarter circle|accent color|grey ring/)
 })
 
 test('the loading page names the size and color the installed design system spinner draws with', () => {
@@ -928,11 +943,14 @@ test('the motion page leaves every loading value to the loading page', () => {
 })
 
 test('the toasts page says each toast corner follows the corner radius setting, as the toaster sets no preset', () => {
-	const toastCorners = valuesGiven(TOASTS).filter((given) => given.property === 'border-radius')
+	const toastCorners = valuePassagesOf(TOASTS).filter((pageValue) => pageValue.property === 'border-radius')
 
 	expect(toaster, 'the toaster sets no corner preset of its own').not.toMatch(/cornerRadius=/)
-	expect(toastCorners.map((given) => given.selector)).toEqual(['.godmin-toast', '.godmin-toast__action:focus-visible'])
-	expect(toastCorners.filter((given) => !given.passage.includes('corner radius setting'))).toEqual([])
+	expect(toastCorners.map((pageValue) => pageValue.selector)).toEqual([
+		'.godmin-toast',
+		'.godmin-toast__action:focus-visible',
+	])
+	expect(toastCorners.filter((pageValue) => !pageValue.passage.includes('corner radius setting'))).toEqual([])
 })
 
 test('the motion page leaves the toast timings to the toasts page, and the corner page fixes no toast corner', () => {
@@ -1145,8 +1163,8 @@ test('the pages name the breakpoint an open part pads less below, as the stylesh
 	const custom = (sections.get('lists.md')?.get('Tables that stay custom') ?? '').replace(/\s+/g, ' ')
 	const row = (pages.get('layout.md') ?? '').split('\n').find((line) => line.startsWith(`| \`${edge}\` |`))
 
-	expect(edge, `no breakpoint is ${below + 1}, the narrowest region an open part pads in full`).toBeDefined()
-	expect(custom).toContain(`In a region under \`${edge}\``)
+	expect(edge, `no breakpoint is ${below + 1}, the narrowest box an open part pads in full`).toBeDefined()
+	expect(custom).toContain(`In a box under \`${edge}\``)
 	expect(row).toContain('(./lists.md#tables-that-stay-custom)')
 })
 
@@ -1519,13 +1537,14 @@ test('the value reader finds a value as a whole word only', () => {
 })
 
 test('the other pages leave every frame value, as the stylesheet sets it by selector, to the frame page', () => {
-	const parts = valuesGiven(FRAME).flatMap((given) => given.parts.filter((part) => part !== ''))
+	const parts = valuePassagesOf(FRAME).flatMap((pageValue) => pageValue.parts.filter((part) => part !== ''))
 	const values = [...new Set(parts), `${TITLE_WAIT / 1000} second`]
 	const found = FRAME_LOOKS.map(([page, heading]) => {
 		const section = sections.get(page)?.get(heading)
-		const given = section === undefined ? ['no such section'] : values.filter((value) => standsIn(value, section))
-		const unlinked = section !== undefined && !section.includes('frame.md#') ? ['no link to the frame page'] : []
-		return `${page} ${heading}: ${[...given, ...unlinked].join(' ')}`
+		const repeatedValues =
+			section === undefined ? ['no such section'] : values.filter((value) => standsIn(value, section))
+		const missingLink = section !== undefined && !section.includes('frame.md#') ? ['no link to the frame page'] : []
+		return `${page} ${heading}: ${[...repeatedValues, ...missingLink].join(' ')}`
 	})
 
 	expect(values, 'the frame values the guard looks for').toContain('100dvh')
@@ -1534,7 +1553,7 @@ test('the other pages leave every frame value, as the stylesheet sets it by sele
 
 test('the other pages leave every bar value, as the stylesheet sets it by selector, to the admin bar page', () => {
 	const values = [
-		...new Set(valuesGiven(ADMIN_BAR).flatMap((pageValue) => pageValue.parts.filter((part) => part !== ''))),
+		...new Set(valuePassagesOf(ADMIN_BAR).flatMap((pageValue) => pageValue.parts.filter((part) => part !== ''))),
 	]
 	const problemsBySection = SECTIONS_ABOUT_BAR.map(([page, heading]) => {
 		const section = sections.get(page)?.get(heading)
@@ -1573,7 +1592,7 @@ test('the frame page names the width the sidebar slide stops below, as the style
 
 /** Returns the motion tokens the values of a value table hold, each once. */
 function motionTokensOf(table: ValueTable): string[] {
-	const parts = valuesGiven(table).flatMap((pageValue) => pageValue.parts)
+	const parts = valuePassagesOf(table).flatMap((pageValue) => pageValue.parts)
 	return [...new Set(parts.filter((part) => part.startsWith('--wpds-motion-')))]
 }
 
@@ -1616,6 +1635,17 @@ test('the motion page names a row that opens among what the stylesheet animates 
 	const still = sections.get('motion.md')?.get('Reduced motion') ?? ''
 
 	expect([opening, still].filter((text) => !text.includes('](#rows-that-open)'))).toEqual([])
+})
+
+/** The link the motion page gives to the frame page's section on the crossfade between screens. */
+const CROSSFADE_LINK = '](./frame.md#the-crossfade-between-screens)'
+
+test('the motion page names the crossfade between screens among what it times and what reduced motion stills', () => {
+	const page = pages.get('motion.md') ?? ''
+	const opening = page.slice(0, page.indexOf('\n## '))
+	const still = sections.get('motion.md')?.get('Reduced motion') ?? ''
+
+	expect([opening, still].filter((text) => !text.includes(CROSSFADE_LINK))).toEqual([])
 })
 
 /** A sentence that has the APG or the disclosure pattern ask for something, in either order. */

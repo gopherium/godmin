@@ -23,8 +23,9 @@ as they are:
   That is a toast, as
   [what goes in a toast](../loading-and-feedback.md#what-goes-in-a-toast)
   says.
-- A list or a record that failed to load. That is an
-  [`ErrorNotice`](../screens.md#errornotice).
+- A list that failed to load. That is an
+  [`ErrorNotice`](../screens.md#errornotice). A record that failed to
+  load shows [the not found screen](./frame.md#the-not-found-screen).
 - A save that failed on a record page, with its Try again button.
   [Saving](./record-pages.md#saving) covers it.
 - An empty list, as [empty lists](../lists.md#empty-lists) shows.
