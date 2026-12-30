@@ -150,8 +150,8 @@ const TRAIL_COLUMN = '.godmin-bar__box-trail'
 /** The trail inside the box of the bar. */
 const BOX_TRAIL = `${TRAIL_COLUMN} > .godmin-page__breadcrumbs`
 
-test('names the width of the box on the root, 480px or two fifths of the window', () => {
-	expect(ruleOf(':root')).toMatch(/--godmin-bar-box-width:\s*min\(480px, 40vw\);/)
+test('names the width of the box on the root, two fifths of the window between 340px and 480px', () => {
+	expect(ruleOf(':root')).toMatch(/--godmin-bar-box-width:\s*clamp\(340px, 40vw, 480px\);/)
 	expect(ruleOf(':root', smallViewportRules())).not.toMatch(/--godmin-bar-box-width/)
 })
 

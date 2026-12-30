@@ -228,7 +228,8 @@ test.each([
 	{ width: 1920, box: [720, 12, 480, 40] },
 	{ width: 1280, box: [400, 12, 480, 40] },
 	{ width: 1024, box: [307.2, 12, 409.6, 40] },
-	{ width: 782, box: [234.6, 12, 312.8, 40] },
+	{ width: 850, box: [255, 12, 340, 40] },
+	{ width: 782, box: [221, 12, 340, 40] },
 ])('centres a $box.2 wide box on the bar at $width, 40px tall at y 12, padded 8px then 4px', async ({ width, box }) => {
 	await drawAt(width, <Contact />)
 

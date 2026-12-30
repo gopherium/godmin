@@ -113,8 +113,9 @@ of links that leads back from the screen, ending with its title.
 Below 782px both stay in the page header, as
 [on a phone](#on-a-phone) says.
 
-- The box is `--godmin-bar-box-width` wide, `min(480px, 40vw)`. That
-  is 480px, or 40% of the window when that is less.
+- The box is `--godmin-bar-box-width` wide,
+  `clamp(340px, 40vw, 480px)`. That is 40% of the window, never under
+  340px and never over 480px.
 - It is `--wpds-dimension-size-lg` (40px) tall, 12px from the top of
   the bar.
 - Its border is `--wpds-border-width-xs` (1px) of

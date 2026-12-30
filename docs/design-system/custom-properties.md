@@ -25,7 +25,7 @@ values. This table says where each one is set and what it changes.
 | `--godmin-nav-sidebar-width` | `:root` | The width of the sidebar, 240px |
 | `--godmin-nav-drawer-width` | `:root` | The width of the drawer that takes the sidebar's place on a small screen, 300px |
 | `--godmin-bar-height` | `:root` | The height of the bar `Frame.Bar` draws across the top of the frame, 64px, and 46px below `EDGE_BREAKPOINT`. Yours to read only |
-| `--godmin-bar-box-width` | `:root` | The width of the box in the middle of the bar that names the screen, `min(480px, 40vw)` |
+| `--godmin-bar-box-width` | `:root` | The width of the box in the middle of the bar that names the screen, `clamp(340px, 40vw, 480px)` |
 | `--godmin-canvas-margin` | `:root` | The space around the canvas in a frame with no bar |
 | `--godmin-canvas-gutter` | the canvas | The canvas padding left and right. A `Page` with `isList` and no `aside` reaches out by it to the canvas edges. A record page's columns reach out by it too |
 | `--godmin-canvas-gutter-block` | the canvas | The canvas padding above and below. The band of notices above the screen keeps this space under it. A `Page` with `isList` and no `aside` reaches down by it to the canvas bottom. A record page's columns reach down by it too |

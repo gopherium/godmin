@@ -150,7 +150,7 @@ body {
 		--godmin-nav-sidebar-width: 240px;
 		--godmin-nav-drawer-width: 300px;
 		--godmin-bar-height: 64px;
-		--godmin-bar-box-width: min(480px, 40vw);
+		--godmin-bar-box-width: clamp(340px, 40vw, 480px);
 		--godmin-canvas-margin: 16px;
 		--godmin-navigation-slide-distance: 50px;
 		--godmin-navigation-slide-duration: 140ms;
