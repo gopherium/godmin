@@ -206,3 +206,42 @@ test('keeps the button from a second press while an upload runs', () => {
 	expect(button.getAttribute('aria-disabled')).toBe('true')
 	expect(open).not.toHaveBeenCalled()
 })
+
+test('draws an icon-only button with an accessible label when given icon and label without children', () => {
+	const onChoose = vi.fn()
+	const { container } = renderAdmin(
+		<FileButton onChoose={onChoose} icon={upload} label="Insert image" inputLabel="Image file" />,
+	)
+
+	const button = screen.getByRole('button', { name: 'Insert image' })
+	expect(button.textContent).toBe('')
+	const drawn = button.querySelector('svg') as Element
+	expect(drawn).not.toBeNull()
+	expect(outlines(drawn)).toEqual(iconOutlines(upload))
+
+	const input = container.querySelector('input[type="file"]') as HTMLInputElement
+	const open = vi.spyOn(input, 'click')
+	fireEvent.click(button)
+	expect(open).toHaveBeenCalledOnce()
+
+	const written: string[] = []
+	Object.defineProperty(input, 'value', { configurable: true, get: () => '', set: (value) => written.push(value) })
+	const file = fileNamed('photo.png')
+	fireEvent.change(input, { target: { files: [file] } })
+	expect(written).toEqual([''])
+	expect(onChoose).toHaveBeenCalledWith([file])
+})
+
+test('shows a busy state on an icon-only button while an upload runs', () => {
+	const { container } = renderAdmin(
+		<FileButton onChoose={vi.fn()} icon={upload} label="Insert image" loading />,
+	)
+
+	const button = screen.getByRole('button', { name: 'Insert image' })
+	const input = container.querySelector('input[type="file"]') as HTMLInputElement
+	const open = vi.spyOn(input, 'click')
+	fireEvent.click(button)
+
+	expect(button.getAttribute('aria-disabled')).toBe('true')
+	expect(open).not.toHaveBeenCalled()
+})
