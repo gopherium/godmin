@@ -160,34 +160,58 @@ function useIsTitleDelayed(isRecordLoading: boolean, shownPath: string | undefin
 	return isRecordLoading && expiredDelay !== titleDelay
 }
 
-/** What a frame keeps of the paths its router showed. */
-interface ShownPaths {
-	/** The path shown last, undefined before the first. */
+/** The screen a frame shows. */
+export interface ShownScreen {
+	/** Its path, undefined before the first. */
 	path?: string
+	/** Whether it is the not found screen, undefined before the first title. */
+	isNotFound?: boolean
+}
+
+/**
+ * Tells whether a frame shows another screen: one of another path, or the not found screen in place of another one.
+ * @param previousScreen - The screen shown before.
+ * @param screen - The screen shown now.
+ * @returns Whether it does, false for the first title on the path the frame opened on.
+ */
+export function isNewScreen(previousScreen: ShownScreen, screen: ShownScreen): boolean {
+	return previousScreen.path !== screen.path || (screen.isNotFound === true && previousScreen.isNotFound === false)
+}
+
+/**
+ * Returns the screen a frame shows after another one.
+ * @param previousScreen - The screen shown before.
+ * @param path - The path shown now.
+ * @param isNotFound - Whether the not found screen shows now, undefined while no title tells.
+ * @returns The screen, one with no title taken for one that is found unless the frame awaits its first title.
+ */
+export function screenAfter(previousScreen: ShownScreen, path: string, isNotFound: boolean | undefined): ShownScreen {
+	const isFirstTitleAwaited = previousScreen.path === path && previousScreen.isNotFound === undefined
+	return { path, isNotFound: isNotFound ?? (isFirstTitleAwaited ? undefined : false) }
+}
+
+/** What a frame keeps of the screens its router showed. */
+interface ShownPaths extends ShownScreen {
 	/** Whether the first load is over, after which the title of each new path is spoken. */
 	isFirstLoadOver: boolean
 	/** Whether the title of the path shown is still to be spoken. */
 	shouldSpeakTitle: boolean
-	/** Whether the path shown holds the not found screen. */
-	isNotFound: boolean
 	/** The text the last title put in the assertive region, undefined before the first is spoken. */
 	spokenText?: string
 }
 
 /**
- * Notes the screen the router shows: the title of a new path, and of a not found screen that replaces the screen of
- * the same path, is to be spoken once the first load is over.
+ * Notes the screen the router shows: the title of a new screen is to be spoken once the first load is over.
  * @param shownPaths - What the frame keeps of the paths shown.
  * @param path - The path shown now.
- * @param isNotFound - Whether the path holds the not found screen now.
+ * @param isNotFound - Whether the path holds the not found screen now, undefined while no title tells.
  */
-function noteScreen(shownPaths: ShownPaths, path: string, isNotFound: boolean): void {
-	const isReplacedByNotFound = isNotFound && !shownPaths.isNotFound
-	if (shownPaths.path !== path || isReplacedByNotFound) {
+function noteScreen(shownPaths: ShownPaths, path: string, isNotFound: boolean | undefined): void {
+	const screen = screenAfter(shownPaths, path, isNotFound)
+	if (isNewScreen(shownPaths, screen)) {
 		shownPaths.shouldSpeakTitle = shownPaths.isFirstLoadOver
 	}
-	shownPaths.path = path
-	shownPaths.isNotFound = isNotFound
+	Object.assign(shownPaths, screen)
 }
 
 /**
@@ -243,18 +267,17 @@ export function isFrameOpenedAfterFirstLoad(shownPath: string | undefined): bool
 }
 
 /**
- * Speaks the title of each screen a new path shows, and of a not found screen that replaces the screen of a path,
- * never while a move is pending and never during the first load, which lasts until the frame first holds a title it
- * would speak with no move pending unless the frame opened after it, and clears the last one once the frame leaves the
- * page.
+ * Speaks the title of each new screen, never while a move is pending and never during the first load, which lasts until
+ * the frame first holds a title it would speak with no move pending unless the frame opened after it, and clears the
+ * last one once the frame leaves the page.
  * @param title - The title to speak, undefined while no screen reports one or it still waits.
- * @param isNotFound - Whether the title is the one of the not found screen.
+ * @param isNotFound - Whether the title is the one of the not found screen, undefined with no title.
  * @param shownPath - The path the router has finished showing.
  * @param location - The address the router moves to.
  */
 function useSpokenTitle(
 	title: string | undefined,
-	isNotFound: boolean,
+	isNotFound: boolean | undefined,
 	shownPath: string | undefined,
 	location: string | undefined,
 ): void {
@@ -262,7 +285,6 @@ function useSpokenTitle(
 		path: shownPath,
 		isFirstLoadOver: isFrameOpenedAfterFirstLoad(shownPath),
 		shouldSpeakTitle: false,
-		isNotFound: false,
 	})
 	const isPending = shownPath !== undefined && isMovePending(location, shownPath)
 	useEffect(() => {
@@ -343,7 +365,8 @@ export function TitleWatch({ titles, shownPath, location, appName }: TitleWatchP
 	const isTitleDelayed = useIsTitleDelayed(deepestReport?.isRecordLoading === true, shownPath)
 	const title = isTitleDelayed ? undefined : deepestReport?.title
 	useTabTitle(title, appName)
-	useSpokenTitle(title, deepestReport?.isNotFound === true, shownPath, location)
+	const isNotFound = title === undefined ? undefined : deepestReport?.isNotFound === true
+	useSpokenTitle(title, isNotFound, shownPath, location)
 	return null
 }
 

@@ -3,11 +3,16 @@
 import { RouterProvider } from '@tanstack/react-router'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { StrictMode } from 'react'
+import type { ReactNode } from 'react'
 import { afterEach, expect, test } from 'vitest'
 
 import { Frame } from '../src/frame.js'
+import { LoadingScreen } from '../src/loading.js'
+import { Page } from '../src/page.js'
+import { RouteNotFound } from '../src/route-not-found.js'
 import { getAnnouncement, installTestEnvironment, renderAdmin, setViewport } from '../src/testing.js'
 import { editorAppRouter } from './editor-app.js'
+import type { EditorAppPath } from './editor-app.js'
 import { canvasElement } from './sidebar-app.js'
 
 installTestEnvironment()
@@ -31,7 +36,7 @@ async function waitForAnimationFrames(count = 4): Promise<void> {
 }
 
 /** Draws the admin at an address and a wide window, and waits until its first screen has settled. */
-async function renderEditorApp(path: '/contacts' | '/editor', isStrictMode = false) {
+async function renderEditorApp(path: EditorAppPath, isStrictMode = false) {
 	setViewport({ width: 1280 })
 	const router = editorAppRouter(path)
 	const app = <RouterProvider router={router} />
@@ -58,9 +63,9 @@ function assertiveText(): string {
 	return getAnnouncement('assertive').trim()
 }
 
-/** Expects the contacts to show with no title spoken and the focus on nothing. */
-function expectContactsOpenedSilently(openedBy = 'the app'): void {
-	expect(screen.getByRole('link', { name: 'Edit Maria Perez' })).not.toBeNull()
+/** Expects a screen to show with no title spoken and the focus on nothing. */
+function expectScreenOpenedSilently(title: string, openedBy = 'the app'): void {
+	expect(screen.getByRole('region', { name: title })).toBe(canvasElement())
 	expect(assertiveText(), `the title spoken once ${openedBy} opens the frame`).toBe('')
 	expect(document.activeElement, `the focus once ${openedBy} opens the frame`).toBe(document.body)
 }
@@ -113,19 +118,64 @@ test('speaks nothing and moves no focus as the app leaves a screen with no frame
 	await act(() => router.navigate({ to: '/contacts', replace: true }))
 	await waitForAnimationFrames()
 
-	expectContactsOpenedSilently()
+	expectScreenOpenedSilently('Contacts')
 })
 
-test('speaks nothing and moves no focus as the first log in and a later one open the frame', async () => {
-	const router = editorAppRouter('/contacts')
-	const { rerender } = renderAdmin(<h1>Log in</h1>)
+test.each([
+	{ path: '/contacts', title: 'Contacts' },
+	{ path: '/contacts/missing', title: 'Route not found' },
+] as const)(
+	'speaks nothing and moves no focus as the first log in and a later one open the frame at $path',
+	async ({ path, title }) => {
+		const router = editorAppRouter(path)
+		const { rerender } = renderAdmin(<h1>Log in</h1>)
+		setHasReaderUsedPage(true)
+
+		for (const logIn of ['the first log in', 'a later log in']) {
+			rerender(<RouterProvider router={router} />)
+			await screen.findByRole('region', { name: title })
+			await waitForAnimationFrames()
+
+			expectScreenOpenedSilently(title, logIn)
+			rerender(<h1>Log in</h1>)
+		}
+	},
+)
+
+test('speaks nothing and moves no focus as a record that loads after a log in turns out missing', async () => {
+	const frameAround = (shownScreen: ReactNode) => (
+		<Frame.Root location="/contacts/one" shownPath="/contacts/one">
+			<Frame.Canvas>{shownScreen}</Frame.Canvas>
+		</Frame.Root>
+	)
 	setHasReaderUsedPage(true)
+	const { rerender } = renderAdmin(
+		frameAround(
+			<Page title="Contact">
+				<LoadingScreen label="Loading contact" />
+			</Page>,
+		),
+	)
+	await waitForAnimationFrames()
 
-	for (const logIn of ['the first log in', 'a later log in']) {
-		rerender(<RouterProvider router={router} />)
-		await waitForAnimationFrames()
+	rerender(frameAround(<RouteNotFound />))
+	await waitForAnimationFrames()
 
-		expectContactsOpenedSilently(logIn)
-		rerender(<h1>Log in</h1>)
-	}
+	expectScreenOpenedSilently('Route not found', 'a log in')
+})
+
+test('speaks the title and moves the focus as a later log in shows another path than before', async () => {
+	const router = editorAppRouter('/contacts/missing')
+	const { rerender } = renderAdmin(<RouterProvider router={router} />)
+	setHasReaderUsedPage(true)
+	await waitForAnimationFrames()
+	rerender(<h1>Log in</h1>)
+	void router.navigate({ to: '/contacts' })
+	await waitForAnimationFrames()
+
+	rerender(<RouterProvider router={router} />)
+	await waitForAnimationFrames()
+
+	expect(assertiveText()).toBe('Contacts')
+	expect(document.activeElement).toBe(canvasElement())
 })

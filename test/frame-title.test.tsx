@@ -886,6 +886,31 @@ test.each([
 	expect(assertiveMessages()).toEqual(messages)
 })
 
+/** Draws a frame around a screen at a path the router has shown. */
+function frameAround(shownPath: string, shownScreen: ReactNode) {
+	return (
+		<Frame.Root location={shownPath} shownPath={shownPath}>
+			<Frame.Canvas>{shownScreen}</Frame.Canvas>
+		</Frame.Root>
+	)
+}
+
+test.each([
+	{ placeholder: 'a Page holding one LoadingScreen', loadingRecord: <LoadingRecord layout="alone" /> },
+	{ placeholder: 'a bare LoadingScreen', loadingRecord: <LoadingScreen label="Loading contact" /> },
+])('speaks Route not found again for a record still missing after $placeholder', async ({ loadingRecord }) => {
+	const { rerender } = renderAdmin(frameAround('/contacts', <Page title="Contacts">List</Page>))
+	await waitForAnimationFrames()
+	const assertiveMessages = recordAssertiveMessages()
+
+	for (const shownScreen of [<RouteNotFound />, loadingRecord, <RouteNotFound />]) {
+		rerender(frameAround('/contacts/c1', shownScreen))
+		await waitForAnimationFrames()
+	}
+
+	expect(assertiveMessages()).toEqual(['Route not found', 'Route not found'])
+})
+
 test('speaks only the screen the reader went to when a record turns out missing during a held move', async () => {
 	const recordFetch = deferredPromise()
 	const toolsLoader = deferredPromise()

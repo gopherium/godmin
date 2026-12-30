@@ -11,7 +11,11 @@ import {
 
 import { Frame } from '../src/frame.js'
 import { Page } from '../src/page.js'
+import { RouteNotFound } from '../src/route-not-found.js'
 import { routerDefaults, useFrameLocation, useShownPath } from '../src/router.js'
+
+/** The addresses a test may open the admin at. */
+export type EditorAppPath = '/contacts' | '/contacts/missing' | '/editor'
 
 /** Draws the frame of the admin, a bar and a sidebar with one row around its screen. */
 function FramedLayout() {
@@ -52,7 +56,7 @@ function EditorScreen() {
  * @param path - The address to start at.
  * @returns The router, not drawn yet.
  */
-export function editorAppRouter(path: '/contacts' | '/editor') {
+export function editorAppRouter(path: EditorAppPath) {
 	const rootRoute = createRootRoute()
 	const framedRoute = createRoute({ getParentRoute: () => rootRoute, id: 'framed', component: FramedLayout })
 	const contactsRoute = createRoute({
@@ -60,9 +64,14 @@ export function editorAppRouter(path: '/contacts' | '/editor') {
 		path: '/contacts',
 		component: ContactsScreen,
 	})
+	const missingContactRoute = createRoute({
+		getParentRoute: () => framedRoute,
+		path: '/contacts/missing',
+		component: () => <RouteNotFound />,
+	})
 	const editorRoute = createRoute({ getParentRoute: () => rootRoute, path: '/editor', component: EditorScreen })
 	return createRouter({
-		routeTree: rootRoute.addChildren([framedRoute.addChildren([contactsRoute]), editorRoute]),
+		routeTree: rootRoute.addChildren([framedRoute.addChildren([contactsRoute, missingContactRoute]), editorRoute]),
 		history: createMemoryHistory({ initialEntries: [path] }),
 		...routerDefaults(),
 	})
