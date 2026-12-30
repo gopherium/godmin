@@ -228,7 +228,19 @@ function noteScreen(shownPaths: ShownPaths, path: string, isNotFound: boolean | 
 }
 
 /**
- * Speaks a title assertively two animation frames from now.
+ * Empties the assertive region and hides the live region heading while the region holds the last title spoken.
+ * @param shownPaths - What the frame keeps of the paths shown.
+ */
+function clearSpokenTitle({ spokenText }: ShownPaths): void {
+	const region = document.getElementById(ASSERTIVE_REGION_ID)
+	if (spokenText && region?.textContent === spokenText) {
+		region.textContent = ''
+		hideAnnouncerHeading()
+	}
+}
+
+/**
+ * Speaks a title assertively two animation frames from now, an empty one by clearing the last title spoken.
  * @param title - The title.
  * @param shownPaths - What the frame keeps of the paths shown, told once the title is spoken.
  * @returns The function that cancels both frames.
@@ -238,6 +250,10 @@ function speakLater(title: string, shownPaths: ShownPaths): () => void {
 	const firstFrame = requestAnimationFrame(() => {
 		secondFrame = requestAnimationFrame(() => {
 			shownPaths.shouldSpeakTitle = false
+			if (title.trim() === '') {
+				clearSpokenTitle(shownPaths)
+				return
+			}
 			speak(title, 'assertive')
 			shownPaths.spokenText = document.getElementById(ASSERTIVE_REGION_ID)?.textContent
 		})
@@ -245,18 +261,6 @@ function speakLater(title: string, shownPaths: ShownPaths): () => void {
 	return () => {
 		cancelAnimationFrame(firstFrame)
 		cancelAnimationFrame(secondFrame)
-	}
-}
-
-/**
- * Empties the assertive region and hides the live region heading while the region holds the last title spoken.
- * @param shownPaths - What the frame keeps of the paths shown.
- */
-function clearSpokenTitle({ spokenText }: ShownPaths): void {
-	const region = document.getElementById(ASSERTIVE_REGION_ID)
-	if (spokenText && region?.textContent === spokenText) {
-		region.textContent = ''
-		hideAnnouncerHeading()
 	}
 }
 

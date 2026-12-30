@@ -224,6 +224,7 @@ function titleAppRouter(path: string, options: TitleAppOptions = {}) {
 		childRoute('/people', screenWithTitle('Contacts')),
 		childRoute('/settings', screenWithTitle('Settings')),
 		childRoute('/untitled', screenWithTitle('')),
+		childRoute('/spaces', screenWithTitle('  ')),
 		childRoute('/bare', LateTitleScreen),
 		childRoute('/plain', () => <p>Plain screen</p>),
 		childRoute('/thread', Thread),
@@ -1137,6 +1138,21 @@ test.each([
 	expect(liveRegionState('assertive')).toEqual({ message: '', isHeadingHidden: true })
 })
 
+test.each([
+	{ title: 'an empty title', path: '/untitled' },
+	{ title: 'a title of spaces', path: '/spaces' },
+])('empties the live region and hides its heading on a screen with $title', async ({ path }) => {
+	const router = titleAppRouter('/contacts')
+	await renderAdminWithLogOut(router, <h1>Log in</h1>)
+	await moveTo(router, '/contacts/c1')
+
+	await moveTo(router, path)
+
+	expect(liveRegionState('assertive')).toEqual({ message: '', isHeadingHidden: true })
+	await logOut()
+	expect(liveRegionState('assertive')).toEqual({ message: '', isHeadingHidden: true })
+})
+
 test.each(['assertive', 'polite'] as const)(
 	'keeps an %s message spoken after the last title once the reader logs out',
 	async (politeness) => {
@@ -1162,17 +1178,17 @@ test('keeps the message a sign-in page speaks as it takes the place of the frame
 })
 
 test.each([
-	{ frame: 'that spoke no title', path: '/contacts' },
-	{ frame: 'that spoke an empty title last', path: '/untitled' },
-])('keeps a toast message once the reader logs out of a frame $frame', async ({ path }) => {
+	{ frame: 'that spoke no title', path: '/contacts', message: 'Contact saved' },
+	{ frame: 'whose last title is empty', path: '/untitled', message: 'Contact moved to trash' },
+])('keeps a toast message once the reader logs out of a frame $frame', async ({ path, message }) => {
 	const router = titleAppRouter('/contacts')
 	await renderAdminWithLogOut(router, <h1>Log in</h1>)
 	await moveTo(router, path)
-	speak('Contact saved')
+	speak(message)
 
 	await logOut()
 
-	expect(liveRegionState('polite')).toEqual({ message: 'Contact saved', isHeadingHidden: false })
+	expect(liveRegionState('polite')).toEqual({ message, isHeadingHidden: false })
 })
 
 test('sets the tab title to the screen title and the app name under StrictMode', async () => {
