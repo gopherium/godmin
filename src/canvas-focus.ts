@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react'
 
-import type { DrawerState } from './frame-state.js'
+import type { DrawerCloseCause, DrawerState } from './frame-state.js'
 import { isFrameOpenedAfterFirstLoad, isMovePending } from './screen-title.js'
 
 /** The handlers that tell a frame its reader has used it. */
@@ -11,6 +11,31 @@ interface FrameUseHandlers {
 	onFocus: () => void
 	/** Notes a press on any part of the frame. */
 	onClickCapture: () => void
+}
+
+/** What a frame shows: the path of its screen and whether its drawer is on the page. */
+interface ShownState {
+	/** The path the router has finished showing, undefined while a move is pending. */
+	shownPath: string | undefined
+	/** Whether the drawer is on the page. */
+	isDrawn: boolean
+}
+
+/**
+ * Tells whether a control of a frame can have left since its last state, with the old screen or with the drawer.
+ * @param previousState - What the frame showed before.
+ * @param currentState - What the frame shows now.
+ * @param closeCause - What closed the drawer last.
+ * @returns Whether one can have left, false while the drawer is on the page.
+ */
+function canControlHaveLeft(
+	previousState: ShownState,
+	currentState: ShownState,
+	closeCause: DrawerCloseCause,
+): boolean {
+	const hasDrawerLeft = previousState.isDrawn && closeCause === 'page change'
+	const isNewScreen = previousState.shownPath !== currentState.shownPath
+	return !currentState.isDrawn && (isNewScreen || hasDrawerLeft)
 }
 
 /**
@@ -54,20 +79,16 @@ export function useCanvasFocus(
 	shownPath: string | undefined,
 	{ isDrawn, closeCause }: Pick<DrawerState, 'isDrawn' | 'closeCause'>,
 ): FrameUseHandlers {
-	const previousState = useRef({ shownPath, isDrawn })
+	const lastState = useRef<ShownState>({ shownPath, isDrawn })
 	const isFrameUsed = useRef(isFrameOpenedAfterFirstLoad(shownPath))
 	useEffect(() => {
 		if (shownPath === undefined || isMovePending(location, shownPath)) {
-			previousState.current.shownPath = undefined
+			lastState.current.shownPath = undefined
 			return
 		}
-		const isNewScreen = previousState.current.shownPath !== shownPath
-		const hasDrawerLeft = previousState.current.isDrawn && !isDrawn
-		previousState.current = { shownPath, isDrawn }
-		if (isDrawn || !isFrameUsed.current) {
-			return
-		}
-		if (isNewScreen || (hasDrawerLeft && closeCause.current === 'page change')) {
+		const previousState = lastState.current
+		lastState.current = { shownPath, isDrawn }
+		if (isFrameUsed.current && canControlHaveLeft(previousState, lastState.current, closeCause.current)) {
 			moveLostFocusToCanvas(layout)
 		}
 	}, [layout, location, shownPath, isDrawn, closeCause])
