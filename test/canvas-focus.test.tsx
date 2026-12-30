@@ -7,6 +7,7 @@ import type { ReactElement, ReactNode } from 'react'
 import { expect, test } from 'vitest'
 
 import { Frame } from '../src/frame.js'
+import { LoadingScreen } from '../src/loading.js'
 import { Page } from '../src/page.js'
 import { RouteNotFound } from '../src/route-not-found.js'
 import { installTestEnvironment, renderAdmin, setViewport } from '../src/testing.js'
@@ -50,14 +51,24 @@ const PAGES: Record<string, ReactNode> = {
 	'/missing': <RouteNotFound key="missing" />,
 }
 
-/** Returns a frame with no bar, its sidebar holding one control, around the page of the path the router has shown. */
-function adminAt({ location, shownPath }: RouterPaths): ReactElement {
+/** The page of a record while the record loads. */
+const LOADING_RECORD = (
+	<Page title="Contact" actions={<button type="button">Rename</button>}>
+		<LoadingScreen label="Loading contact" />
+	</Page>
+)
+
+/** Returns a frame with no bar and one control in its sidebar, around a page, by default the one of the shown path. */
+function adminAt(
+	{ location, shownPath }: RouterPaths,
+	page: ReactNode = shownPath === undefined ? null : PAGES[shownPath],
+): ReactElement {
 	return (
 		<Frame.Root location={location} shownPath={shownPath}>
 			<Frame.Sidebar>
 				<button type="button">Sidebar row</button>
 			</Frame.Sidebar>
-			<Frame.Canvas>{shownPath === undefined ? null : PAGES[shownPath]}</Frame.Canvas>
+			<Frame.Canvas>{page}</Frame.Canvas>
 		</Frame.Root>
 	)
 }
@@ -158,6 +169,59 @@ test('moves the focus to the canvas as the screen changes to the not found scree
 
 	expect(document.activeElement).toBe(canvasElement())
 	expect(screen.getByRole('region', { name: 'Route not found' })).toBe(canvasElement())
+})
+
+test('moves the focus once the not found screen takes the place of the record that held it, on the same path', () => {
+	const recordPath = { location: '/contacts/one', shownPath: '/contacts/one' }
+	const { rerender } = renderAdmin(adminAt(recordPath))
+	focusButton('Rename')
+
+	rerender(adminAt(recordPath, <RouteNotFound />))
+
+	expect(document.activeElement).toBe(canvasElement())
+	expect(screen.getByRole('region', { name: 'Route not found' })).toBe(canvasElement())
+})
+
+test('moves the focus once a record opened from the not found screen turns out missing too', () => {
+	const recordPath = { location: '/contacts/one', shownPath: '/contacts/one' }
+	const { rerender } = renderAdmin(adminAt({ location: '/missing', shownPath: '/missing' }))
+	focusButton('Sidebar row')
+	rerender(adminAt(recordPath, LOADING_RECORD))
+	focusButton('Rename')
+
+	rerender(adminAt(recordPath, <RouteNotFound />))
+
+	expect(document.activeElement).toBe(canvasElement())
+})
+
+test('moves the focus once a record the frame opened on turns out missing after the reader used it', () => {
+	const recordPath = { location: '/contacts/one', shownPath: '/contacts/one' }
+	const { rerender } = renderAdmin(adminAt(recordPath, LOADING_RECORD))
+	focusButton('Rename')
+
+	rerender(adminAt(recordPath, <RouteNotFound />))
+
+	expect(document.activeElement).toBe(canvasElement())
+})
+
+test.each([
+	{ placeholder: 'a Page holding one LoadingScreen', loadingRecord: LOADING_RECORD },
+	{ placeholder: 'a bare LoadingScreen', loadingRecord: <LoadingScreen label="Loading contact" /> },
+])('moves the focus again for a record still missing after $placeholder', ({ loadingRecord }) => {
+	const recordPath = { location: '/contacts/one', shownPath: '/contacts/one' }
+	const missingRecord = (
+		<RouteNotFound>
+			<button type="button">Try again</button>
+		</RouteNotFound>
+	)
+	const { rerender } = renderAdmin(adminAt(recordPath, missingRecord))
+	focusButton('Try again')
+
+	rerender(adminAt(recordPath, loadingRecord))
+	expect(document.activeElement).toBe(document.body)
+	rerender(adminAt(recordPath, missingRecord))
+
+	expect(document.activeElement).toBe(canvasElement())
 })
 
 test('moves the focus after a press that gave the control no focus, as a tap on an iPhone gives none', () => {

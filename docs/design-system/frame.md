@@ -321,6 +321,8 @@ named after the new screen.
 - The focus moves only when nothing on the page holds it. A link that
   stays keeps it, such as a row of the menu on a wide window. So does
   a field the new screen focuses as it opens.
+- The not found screen counts as a new screen also when it takes the
+  place of a record on the same path, such as one that failed to load.
 - A row picked in the phone drawer leaves with the drawer. The focus
   moves once the drawer has left, also when the row changed only the
   search.
@@ -335,7 +337,8 @@ named after the new screen.
   one, if a frame was on the page before. After a log in it moves only
   when the title is spoken, as
   [the section above](#what-a-screen-reader-hears-when-the-screen-changes)
-  says.
+  says, or when the not found screen takes the place of a record the
+  reader has used.
 - Away from the drawer, no focus moves when only the search or the
   hash changes. After a run a list places the focus itself, as
   [where focus goes](./accessibility.md#where-focus-goes) says.

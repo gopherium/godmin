@@ -218,7 +218,7 @@ function Root({
 	const shape = { isSmallViewport, hasBar, hasSidebar: menuLabel !== undefined }
 	const drawer = useFrameDrawer(shape, location, navigation)
 	const paths = { shownPath, location, pathBeforeFrame: usePathBeforeFrame(location, shownPath) }
-	const frameUseHandlers = useCanvasFocus(layout, paths, drawer)
+	const frameUseHandlers = useCanvasFocus(layout, titles, paths, drawer)
 	return (
 		<ThemeProvider color={chromeColor}>
 			<FrameContext.Provider value={{ isSmallViewport, location, layout, navigation, appName, hasBar, slot, menuLabel }}>

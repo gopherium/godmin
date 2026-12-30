@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useSyncExternalStore } from 'react'
 
 import type { DrawerCloseCause, DrawerState } from './frame-state.js'
-import { isFrameOpenedAfterFirstLoad, isMovePending } from './screen-title.js'
-import type { FramePaths } from './screen-title.js'
+import { isFrameOpenedAfterFirstLoad, isMovePending, isNewScreen, screenAfter } from './screen-title.js'
+import type { FramePaths, ScreenTitles, ShownScreen } from './screen-title.js'
 
 /** The handlers that tell a frame its reader has used it. */
 interface FrameUseHandlers {
@@ -14,10 +14,8 @@ interface FrameUseHandlers {
 	onClickCapture: () => void
 }
 
-/** What a frame shows: the path of its screen and whether its drawer is on the page. */
-interface ShownState {
-	/** The path the router has finished showing, undefined while a move is pending. */
-	shownPath: string | undefined
+/** What a frame shows: its screen, with no path while a move is pending, and whether its drawer is on the page. */
+interface ShownState extends ShownScreen {
 	/** Whether the drawer is on the page. */
 	isDrawn: boolean
 }
@@ -35,8 +33,17 @@ function canControlHaveLeft(
 	closeCause: DrawerCloseCause,
 ): boolean {
 	const hasDrawerLeft = previousState.isDrawn && closeCause === 'page change'
-	const isNewScreen = previousState.shownPath !== currentState.shownPath
-	return !currentState.isDrawn && (isNewScreen || hasDrawerLeft)
+	return !currentState.isDrawn && (isNewScreen(previousState, currentState) || hasDrawerLeft)
+}
+
+/**
+ * Tells whether a frame shows the not found screen.
+ * @param titles - The titles the screens of the frame report.
+ * @returns Whether it does, undefined while no screen reports a title or a record loads.
+ */
+function isNotFoundShown(titles: ScreenTitles): boolean | undefined {
+	const deepestReport = titles.deepest()
+	return deepestReport?.isRecordLoading === false ? deepestReport.isNotFound === true : undefined
 }
 
 /**
@@ -69,33 +76,37 @@ function moveLostFocusToCanvas(layout: HTMLElement): void {
  * Moves the focus to the canvas once the control that had it left with the old screen or with the phone drawer,
  * never while the drawer is on the page and never before the reader has used the frame or the page it opened on.
  * @param layout - The frame element, null before it is drawn.
+ * @param titles - The titles the screens of the frame report.
  * @param paths - The paths the router tells the frame.
  * @param drawer - Whether the drawer is on the page, and what closed it last.
  * @returns The handlers for the frame element.
  */
 export function useCanvasFocus(
 	layout: HTMLElement | null,
+	titles: ScreenTitles,
 	{ shownPath, location, pathBeforeFrame }: FramePaths,
 	{ isDrawn, closeCause }: Pick<DrawerState, 'isDrawn' | 'closeCause'>,
 ): FrameUseHandlers {
-	const lastState = useRef<ShownState>({ shownPath: pathBeforeFrame, isDrawn })
+	const isNotFound = useSyncExternalStore(titles.subscribe, () => isNotFoundShown(titles))
+	const lastState = useRef<ShownState>({ path: pathBeforeFrame, isDrawn })
 	const isFrameUsed = useRef(isFrameOpenedAfterFirstLoad(shownPath))
 	useEffect(() => {
 		if (layout === null || shownPath === undefined) {
 			return
 		}
 		if (isMovePending(location, shownPath)) {
-			lastState.current.shownPath = undefined
+			lastState.current.path = undefined
 			return
 		}
 		const previousState = lastState.current
-		lastState.current = { shownPath, isDrawn }
+		lastState.current = { ...screenAfter(previousState, shownPath, isNotFoundShown(titles)), isDrawn }
 		if (isFrameUsed.current && canControlHaveLeft(previousState, lastState.current, closeCause.current)) {
 			moveLostFocusToCanvas(layout)
 		}
-	}, [layout, location, shownPath, isDrawn, closeCause])
+	}, [layout, titles, location, shownPath, isNotFound, isDrawn, closeCause])
 	const markFrameUsed = () => {
 		isFrameUsed.current = true
+		lastState.current.isNotFound ??= false
 	}
 	return { onFocus: markFrameUsed, onClickCapture: markFrameUsed }
 }

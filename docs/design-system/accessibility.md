@@ -84,6 +84,7 @@ frame moves focus in these cases only:
 | Opens a sub menu with a drilldown row | Back. On a screen with no Back, the first control the Tab key reaches. On a screen with no control, the screen itself, so focus stays in the sidebar |
 | Presses Back | The drilldown row that opened the sub menu, even after the reader opened pages inside it. When that row is gone, or the sub menu opened another way, the first control of the screen Back lands on |
 | Opens another page any other way, such as with a link, a button or the browser's Back | It stays on a control that stays. When the control leaves with the old screen, its sub menu or the drawer, the focus goes to the canvas, which holds the new screen, in a frame given `shownPath` |
+| Is on a record as the not found screen takes its place on the same path | It stays on a control that stays. When the control leaves with the record, the focus goes to the canvas, in a frame given `shownPath` |
 | Shows the hidden menu with Enter or Space on Menu | The first link or button of the menu that is not disabled, such as Back on a sub menu |
 | Shows the hidden menu with a click or a tap, or hides the menu | It stays on Menu |
 | Closes the drawer with Escape, its close button or a tap on the backdrop | Menu. After a tap, Chrome on Android and Samsung Internet give it back to nothing |
