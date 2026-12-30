@@ -226,9 +226,10 @@ places:
   the menu button. A test that waited for it there finds it on the
   canvas once the drawer has left, or on the page body in a frame
   given no `shownPath`. Escape, the close button and a tap on the
-  dimmed page still give it back to the menu button. A window that
-  widens past 781px closes an open drawer, and in a frame with a bar
-  it puts the focus on Menu.
+  dimmed page still give it back to the menu button, but after a tap
+  Chrome on Android and Samsung Internet give it back to nothing. A
+  window that widens past 781px closes an open drawer, and in a frame
+  with a bar it puts the focus on Menu.
 - Every `Page` title is the last item of a navigation named
   "Breadcrumbs". A `Page` with no `breadcrumbs` draws one too, holding
   its title alone. A test that counts navigation landmarks finds one
