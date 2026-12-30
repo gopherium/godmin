@@ -25,6 +25,9 @@ interface Invoice {
 	state: string
 }
 
+/** A note long enough to take another number of lines under a frozen title. */
+const LONG_NOTE = 'Asks why the last invoice shows two shipping charges and when the second one comes back'
+
 /** The fields of the sample list. */
 const FIELDS: Field<Invoice>[] = [
 	{ id: 'title', label: 'Title', getValue: ({ item }) => item.title },
@@ -32,38 +35,54 @@ const FIELDS: Field<Invoice>[] = [
 	{ id: 'owner', label: 'Owner', getValue: () => 'Maria Perez, finance office' },
 	{ id: 'email', label: 'Email', getValue: () => 'finance.invoices@example.com' },
 	{ id: 'period', label: 'Period', getValue: () => 'January to March, first half' },
+	{ id: 'note', label: 'Note', getValue: () => LONG_NOTE },
 ]
 
-/** What the sample list shows: the title and the state of its second row, and its density. */
+/** What the sample list shows. */
 interface InvoicesProps {
+	/** The title of its second row. */
 	title?: string
+	/** The state of its second row. */
 	state?: string
+	/** Its density, balanced when absent. */
 	density?: 'balanced' | 'compact'
+	/** How many rows it holds, 3 when absent. */
+	rowCount?: number
+	/** Whether each title has a note under it, false when absent. */
+	hasNotes?: boolean
 }
 
-/** Renders a list page of three invoices with checkboxes. */
-function Invoices({ title = 'Invoice 2', state = 'Paid', density = 'balanced' }: InvoicesProps) {
+/** Renders a list page of invoices with checkboxes. */
+function Invoices({
+	title = 'Invoice 2',
+	state = 'Paid',
+	density = 'balanced',
+	rowCount = 3,
+	hasNotes = false,
+}: InvoicesProps) {
+	const invoices = Array.from({ length: rowCount }, (_, index) => ({
+		id: `${index + 1}`,
+		title: `Invoice ${index + 1}`,
+		state: 'Paid',
+	}))
 	const view: View = {
 		type: 'table',
 		titleField: 'title',
+		descriptionField: hasNotes ? 'note' : undefined,
 		fields: ['state', 'owner', 'email', 'period'],
 		page: 1,
-		perPage: 10,
+		perPage: 100,
 		layout: { density },
 	}
 	return (
 		<ListPage>
 			<DataViews
-				data={[
-					{ id: '1', title: 'Invoice 1', state: 'Paid' },
-					{ id: '2', title, state },
-					{ id: '3', title: 'Invoice 3', state: 'Paid' },
-				]}
+				data={invoices.with(1, { id: '2', title, state })}
 				fields={FIELDS}
 				view={view}
 				onChangeView={() => {}}
 				defaultLayouts={{ table: {} }}
-				paginationInfo={{ totalItems: 3, totalPages: 1 }}
+				paginationInfo={{ totalItems: rowCount, totalPages: 1 }}
 				actions={[{ id: 'send', label: 'Send', supportsBulk: true, callback: () => {} }]}
 			/>
 		</ListPage>
@@ -100,4 +119,20 @@ test.each<{ change: string; before: InvoicesProps; after: InvoicesProps }>([
 
 	await expect.poll(overflow).toBe(0)
 	expect(document.querySelector('.godmin-page__list--wide')).toBeNull()
+})
+
+test('keeps the rows and columns in place as a title changes in a wide list scrolled to its end', async () => {
+	await page.viewport(1024, 800)
+	const { rerender } = render(<Invoices rowCount={60} hasNotes />)
+	await expect.poll(() => getComputedStyle(find('td:has(.dataviews-title-field)')).position).toBe('sticky')
+	const scroller = find(SCROLLER)
+	scroller.scrollTop = 1500
+	scroller.scrollLeft = overflow()
+	const scrollPlace = [scroller.scrollTop, scroller.scrollLeft]
+
+	rerender(<Invoices rowCount={60} hasNotes title="Invoice of the audit office" />)
+
+	await expect.poll(() => scroller.textContent).toContain('Invoice of the audit office')
+	await new Promise(requestAnimationFrame)
+	expect([scroller.scrollTop, scroller.scrollLeft]).toEqual(scrollPlace)
 })

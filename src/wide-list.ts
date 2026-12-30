@@ -45,7 +45,7 @@ interface ListWidths {
  */
 function listWidths(list: HTMLElement, scrollBox: Element): ListWidths {
 	const isMarkedWide = list.classList.contains(WIDE_LIST_CLASS)
-	const { scrollLeft } = scrollBox
+	const { scrollLeft, scrollTop } = scrollBox
 	list.classList.remove(WIDE_LIST_CLASS)
 	const unfrozenWidths = { rows: scrollBox.scrollWidth, scrollBox: scrollBox.clientWidth }
 	if (!isMarkedWide) {
@@ -53,6 +53,7 @@ function listWidths(list: HTMLElement, scrollBox: Element): ListWidths {
 	}
 	list.classList.add(WIDE_LIST_CLASS)
 	scrollBox.scrollLeft = scrollLeft
+	scrollBox.scrollTop = scrollTop
 	return { ...unfrozenWidths, frozenRows: scrollBox.scrollWidth }
 }
 

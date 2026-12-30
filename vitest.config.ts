@@ -105,6 +105,7 @@ const ENGINE_TESTS = [
 	'test/browser/page-actions.test.tsx',
 	'test/browser/settings-form.test.tsx',
 	'test/browser/title-box.test.tsx',
+	'test/browser/wide-list.test.tsx',
 ]
 
 /** The longest time in milliseconds a poll of an engine test waits for its value in WebKit. */
