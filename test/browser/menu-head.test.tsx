@@ -6,6 +6,7 @@ import { expect, test } from 'vitest'
 import { commands, page, userEvent } from 'vitest/browser'
 
 import { AdminRoot } from '../../src/admin-root.js'
+import { Frame } from '../../src/frame.js'
 import { sidebarAppRouter } from '../sidebar-app.js'
 
 /** A write time limit in milliseconds no test here runs into. */
@@ -46,6 +47,24 @@ test('heads the 240px menu with a 64px identity block, its name at x 16 over its
 	expect(boxOf(find('.godmin-sidebar__name', block))).toEqual([16, 12, 208, 20])
 	expect(boxOf(find('.godmin-sidebar__address', block))).toEqual([16, 36, 208, 16])
 	expect(getComputedStyle(find('.godmin-sidebar__name', block)).fontWeight).toBe('600')
+})
+
+test('heads the menu with a 40px identity block, its host alone, in a frame given no app name', async () => {
+	await page.viewport(1280, 800)
+	render(
+		<AdminRoot writeTimeout={LONG_WRITE_TIMEOUT}>
+			<Frame.Root>
+				<Frame.Sidebar>
+					<p>Menu content</p>
+				</Frame.Sidebar>
+				<Frame.Canvas>Canvas content</Frame.Canvas>
+			</Frame.Root>
+		</AdminRoot>,
+	)
+
+	const block = find('.godmin-sidebar__identity')
+	expect(boxOf(block)).toEqual([0, 0, 240, 40])
+	expect(boxOf(find('.godmin-sidebar__address', block))).toEqual([16, 12, 208, 16])
 })
 
 test('starts the rows of the root screen 20px under the identity block', async () => {

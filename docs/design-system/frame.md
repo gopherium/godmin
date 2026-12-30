@@ -27,7 +27,8 @@ identity block and the groups are godmin's own.
 - The block is padded `--wpds-dimension-padding-md` (12px) above and
   below and `--wpds-dimension-padding-lg` (16px) at each side, with
   `--wpds-dimension-gap-xs` (4px) between its two lines. So it is 64px
-  tall. It stays put while the menu under it scrolls.
+  tall, or 40px without `appName`. It stays put while the menu under it
+  scrolls.
 - The app name takes the `body-md` style at
   `--wpds-typography-font-weight-emphasis` (600).
 - The host takes the `body-sm` style in
