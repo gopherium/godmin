@@ -98,6 +98,24 @@ test('hides the sidebar of a frame outside any AdminRoot', () => {
 	expect(sidebarNav().hasAttribute('inert')).toBe(true)
 })
 
+test('speaks the title of the next screen in a frame outside any AdminRoot', async () => {
+	const frameAt = (path: string, title: string) => (
+		<Frame.Root location={path} shownPath={path}>
+			<Frame.Canvas>
+				<Page title={title}>Maria Perez</Page>
+			</Frame.Canvas>
+		</Frame.Root>
+	)
+	const { rerender } = render(frameAt('/contacts', 'Contacts'))
+	await waitForAnimationFrames()
+	expect(assertiveText()).toBe('')
+
+	rerender(frameAt('/settings', 'Settings'))
+	await waitForAnimationFrames()
+
+	expect(assertiveText()).toBe('Settings')
+})
+
 test.each([false, true])(
 	'speaks the title and moves the focus to the canvas as the reader comes from a screen with no frame, StrictMode %s',
 	async (isStrictMode) => {
@@ -111,35 +129,90 @@ test.each([false, true])(
 	},
 )
 
-test('speaks nothing and moves no focus as the app leaves a screen with no frame during a first load', async () => {
-	const { router } = await renderEditorApp('/editor')
-	setHasReaderUsedPage(false)
+test.each(['/editor', '/contacts'] as const)(
+	'speaks nothing and moves no focus as the app leaves a screen with no frame during a first load at %s',
+	async (path) => {
+		const { router } = await renderEditorApp(path)
+		setHasReaderUsedPage(false)
 
-	await act(() => router.navigate({ to: '/contacts', replace: true }))
-	await waitForAnimationFrames()
+		for (const to of ['/editor', '/contacts'] as const) {
+			await act(() => router.navigate({ to, replace: true }))
+			await waitForAnimationFrames()
+		}
 
-	expectScreenOpenedSilently('Contacts')
-})
+		expectScreenOpenedSilently('Contacts')
+	},
+)
 
-test.each([
+/** Draws the log in page of an app, and returns what puts the admin of a router in its place and what logs out. */
+function renderLogInPage() {
+	const logInPage = <h1>Log in</h1>
+	const { rerender } = renderAdmin(logInPage)
+	setHasReaderUsedPage(true)
+	const logIn = async (router: ReturnType<typeof editorAppRouter>, title: string) => {
+		rerender(<RouterProvider router={router} />)
+		await screen.findByRole('region', { name: title })
+		await waitForAnimationFrames()
+	}
+	return { logIn, logOut: () => rerender(logInPage) }
+}
+
+/** The screens an app may open after a log in, the last one loading with no frame. */
+const LOG_IN_SCREENS = [
 	{ path: '/contacts', title: 'Contacts' },
 	{ path: '/contacts/missing', title: 'Route not found' },
 	{ path: '/drafts/missing', title: 'Route not found' },
-] as const)(
-	'speaks nothing and moves no focus as the first log in and a later one open the frame at $path',
+] as const
+
+test.each(LOG_IN_SCREENS)(
+	'speaks nothing and moves no focus as the first log in opens the frame at $path',
+	async ({ path, title }) => {
+		const { logIn } = renderLogInPage()
+
+		await logIn(editorAppRouter(path), title)
+
+		expectScreenOpenedSilently(title, 'the first log in')
+	},
+)
+
+test.each(LOG_IN_SCREENS)(
+	'speaks the title and moves the focus as a later log in opens $path again, in the same router or in a new one',
 	async ({ path, title }) => {
 		const router = editorAppRouter(path)
-		const { rerender } = renderAdmin(<h1>Log in</h1>)
+		const { logIn, logOut } = renderLogInPage()
+		await logIn(router, title)
+
+		for (const laterRouter of [router, editorAppRouter(path)]) {
+			logOut()
+			expect(assertiveText()).toBe('')
+			await logIn(laterRouter, title)
+
+			expect(assertiveText()).toBe(title)
+			expect(document.activeElement).toBe(canvasElement())
+		}
+	},
+)
+
+test.each(['/contacts', undefined])(
+	'speaks the title and moves the focus on the way back in an app whose moves are never pending, given location %s',
+	async (location) => {
+		const framedContacts = (
+			<Frame.Root location={location} shownPath="/contacts">
+				<Frame.Canvas>
+					<Page title="Contacts">Maria Perez</Page>
+				</Frame.Canvas>
+			</Frame.Root>
+		)
+		const { rerender } = renderAdmin(framedContacts)
+		await waitForAnimationFrames()
 		setHasReaderUsedPage(true)
 
-		for (const logIn of ['the first log in', 'a later log in']) {
-			rerender(<RouterProvider router={router} />)
-			await screen.findByRole('region', { name: title })
-			await waitForAnimationFrames()
+		rerender(<h1>Edit contact</h1>)
+		rerender(framedContacts)
+		await waitForAnimationFrames()
 
-			expectScreenOpenedSilently(title, logIn)
-			rerender(<h1>Log in</h1>)
-		}
+		expect(assertiveText()).toBe('Contacts')
+		expect(document.activeElement).toBe(canvasElement())
 	},
 )
 
@@ -185,7 +258,7 @@ test.each([
 	expect(document.activeElement).toBe(canvasElement())
 })
 
-test('speaks nothing and moves no focus as a record that loads after a log in turns out missing', async () => {
+test('speaks nothing and moves no focus as a record that loads after the first log in turns out missing', async () => {
 	const frameAround = (shownScreen: ReactNode) => (
 		<Frame.Root location="/contacts/one" shownPath="/contacts/one">
 			<Frame.Canvas>{shownScreen}</Frame.Canvas>
@@ -204,7 +277,35 @@ test('speaks nothing and moves no focus as a record that loads after a log in tu
 	rerender(frameAround(<RouteNotFound />))
 	await waitForAnimationFrames()
 
-	expectScreenOpenedSilently('Route not found', 'a log in')
+	expectScreenOpenedSilently('Route not found', 'the first log in')
+})
+
+test.each([
+	{ frame: 'whose router has shown no path', shownPath: undefined, title: undefined },
+	{ frame: 'whose screen has no title yet', shownPath: '/contacts', title: undefined },
+	{ frame: 'whose landing sends the reader on', shownPath: '/', title: 'Dashboard' },
+])('speaks nothing and moves no focus as another frame ends the first load of one $frame', async (firstFrame) => {
+	setHasReaderUsedPage(true)
+	const loadingScreen = <LoadingScreen label="Loading contacts" />
+	const { rerender } = renderAdmin(
+		<Frame.Root key="first" location="/contacts" shownPath={firstFrame.shownPath}>
+			<Frame.Canvas>
+				{firstFrame.title === undefined ? loadingScreen : <Page title={firstFrame.title}>Welcome</Page>}
+			</Frame.Canvas>
+		</Frame.Root>,
+	)
+	await waitForAnimationFrames()
+
+	rerender(
+		<Frame.Root key="second" location="/contacts" shownPath="/contacts">
+			<Frame.Canvas>
+				<Page title="Contacts">Maria Perez</Page>
+			</Frame.Canvas>
+		</Frame.Root>,
+	)
+	await waitForAnimationFrames()
+
+	expectScreenOpenedSilently('Contacts')
 })
 
 test('speaks the title and moves the focus as a later log in shows another path than before', async () => {

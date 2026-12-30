@@ -7,7 +7,7 @@ import type { ComponentProps, ElementType, ReactNode } from 'react'
 
 import { useAnnouncerHeading } from './announcer-heading.js'
 import { WriteTimeoutContext, checkedWriteTimeout } from './dialog-open.js'
-import { LastFramePathContext, SidebarHiddenContext } from './frame-state.js'
+import { SidebarHiddenContext, TitleShownContext } from './frame-state.js'
 
 type ThemeSettings = Pick<
 	ComponentProps<typeof ThemeProvider>,
@@ -25,8 +25,8 @@ export interface AdminRootProps extends ThemeSettings {
 const DEFAULT_COLOR = { primary: '#3858e9' }
 
 /**
- * Hosts a design system application in its own stacking context, and keeps whether its reader hid the sidebar and the
- * path of the last screen a frame showed.
+ * Hosts a design system application in its own stacking context, and keeps whether its reader hid the sidebar and
+ * whether a frame has shown the title of a screen.
  * @param props - The theme settings, the write time limit, the root element type and the children.
  * @returns The host element wrapping the themed children.
  */
@@ -40,14 +40,14 @@ export function AdminRoot({
 	useEnableWpCompatOverlaySlot()
 	useAnnouncerHeading()
 	const sidebarHiddenState = useState(false)
-	const lastFramePath = useRef<string>(undefined)
+	const hasShownTitle = useRef(false)
 	return (
 		<Root style={{ isolation: 'isolate' }}>
 			<ThemeProvider color={color} {...theme} isRoot>
 				<WriteTimeoutContext.Provider value={checkedWriteTimeout(writeTimeout)}>
-					<LastFramePathContext.Provider value={lastFramePath}>
+					<TitleShownContext.Provider value={hasShownTitle}>
 						<SidebarHiddenContext.Provider value={sidebarHiddenState}>{children}</SidebarHiddenContext.Provider>
-					</LastFramePathContext.Provider>
+					</TitleShownContext.Provider>
 				</WriteTimeoutContext.Provider>
 			</ThemeProvider>
 		</Root>

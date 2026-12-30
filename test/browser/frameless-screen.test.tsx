@@ -2,6 +2,7 @@
 
 import { RouterProvider } from '@tanstack/react-router'
 import { render, screen } from '@testing-library/react'
+import type { ReactNode } from 'react'
 import { expect, onTestFinished, test, vi } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 
@@ -77,6 +78,21 @@ test.each([
 		expect(canvasElement().matches(':focus-visible')).toBe(isRinged)
 	},
 )
+
+test('speaks the title and focuses the canvas as a log in after a log out shows the same screen', async () => {
+	await page.viewport(1280, 800)
+	const router = editorAppRouter('/contacts')
+	const adminRoot = (children: ReactNode) => <AdminRoot writeTimeout={LONG_WRITE_TIMEOUT}>{children}</AdminRoot>
+	const { rerender } = render(adminRoot(<RouterProvider router={router} />))
+	await clickLink('All contacts')
+	expect(assertiveText()).toBe('')
+
+	rerender(adminRoot(<h1>Log in</h1>))
+	rerender(adminRoot(<RouterProvider router={router} />))
+
+	await expect.poll(assertiveText).toBe('Contacts')
+	expect(document.activeElement).toBe(canvasElement())
+})
 
 test('speaks the title and focuses the canvas as Back opens a draft again that loads with no frame', async () => {
 	const startViewTransition = vi.spyOn(document, 'startViewTransition')

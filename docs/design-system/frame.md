@@ -250,12 +250,13 @@ shows how.
   page with a route of its own, takes the frame off the page. On the
   way back a screen reader hears the title of the screen the frame
   shows. It hears it too when a screen shows a `LoadingScreen` with no
-  frame and then draws a frame of its own, if a frame was on the page
+  frame and then draws a frame of its own, if a frame showed a title
   before.
 - When your app draws its log in page in place of the router, the
-  screen after the first log in is silent, as on the first load. So is
-  the screen after a later log in, unless it shows another path than
-  the one the reader left.
+  screen after a log in is silent if no frame showed a title before,
+  as on the first load. If one did, such as before a log out, a screen
+  reader hears the title of the screen, also when it is the one the
+  reader left.
 - Nothing is spoken when only the search or the hash changes, such as
   a search, a filter, a sort or another page of a list. A move that
   ends on the same path is silent too.
@@ -333,13 +334,12 @@ named after the new screen.
   load moves none, and neither does a landing screen inside the frame
   that sends the reader on.
 - On the way back from a screen drawn with no frame, such as a full
-  page editor, a lost focus moves too, since the reader has used the
-  page. So it does when a screen loads with no frame and then draws
-  one, if a frame was on the page before. After a log in it moves only
-  when the title is spoken, as
-  [the section above](#what-a-screen-reader-hears-when-the-screen-changes)
-  says, or when the not found screen takes the place of a record the
-  reader has used.
+  page editor or a log in page with a route of its own, a lost focus
+  moves too, since the reader has used the page.
+- After a log in page drawn in place of the router, and when a screen
+  loads with no frame and then draws one, a lost focus moves if a
+  frame showed a title before. If none did, no focus moves until the
+  reader uses the frame.
 - Away from the drawer, no focus moves when only the search or the
   hash changes. After a run a list places the focus itself, as
   [where focus goes](./accessibility.md#where-focus-goes) says.

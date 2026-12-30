@@ -25,7 +25,7 @@ import {
 	TitleWatch,
 	createScreenTitles,
 	useDeepestTitle,
-	usePathBeforeFrame,
+	useFramePaths,
 } from './screen-title.js'
 import { siteAddress } from './site-address.js'
 import { useInteractionType } from './use-interaction-type.js'
@@ -217,7 +217,7 @@ function Root({
 	const { hasBar, slot, menuLabel, registry } = useRegisteredParts()
 	const shape = { isSmallViewport, hasBar, hasSidebar: menuLabel !== undefined }
 	const drawer = useFrameDrawer(shape, location, navigation)
-	const paths = { shownPath, location, pathBeforeFrame: usePathBeforeFrame(location, shownPath) }
+	const paths = useFramePaths(location, shownPath)
 	const frameUseHandlers = useCanvasFocus(layout, titles, paths, drawer)
 	return (
 		<ThemeProvider color={chromeColor}>

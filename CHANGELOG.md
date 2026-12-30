@@ -73,7 +73,7 @@ minor releases may break. Releases are tagged `vX.Y.Z` and publish from CI.
 - The French line of the not found screen is the one WordPress shows.
 - The tab title goes back to the app name when the frame leaves the page, so a sign-in page no longer shows the name of the last record there.
 - The last title spoken leaves the live region when the frame leaves the page, so a screen reader no longer finds the title of the last record on a sign-in page.
-- On the way back from a screen drawn with no frame, such as a full page editor, a screen reader hears the title of the screen the frame shows, where it heard nothing.
+- On the way back from a screen drawn with no frame, such as a full page editor, and after a log out and a log in, a screen reader hears the title of the screen the frame shows, where it heard nothing.
 - A title not spoken yet when the reader leaves its screen stays silent, where it was spoken while the next screen loaded.
 - The text of a `godmin-table` starts at the right in a right-to-left language, as in the DataViews table.
 - The Spanish and French catalogues hold the words WordPress writes today, such as "(obligatorio)" in lower case after the label of a required field in Spanish, and "Dans 2 jours" for "2 days from now" in French.

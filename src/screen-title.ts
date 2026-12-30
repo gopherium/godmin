@@ -14,7 +14,7 @@ import {
 } from 'react'
 
 import { hideAnnouncerHeading } from './announcer-heading.js'
-import { LastFramePathContext } from './frame-state.js'
+import { TitleShownContext } from './frame-state.js'
 
 /** The id `@wordpress/a11y` gives the live region it speaks assertive messages into. */
 const ASSERTIVE_REGION_ID = 'a11y-speak-assertive'
@@ -161,14 +161,16 @@ function useIsTitleDelayed(isRecordLoading: boolean, shownPath: string | undefin
 	return isRecordLoading && expiredDelay !== titleDelay
 }
 
-/** The paths a router tells a frame of. */
+/** The paths a router tells a frame of, and what the page showed before the frame opened. */
 export interface FramePaths {
 	/** The path the router has finished showing, nothing spoken and no focus moved without it. */
 	shownPath?: string
 	/** The address the router moves to. */
 	location?: string
-	/** The path to compare the first screen of the frame with. */
+	/** The path to compare the first screen of the frame with, undefined for a screen that counts as new on any path. */
 	pathBeforeFrame?: string
+	/** Whether the first load was over as the frame opened. */
+	isFirstLoadOver: boolean
 }
 
 /** The screen a frame shows. */
@@ -183,7 +185,7 @@ export interface ShownScreen {
  * Tells whether a frame shows another screen: one of another path, or the not found screen in place of another one.
  * @param previousScreen - The screen shown before.
  * @param screen - The screen shown now.
- * @returns Whether it does, false for the first title on the path the frame opened on.
+ * @returns Whether it does, false for the first title on the path of the screen before.
  */
 export function isNewScreen(previousScreen: ShownScreen, screen: ShownScreen): boolean {
 	return previousScreen.path !== screen.path || (screen.isNotFound === true && previousScreen.isNotFound === false)
@@ -269,31 +271,29 @@ export function isMovePending(location: string | undefined, shownPath: string): 
 }
 
 /**
- * Tells whether a frame opens after the first load, such as once the reader leaves an editor drawn with no frame.
- * @param shownPath - The path the router has finished showing as the frame opens.
- * @returns Whether a path has shown and the reader has used the page, false where the browser cannot tell.
+ * Tells whether the reader has used the page.
+ * @returns Whether they have, false where the browser cannot tell.
  */
-export function isFrameOpenedAfterFirstLoad(shownPath: string | undefined): boolean {
-	return shownPath !== undefined && 'userActivation' in navigator && navigator.userActivation.hasBeenActive
+function hasReaderUsedPage(): boolean {
+	return 'userActivation' in navigator && navigator.userActivation.hasBeenActive
 }
 
 /**
- * Returns the path to compare the first screen of a frame with, and keeps the path of each screen the frame shows, an
- * empty one once a move away from it starts.
+ * Returns the paths of a frame with what the page showed before the frame opened.
  * @param location - The address the router moves to.
  * @param shownPath - The path the router has finished showing.
- * @returns The shown path as the frame opened, or the path of the frame before it when no move was pending then.
+ * @returns The paths, the first screen of the frame counting as new when another frame showed a title before.
  */
-export function usePathBeforeFrame(location: string | undefined, shownPath: string | undefined): string | undefined {
-	const lastFramePath = useContext(LastFramePathContext)
-	const isSettled = shownPath !== undefined && !isMovePending(location, shownPath)
-	const [pathBeforeFrame] = useState(() => (isSettled ? (lastFramePath?.current ?? shownPath) : shownPath))
-	useEffect(() => {
-		if (lastFramePath !== undefined && shownPath !== undefined) {
-			lastFramePath.current = isSettled ? shownPath : ''
+export function useFramePaths(location: string | undefined, shownPath: string | undefined): FramePaths {
+	const hasShownTitle = useContext(TitleShownContext)
+	const [pageBeforeFrame] = useState(() => {
+		const isLaterFrame = hasShownTitle?.current === true
+		return {
+			pathBeforeFrame: isLaterFrame ? undefined : shownPath,
+			isFirstLoadOver: (isLaterFrame || shownPath !== undefined) && hasReaderUsedPage(),
 		}
-	}, [lastFramePath, isSettled, shownPath])
-	return pathBeforeFrame
+	})
+	return { shownPath, location, ...pageBeforeFrame }
 }
 
 /**
@@ -302,33 +302,30 @@ export function usePathBeforeFrame(location: string | undefined, shownPath: stri
  * last one once the frame leaves the page.
  * @param title - The title to speak, undefined while no screen reports one or it still waits.
  * @param isNotFound - Whether the title is the one of the not found screen, undefined with no title.
- * @param paths - The shown path, the address the router moves to and the path shown before the frame opened.
+ * @param paths - The paths of the frame and what the page showed before it opened.
  */
 function useSpokenTitle(
 	title: string | undefined,
 	isNotFound: boolean | undefined,
-	{ shownPath, location, pathBeforeFrame }: FramePaths,
+	{ shownPath, location, pathBeforeFrame, isFirstLoadOver }: FramePaths,
 ): void {
-	const shownPaths = useRef<ShownPaths>({
-		path: pathBeforeFrame,
-		isFirstLoadOver: isFrameOpenedAfterFirstLoad(shownPath),
-		shouldSpeakTitle: false,
-	})
+	const hasShownTitle = useContext(TitleShownContext)
+	const shownPaths = useRef<ShownPaths>({ path: pathBeforeFrame, isFirstLoadOver, shouldSpeakTitle: false })
 	const isPending = shownPath !== undefined && isMovePending(location, shownPath)
 	useEffect(() => {
 		if (shownPath === undefined) {
 			return
 		}
 		noteScreen(shownPaths.current, shownPath, isPending ? shownPaths.current.isNotFound : isNotFound)
-		if (title === undefined) {
+		if (title === undefined || isPending) {
 			return
 		}
-		if (!shownPaths.current.isFirstLoadOver) {
-			shownPaths.current.isFirstLoadOver = !isPending
-			return
+		shownPaths.current.isFirstLoadOver = true
+		if (hasShownTitle !== undefined) {
+			hasShownTitle.current = true
 		}
-		return shownPaths.current.shouldSpeakTitle && !isPending ? speakLater(title, shownPaths.current) : undefined
-	}, [title, isNotFound, shownPath, isPending])
+		return shownPaths.current.shouldSpeakTitle ? speakLater(title, shownPaths.current) : undefined
+	}, [title, isNotFound, shownPath, isPending, hasShownTitle])
 	useEffect(() => {
 		const framePaths = shownPaths.current
 		return () => clearSpokenTitle(framePaths)

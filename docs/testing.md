@@ -75,9 +75,9 @@ focus is on the canvas then, the region named after the new screen, as
 says.
 
 On the way back from a screen drawn with no frame, such as a full page
-editor, the frame speaks and moves the focus only when the browser
-says the reader has used the page. jsdom never says so. A test of that
-way back says it first:
+editor, and after a log out and a log in, the frame speaks and moves
+the focus only when the browser says the reader has used the page.
+jsdom never says so. A test of that says it first:
 
 ```ts
 Object.defineProperty(navigator, 'userActivation', {

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react'
 
 import type { DrawerCloseCause, DrawerState } from './frame-state.js'
-import { isFrameOpenedAfterFirstLoad, isMovePending, isNewScreen, screenAfter } from './screen-title.js'
+import { isMovePending, isNewScreen, screenAfter } from './screen-title.js'
 import type { FramePaths, ScreenTitles, ShownScreen } from './screen-title.js'
 
 /** The handlers that tell a frame its reader has used it. */
@@ -88,19 +88,19 @@ function moveLostFocusToCanvas(layout: HTMLElement): void {
  * never while the drawer is on the page and never before the reader has used the frame or the page it opened on.
  * @param layout - The frame element, null before it is drawn.
  * @param titles - The titles the screens of the frame report.
- * @param paths - The paths the router tells the frame.
+ * @param paths - The paths of the frame and what the page showed before it opened.
  * @param drawer - Whether the drawer is on the page, and what closed it last.
  * @returns The handlers for the frame element.
  */
 export function useCanvasFocus(
 	layout: HTMLElement | null,
 	titles: ScreenTitles,
-	{ shownPath, location, pathBeforeFrame }: FramePaths,
+	{ shownPath, location, pathBeforeFrame, isFirstLoadOver }: FramePaths,
 	{ isDrawn, closeCause }: Pick<DrawerState, 'isDrawn' | 'closeCause'>,
 ): FrameUseHandlers {
 	const isNotFound = useSyncExternalStore(titles.subscribe, () => isNotFoundShown(titles))
 	const lastState = useRef<ShownState>({ path: pathBeforeFrame, isDrawn })
-	const isFrameUsed = useRef(isFrameOpenedAfterFirstLoad(shownPath))
+	const isFrameUsed = useRef(isFirstLoadOver)
 	useEffect(() => {
 		if (layout === null || shownPath === undefined) {
 			return

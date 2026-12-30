@@ -85,6 +85,7 @@ frame moves focus in these cases only:
 | Presses Back | The drilldown row that opened the sub menu, even after the reader opened pages inside it. When that row is gone, or the sub menu opened another way, the first control of the screen Back lands on |
 | Opens another page any other way, such as with a link, a button or the browser's Back | It stays on a control that stays. When the control leaves with the old screen, its sub menu or the drawer, the focus goes to the canvas, which holds the new screen, in a frame given `shownPath` |
 | Is on a record as the not found screen takes its place on the same path | It stays on a control that stays. When the control leaves with the record, the focus goes to the canvas, in a frame given `shownPath` |
+| Logs in again after a log out | It stays on a field the screen focuses as it opens. With no such field, the focus goes to the canvas, in a frame given `shownPath` |
 | Shows the hidden menu with Enter or Space on Menu | The first link or button of the menu that is not disabled, such as Back on a sub menu |
 | Shows the hidden menu with a click or a tap, or hides the menu | It stays on Menu |
 | Closes the drawer with Escape, its close button or a tap on the backdrop | Menu. After a tap, Chrome on Android and Samsung Internet give it back to nothing |
@@ -278,7 +279,7 @@ aloud when it changes.
 
 | Part | What a screen reader hears | Set up in |
 | --- | --- | --- |
-| A new screen | Its title, assertively, once the path changes. Nothing on the first load | [What a screen reader hears when the screen changes](./frame.md#what-a-screen-reader-hears-when-the-screen-changes) |
+| A new screen | Its title, assertively, once the path changes, and after a log out and a log in on the same path too. Nothing on the first load | [What a screen reader hears when the screen changes](./frame.md#what-a-screen-reader-hears-when-the-screen-changes) |
 | Menu | "Menu, button", with your `menuLabel` in place of Menu when you pass one, and whether it is expanded or collapsed. From `EDGE_BREAKPOINT` (782px) that says whether the menu shows. Below it, whether the drawer is open | [Menu](./admin-bar.md#menu) |
 | A toast | Its message, politely. Never its action | [What a screen reader hears](./toasts.md#what-a-screen-reader-hears) |
 | A loading screen | The `label` sentence, from a visually hidden status. The spinner is hidden | [What a screen reader hears](./loading.md#what-a-screen-reader-hears) |
