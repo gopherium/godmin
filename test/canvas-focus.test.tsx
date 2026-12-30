@@ -243,6 +243,16 @@ test('leaves the focus on a control that stays as the screen changes', () => {
 	expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Sidebar row' }))
 })
 
+test('moves the focus off a control that stays on the page but no longer shows', () => {
+	const { rerender } = renderAdmin(adminAt({ location: '/contacts', shownPath: '/contacts' }))
+	focusButton('Sidebar row')
+	Object.assign(screen.getByRole('button', { name: 'Sidebar row' }), { checkVisibility: () => false })
+
+	rerender(adminAt({ location: '/contacts/one', shownPath: '/contacts/one' }))
+
+	expect(document.activeElement).toBe(canvasElement())
+})
+
 test('leaves the focus on the field the new screen focuses itself', () => {
 	const { rerender } = renderAdmin(adminAt({ location: '/contacts', shownPath: '/contacts' }))
 	focusButton('Open Maria Perez')

@@ -320,7 +320,8 @@ named after the new screen.
   back through the menu, Account and New before they reach them.
 - The focus moves only when nothing on the page holds it. A link that
   stays keeps it, such as a row of the menu on a wide window. So does
-  a field the new screen focuses as it opens.
+  a field the new screen focuses as it opens. A link React hides while
+  the new screen loads, as a `Suspense` does, counts as gone.
 - The not found screen counts as a new screen also when it takes the
   place of a record on the same path, such as one that failed to load.
 - A row picked in the phone drawer leaves with the drawer. The focus

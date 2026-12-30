@@ -59,13 +59,24 @@ function removeCanvasTabIndex(event: FocusEvent): void {
 }
 
 /**
- * Moves the focus to the canvas of a frame while no element of the page has it, and keeps it on a canvas Tab reached,
+ * Tells whether no control that shows has the focus.
+ * @param canvas - The canvas of the frame.
+ * @returns Whether the body, the canvas or a hidden control has it, such as one React hides while a screen loads.
+ */
+function isNoControlFocused(canvas: HTMLElement): boolean {
+	const { activeElement } = document
+	const isHidden = activeElement?.checkVisibility?.() === false
+	return isHidden || [document.body, canvas].some((element) => element === activeElement)
+}
+
+/**
+ * Moves the focus to the canvas of a frame while no control that shows has it, and keeps it on a canvas Tab reached,
  * which can take no focus of its own once its new screen has nothing to scroll.
  * @param layout - The frame element.
  */
 function moveLostFocusToCanvas(layout: HTMLElement): void {
 	const canvas = layout.querySelector<HTMLElement>('.godmin-layout__canvas')
-	if (canvas && [document.body, canvas].some((element) => element === document.activeElement)) {
+	if (canvas && isNoControlFocused(canvas)) {
 		canvas.tabIndex = -1
 		canvas.addEventListener('blur', removeCanvasTabIndex)
 		canvas.focus()

@@ -1,11 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { RouterProvider } from '@tanstack/react-router'
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
+import { Suspense, use, useState } from 'react'
 import { expect, test } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 
 import { AdminRoot } from '../../src/admin-root.js'
+import { Frame } from '../../src/frame.js'
+import { LoadingScreen } from '../../src/loading.js'
+import { Page } from '../../src/page.js'
 import { canvasElement, sidebarAppRouter } from '../sidebar-app.js'
 
 /** A write time limit in milliseconds no test here runs into. */
@@ -68,4 +72,63 @@ test('rings the canvas 2px inside its edge once the phone drawer has left with t
 	await expect.poll(() => drawer.isConnected).toBe(false)
 	await expect.poll(() => document.activeElement).toBe(canvasElement())
 	expect(canvasOutline()).toEqual(['solid', '2px', '-2px'])
+})
+
+/** Draws a contact, which React cannot draw before its name has arrived. */
+function ContactScreen({ nameFetch }: { nameFetch: Promise<string> }) {
+	return (
+		<Page title={use(nameFetch)}>
+			<button type="button">Rename</button>
+		</Page>
+	)
+}
+
+/** Draws a frame around the contacts, whose button opens a contact behind the LoadingScreen of a Suspense. */
+function SuspenseAdmin({ nameFetch }: { nameFetch: Promise<string> }) {
+	const [path, setPath] = useState('/contacts')
+	return (
+		<AdminRoot writeTimeout={LONG_WRITE_TIMEOUT}>
+			<Frame.Root location={path} shownPath={path}>
+				<Frame.Bar />
+				<Frame.Sidebar>
+					<button type="button">Sidebar row</button>
+				</Frame.Sidebar>
+				<Frame.Canvas>
+					<Suspense fallback={<LoadingScreen label="Loading contact" />}>
+						{path === '/contacts' ? (
+							<Page title="Contacts">
+								<button type="button" onClick={() => setPath('/contacts/one')}>
+									Open Maria Perez
+								</button>
+							</Page>
+						) : (
+							<ContactScreen nameFetch={nameFetch} />
+						)}
+					</Suspense>
+				</Frame.Canvas>
+			</Frame.Root>
+		</AdminRoot>
+	)
+}
+
+test('focuses the canvas when React hides the pressed button until the new screen has loaded', async () => {
+	await page.viewport(1280, 800)
+	let resolveName: (name: string) => void = () => {}
+	const nameFetch = new Promise<string>((resolve) => {
+		resolveName = resolve
+	})
+	render(<SuspenseAdmin nameFetch={nameFetch} />)
+	const button = screen.getByRole('button', { name: 'Open Maria Perez' })
+	button.focus()
+
+	await userEvent.keyboard('{Enter}')
+
+	await screen.findByText('Loading contact')
+	expect(button.isConnected).toBe(true)
+	await expect.poll(() => document.activeElement).toBe(canvasElement())
+	await act(async () => resolveName('Maria Perez'))
+	await screen.findByRole('button', { name: 'Rename' })
+	expect(document.activeElement).toBe(canvasElement())
+	await userEvent.tab()
+	expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Rename' }))
 })
