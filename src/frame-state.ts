@@ -77,6 +77,9 @@ export function useSidebarHidden(): SidebarHiddenState {
 	return useContext(SidebarHiddenContext) ?? frameSidebarHiddenState
 }
 
+/** The path of the last screen a frame showed, empty once a move away starts, undefined outside any AdminRoot. */
+export const LastFramePathContext = createContext<RefObject<string | undefined> | undefined>(undefined)
+
 /** What closed the drawer: the reader, a page change, or a layout change, such as a widen or a sidebar that goes. */
 export type DrawerCloseCause = 'reader' | 'page change' | 'layout change'
 

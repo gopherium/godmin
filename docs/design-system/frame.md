@@ -249,7 +249,9 @@ shows how.
 - A screen drawn with no frame, such as a full page editor or a log in
   page with a route of its own, takes the frame off the page. On the
   way back a screen reader hears the title of the screen the frame
-  shows.
+  shows. It hears it too when a screen shows a `LoadingScreen` with no
+  frame and then draws a frame of its own, if a frame was on the page
+  before.
 - When your app draws its log in page in place of the router, the
   screen after the first log in is silent, as on the first load. So is
   the screen after a later log in, unless it shows another path than
@@ -329,7 +331,9 @@ named after the new screen.
   that sends the reader on.
 - On the way back from a screen drawn with no frame, such as a full
   page editor, a lost focus moves too, since the reader has used the
-  page. After a log in it moves only when the title is spoken, as
+  page. So it does when a screen loads with no frame and then draws
+  one, if a frame was on the page before. After a log in it moves only
+  when the title is spoken, as
   [the section above](#what-a-screen-reader-hears-when-the-screen-changes)
   says.
 - Away from the drawer, no focus moves when only the search or the

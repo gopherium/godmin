@@ -14,6 +14,7 @@ import {
 } from 'react'
 
 import { hideAnnouncerHeading } from './announcer-heading.js'
+import { LastFramePathContext } from './frame-state.js'
 
 /** The id `@wordpress/a11y` gives the live region it speaks assertive messages into. */
 const ASSERTIVE_REGION_ID = 'a11y-speak-assertive'
@@ -160,6 +161,16 @@ function useIsTitleDelayed(isRecordLoading: boolean, shownPath: string | undefin
 	return isRecordLoading && expiredDelay !== titleDelay
 }
 
+/** The paths a router tells a frame of. */
+export interface FramePaths {
+	/** The path the router has finished showing, nothing spoken and no focus moved without it. */
+	shownPath?: string
+	/** The address the router moves to. */
+	location?: string
+	/** The path to compare the first screen of the frame with. */
+	pathBeforeFrame?: string
+}
+
 /** The screen a frame shows. */
 export interface ShownScreen {
 	/** Its path, undefined before the first. */
@@ -267,22 +278,39 @@ export function isFrameOpenedAfterFirstLoad(shownPath: string | undefined): bool
 }
 
 /**
+ * Returns the path to compare the first screen of a frame with, and keeps the path of each screen the frame shows, an
+ * empty one once a move away from it starts.
+ * @param location - The address the router moves to.
+ * @param shownPath - The path the router has finished showing.
+ * @returns The shown path as the frame opened, or the path of the frame before it when no move was pending then.
+ */
+export function usePathBeforeFrame(location: string | undefined, shownPath: string | undefined): string | undefined {
+	const lastFramePath = useContext(LastFramePathContext)
+	const isSettled = shownPath !== undefined && !isMovePending(location, shownPath)
+	const [pathBeforeFrame] = useState(() => (isSettled ? (lastFramePath?.current ?? shownPath) : shownPath))
+	useEffect(() => {
+		if (lastFramePath !== undefined && shownPath !== undefined) {
+			lastFramePath.current = isSettled ? shownPath : ''
+		}
+	}, [lastFramePath, isSettled, shownPath])
+	return pathBeforeFrame
+}
+
+/**
  * Speaks the title of each new screen, never while a move is pending and never during the first load, which lasts until
  * the frame first holds a title it would speak with no move pending unless the frame opened after it, and clears the
  * last one once the frame leaves the page.
  * @param title - The title to speak, undefined while no screen reports one or it still waits.
  * @param isNotFound - Whether the title is the one of the not found screen, undefined with no title.
- * @param shownPath - The path the router has finished showing.
- * @param location - The address the router moves to.
+ * @param paths - The shown path, the address the router moves to and the path shown before the frame opened.
  */
 function useSpokenTitle(
 	title: string | undefined,
 	isNotFound: boolean | undefined,
-	shownPath: string | undefined,
-	location: string | undefined,
+	{ shownPath, location, pathBeforeFrame }: FramePaths,
 ): void {
 	const shownPaths = useRef<ShownPaths>({
-		path: shownPath,
+		path: pathBeforeFrame,
 		isFirstLoadOver: isFrameOpenedAfterFirstLoad(shownPath),
 		shouldSpeakTitle: false,
 	})
@@ -344,29 +372,24 @@ function useTabTitle(title: string | undefined, appName: string | undefined): vo
 }
 
 /** What a frame hands the part that speaks its titles. */
-interface TitleWatchProps {
+interface TitleWatchProps extends FramePaths {
 	/** The titles the screens of the frame report. */
 	titles: ScreenTitles
-	/** The path the router has finished showing, nothing spoken without it. */
-	shownPath?: string
-	/** The address the router moves to. */
-	location?: string
 	/** The name of the app the tab title ends with, the tab title left alone without it. */
 	appName?: string
 }
 
 /**
  * Speaks the title of each new screen of a frame and sets the tab title from it, drawing nothing.
- * @param props - The titles of the frame, the shown path, the address the router moves to and the app name.
+ * @param props - The titles of the frame, the paths its router tells it and the app name.
  * @returns Nothing.
  */
-export function TitleWatch({ titles, shownPath, location, appName }: TitleWatchProps): null {
+export function TitleWatch({ titles, appName, ...paths }: TitleWatchProps): null {
 	const deepestReport = useSyncExternalStore(titles.subscribe, titles.deepest)
-	const isTitleDelayed = useIsTitleDelayed(deepestReport?.isRecordLoading === true, shownPath)
+	const isTitleDelayed = useIsTitleDelayed(deepestReport?.isRecordLoading === true, paths.shownPath)
 	const title = isTitleDelayed ? undefined : deepestReport?.title
 	useTabTitle(title, appName)
-	const isNotFound = title === undefined ? undefined : deepestReport?.isNotFound === true
-	useSpokenTitle(title, isNotFound, shownPath, location)
+	useSpokenTitle(title, title === undefined ? undefined : deepestReport?.isNotFound === true, paths)
 	return null
 }
 

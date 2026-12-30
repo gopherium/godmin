@@ -2,12 +2,12 @@
 
 import { ThemeProvider } from '@wordpress/theme'
 import { useEnableWpCompatOverlaySlot } from '@wordpress/ui'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import type { ComponentProps, ElementType, ReactNode } from 'react'
 
 import { useAnnouncerHeading } from './announcer-heading.js'
 import { WriteTimeoutContext, checkedWriteTimeout } from './dialog-open.js'
-import { SidebarHiddenContext } from './frame-state.js'
+import { LastFramePathContext, SidebarHiddenContext } from './frame-state.js'
 
 type ThemeSettings = Pick<
 	ComponentProps<typeof ThemeProvider>,
@@ -25,7 +25,8 @@ export interface AdminRootProps extends ThemeSettings {
 const DEFAULT_COLOR = { primary: '#3858e9' }
 
 /**
- * Hosts a design system application in its own stacking context, and keeps whether its reader hid the sidebar.
+ * Hosts a design system application in its own stacking context, and keeps whether its reader hid the sidebar and the
+ * path of the last screen a frame showed.
  * @param props - The theme settings, the write time limit, the root element type and the children.
  * @returns The host element wrapping the themed children.
  */
@@ -39,11 +40,14 @@ export function AdminRoot({
 	useEnableWpCompatOverlaySlot()
 	useAnnouncerHeading()
 	const sidebarHiddenState = useState(false)
+	const lastFramePath = useRef<string>(undefined)
 	return (
 		<Root style={{ isolation: 'isolate' }}>
 			<ThemeProvider color={color} {...theme} isRoot>
 				<WriteTimeoutContext.Provider value={checkedWriteTimeout(writeTimeout)}>
-					<SidebarHiddenContext.Provider value={sidebarHiddenState}>{children}</SidebarHiddenContext.Provider>
+					<LastFramePathContext.Provider value={lastFramePath}>
+						<SidebarHiddenContext.Provider value={sidebarHiddenState}>{children}</SidebarHiddenContext.Provider>
+					</LastFramePathContext.Provider>
 				</WriteTimeoutContext.Provider>
 			</ThemeProvider>
 		</Root>

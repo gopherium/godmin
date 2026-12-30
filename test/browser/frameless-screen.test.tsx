@@ -2,7 +2,7 @@
 
 import { RouterProvider } from '@tanstack/react-router'
 import { render, screen } from '@testing-library/react'
-import { expect, test } from 'vitest'
+import { expect, onTestFinished, test, vi } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 
 import { AdminRoot } from '../../src/admin-root.js'
@@ -12,14 +12,21 @@ import { canvasElement } from '../sidebar-app.js'
 /** A write time limit in milliseconds no test here runs into. */
 const LONG_WRITE_TIMEOUT = 60_000
 
-/** Draws the admin at an address in a window 1280px wide. */
-async function renderEditorAppAt(path: '/contacts' | '/editor'): Promise<void> {
+/** Draws the admin at an address in a window 1280px wide, and returns its router. */
+async function renderEditorAppAt(path: '/contacts' | '/editor'): Promise<ReturnType<typeof editorAppRouter>> {
 	await page.viewport(1280, 800)
+	const router = editorAppRouter(path)
 	render(
 		<AdminRoot writeTimeout={LONG_WRITE_TIMEOUT}>
-			<RouterProvider router={editorAppRouter(path)} />
+			<RouterProvider router={router} />
 		</AdminRoot>,
 	)
+	return router
+}
+
+/** Returns the text the assertive live region holds. */
+function assertiveText(): string | undefined {
+	return document.getElementById('a11y-speak-assertive')?.textContent?.trim()
 }
 
 /** Clicks a link once its screen shows it. */
@@ -65,8 +72,27 @@ test.each([
 
 		await openLink('Back to contacts')
 
-		await expect.poll(() => document.getElementById('a11y-speak-assertive')?.textContent?.trim()).toBe('Contacts')
+		await expect.poll(assertiveText).toBe('Contacts')
 		expect(document.activeElement).toBe(canvasElement())
 		expect(canvasElement().matches(':focus-visible')).toBe(isRinged)
 	},
 )
+
+test('speaks the title and focuses the canvas as Back opens a draft again that loads with no frame', async () => {
+	const startViewTransition = vi.spyOn(document, 'startViewTransition')
+	onTestFinished(() => startViewTransition.mockRestore())
+	const router = await renderEditorAppAt('/contacts')
+	await clickLink('Open the locked draft')
+	await expect.poll(assertiveText).toBe('Locked draft')
+	await startViewTransition.mock.results.at(-1)?.value.finished
+	router.history.push('/editor')
+	await screen.findByRole('heading', { name: 'Edit contact' })
+	await startViewTransition.mock.results.at(-1)?.value.finished
+	expect(document.querySelector('.godmin-layout')).toBeNull()
+	expect(assertiveText()).toBe('')
+
+	router.history.back()
+
+	await expect.poll(assertiveText).toBe('Locked draft')
+	expect(document.activeElement).toBe(canvasElement())
+})

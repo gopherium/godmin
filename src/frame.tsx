@@ -20,7 +20,13 @@ import {
 import type { DrawerCloseCause, DrawerState, FrameRegistry } from './frame-state.js'
 import { NavigationStateContext, createNavigationState, takeDrawerStays } from './navigation-state.js'
 import type { NavigationState } from './navigation-state.js'
-import { ScreenTitleContext, TitleWatch, createScreenTitles, useDeepestTitle } from './screen-title.js'
+import {
+	ScreenTitleContext,
+	TitleWatch,
+	createScreenTitles,
+	useDeepestTitle,
+	usePathBeforeFrame,
+} from './screen-title.js'
 import { siteAddress } from './site-address.js'
 import { useInteractionType } from './use-interaction-type.js'
 import { useMediaQuery } from './use-media-query.js'
@@ -211,7 +217,8 @@ function Root({
 	const { hasBar, slot, menuLabel, registry } = useRegisteredParts()
 	const shape = { isSmallViewport, hasBar, hasSidebar: menuLabel !== undefined }
 	const drawer = useFrameDrawer(shape, location, navigation)
-	const frameUseHandlers = useCanvasFocus(layout, location, shownPath, drawer)
+	const paths = { shownPath, location, pathBeforeFrame: usePathBeforeFrame(location, shownPath) }
+	const frameUseHandlers = useCanvasFocus(layout, paths, drawer)
 	return (
 		<ThemeProvider color={chromeColor}>
 			<FrameContext.Provider value={{ isSmallViewport, location, layout, navigation, appName, hasBar, slot, menuLabel }}>
@@ -219,7 +226,7 @@ function Root({
 					<DrawerContext.Provider value={drawer}>
 						<NavigationStateContext.Provider value={navigation}>
 							<ScreenTitleContext.Provider value={titles}>
-								<TitleWatch titles={titles} shownPath={shownPath} location={location} appName={appName} />
+								<TitleWatch titles={titles} appName={appName} {...paths} />
 								<div ref={setLayout} className={frameClasses(shape, drawer)} {...frameUseHandlers}>
 									<CanvasColorContext.Provider value={canvasColor}>
 										{children}

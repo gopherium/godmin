@@ -124,6 +124,7 @@ test('speaks nothing and moves no focus as the app leaves a screen with no frame
 test.each([
 	{ path: '/contacts', title: 'Contacts' },
 	{ path: '/contacts/missing', title: 'Route not found' },
+	{ path: '/drafts/missing', title: 'Route not found' },
 ] as const)(
 	'speaks nothing and moves no focus as the first log in and a later one open the frame at $path',
 	async ({ path, title }) => {
@@ -141,6 +142,48 @@ test.each([
 		}
 	},
 )
+
+test.each([
+	{ link: 'Open the locked draft', title: 'Locked draft', isStrictMode: false },
+	{ link: 'Open the locked draft', title: 'Locked draft', isStrictMode: true },
+	{ link: 'Open the missing draft', title: 'Route not found', isStrictMode: false },
+	{ link: 'Open the missing draft', title: 'Route not found', isStrictMode: true },
+])(
+	'speaks $title and moves the focus once a screen that loads with no frame draws one, StrictMode $isStrictMode',
+	async ({ link, title, isStrictMode }) => {
+		await renderEditorApp('/contacts', isStrictMode)
+		setHasReaderUsedPage(true)
+
+		await pressLink(link)
+		expect(document.querySelector('.godmin-layout')).toBeNull()
+		await screen.findByRole('region', { name: title })
+		await waitForAnimationFrames()
+
+		expect(assertiveText()).toBe(title)
+		expect(document.activeElement).toBe(canvasElement())
+	},
+)
+
+test.each([
+	{ link: 'Open the locked draft', title: 'Locked draft' },
+	{ link: 'Open the missing draft', title: 'Route not found' },
+])('speaks $title and moves the focus as Back opens its draft again from the editor', async ({ link, title }) => {
+	const { router } = await renderEditorApp('/contacts')
+	setHasReaderUsedPage(true)
+	await pressLink(link)
+	await screen.findByRole('region', { name: title })
+	await waitForAnimationFrames()
+	await act(() => router.navigate({ to: '/editor' }))
+	await screen.findByRole('heading', { name: 'Edit contact' })
+	expect(assertiveText()).toBe('')
+
+	act(() => router.history.back())
+	await screen.findByRole('region', { name: title })
+	await waitForAnimationFrames()
+
+	expect(assertiveText()).toBe(title)
+	expect(document.activeElement).toBe(canvasElement())
+})
 
 test('speaks nothing and moves no focus as a record that loads after a log in turns out missing', async () => {
 	const frameAround = (shownScreen: ReactNode) => (
