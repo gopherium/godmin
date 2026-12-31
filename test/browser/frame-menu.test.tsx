@@ -6,7 +6,7 @@ import { expect, test } from 'vitest'
 import { commands, page, userEvent } from 'vitest/browser'
 
 import { AdminRoot } from '../../src/admin-root.js'
-import { sidebarAppRouter } from '../sidebar-app.js'
+import { canvasElement, sidebarAppRouter } from '../sidebar-app.js'
 
 /** A write time limit in milliseconds no test here runs into. */
 const LONG_WRITE_TIMEOUT = 60_000
@@ -38,12 +38,12 @@ async function openDrawer() {
 	await expect.poll(() => drawer.getBoundingClientRect().x).toBe(0)
 }
 
-/** Returns the colour a token resolves to inside the frame, where the tooltips are drawn. */
-function tokenColourInFrame(property: 'color' | 'backgroundColor', token: string): string {
+/** Returns the colour a token gives a text inside the frame. */
+function tokenColourInFrame(token: string): string {
 	const probe = document.createElement('span')
-	probe.style[property] = `var(${token})`
+	probe.style.color = `var(${token})`
 	document.querySelector('.godmin-layout')?.append(probe)
-	const colour = getComputedStyle(probe)[property]
+	const colour = getComputedStyle(probe).color
 	probe.remove()
 	return colour
 }
@@ -63,7 +63,7 @@ test('paints Menu at rest as a WPDS minimal neutral button, the interactive neut
 	await userEvent.hover(document.querySelector('.godmin-layout__canvas') as HTMLElement)
 
 	const style = getComputedStyle(menuButton())
-	expect(style.color).toBe(tokenColourInFrame('color', '--wpds-color-foreground-interactive-neutral'))
+	expect(style.color).toBe(tokenColourInFrame('--wpds-color-foreground-interactive-neutral'))
 	expect(style.backgroundColor).toBe('rgba(0, 0, 0, 0)')
 	expect(style.borderTopLeftRadius).toBe('0px')
 })
@@ -78,19 +78,14 @@ test('rings Menu 2px inside its slot once the keyboard reaches it', async () => 
 	expect([style.outlineStyle, style.outlineWidth, style.outlineOffset]).toEqual(['solid', '2px', '-2px'])
 })
 
-test('shows the Menu tooltip on top of the canvas, in the chrome surface and text of the frame', async () => {
+test('shows the Menu tooltip on top of the canvas', async () => {
 	await renderAppAt(390)
 
 	await userEvent.tab()
 
-	const tooltip = await screen.findByText(APP_MENU_LABEL, { selector: '.godmin-bar__tip' })
+	const tooltip = await screen.findByText(APP_MENU_LABEL)
 	const box = tooltip.getBoundingClientRect()
-	const style = getComputedStyle(tooltip)
 	expect(tooltip.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2))).toBe(true)
-	expect(style.backgroundColor).toBe(
-		tokenColourInFrame('backgroundColor', '--wpds-color-background-surface-neutral-strong'),
-	)
-	expect(style.color).toBe(tokenColourInFrame('color', '--wpds-color-foreground-content-neutral'))
 })
 
 test('gives the focus back to Menu once a tap on the dimmed page beside the drawer closes it', async () => {
@@ -103,15 +98,15 @@ test('gives the focus back to Menu once a tap on the dimmed page beside the draw
 	await expect.poll(() => document.activeElement).toBe(menuButton())
 })
 
-test('gives the focus back to nothing once a page picked in the drawer closes it', async () => {
+test('moves the focus to the canvas once a page picked in the drawer closes it', async () => {
 	await renderAppAt(390)
 	await openDrawer()
 
 	await userEvent.click(screen.getByRole('link', { name: 'Pages' }))
 
 	expect(await screen.findByText('Pages page')).not.toBeNull()
-	await expect.poll(() => screen.queryByRole('dialog')).toBeNull()
-	expect(document.activeElement).toBe(document.body)
+	await expect.poll(() => document.activeElement).toBe(canvasElement())
+	expect(screen.queryByRole('dialog')).toBeNull()
 })
 
 test('shuts the drawer on a widen past 781px, leaving no scroll lock or inert part, and keeps it shut', async () => {

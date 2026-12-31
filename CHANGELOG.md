@@ -8,22 +8,22 @@ minor releases may break. Releases are tagged `vX.Y.Z` and publish from CI.
 
 ### Added
 
-- `Frame.Bar` draws the admin bar of WordPress's new admin across the frame: Menu at its start, the screen's title box in its middle, and New, Notifications and Account at its end.
+- `Frame.Bar` draws an admin bar across the frame: Menu at its start, the screen's title box in its middle, and New and Account at its end.
 - `Frame.Bar` takes `logo`, `newMenu` and `account`, typed by `FrameBarProps` and `FrameBarAccount`.
 - Menu hides and shows the menu from 782px, and the menu stays hidden until the page reloads.
-- Notifications opens a popover that says "You’re all caught up.", as WordPress's new admin does for now.
 - Account shows the account's picture or its initials, and opens the menu the app passes.
 - From 782px, a `Page` in a frame with a bar shows its title, breadcrumbs and actions in the bar's title box.
 - From 782px, a `PageTitle` outside any `Page` names the title box in a frame with a bar.
 - `PageTitle` takes `isRecordLoading`, which holds the spoken and tab title while its screen loads.
 - `FileButton` takes `label`, its full name.
 - `docs/design-system/admin-bar.md` gives every value of the admin bar.
-- The Spanish and French catalogues translate "New", "Account", "You’re all caught up." and "Breadcrumbs".
-- The menu and the phone drawer open with the app name over the host the admin is served at, as WordPress's new admin heads its menu.
+- The Spanish and French catalogues translate "New", "Account" and "Breadcrumbs".
+- The menu and the phone drawer open with the app name over the host the admin is served at.
 - `MenuItem` takes `group`, typed `MenuGroup`, which sets a row under the Content, Design or Manage label.
 - `--godmin-bar-height`, `--godmin-bar-box-width` and `--godmin-nav-drawer-width` size the bar, its title box and the phone drawer.
-- Menu, New and Notifications show their names in a tooltip painted in the frame's chrome colours.
+- Menu and New show their names in a tooltip.
 - The Spanish and French catalogues translate "Admin", "Menu" and the three section labels.
+- A frame given `shownPath` moves the focus to the new screen when the control that held it leaves with the old one, as WordPress's new admin does.
 - `useAddressNotices` shows the toast a flag in the address names, once, then drops the flag, for a change only a new page load can show.
 - `RouteNotFound` is in the main entry and takes `title`, `children` and `backLink`, typed by `RouteNotFoundProps`.
 - `routerDefaults()` crossfades the page between screens, and plays nothing on the first load, on a move that changes only the search or the hash, or under reduced motion.
@@ -32,8 +32,9 @@ minor releases may break. Releases are tagged `vX.Y.Z` and publish from CI.
 ### Changed
 
 - The phone menu button paints with the minimal neutral roles of `@wordpress/ui`, and rings inside its slot on any focus except while pressed.
-- The phone menu button tells a screen reader whether the drawer is open, and no longer says it opens a dialog.
+- The phone menu button no longer tells a screen reader that it opens a dialog.
 - The phone drawer closes when the window widens past 781px.
+- The phone drawer casts the same shadow on every side, as WordPress's new admin does.
 - A sub menu's title row has a 24px Back and a 15px title, and scrolls away with the rows, as WordPress's new admin draws it.
 - The menu keeps no space for a scrollbar.
 - The canvas paints the plain surface role at every width and draws no shadow, as WordPress's new admin does.
@@ -46,7 +47,7 @@ minor releases may break. Releases are tagged `vX.Y.Z` and publish from CI.
 - **Breaking.** `Navigation` no longer takes `title`, and the main menu screen draws no title row.
 - **Breaking.** `Frame.Sidebar` draws the menu as a navigation named "Admin" and the drawer as a dialog of that name, in place of "Navigation".
 - **Breaking.** `menuLabel` names the menu button "Menu" by default, in place of "Open navigation panel".
-- **Breaking.** Menu rows are 32px tall and 4px apart in the neutral text role, the current row is bold with no fill, and `godmin-navigation-item--with-suffix` is gone.
+- **Breaking.** Menu rows are 32px tall and 4px apart in the neutral text role, the current row is bold in the brand text role with no fill, and `godmin-navigation-item--with-suffix` is gone.
 - **Breaking.** A `Page` title is the last item of a navigation named "Breadcrumbs", which a `Page` with no breadcrumbs draws too, and `godmin-page__heading` is gone.
 - **Breaking.** In a frame with a bar, the screen's title is the `h1` at every width, whatever `headingLevel` or a `PageTitle`'s `level` says.
 - **Breaking.** From 782px in a frame with a bar, a submit button in `actions` names its form with `form`.
@@ -60,6 +61,7 @@ minor releases may break. Releases are tagged `vX.Y.Z` and publish from CI.
 - **Breaking.** The actions column of a `godmin-table` keeps 36px at its start and sets what it holds at its end, as the DataViews 22.2 actions column does. A `Stack` of buttons fills its cell, so give it `justify="flex-end"`.
 - The title link of a `godmin-table` and the label that opens one of its rows are underlined under the pointer, no longer blue, as DataViews 22.2 draws its titles.
 - The focus ring of both sits as far out as it is wide, with `--wpds-border-radius-sm` corners, as DataViews 22.2 draws it.
+- A wide list freezes its checkbox and title only when the list itself is wider than 750px, so a narrower one, such as beside the menu in an 820px window, keeps room for its other columns.
 - A list page's own `godmin-table` with no `godmin-table__actions` cell keeps 32px at the end of its rows, as DataViews 22.2 does in a table with no row actions.
 - A narrow `godmin-table` draws the values of the row under the pointer in `--wpds-color-foreground-interactive-neutral-active`, as the DataViews 22.2 list does.
 - The action of a toast takes a press 12px past its words on every side, as the snackbar of components 45 does.
@@ -67,11 +69,17 @@ minor releases may break. Releases are tagged `vX.Y.Z` and publish from CI.
 
 ### Fixed
 
-- A page picked in the phone drawer moves no focus, as the focus table already says.
+- A page picked in the phone drawer no longer gives the focus back to the menu button.
+- The French line of the not found screen is the one WordPress shows.
+- The tab title goes back to the app name when the frame leaves the page, so a sign-in page no longer shows the name of the last record there.
+- The last title spoken leaves the live region when the frame leaves the page, so a screen reader no longer finds the title of the last record on a sign-in page.
+- On the way back from a screen drawn with no frame, such as a full page editor, and after a log out and a log in, a screen reader hears the title of the screen the frame shows, where it heard nothing.
+- A title not spoken yet when the reader leaves its screen stays silent, where it was spoken while the next screen loaded.
 - The text of a `godmin-table` starts at the right in a right-to-left language, as in the DataViews table.
 - The Spanish and French catalogues hold the words WordPress writes today, such as "(obligatorio)" in lower case after the label of a required field in Spanish, and "Dans 2 jours" for "2 days from now" in French.
 - A yes or no field reads "Vrai" or "Faux" in French, where it stayed in English, and "True" or "False" in Spanish, as in WordPress.
 - A move `UnsavedChangesDialog` holds during a save goes on when the page turns into its error page, where the reader had to press the link again.
+- A wide list unfreezes its checkbox and title as soon as every column has room without the freeze, such as once the menu hides, where it kept them frozen and the last column cut.
 
 ## [0.36.0] - 2026-12-23
 

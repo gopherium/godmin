@@ -99,6 +99,22 @@ test('gives a full bleed canvas no gutter at every width', () => {
 	expect(ruleOf('.godmin-layout__canvas--bleed', phone)).toMatch(/--godmin-canvas-gutter:\s*0px/)
 })
 
+test('rings a canvas with a keyboard focus around its outside, never on a pointer focus', () => {
+	const ring = ruleOf('.godmin-layout__canvas:focus-visible')
+
+	expect(ring).toMatch(/outline:\s*var\(--wpds-border-width-focus\) solid var\(--wpds-color-stroke-focus\);/)
+	expect(ring).not.toMatch(/outline-offset/)
+	expect(base).not.toMatch(/\.godmin-layout__canvas[\w-]*:focus(?!-visible)/)
+})
+
+test('draws the ring of the canvas inside its edges below 782px, where the canvas meets the screen edges', () => {
+	const smallViewport = blockOf(`@media (max-width: ${EDGE_BREAKPOINT - 1}px)`)
+
+	expect(ruleOf('.godmin-layout__canvas:focus-visible', smallViewport)).toMatch(
+		/outline-offset:\s*calc\(-1 \* var\(--wpds-border-width-focus\)\);/,
+	)
+})
+
 test('takes a list page body out to the canvas edges, so the list gutter lines up with the page title', () => {
 	expect(ruleOf('.godmin-page > .godmin-page__list')).toMatch(
 		/margin-inline:\s*calc\(-1 \* var\(--godmin-canvas-gutter, 0px\)\)/,
@@ -1020,7 +1036,7 @@ test('lets the backdrop follow a finger that drags the drawer, and leaves the dr
 test('moves the drawer and its backdrop only while the reader allows motion', () => {
 	const rulesOutsideDrawerMotion = base.replace(drawerMotion(), '')
 
-	for (const part of ['.godmin-layout__drawer', DRAWER_BACKDROP, '.godmin-layout__drawer:dir(rtl)']) {
+	for (const part of ['.godmin-layout__drawer', DRAWER_BACKDROP]) {
 		expect(ruleOf(part, rulesOutsideDrawerMotion), part).not.toMatch(/(?:^|\s)transition[-:]/)
 	}
 })
@@ -1037,18 +1053,6 @@ function drawerPictureRule(pseudoElement: string): string {
 	return base.match(selector)?.[1] ?? ''
 }
 
-test('names the canvas a picture of its own in the crossfade, only while the reader allows motion', () => {
-	const pictureBlocks = blocksOf('@media not (prefers-reduced-motion)').filter((body) =>
-		body.includes('view-transition-name: godmin-canvas;'),
-	)
-
-	expect(pictureBlocks).toHaveLength(1)
-	expect(ruleOf('.godmin-layout__canvas', pictureBlocks[0]).replace(/\s+/g, ' ').trim()).toBe(
-		'view-transition-name: godmin-canvas;',
-	)
-	expect(base.split('view-transition-name: godmin-canvas;')).toHaveLength(2)
-})
-
 test('stops every picture of the crossfade for a reader who asks for less motion', () => {
 	expect(guardedBy(/animation:\s*none;/)).toEqual([
 		'::view-transition-group(*)',
@@ -1057,7 +1061,10 @@ test('stops every picture of the crossfade for a reader who asks for less motion
 	])
 })
 
-test('gives the drawer and its backdrop pictures of their own under two names', () => {
+test('gives only the drawer and its backdrop pictures of their own, so toasts and dialogs stay over the canvas', () => {
+	const pictureNames = [...base.matchAll(/view-transition-name:\s*([^;]+);/g)].map((found) => found[1])
+
+	expect(pictureNames).toEqual(['godmin-drawer', 'godmin-drawer-backdrop'])
 	expect(ruleOf('.godmin-layout__drawer')).toMatch(/view-transition-name:\s*godmin-drawer;/)
 	expect(ruleOf(DRAWER_BACKDROP)).toMatch(/view-transition-name:\s*godmin-drawer-backdrop;/)
 })
@@ -1067,14 +1074,6 @@ test('keeps the drawer and its backdrop live over the fading page, never faded t
 	expect(drawerPictureRule('view-transition-group')).toMatch(/z-index:\s*1;/)
 	expect(drawerPictureRule('view-transition-old')).toMatch(/display:\s*none;/)
 	expect(drawerPictureRule('view-transition-new')).toMatch(/animation:\s*none;/)
-})
-
-test('turns the drawer shadow onto its inner edge in a right to left page', () => {
-	expect(ruleOf('.godmin-layout__drawer')).toMatch(/box-shadow:\s*2px 0 8px rgba\(0, 0, 0, 0\.2\);/)
-	expect(ruleOf('.godmin-layout__drawer:dir(rtl)').replace(/\s+/g, ' ').trim()).toBe(
-		'box-shadow: -2px 0 8px rgba(0, 0, 0, 0.2);',
-	)
-	expect(unlayered('.godmin-layout__drawer:dir(rtl)')).toBe(false)
 })
 
 test('paints the chrome the frame is themed with', () => {

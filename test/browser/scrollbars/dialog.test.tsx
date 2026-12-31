@@ -9,13 +9,13 @@ import { ConfirmDialog } from '../../../src/index.js'
 const TALL = '3000px'
 
 /** Renders a page taller than the window, outside the admin frame, a line in its middle, under a confirm if asked. */
-function TallPage({ asking }: { asking: boolean }) {
+function TallPage({ isConfirmOpen }: { isConfirmOpen: boolean }) {
 	return (
 		<>
 			<div style={{ blockSize: TALL }}>
 				<p style={{ inlineSize: '200px', marginInline: 'auto' }}>Reports</p>
 			</div>
-			{asking ? (
+			{isConfirmOpen ? (
 				<ConfirmDialog
 					title="Empty the trash?"
 					confirmLabel="Empty trash"
@@ -29,17 +29,19 @@ function TallPage({ asking }: { asking: boolean }) {
 }
 
 test('moves nothing on a page with a real scrollbar as a confirm opens over it', async () => {
-	const { rerender } = render(<TallPage asking={false} />)
+	const { rerender } = render(<TallPage isConfirmOpen={false} />)
 	const line = screen.getByText('Reports')
-	const before = line.getBoundingClientRect()
+	const lineBoxBefore = line.getBoundingClientRect()
 	expect(window.innerWidth - document.documentElement.clientWidth, 'the width of the real scrollbar').toBeGreaterThan(0)
 
-	rerender(<TallPage asking />)
+	rerender(<TallPage isConfirmOpen />)
 	const popup = await screen.findByRole('alertdialog')
 	await expect.poll(() => popup.hasAttribute('data-starting-style')).toBe(false)
-	await expect.poll(() => popup.getAnimations().length).toBeGreaterThan(0)
-	await Promise.all(popup.getAnimations().map(async (motion) => motion.finished))
+	await Promise.all(popup.getAnimations().map(async (transition) => transition.finished))
 
-	const after = line.getBoundingClientRect()
-	expect([after.left, after.width], 'the line once the confirm opened').toEqual([before.left, before.width])
+	const lineBoxAfter = line.getBoundingClientRect()
+	expect([lineBoxAfter.left, lineBoxAfter.width], 'the line once the confirm opened').toEqual([
+		lineBoxBefore.left,
+		lineBoxBefore.width,
+	])
 })

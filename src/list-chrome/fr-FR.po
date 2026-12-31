@@ -116,7 +116,7 @@ msgstr "Retour"
 #, fuzzy
 msgctxt "aria label"
 msgid "Breadcrumbs"
-msgstr "Fil d’Ariane"
+msgstr "Fils d’Ariane"
 
 #, fuzzy
 msgid "Close"
@@ -418,7 +418,7 @@ msgstr "La valeur maximale doit être supérieure à la valeur minimale."
 
 #, fuzzy
 msgid "The page you're looking for does not exist"
-msgstr "La page que vous cherchez n'existe pas"
+msgstr "La page que vous recherchez n’existe pas"
 
 #, fuzzy
 msgid "Thu"
@@ -515,10 +515,6 @@ msgstr "mer"
 #, fuzzy
 msgid "Wednesday"
 msgstr "mercredi"
-
-#, fuzzy
-msgid "You’re all caught up."
-msgstr "Vous êtes à jour."
 
 #, fuzzy
 msgid "a day"

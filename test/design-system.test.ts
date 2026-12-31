@@ -473,7 +473,8 @@ const FRAME: ValueTable = { page: 'frame.md', values: valuesOf([
 	['.godmin-navigation-item', 'margin-block-end', 'The menu', 'at least 32px tall'],
 	['.godmin-navigation-item', 'color', 'The menu', 'at rest'],
 	['.godmin-navigation-item:is(:hover, :focus)', 'color', 'The menu', 'at rest'],
-	[".godmin-navigation-item[aria-current='page']", 'font-weight', 'The menu', 'The current row takes'],
+	[".godmin-navigation-item[aria-current='page']", 'color', 'The menu', 'The current row rests'],
+	[".godmin-navigation-item[aria-current='page']", 'font-weight', 'The menu', 'The current row rests'],
 	['.godmin-navigation-item__icon', 'inline-size', 'The menu', "A row's 24px icon"],
 	[':root', '--godmin-navigation-slide-distance', 'The sidebar slide', 'to one side'],
 	[':root', '--godmin-navigation-slide-duration', 'The sidebar slide', 'curve'],
@@ -500,9 +501,11 @@ const MENU_HIDING = '.godmin-layout--menu-moving > .godmin-layout__sidebar--hidd
 /** The rule that moves the start of the canvas while a press of Menu hides or shows the sidebar. */
 const CANVAS_MOVING = ':where(.godmin-layout--menu-moving) .godmin-layout__canvas'
 
+/** A frame with a bar. */
+const BAR_FRAME = '.godmin-layout:has(> .godmin-bar)'
+
 /** The rule that keeps the canvas off the start edge in a frame with a bar and no sidebar. */
-const BAR_CANVAS_WITHOUT_SIDEBAR =
-	':where(.godmin-layout--bar:not(:has(> .godmin-layout__sidebar))) .godmin-layout__canvas'
+const BAR_CANVAS_WITHOUT_SIDEBAR = `:where(${BAR_FRAME}:not(:has(> .godmin-layout__sidebar))) .godmin-layout__canvas`
 
 /** The trail of the screen inside the title box. */
 const BOX_TRAIL = '.godmin-bar__box-trail > .godmin-page__breadcrumbs'
@@ -520,7 +523,7 @@ const ADMIN_BAR: ValueTable = { page: 'admin-bar.md', values: valuesOf([
 	[MENU_MOVING, 'transition-timing-function', 'Hiding the menu', 'A hide moves'],
 	[MENU_HIDING, 'transition-timing-function', 'Hiding the menu', 'A hide moves'],
 	[MENU_HIDING, 'transition-delay', 'Hiding the menu', 'A hide moves'],
-	['.godmin-layout--bar > .godmin-layout__sidebar--hidden', 'transform', 'Hiding the menu', 'A hide moves'],
+	[`${BAR_FRAME} > .godmin-layout__sidebar--hidden`, 'transform', 'Hiding the menu', 'A hide moves'],
 	[CANVAS_MOVING, 'transition', 'Hiding the menu', 'The canvas start moves'],
 	[':root', '--godmin-bar-box-width', 'The title box', 'The box is'],
 	['.godmin-bar__box', 'block-size', 'The title box', 'tall, 12px'],
@@ -538,10 +541,6 @@ const ADMIN_BAR: ValueTable = { page: 'admin-bar.md', values: valuesOf([
 	['.godmin-bar__global', 'padding-inline', 'The places', 'The group of places'],
 	['.godmin-bar__global', 'margin-inline-start', 'The places', 'The group of places'],
 	['.godmin-bar__end', 'padding-inline-start', 'The places', 'The end of the bar pads'],
-	['.godmin-bar__notifications', 'inline-size', 'Notifications', '280px'],
-	['.godmin-bar__notifications-title', 'margin-block-end', 'Notifications', 'Its title sits'],
-	['.godmin-layout', '--godmin-bar-tip-foreground', 'Tooltips', 'read in the chrome'],
-	['.godmin-layout', '--godmin-bar-tip-background', 'Tooltips', 'read in the chrome'],
 	[BAR_CANVAS_WITHOUT_SIDEBAR, 'margin-inline-start', 'The canvas under the bar', 'start edge too'],
 	[PHONE_BAR, '--godmin-bar-height', 'On a phone', 'The bar is'],
 	[PHONE_SLOT, 'inline-size', 'On a phone', 'Each slot is'],
@@ -1147,14 +1146,16 @@ test('the lists page gives the empty state values the installed design system se
 	expect([...tokens, sideBySidePhrase].filter((part) => !section.includes(part))).toEqual([])
 })
 
-test('the lists page names the breakpoint the frozen columns start above, as the stylesheet opens their block', () => {
-	const opens = stylesheet.lastIndexOf('@media (', stylesheet.indexOf('.godmin-page__list--wide'))
-	const width = Number(groupOf(/^@media \(width > (\d+)px\)/.exec(stylesheet.slice(opens))))
-	const edge = Object.entries(breakpoints).find(([, value]) => value === width)?.[0]
+test('the lists page names the breakpoint and the list width the frozen columns start above, as the sheet does', () => {
+	const blockStart = stylesheet.lastIndexOf('@media (', stylesheet.indexOf('.godmin-page__list--wide'))
+	const windowWidth = Number(groupOf(/^@media \(width > (\d+)px\)/.exec(stylesheet.slice(blockStart))))
+	const breakpointName = Object.entries(breakpoints).find(([, value]) => value === windowWidth)?.[0]
+	const listWidth = groupOf(/@container dataviews-wrapper \(width > (\d+px)\)/.exec(stylesheet))
 	const section = (sections.get('lists.md')?.get('A wide table') ?? '').replace(/\s+/g, ' ')
 
-	expect(edge, `no breakpoint is ${width}, the widest window the block leaves out`).toBeDefined()
-	expect(section).toContain(`Wider than \`${edge}\``)
+	expect(breakpointName, `no breakpoint is ${windowWidth}, the widest window the block leaves out`).toBeDefined()
+	expect(section).toContain(`In a window wider than \`${breakpointName}\``)
+	expect(section).toContain(`a list wider than ${listWidth}`)
 })
 
 test('the pages name the breakpoint an open part pads less below, as the stylesheet opens its container query', () => {

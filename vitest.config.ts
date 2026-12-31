@@ -92,9 +92,11 @@ const SHOT_STYLE = [
 /** The browser tests that run in Chromium, Firefox and WebKit. */
 const ENGINE_TESTS = [
 	'test/browser/bar-places.test.tsx',
+	'test/browser/canvas-focus.test.tsx',
 	'test/browser/frame-bar.test.tsx',
 	'test/browser/frame-crossfade.test.tsx',
 	'test/browser/frame-menu.test.tsx',
+	'test/browser/frameless-screen.test.tsx',
 	'test/browser/menu.test.tsx',
 	'test/browser/menu-head.test.tsx',
 	'test/browser/menu-rows.test.tsx',
@@ -103,6 +105,7 @@ const ENGINE_TESTS = [
 	'test/browser/page-actions.test.tsx',
 	'test/browser/settings-form.test.tsx',
 	'test/browser/title-box.test.tsx',
+	'test/browser/wide-list.test.tsx',
 ]
 
 /** The longest time in milliseconds a poll of an engine test waits for its value in WebKit. */

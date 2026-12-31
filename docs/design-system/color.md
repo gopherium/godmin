@@ -43,9 +43,8 @@ The [frame](./layout.md#the-frame) sets two themes. A theme is the set of token 
 | The open part of a row that opens under a `godmin-table` row, `godmin-table__detail-body` | `--wpds-color-background-surface-neutral-strong`, inside a `--wpds-color-stroke-surface-neutral` line, its text in `--wpds-color-foreground-content-neutral` |
 | The band at the top of the [not found screen](./frame.md#the-not-found-screen) | `--wpds-color-background-surface-neutral-strong`, with a `--wpds-color-stroke-surface-neutral-weak` line under it |
 | Sidebar row | `--wpds-color-foreground-interactive-neutral`, and `--wpds-color-foreground-interactive-brand-active` under the pointer or with focus, with no fill |
-| Current sidebar row | `--wpds-color-foreground-interactive-brand-active`, bold, with no fill |
-| Menu and the places, New, Notifications and Account | Each a WPDS minimal neutral button: `--wpds-color-foreground-interactive-neutral` on `--wpds-color-background-interactive-neutral-weak`, which is clear, and `--wpds-color-foreground-interactive-neutral-active` on `--wpds-color-background-interactive-neutral-weak-active` under the pointer, while pressed and with any focus |
-| The bar's tooltips, on Menu, New and Notifications | `--wpds-color-foreground-content-neutral` on `--wpds-color-background-surface-neutral-strong`, read in the chrome theme |
+| Current sidebar row | `--wpds-color-foreground-interactive-brand`, and `--wpds-color-foreground-interactive-brand-active` under the pointer or with focus, bold, with no fill |
+| Menu and the places, New and Account | Each a WPDS minimal neutral button: `--wpds-color-foreground-interactive-neutral` on `--wpds-color-background-interactive-neutral-weak`, which is clear, and `--wpds-color-foreground-interactive-neutral-active` on `--wpds-color-background-interactive-neutral-weak-active` under the pointer, while pressed and with any focus |
 | Focus ring | `--wpds-color-stroke-focus` |
 | Count pill | a `--wpds-color-foreground-interactive-neutral-strong` digit on `--wpds-color-background-indicator-brand` |
 
@@ -69,7 +68,7 @@ The theme provider also checks contrast when it works out colors from a seed. It
 A raw color is a value written out, such as `#fff`, in place of a token. It stays the same whatever the seeds. `base.css` writes a few on purpose:
 
 - The backdrop is the dark layer behind the open drawer. It is `#000` at 0.5 opacity, as in the new WordPress admin. godmin sets the opacity through `--backdrop-opacity`, and fades the backdrop to it and back with the drawer, as [the drawer](./frame.md#the-drawer) times it.
-- Shadows are black at a low opacity. [Elevation](./radius-and-elevation.md#elevation) lists them.
+- The shadow of the drawer is black at 0.2 opacity. [Elevation](./radius-and-elevation.md#elevation) gives it in full.
 - The `#000` in `--godmin-page-tabs-fade` and `--godmin-page-tabs-fade-both` is a mask. The mask fades the ends of a long row of tabs. It paints nothing.
 
 The initials avatar paints from a palette of its own, a circle color and a letter color for each entry. [Avatars](../lists.md#avatars) gives the palette and its contrast.

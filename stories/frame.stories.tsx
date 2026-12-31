@@ -37,7 +37,7 @@ const WAIT = 3_000
 /** The line of the chevron that points right, the one Back draws in a right to left language. */
 const RIGHT_CHEVRON = 'M10 6.5L15 12L10 17.5'
 
-/** The rows of the root screen of the sample admin, in the sections of WordPress's new admin. */
+/** The rows of the root screen of the sample admin, in the sections of the menu. */
 const ROWS: readonly MenuItem[] = [
 	{ label: 'Posts', to: '/posts', icon: post, group: 'content' },
 	{ label: 'Pages', to: '/pages', icon: page, group: 'content' },
@@ -255,6 +255,24 @@ export const BackMouseFocus: Story = {
 	},
 }
 
+export const CanvasKeyboardFocus: Story = {
+	name: 'Canvas, keyboard focus',
+	globals: DESKTOP,
+	args: { path: '/posts/new' },
+	play: async ({ canvasElement, userEvent }) => {
+		await within(canvasElement).findByRole('heading', { level: 1, name: 'Add Post' }, { timeout: WAIT })
+		link(canvasElement, 'View Posts').focus()
+		await userEvent.keyboard('{Enter}')
+		await waitForPageTitle(canvasElement, 'Posts')
+		const canvas = find('.godmin-layout__canvas')
+		await waitFor(() => expect(canvas).toHaveFocus(), { timeout: WAIT })
+		await waitForNoAnimations()
+		await expect(canvas.matches(':focus-visible'), 'a keyboard focus').toBe(true)
+		const { outlineStyle, outlineWidth } = getComputedStyle(canvas)
+		await expect([outlineStyle, outlineWidth], 'the ring of the canvas').toEqual(['solid', '2px'])
+	},
+}
+
 export const SubMenuLoading: Story = {
 	name: 'Sub menu loading',
 	globals: DESKTOP,
@@ -279,8 +297,8 @@ export const PhoneDrawerRightToLeft: Story = {
 		const drawer = await openDrawer(context)
 		const box = drawer.getBoundingClientRect()
 		await expect([box.left, box.right, box.width], 'at the right edge').toEqual([90, 390, 300])
-		await expect(getComputedStyle(drawer).boxShadow, 'the shadow on its inner edge').toBe(
-			'rgba(0, 0, 0, 0.2) -2px 0px 8px 0px',
+		await expect(getComputedStyle(drawer).boxShadow, 'the same shadow on both sides').toBe(
+			'rgba(0, 0, 0, 0.2) 0px 0px 8px 0px',
 		)
 		const back = within(drawer).getByRole('link', { name: 'Back' })
 		await expect(back.querySelector('path')?.getAttribute('d'), 'Back points to the start side').toBe(RIGHT_CHEVRON)

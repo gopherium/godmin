@@ -26,6 +26,7 @@ import { FormDialog } from '../../src/form-dialog.js'
 import { Frame } from '../../src/frame.js'
 import { PageBreadcrumb, PageBreadcrumbs } from '../../src/page-breadcrumbs.js'
 import { Page } from '../../src/page.js'
+import { useShownPath } from '../../src/router.js'
 
 /** A write time limit in milliseconds no test here runs into. */
 const LONG_WRITE_TIMEOUT = 60_000
@@ -227,7 +228,8 @@ test.each([
 	{ width: 1920, box: [720, 12, 480, 40] },
 	{ width: 1280, box: [400, 12, 480, 40] },
 	{ width: 1024, box: [307.2, 12, 409.6, 40] },
-	{ width: 782, box: [234.6, 12, 312.8, 40] },
+	{ width: 850, box: [255, 12, 340, 40] },
+	{ width: 782, box: [221, 12, 340, 40] },
 ])('centres a $box.2 wide box on the bar at $width, 40px tall at y 12, padded 8px then 4px', async ({ width, box }) => {
 	await drawAt(width, <Contact />)
 
@@ -255,7 +257,7 @@ test('sets the trail in the box at 13px and weight 400 on a 20px line, the slash
 	expect(boxOf('.godmin-bar__box h1')[3]).toBe(20)
 	expect(getComputedStyle(find('.godmin-bar__box a')).display).toBe('inline')
 	expect(boxOf('.godmin-bar__box a')[3]).toBeLessThan(20)
-	await annotate(`the link is ${boxOf('.godmin-bar__box a')[3]}px tall, the new admin's 15px in its font`)
+	await annotate(`the link is ${boxOf('.godmin-bar__box a')[3]}px tall`)
 })
 
 test('sets the link, the slash and the title of the trail in the box on one baseline', async () => {
@@ -400,21 +402,25 @@ test.each([
  */
 function contactsRouter() {
 	const rootRoute = createRootRoute({
-		component: () => (
-			<Frame.Root>
-				<Frame.Bar />
-				<Frame.Canvas>
-					<Outlet />
-				</Frame.Canvas>
-			</Frame.Root>
-		),
+		component: function Layout() {
+			return (
+				<Frame.Root shownPath={useShownPath()}>
+					<Frame.Bar />
+					<Frame.Canvas>
+						<Outlet />
+					</Frame.Canvas>
+				</Frame.Root>
+			)
+		},
 	})
 	const listRoute = createRoute({
 		getParentRoute: () => rootRoute,
 		path: '/contacts',
 		component: () => (
 			<Page title="Contacts" actions={<Button size="compact">Add</Button>}>
-				<p>Rows</p>
+				<RouterLink to="/contacts/$contactId" params={{ contactId: '42' }}>
+					Maria Perez
+				</RouterLink>
 			</Page>
 		),
 	})
@@ -442,7 +448,7 @@ function contactsRouter() {
 	})
 }
 
-test('leaves the focus on the body once Enter on a box link moves the screen, Tab then in the new box', async () => {
+test('puts the focus on the canvas, past the new box, once Enter on a box link moves the screen', async () => {
 	await page.viewport(1280, 800)
 	render(
 		<AdminRoot writeTimeout={LONG_WRITE_TIMEOUT}>
@@ -453,11 +459,12 @@ test('leaves the focus on the body once Enter on a box link moves the screen, Ta
 	link.focus()
 
 	await userEvent.keyboard('{Enter}')
-	await expect.poll(() => find('.godmin-bar__box h1').textContent).toBe('Contacts')
-	const activeElementAfterEnter = document.activeElement
+	await expect.poll(() => document.activeElement).toBe(find('.godmin-layout__canvas'))
+	expect(find('.godmin-bar__box h1').textContent).toBe('Contacts')
 	await userEvent.tab()
+	expect(document.activeElement).toBe(screen.getByRole('link', { name: 'Maria Perez' }))
+	await userEvent.tab({ shift: true })
 
-	expect(activeElementAfterEnter).toBe(document.body)
 	expect(document.activeElement).toBe(within(find('.godmin-bar__box')).getByRole('button', { name: 'Add' }))
 })
 
@@ -759,17 +766,17 @@ test('cuts a long English title at its start right to left, showing its end afte
 	expect(Math.abs(titleRect.right - lastCharRect.right)).toBeLessThan(1.5)
 })
 
-test('runs the Tab order from Menu through the box, then New, Notifications, Account and the sidebar', async () => {
+test('runs the Tab order from Menu through the box, then New, Account and the sidebar', async () => {
 	await drawAt(1280, <Contact />)
 	const order: string[] = []
 
-	for (let step = 0; step < 7; step += 1) {
+	for (let step = 0; step < 6; step += 1) {
 		await userEvent.tab()
 		const activeElement = document.activeElement as HTMLElement
 		order.push(activeElement.getAttribute('aria-label') ?? activeElement.textContent ?? '')
 	}
 
-	expect(order).toEqual(['Menu', 'Contacts', 'Save', 'New', 'Notifications', 'Account', 'First row'])
+	expect(order).toEqual(['Menu', 'Contacts', 'Save', 'New', 'Account', 'First row'])
 })
 
 /** The rows of the list the content start tests draw. */

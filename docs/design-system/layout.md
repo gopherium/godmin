@@ -14,11 +14,10 @@ a right-to-left language.
 The frame is as tall as the window the browser shows, and the page
 itself never scrolls, as
 [the frame on a phone](./frame.md#the-frame-on-a-phone) says. On a
-wide screen it sets out three areas, with the names WordPress gives
-them:
+wide screen it sets out three areas:
 
 - The bar runs across the top. It holds Menu, the title box that names
-  the screen, and the places New, Notifications and Account, as
+  the screen, and the places New and Account, as
   [the bar](./admin-bar.md#the-bar) says. It paints no surface of its
   own, so the bar and the sidebar read as one surface.
 - The sidebar holds the menu, under the bar. It is
@@ -106,7 +105,7 @@ as wide. A rule for the screens below it asks for one pixel less, as
 | Export | Value | What changes below it |
 | --- | --- | --- |
 | `HUGE_BREAKPOINT` | `1440` | Nothing in the frame. It is the WordPress huge breakpoint, for rules of your own |
-| `EDGE_BREAKPOINT` | `782` | The bar takes its phone shape, or the top bar shows in a frame with a sidebar and no bar, as [on a phone](./admin-bar.md#on-a-phone) shows. The title box gives way to the page header. The sidebar folds into the drawer, and the canvas meets the screen edges. It is the WordPress medium breakpoint. A wide list table freezes its checkbox and title only above this width, as [a wide table](./lists.md#a-wide-table) shows. A sub menu shows at once, with no slide, as [the sidebar slide](./frame.md#the-sidebar-slide) shows |
+| `EDGE_BREAKPOINT` | `782` | The bar takes its phone shape, or the top bar shows in a frame with a sidebar and no bar, as [on a phone](./admin-bar.md#on-a-phone) shows. The title box gives way to the page header. The sidebar folds into the drawer, and the canvas meets the screen edges. It is the WordPress medium breakpoint. A wide list table freezes its checkbox and title only above this width, in a list wider than 750px, as [a wide table](./lists.md#a-wide-table) shows. A sub menu shows at once, with no slide, as [the sidebar slide](./frame.md#the-sidebar-slide) shows |
 | `DENSE_BREAKPOINT` | `640` | The canvas side gutter narrows to 16px. A list from `useListView` takes its phone layout, as [the view in the address](../lists.md#the-view-in-the-address) shows. A `godmin-table-scroll` box narrower than this draws its rows as a list and pads each row that opens under its row less, as [tables that stay custom](./lists.md#tables-that-stay-custom) gives |
 | `SHEET_BREAKPOINT` | `600` | Toasts widen to the screen, as [toasts](./toasts.md#size) show. It is the WordPress small breakpoint |
 | `TITLE_BREAKPOINT` | `404` | Nothing in the frame. The WordPress editor drops the document title from its header here, for an editor header of your own |
@@ -167,15 +166,14 @@ of left or right. `margin-inline-start` is the left margin in English
 and the right margin in Arabic. Such a rule turns around with the text
 and needs nothing more.
 
-CSS has no logical form of a sideways slide, a gradient direction or a
-sideways shadow. Where godmin draws one that must turn around, a
-second rule under `:dir(rtl)`, the CSS selector for right-to-left
-text, turns it. That covers
-[the sidebar slide](./frame.md#the-sidebar-slide),
-[the move that hides the menu](./admin-bar.md#hiding-the-menu), the
-shadow of the drawer and the fade on the page tabs where a tab is cut
-off. The drawer itself opens at the right edge, over Menu, as
-[the drawer](./frame.md#the-drawer) says.
+CSS has no logical form of a sideways slide or a gradient direction.
+Where godmin draws one that must turn around, a second rule under
+`:dir(rtl)`, the CSS selector for right-to-left text, turns it. That
+covers [the sidebar slide](./frame.md#the-sidebar-slide),
+[the move that hides the menu](./admin-bar.md#hiding-the-menu) and the
+fade on the page tabs where a tab is cut off. The drawer itself opens
+at the right edge, over Menu, as [the drawer](./frame.md#the-drawer)
+says.
 
 Chevrons turn around too. A row that opens a sub menu ends in a
 chevron that points to the end, right in English and left in a

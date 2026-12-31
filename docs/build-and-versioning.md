@@ -129,12 +129,16 @@ it installs godmin.
 
 ## Upgrading from godmin 0.36.0
 
-This release adds the admin bar of WordPress's new admin, folds the
-menu into the drawer at 782px and gives the menu WordPress's rows and
-sections, headed by your app's name. A `godmin-table` looks as the
-DataViews 22.2 table does, and the Spanish and French catalogues hold
-the words WordPress writes today. Change your code in these places:
+This release adds an admin bar and folds the menu into the drawer
+below 782px. The menu takes WordPress's rows, can sort them into
+sections, and opens with your app's name. A `godmin-table` looks as
+the DataViews 22.2 table does, and the Spanish and French catalogues
+hold the words WordPress writes today. Change your code in these
+places:
 
+- `react-dom` is a required peer now, in the same window as `react`.
+  Add it next to `react` in every package of yours that installs
+  godmin, such as one that holds shared screens.
 - `SIDEBAR_BREAKPOINT` is gone. A rule that changed at 1024px now
   changes at `EDGE_BREAKPOINT`, where the menu folds into the drawer,
   and `SMALL_VIEWPORT` reads `(max-width: 781px)`.
@@ -149,8 +153,17 @@ the words WordPress writes today. Change your code in these places:
   `account`. The menu shows no version, so show yours on a screen of
   your own. A test that read `.godmin-sidebar__footer` or
   `.godmin-sidebar__footer-note` finds neither now.
-- Render `Frame.Bar` first inside `Frame.Root` to draw the admin bar,
-  as [the admin bar](./framing-an-application.md#the-admin-bar) shows.
+- In a frame given `appName`, the tab title goes back to the app name
+  alone when the frame leaves the page, such as after a log out. A test
+  that found the last screen's title in the tab there finds your app's
+  name.
+- In a frame given `shownPath`, the last title spoken leaves the live
+  region with the frame, such as after a log out. A test that found the
+  last screen's title with `getAnnouncement('assertive')` there finds
+  an empty string.
+- Render `Frame.Bar` first, straight inside `Frame.Root`, to draw the
+  admin bar, as
+  [the admin bar](./framing-an-application.md#the-admin-bar) shows.
   Without it, the frame keeps the top bar below 782px and shows no
   account anywhere.
 - Fill the `newMenu` of `Frame.Bar` with `Menu.Item` rows whose press
@@ -164,9 +177,15 @@ the words WordPress writes today. Change your code in these places:
 - A test finds the menu as the navigation "Admin", the drawer as the
   dialog "Admin" and the menu button as "Menu", the default of
   `menuLabel`, in place of the "Navigation" region and dialog and the
-  "Open navigation panel" button. The menu button carries
-  `aria-expanded` and no `aria-haspopup`. The menu no longer takes
-  `tabIndex={-1}`, so your code cannot move the focus to it.
+  "Open navigation panel" button. The `label` of `Frame.Sidebar` now
+  names the drawer too. The menu button carries `aria-expanded` and no
+  `aria-haspopup`. The menu no longer takes `tabIndex={-1}`, so your
+  code cannot move the focus to it.
+- If your app loads a `default` domain catalogue of its own for another
+  language, translate godmin's new words there: "Admin", "Menu", "New",
+  "Account", "Content", "Design", "Manage", and "Breadcrumbs" in the
+  context `aria label`. "Navigation" and "Open navigation panel" are
+  gone.
 - In a frame with a bar, Menu shows at every width. A test that
   checked a wide window has no menu button finds Menu there now, the
   button that hides and shows the menu.
@@ -176,8 +195,9 @@ the words WordPress writes today. Change your code in these places:
 - The root screen of the menu draws no heading. A test that found your
   app's name as the `h1` reads the identity block over the menu. The
   menu's root screen no longer holds the `h1` in any frame, so drop the
-  `headingLevel={2}` a `Page` had for that reason. A `Page` inside
-  another keeps its own in a frame with no bar.
+  `headingLevel={2}` a `Page` had for that reason, and the `level={2}`
+  of a `PageTitle` outside a `Page`. A `Page` inside another keeps its
+  own in a frame with no bar.
 - In a frame with a bar, the screen's title is the `h1` at every width
   and its sections start at `h2`. Neither `headingLevel` nor a
   `PageTitle`'s `level` changes that. A `PageTitle` inside a `Page` is
@@ -191,15 +211,25 @@ the words WordPress writes today. Change your code in these places:
   record that is missing or failed to load, and for a create that
   failed, as [the not found screen](./design-system/frame.md#the-not-found-screen)
   shows.
-- Menu rows lose about 7.9px above and below and sit 4px apart. The
-  `godmin-navigation-item--with-suffix` class is gone. The current row
-  has no fill, so a test reads its weight and `aria-current`.
-- A page picked in the phone drawer gives the focus back to nothing,
-  so a test that waited for the focus on the menu button after a page
-  pick finds it on the page body. Escape, the close button and a tap
-  on the dimmed page still give it back to the menu button. A window
-  that widens past 781px closes an open drawer, and in a frame with a
-  bar it puts the focus on Menu.
+- Menu rows are 32px tall, where they were at least 40px, and sit 4px
+  apart. The `godmin-navigation-item--with-suffix` class is gone. The
+  current row has no fill, so a test reads its weight and
+  `aria-current`.
+- When the control that holds the focus leaves with the old screen,
+  such as a link in the trail or in a row of a list, a frame given
+  `shownPath` moves the focus to the canvas, the region named after
+  the new screen. A test that found the focus on the page body then
+  finds it on the canvas, as
+  [where the focus goes when the screen changes](./design-system/frame.md#where-the-focus-goes-when-the-screen-changes)
+  says.
+- A page picked in the phone drawer no longer gives the focus back to
+  the menu button. A test that waited for it there finds it on the
+  canvas once the drawer has left, or on the page body in a frame
+  given no `shownPath`. Escape, the close button and a tap on the
+  dimmed page still give it back to the menu button, but after a tap
+  Chrome on Android and Samsung Internet give it back to nothing. A
+  window that widens past 781px closes an open drawer, and in a frame
+  with a bar it puts the focus on Menu.
 - Every `Page` title is the last item of a navigation named
   "Breadcrumbs". A `Page` with no `breadcrumbs` draws one too, holding
   its title alone. A test that counts navigation landmarks finds one
@@ -258,14 +288,24 @@ the words WordPress writes today. Change your code in these places:
   bar, 8px from the window's end and bottom. `--godmin-canvas-margin`
   sets the space around the canvas only in a frame with no bar, so
   check again anything you lined up with the canvas through it.
+- Between 782px and 1023px the menu was a drawer and now sits beside
+  the canvas, so your screens are narrower there. Look at each one at
+  782px and 820px, and check that no part is squeezed.
 - From 782px the menu sits beside the canvas, so a table in a
   `godmin-table-scroll` box can draw its rows as a list on a wide
-  window. While the menu shows, it does so on a list page with no
-  `aside` from 782px to 887px wide, and in the main column of a record
-  page with an `aside` from 782px to 935px and from 1120px to 1359px.
-  Hiding the menu gives the canvas its width back, so the table takes
-  its columns as the menu hides. A test that reads a table's columns
-  opens a wider window.
+  window. While the menu shows in a frame with a bar, it does so on a
+  list page with no `aside` from 782px to 887px wide, and in the main
+  column of a record page with an `aside` from 782px to 935px and from
+  1120px to 1359px. In a frame with no bar, each of these widths but
+  782px is 8px more. Hiding the menu gives the canvas its width back,
+  so the table takes its columns as the menu hides. A test that reads a
+  table's columns opens a wider window.
+- A wide list keeps its checkbox and title frozen only while the list
+  itself is wider than 750px. While the menu shows in a frame with a
+  bar, that is from a 999px window on a list page with no `aside`, and
+  from 1047px to 1119px and from 1471px on one with an `aside`. In a
+  frame with no bar each of these widths is 8px more. A test that
+  reads a frozen column opens one of these windows.
 - `routerDefaults()` crossfades the page between screens, as
   [the crossfade between screens](./design-system/frame.md#the-crossfade-between-screens)
   says. A press made while it plays, 250ms in current browsers, lands
@@ -298,9 +338,11 @@ the words WordPress writes today. Change your code in these places:
   "False", the words WordPress keeps in Spanish. In French the label of
   a required field ends with "(Obligatoire)", a date ahead reads
   "Dans 2 jours", a no-break space stands before "ans", a short weekday
-  name is in lower case, such as "lun", and the content of a dialog
-  that scrolls is named "Section défilante". A `boolean` field in a list
-  no longer stays in English. It reads "Vrai" or "Faux".
+  name is in lower case, such as "lun", the content of a dialog that
+  scrolls is named "Section défilante", and the line of the not found
+  screen reads "La page que vous recherchez n’existe pas". A `boolean`
+  field in a list no longer stays in English. It reads "Vrai" or
+  "Faux".
 
 TypeScript points at `SIDEBAR_BREAKPOINT`, `footer`, `footerNote`,
 `brand`, `Navigation`'s `title`, `Page`'s `list`, `FileButton`'s

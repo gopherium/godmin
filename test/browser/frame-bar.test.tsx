@@ -2,6 +2,9 @@
 
 import { RouterProvider } from '@tanstack/react-router'
 import { render, screen, within } from '@testing-library/react'
+import { Menu } from '@wordpress/ui'
+import { useLayoutEffect } from 'react'
+import type { ReactNode } from 'react'
 import { expect, test } from 'vitest'
 import { page } from 'vitest/browser'
 
@@ -12,25 +15,50 @@ import { sidebarAppRouter } from '../sidebar-app.js'
 /** A write time limit in milliseconds no test here runs into. */
 const LONG_WRITE_TIMEOUT = 60_000
 
-/** Draws a frame with a bar at a width, a sidebar beside the canvas unless the test leaves it out. */
-async function renderFrameAt(width: number, hasSidebar = true) {
-	await page.viewport(width, 800)
-	render(
+/** What a frame holds beside its canvas, and what its canvas holds. */
+interface FrameParts {
+	/** Whether the frame has a bar holding Account, true when absent. */
+	hasBar?: boolean
+	/** Whether the frame has a sidebar, true when absent. */
+	hasSidebar?: boolean
+	/** The screen in the canvas, one line of text when absent. */
+	screenContent?: ReactNode
+}
+
+/** Returns the tree of a frame with a bar and a sidebar, less the ones a test leaves out. */
+function frameTree({ hasBar = true, hasSidebar = true, screenContent = <p>Screen</p> }: FrameParts) {
+	return (
 		<AdminRoot writeTimeout={LONG_WRITE_TIMEOUT}>
 			<Frame.Root>
-				<Frame.Bar />
+				{hasBar ? (
+					<Frame.Bar
+						account={{
+							name: 'Maria Perez',
+							menu: (
+								<Menu.Item>
+									<Menu.ItemLabel>Log out</Menu.ItemLabel>
+								</Menu.Item>
+							),
+						}}
+					/>
+				) : null}
 				{hasSidebar ? (
 					<Frame.Sidebar>
 						<p>Rows</p>
 					</Frame.Sidebar>
 				) : null}
-				<Frame.Canvas>
-					<p>Screen</p>
-				</Frame.Canvas>
+				<Frame.Canvas>{screenContent}</Frame.Canvas>
 			</Frame.Root>
-		</AdminRoot>,
+		</AdminRoot>
 	)
-	await expect.poll(() => document.querySelector('.godmin-layout--bar .godmin-layout__canvas')).not.toBeNull()
+}
+
+/** Draws a frame at a window width, waits for its canvas, and returns the testing library render result. */
+async function renderFrameAt(width: number, frameParts: FrameParts = {}) {
+	await page.viewport(width, 800)
+	const renderResult = render(frameTree(frameParts))
+	await expect.poll(() => document.querySelector('.godmin-layout__canvas')).not.toBeNull()
+	return renderResult
 }
 
 /** Returns the box of the first element a selector finds, as x, y, width and height. */
@@ -48,9 +76,38 @@ test('draws a 64px bar across the top of a wide window, the sidebar and the canv
 })
 
 test('keeps the canvas 8px from the window start under a bar in a frame with no sidebar', async () => {
-	await renderFrameAt(1280, false)
+	await renderFrameAt(1280, { hasSidebar: false })
 
 	expect(boxOf('.godmin-layout__canvas')).toEqual([8, 64, 1264, 728])
+})
+
+test('sets the canvas 16px from the top, the end and the bottom of the window once the bar goes', async () => {
+	const { rerender } = await renderFrameAt(1280)
+
+	rerender(frameTree({ hasBar: false }))
+
+	await expect.poll(() => boxOf('.godmin-layout__canvas')).toEqual([240, 16, 1024, 768])
+})
+
+/** A screen that measures its canvas as it mounts, as x, y, width and height, and draws nothing. */
+function CanvasMeasuringScreen({ onMeasure }: { onMeasure: (canvasBox: number[]) => void }): null {
+	useLayoutEffect(() => {
+		onMeasure(boxOf('.godmin-layout__canvas'))
+	}, [onMeasure])
+	return null
+}
+
+test.each([
+	{ frame: 'a frame with a sidebar', width: 1280, hasSidebar: true, canvasBox: [240, 64, 1032, 728] },
+	{ frame: 'a frame with no sidebar', width: 1280, hasSidebar: false, canvasBox: [8, 64, 1264, 728] },
+	{ frame: 'the narrowest frame with a sidebar', width: 782, hasSidebar: true, canvasBox: [240, 64, 534, 728] },
+])('lays the canvas of $frame out in its place before a screen measures it as it mounts', async (row) => {
+	const measuredBoxes: number[][] = []
+	const screenContent = <CanvasMeasuringScreen onMeasure={(canvasBox) => measuredBoxes.push(canvasBox)} />
+
+	await renderFrameAt(row.width, { hasSidebar: row.hasSidebar, screenContent })
+
+	expect(measuredBoxes[0]).toEqual(row.canvasBox)
 })
 
 test('holds the start of the bar in a 64px square and the end at the window end', async () => {
@@ -128,8 +185,8 @@ test('keeps the 64px bar at 782px, where the window is wide', async () => {
 	expect(barHeight()).toBe('64px')
 })
 
-test('leaves the start of the 46px bar empty in a frame with no sidebar, the bell at the end edge', async () => {
-	await renderFrameAt(390, false)
+test('leaves the start of the 46px bar empty in a frame with no sidebar, Account at the end edge', async () => {
+	await renderFrameAt(390, { hasSidebar: false })
 
 	await expect.poll(() => boxOf('.godmin-layout__canvas')).toEqual([0, 46, 390, 754])
 	expect(boxOf('.godmin-bar__start')[2]).toBe(0)
@@ -149,7 +206,6 @@ test('names no app in the 46px bar, for the eye or for a screen reader', async (
 	expect(bar.textContent).not.toContain('Acme')
 	expect(within(bar).getAllByRole('button').map((button) => button.getAttribute('aria-label'))).toEqual([
 		'Open navigation',
-		'Notifications',
 		'Account',
 	])
 })

@@ -86,7 +86,7 @@ const TITLE_FLOOR = 120
 const LINK_COLOUR = '--wpds-color-foreground-interactive-neutral'
 const SLASH_COLOUR = '--wpds-color-stroke-surface-neutral'
 
-/** The colour the new admin paints the slash in the box of the bar with. */
+/** The colour of the slash in the box of the bar. */
 const BOX_SLASH_COLOUR = '--wpds-color-foreground-content-neutral-weak'
 
 /** The headings of a table wider than a column. */

@@ -45,7 +45,7 @@ async function renderCanvasAt(width: number, canvasProps: FrameCanvasProps) {
 			</Frame.Root>
 		</AdminRoot>,
 	)
-	await expect.poll(() => document.querySelector('.godmin-layout--bar .godmin-not-found__header')).not.toBeNull()
+	await expect.poll(() => document.querySelector('.godmin-not-found__header')).not.toBeNull()
 }
 
 /** Draws a not found screen whose content runs past the canvas, in a frame with a bar, at a width. */

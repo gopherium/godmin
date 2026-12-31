@@ -106,7 +106,7 @@ const catalog: DefaultDomainCatalog = {
 	'The max. value must be greater than the min. value.': [
 		'La valeur maximale doit être supérieure à la valeur minimale.',
 	],
-	"The page you're looking for does not exist": ["La page que vous cherchez n'existe pas"],
+	"The page you're looking for does not exist": ['La page que vous recherchez n’existe pas'],
 	Thu: ['jeu'],
 	Thursday: ['jeudi'],
 	True: ['Vrai'],
@@ -141,7 +141,6 @@ const catalog: DefaultDomainCatalog = {
 	'Warning notice': ['Notification d’avertissement'],
 	Wed: ['mer'],
 	Wednesday: ['mercredi'],
-	'You’re all caught up.': ['Vous êtes à jour.'],
 	'a day': ['un jour'],
 	'a minute': ['une minute'],
 	'a month': ['un mois'],
@@ -149,7 +148,7 @@ const catalog: DefaultDomainCatalog = {
 	'a year': ['une année'],
 	am: ['am'],
 	'an hour': ['une heure'],
-	'aria label\u0004Breadcrumbs': ['Fil d’Ariane'],
+	'aria label\u0004Breadcrumbs': ['Fils d’Ariane'],
 	pm: ['pm'],
 	'start of week\u00041': ['1'],
 }

@@ -1,16 +1,15 @@
 ---
 title: Admin bar
-description: The strip across the top of the frame, with Menu, the screen's title box, New, Notifications and Account, how Menu hides the menu, the canvas under the bar, and the bar on a phone.
+description: The strip across the top of the frame, with Menu, the screen's title box, New and Account, how Menu hides the menu, the canvas under the bar, and the bar on a phone.
 ---
 
 The admin bar is the strip across the top of every screen, drawn
-when your app renders `Frame.Bar`. It copies the admin bar that
-WordPress's new admin is trying out, which is still an experiment, so
-WordPress may change it.
+when your app renders `Frame.Bar`. It is godmin's own design, not a
+copy of the WordPress admin bar.
 
 [Framing an application](../framing-an-application.md) shows how to
-render it. This page gives every value of the bar, and where godmin
-differs from WordPress on purpose. Other pages keep the rest:
+render it. This page gives every value of the bar. Other pages keep
+the rest:
 
 - [Which token paints each part](./color.md#which-token-paints-each-part): the colors.
 - [Accessibility](./accessibility.md): the rings and the landmarks.
@@ -36,8 +35,8 @@ its own. When it has a `Frame.Sidebar`, a top bar holds Menu below
   the bar and the sidebar read as one surface. No shadow and no line
   run under it.
 - It holds three parts in a row: Menu at the start, the title box in
-  the middle and the places at the end. The places are New,
-  Notifications and Account. No line separates the parts.
+  the middle and the places at the end. The places are New and
+  Account. No line separates the parts.
 - The start is a square as wide as the bar is tall, with Menu in its
   middle.
 - The title box is centred on the whole bar, not on the room between
@@ -97,8 +96,9 @@ shows it again. Below 782px Menu opens the drawer instead.
   of the menu that is not disabled, which is Back on a sub menu. A
   pointer press, and every hide, put the focus on Menu.
 - The menu stays hidden as the reader moves between screens, goes
-  Back or Forward, or takes the window below 782px and back. A reload
-  shows it again.
+  Back or Forward, or takes the window below 782px and back. It stays
+  hidden after a screen drawn with no frame too, such as a full page
+  editor. A reload shows it again.
 - The motion plays only after a press of Menu. Nothing moves on the
   first load, or when the window crosses 782px.
 - In a right-to-left language the start edge is the right, so the
@@ -113,8 +113,9 @@ of links that leads back from the screen, ending with its title.
 Below 782px both stay in the page header, as
 [on a phone](#on-a-phone) says.
 
-- The box is `--godmin-bar-box-width` wide, `min(480px, 40vw)`. That
-  is 480px, or 40% of the window when that is less.
+- The box is `--godmin-bar-box-width` wide,
+  `clamp(340px, 40vw, 480px)`. That is 40% of the window, never under
+  340px and never over 480px.
 - It is `--wpds-dimension-size-lg` (40px) tall, 12px from the top of
   the bar.
 - Its border is `--wpds-border-width-xs` (1px) of
@@ -203,10 +204,10 @@ below 782px, the same actions show in the page header.
 
 ## The places
 
-The places are New, Notifications and Account, at the end of the bar
-in WordPress's order.
+The places are New and Account, in that order, at the end of the bar.
 
-- There is no Search, and no space is kept for it.
+- There is no Search and no bell until an app can fill them, and no
+  space is kept for either.
 - Each place is a WPDS button 40px square, minimal and neutral,
   `--wpds-dimension-gap-xs` (4px) from the next.
 - The group of places pads `--wpds-dimension-padding-md` (12px) at
@@ -215,9 +216,9 @@ in WordPress's order.
   `--wpds-dimension-gap-xs`, 8px.
 - The end of the bar pads `--wpds-dimension-padding-md` (12px) at its
   start, before the group.
-- With all three places, their start edges sit at x 1140, 1184 and
-  1228 in a 1280px window, and at x 642, 686 and 730 in a 782px one.
-  In a right-to-left language at 1280px they sit at x 100, 56 and 12.
+- With both places, their left edges sit at x 1184 and 1228 in a
+  1280px window, and at x 686 and 730 in a 782px one. In a
+  right-to-left language at 1280px they sit at x 56 and 12.
 - A popup opens 8px under its place. It takes the theme of
   `AdminRoot`, not the chrome theme.
 - Escape closes a popup and puts the focus back on its place.
@@ -236,21 +237,10 @@ in WordPress's order.
   and the bar keeps its popups open as the address changes, so the
   menu would stay open on the new screen.
 - A row is a bare singular noun, such as Post.
-- A row whose create page does not exist yet is a disabled
-  `Menu.Item`. The arrow keys still reach it, and Enter does nothing.
+- Leave out a row whose create page does not exist yet.
 - Leave out a row the reader has no right to use.
 - The menu is at least 160px wide. It opens at New's end edge, since
   at its start edge it would cross the window's 12px margin.
-
-## Notifications
-
-- Notifications is a bell, in every frame with a bar. It shows the
-  `bell` glyph.
-- It opens a popover 280px wide at the bell's end edge.
-- The popover is a dialog titled "Notifications" that says "You’re
-  all caught up.", the placeholder WordPress's new admin shows today.
-  Nothing fills it yet.
-- Its title sits `--wpds-dimension-gap-xs` (4px) over that line.
 
 ## Account
 
@@ -268,30 +258,29 @@ in WordPress's order.
   button and fills it.
 - The avatar is hidden from screen readers, so they hear the button's
   name alone.
-- While the initials show, the button still says "Account", as in
-  WordPress's new admin. So someone who works the page by voice says
-  "Account", not the letters they see, to press it. An axe check
-  reports this as `label-content-name-mismatch`. To check your own
-  screens with axe, turn that rule off for this one button, found by
-  its name in the reader's language. With a picture there are no
-  letters to see, and axe reports nothing.
+- While the initials show, the button still says "Account". So someone
+  who works the page by voice says "Account", not the letters they
+  see, to press it. An axe check reports this as
+  `label-content-name-mismatch`. To check your own screens with axe,
+  turn that rule off for this one button, found by its name in the
+  reader's language. With a picture there are no letters to see, and
+  axe reports nothing.
 - Its menu holds the rows your app passes in `menu`, each a WPDS
   `Menu.Item`, with no head above them.
 - The menu is at least 160px wide and opens at the button's end edge.
-- A row that cannot be used yet is disabled, as in New.
+- Leave out a row that does not work yet, as in New.
 
 ## Tooltips
 
-- Menu, New and Notifications each have a tooltip. Account has none.
+- Menu and New each have a tooltip. Account has none.
 - A tooltip says the name of its button.
 - It would sit 4px above its button. The bar sits at the top of the
   window, so it flips to 4px under the button.
 - It shows 600ms after the pointer rests on the button, the default
-  delay of the `@wordpress/ui` tooltip.
-- It paints `--wpds-color-foreground-content-neutral` on
-  `--wpds-color-background-surface-neutral-strong`, read in the chrome
-  theme. The frame sets both through `--godmin-bar-tip-foreground`
-  and `--godmin-bar-tip-background`.
+  delay of the `@wordpress/ui` tooltip. Each tooltip waits its own
+  delay, also right after another one showed.
+- It is the tooltip of `@wordpress/ui` as it ships. It takes the theme
+  of `AdminRoot`, not the chrome theme.
 - It sits above the canvas.
 
 ## The canvas under the bar
@@ -322,7 +311,7 @@ Below 782px (`max-width: 781px`), the same bar takes its phone shape:
 - Menu fills a slot at the start edge, and the places sit flush with
   the end edge. Each slot is 52px wide and 46px tall, with no gap
   between them.
-- In a 390px window the places start at x 234, 286 and 338.
+- In a 390px window the places start at x 286 and 338.
 - Each glyph stays 24px, in the middle of its slot.
 - The fill of a button covers its whole slot, with square corners.
   The ring sits inside the slot, as
@@ -367,43 +356,3 @@ changes two things:
   moves with them in one step.
 - The `@wordpress/ui` buttons drop their 0.1s color change, so Menu
   and the places change color at once.
-
-## Where godmin differs from WordPress
-
-godmin follows WordPress's new admin, and parts from it on purpose in
-these places:
-
-- The phone bar is 46px tall, with flush slots 52px wide and 46px
-  tall, and the ring sits inside each slot. WordPress's new admin
-  keeps its 64px bar and its 40px buttons at every width.
-- Below 782px the title, the trail and the actions stay in the page
-  header, in the canvas. WordPress keeps its title box in the bar at
-  every width.
-- Menu's `aria-expanded` follows the width, since the menu folds into
-  the drawer below 782px.
-- There is no Search until an app has a command palette, so New sits
-  one place further toward the end.
-- Menu shows the menu glyph until an app passes its `logo`. WordPress
-  shows its logo there.
-- The box's start column stays empty. WordPress shows the site icon
-  there.
-- While a record loads, the box names its kind. WordPress waits for
-  the record before it shows the screen.
-- Trail links match their address exactly, as
-  [PageBreadcrumbs](../screens.md#pagebreadcrumbs) shows, so a parent
-  link is never marked as the current page.
-- "Upload" is a word WordPress's new admin never shows.
-- There is no Save in the middle of the bar for unsaved edits. A
-  record page with an aside shows its Save in the box.
-- The Account menu holds the rows your app passes. WordPress's links
-  to its profile page and to its log out page.
-- The box title is a WPDS heading in the `body-md` style, where
-  WordPress sizes its title with a rule of its own. No godmin rule can
-  resize a WPDS heading. The title looks the same, at the size, weight
-  and line of the links.
-- A bar tooltip shows under an open bar popup. With the bell's
-  popover open, New's tooltip shows under it, with only its top 4px in
-  sight. WordPress's new admin paints the tooltip on top.
-- The bar has no WPDS `Tooltip.Provider`, so each bar tooltip waits
-  its own delay. WordPress's new admin wraps its whole frame in one, which
-  shows the next tooltip at once after the first.

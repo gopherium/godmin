@@ -38,19 +38,20 @@ test('draws the sidebar and the drawer with no padding and no scroll of their ow
 })
 
 test('draws the drawer from the top at the drawer width, as the new admin draws its phone sidebar', () => {
-	const drawer = ruleOf('.godmin-layout__drawer')
+	const drawerRule = ruleOf('.godmin-layout__drawer')
 
-	expect(drawer).toMatch(/(?:^|\s)width:\s*var\(--godmin-nav-drawer-width\);/)
-	expect(drawer).toMatch(/max-width:\s*85vw;/)
-	expect(drawer).toMatch(/(?:^|\s)top:\s*0;/)
+	expect(drawerRule).toMatch(/(?:^|\s)width:\s*var\(--godmin-nav-drawer-width\);/)
+	expect(drawerRule).toMatch(/max-width:\s*85vw;/)
+	expect(drawerRule).toMatch(/(?:^|\s)top:\s*0;/)
 })
 
-test('draws the drawer square with no border and the shadow of the new admin phone sidebar', () => {
-	const drawer = ruleOf('.godmin-layout__drawer')
+test('draws the drawer square with no border and the even shadow of the new admin phone sidebar', () => {
+	const drawerRule = ruleOf('.godmin-layout__drawer')
 
-	expect(drawer).toMatch(/(?:^|\s)border:\s*0;/)
-	expect(drawer).toMatch(/(?:^|\s)border-radius:\s*0;/)
-	expect(drawer).toMatch(/(?:^|\s)box-shadow:\s*2px 0 8px rgba\(0, 0, 0, 0\.2\);/)
+	expect(drawerRule).toMatch(/(?:^|\s)border:\s*0;/)
+	expect(drawerRule).toMatch(/(?:^|\s)border-radius:\s*0;/)
+	expect(drawerRule).toMatch(/(?:^|\s)box-shadow:\s*0 0 8px rgba\(0, 0, 0, 0\.2\);/)
+	expect(base, 'one shadow for both reading directions').not.toContain('.godmin-layout__drawer:dir(rtl)')
 })
 
 test('dims the page under the drawer black at 0.5 with the pointer cursor, as the new admin backdrop does', () => {
@@ -103,18 +104,12 @@ test('fits Menu and the places to their slots below 782px with no padding and sq
 	expect(buttonRule).toMatch(/border-radius:\s*0;/)
 })
 
-test('squares Menu from 782px as the WPDS icon button squares itself, keeping its own corners and ring', () => {
-	const menu = ruleOf('.godmin-layout__menu')
-
-	expect(menu).toMatch(/(?:^|\s)flex:\s*none;/)
-	expect(menu).toMatch(/--wp-ui-button-aspect-ratio:\s*1;/)
-	expect(menu).toMatch(/--wp-ui-button-padding-inline:\s*0px;/)
-	expect(menu).toMatch(/--wp-ui-button-min-width:\s*unset;/)
-	expect(menu).not.toMatch(/(?:^|\s)(?:inline-size|block-size|border-radius|outline-offset):/)
-	expect(ruleOf('.godmin-layout__menu > svg')).toMatch(/(?:^|\s)margin:\s*-1px;/)
+test('leaves the square, the corners and the ring of Menu from 782px to the WPDS icon button', () => {
+	expect(ruleOf('.godmin-layout__menu').trim()).toBe('flex: none;')
+	expect(base).not.toContain('.godmin-layout__menu > svg')
 })
 
-test('takes the square of Menu from the installed WPDS icon button, whose glyph sits 1px into the border', () => {
+test('relies on the square the installed WPDS icon button sets, its glyph 1px into the border', () => {
 	const iconButtonWithStyles = installedModuleWithStyles('@wordpress/ui/build-module/icon-button/icon-button.mjs')
 
 	expect(iconButtonWithStyles).toContain(
@@ -135,17 +130,6 @@ test('rings Menu and the places inside their slots below 782px by the ring width
 
 	expect(buttonRule).toMatch(/outline-offset:\s*calc\(-1 \* var\(--wpds-border-width-focus\)\);/)
 	expect(buttonRule).not.toMatch(/(?:^|\s)outline:/)
-})
-
-test('maps the tooltips of the frame to the chrome surface and text, which the frame theme resolves', () => {
-	const frame = ruleOf('.godmin-layout')
-	const tip = ruleOf('.godmin-bar__tip')
-
-	expect(frame).toMatch(/--godmin-bar-tip-background:\s*var\(--wpds-color-background-surface-neutral-strong\);/)
-	expect(frame).toMatch(/--godmin-bar-tip-foreground:\s*var\(--wpds-color-foreground-content-neutral\);/)
-	expect(tip).toMatch(/background-color:\s*var\(--godmin-bar-tip-background\);/)
-	expect(tip).toMatch(/(?:^|\s)color:\s*var\(--godmin-bar-tip-foreground\);/)
-	expect(tip).not.toMatch(/--wpds-/)
 })
 
 test('paints the drawer with the sidebar column fill, the fill of the sticky screen footer', () => {
@@ -265,14 +249,16 @@ test('draws the title row of a sub menu 52px tall with no position or fill of it
 	expect(titleRowRule).toMatch(/(?:^|\s)gap:\s*8px;/)
 })
 
-test('lays the identity block out as the new admin heads its menu: two lines 4px apart, padded 12px by 16px', () => {
-	const block = ruleOf('.godmin-sidebar__identity')
+test('lays the identity block out in two lines 4px apart, padded 12px by 16px', () => {
+	const identityBlockRule = ruleOf('.godmin-sidebar__identity')
 
-	expect(block).toMatch(/display:\s*flex;/)
-	expect(block).toMatch(/(?:^|\s)flex:\s*none;/)
-	expect(block).toMatch(/flex-direction:\s*column;/)
-	expect(block).toMatch(/(?:^|\s)gap:\s*var\(--wpds-dimension-gap-xs\);/)
-	expect(block).toMatch(/(?:^|\s)padding:\s*var\(--wpds-dimension-padding-md\) var\(--wpds-dimension-padding-lg\);/)
+	expect(identityBlockRule).toMatch(/display:\s*flex;/)
+	expect(identityBlockRule).toMatch(/(?:^|\s)flex:\s*none;/)
+	expect(identityBlockRule).toMatch(/flex-direction:\s*column;/)
+	expect(identityBlockRule).toMatch(/(?:^|\s)gap:\s*var\(--wpds-dimension-gap-xs\);/)
+	expect(identityBlockRule).toMatch(
+		/(?:^|\s)padding:\s*var\(--wpds-dimension-padding-md\) var\(--wpds-dimension-padding-lg\);/,
+	)
 })
 
 test('paints the app name bold in the content colour and the host in the weak content colour', () => {
@@ -391,14 +377,14 @@ test('sets a menu section 16px under the row above, as wide as the rows, its own
 	expect(ruleOf('.godmin-navigation-group > .godmin-navigation-list')).toMatch(/margin-inline:\s*0;/)
 })
 
-test('draws a section label as the new admin does: bold, weak content colour, 4px over its rows, text at 16px', () => {
-	const label = ruleOf('.godmin-navigation-group__label')
+test('draws a section label bold in the weak content colour, 4px over its rows, its text at 16px', () => {
+	const sectionLabelRule = ruleOf('.godmin-navigation-group__label')
 
-	expect(label).toMatch(/display:\s*block;/)
-	expect(label).toMatch(/padding-inline:\s*4px;/)
-	expect(label).toMatch(/margin-block-end:\s*4px;/)
-	expect(label).toMatch(/(?:^|\s)color:\s*var\(--wpds-color-foreground-content-neutral-weak\);/)
-	expect(label).toMatch(/font-weight:\s*var\(--wpds-typography-font-weight-emphasis\);/)
+	expect(sectionLabelRule).toMatch(/display:\s*block;/)
+	expect(sectionLabelRule).toMatch(/padding-inline:\s*4px;/)
+	expect(sectionLabelRule).toMatch(/margin-block-end:\s*4px;/)
+	expect(sectionLabelRule).toMatch(/(?:^|\s)color:\s*var\(--wpds-color-foreground-content-neutral-weak\);/)
+	expect(sectionLabelRule).toMatch(/font-weight:\s*var\(--wpds-typography-font-weight-emphasis\);/)
 })
 
 test('draws a sidebar row as boot does: 32px tall at least, 4px at each side, no border, 4px over the next row', () => {
@@ -435,19 +421,19 @@ test('keeps the end of a row with a count 4px in like every row, as boot pads it
 })
 
 test('turns a sidebar row the brand active colour under the pointer or focus, with no fill and no transition', () => {
-	const lit = ruleOf('.godmin-navigation-item:is(:hover, :focus)')
+	const hoverRule = ruleOf('.godmin-navigation-item:is(:hover, :focus)')
 
-	expect(lit).toMatch(/(?:^|\s)color:\s*var\(--wpds-color-foreground-interactive-brand-active\);/)
-	expect(lit).not.toMatch(/background|transition/)
+	expect(hoverRule).toMatch(/(?:^|\s)color:\s*var\(--wpds-color-foreground-interactive-brand-active\);/)
+	expect(hoverRule).not.toMatch(/background|transition/)
 	expect(ruleOf('.godmin-navigation-item')).not.toMatch(/transition/)
 })
 
-test('marks the current sidebar row bold in the brand active colour with no fill, as boot does', () => {
-	const current = ruleOf(".godmin-navigation-item[aria-current='page']")
+test('marks the current sidebar row bold in the brand colour with no fill, as boot does', () => {
+	const currentRowRule = ruleOf(".godmin-navigation-item[aria-current='page']")
 
-	expect(current).toMatch(/(?:^|\s)color:\s*var\(--wpds-color-foreground-interactive-brand-active\);/)
-	expect(current).toMatch(/font-weight:\s*var\(--wpds-typography-font-weight-emphasis\);/)
-	expect(current).not.toMatch(/background/)
+	expect(currentRowRule).toMatch(/(?:^|\s)color:\s*var\(--wpds-color-foreground-interactive-brand\);/)
+	expect(currentRowRule).toMatch(/font-weight:\s*var\(--wpds-typography-font-weight-emphasis\);/)
+	expect(currentRowRule).not.toMatch(/background/)
 })
 
 test('rings a sidebar row with keyboard focus 2px outside it, in the 4px gap to the next row', () => {

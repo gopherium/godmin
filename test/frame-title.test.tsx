@@ -1,73 +1,30 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import {
-	Navigate,
-	Outlet,
-	RouterProvider,
-	createMemoryHistory,
-	createRootRoute,
-	createRoute,
-	createRouter,
-	lazyRouteComponent,
-	redirect,
-	useParams,
-} from '@tanstack/react-router'
+import { RouterProvider } from '@tanstack/react-router'
 import { act, screen, waitFor } from '@testing-library/react'
+import { speak } from '@wordpress/a11y'
 import { resetLocaleData, setLocaleData } from '@wordpress/i18n'
-import { StrictMode, useEffect, useState } from 'react'
+import { StrictMode, useEffect, useLayoutEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { afterEach, expect, test, vi } from 'vitest'
 
 import { Frame } from '../src/frame.js'
 import { LoadingScreen } from '../src/loading.js'
-import { Page, PageTitle } from '../src/page.js'
+import { Page } from '../src/page.js'
 import { RouteNotFound } from '../src/route-not-found.js'
-import { routerDefaults, useFrameLocation, useShownPath } from '../src/router.js'
 import { TITLE_WAIT } from '../src/screen-title.js'
 import { getAnnouncement, installTestEnvironment, renderAdmin, setViewport } from '../src/testing.js'
+import type { Politeness } from '../src/testing.js'
+import { LoadingRecord, screenWithTitle, titleAppRouter } from './title-app.js'
+import type { ScreenModule, TitleAppOptions } from './title-app.js'
 
 installTestEnvironment()
 
-/** How a record page lays out its LoadingScreen while its record loads. */
-type RecordLayout = 'alone' | 'beside content' | 'beside an aside' | 'wrapped'
-
-/** The module the code chunk of the later route hands over. */
-interface Chunk {
-	default: () => ReactNode
+/** How a test draws the test admin. */
+interface RenderTitleAppOptions extends TitleAppOptions {
+	/** Whether the router draws under StrictMode, false when absent. */
+	isStrictMode?: boolean
 }
-
-/** How the test admin is drawn. */
-interface TitleAppOptions {
-	/** Whether the frame is given the path the router has shown, true when absent. */
-	hasShownPath?: boolean
-	/** Whether the frame is given the location the router moves to, true when absent. */
-	hasLocation?: boolean
-	/** The name the tab title ends with, none when absent. */
-	appName?: string
-	/** What the home address draws, a Page titled Dashboard when absent. */
-	home?: 'page' | 'landing'
-	/** What the tools loader waits for, nothing when absent. */
-	tools?: Promise<void>
-	/** What the code chunk of the later route waits for, nothing when absent. */
-	laterChunk?: Promise<Chunk>
-	/** What the bare screen waits for before its Page shows, nothing when absent. */
-	lateTitleScreen?: Promise<void>
-	/** What the landing waits for before it sends the reader to Contacts, nothing when absent. */
-	landing?: Promise<void>
-	/** What each record waits for, by its id, nothing for a record not named. */
-	records?: Record<string, Promise<void>>
-	/** How a record page lays out its LoadingScreen, alone when absent. */
-	recordLayout?: RecordLayout
-	/** Whether the router draws under StrictMode. */
-	strict?: boolean
-	/** Whether the frame draws a bar, whose box names the screen from 782px. */
-	hasBar?: boolean
-	/** What the conversation waits for before it knows its contact, nothing when absent. */
-	thread?: Promise<void>
-}
-
-/** The name each record shows once it has loaded, by its id, any other id a record that is missing. */
-const RECORD_NAMES: Record<string, string> = { c1: 'Maria Perez', c2: 'Second contact' }
 
 /** The watchers of the assertive region the tests start, stopped after each test. */
 const watchers: MutationObserver[] = []
@@ -89,183 +46,70 @@ function deferredPromise<T = void>(): { promise: Promise<T>; resolve: (value: T)
 	return { promise, resolve }
 }
 
-/** Tells whether a promise has settled, at once when there is none. */
-function useSettled(promise: Promise<unknown> | undefined): boolean {
-	const [settled, setSettled] = useState(promise === undefined)
-	useEffect(() => {
-		let live = true
-		void promise?.then(() => {
-			if (live) {
-				setSettled(true)
-			}
-		})
-		return () => {
-			live = false
-		}
-	}, [promise])
-	return settled
-}
-
-/** Draws a page titled after a screen, with one line of content. */
-function screenWithTitle(title: string) {
-	return function TitledScreen() {
-		return (
-			<Page title={title}>
-				<p>{title} content</p>
-			</Page>
-		)
-	}
-}
-
-/** The Page the bare screen draws once it stops waiting. */
-const LateTitlePage = screenWithTitle('Bare screen')
-
-/** Draws a record page while its record loads, in the layout a test asks for. */
-function LoadingRecord({ layout }: { layout: RecordLayout }) {
-	const spinner = <LoadingScreen label="Loading contact" />
-	if (layout === 'beside an aside') {
-		return (
-			<Page title="Contact" aside={<p>Details</p>}>
-				{spinner}
-			</Page>
-		)
-	}
-	if (layout === 'beside content') {
-		return (
-			<Page title="Contact">
-				<p>Notes</p>
-				{spinner}
-			</Page>
-		)
-	}
-	return <Page title="Contact">{layout === 'wrapped' ? <div>{spinner}</div> : spinner}</Page>
-}
-
-/** Draws one record: the loading layout until its fetch ends, then a page named after it or the not found screen. */
-function RecordPage({ id, promise, layout }: { id: string; promise?: Promise<void>; layout: RecordLayout }) {
-	if (!useSettled(promise)) {
-		return <LoadingRecord layout={layout} />
-	}
-	if (!Object.hasOwn(RECORD_NAMES, id)) {
-		return <RouteNotFound />
-	}
-	return (
-		<Page title={RECORD_NAMES[id]}>
-			<p>184467235</p>
-		</Page>
-	)
-}
-
-/** Returns the router of the test admin: a frame given the router's hooks, around every screen a case needs. */
-function titleAppRouter(path: string, options: TitleAppOptions = {}) {
-	const {
-		hasShownPath = true,
-		hasLocation = true,
-		appName,
-		home = 'page',
-		records = {},
-		recordLayout = 'alone',
-	} = options
-	function Layout() {
-		const shownPath = useShownPath()
-		const frameLocation = useFrameLocation()
-		return (
-			<Frame.Root
-				shownPath={hasShownPath ? shownPath : undefined}
-				location={hasLocation ? frameLocation : undefined}
-				appName={appName}
-			>
-				{options.hasBar === true ? <Frame.Bar /> : null}
-				<Frame.Canvas>
-					<Outlet />
-				</Frame.Canvas>
-			</Frame.Root>
-		)
-	}
-	function Landing() {
-		return useSettled(options.landing) ? <Navigate to="/contacts" replace /> : <LoadingScreen label="Loading" />
-	}
-	function LateTitleScreen() {
-		return useSettled(options.lateTitleScreen) ? <LateTitlePage /> : <LoadingScreen label="Loading" />
-	}
-	function Thread() {
-		const isContactKnown = useSettled(options.thread)
-		return (
-			<div>
-				<PageTitle isRecordLoading={!isContactKnown}>{isContactKnown ? 'Maria Perez' : 'Conversation'}</PageTitle>
-				<p>Messages</p>
-			</div>
-		)
-	}
-	function Record() {
-		const { contactId } = useParams({ strict: false }) as { contactId: string }
-		return <RecordPage key={contactId} id={contactId} promise={records[contactId]} layout={recordLayout} />
-	}
-	const rootRoute = createRootRoute({ component: Layout })
-	const childRoute = (childPath: string, component: () => ReactNode) =>
-		createRoute({ getParentRoute: () => rootRoute, path: childPath, component })
-	const laterChunk = options.laterChunk ?? Promise.resolve({ default: screenWithTitle('Later') })
-	const section = createRoute({
-		getParentRoute: () => rootRoute,
-		path: '/section',
-		component: () => (
-			<Page title="Section">
-				<Outlet />
-			</Page>
-		),
-	})
-	const routes = [
-		childRoute('/', home === 'page' ? screenWithTitle('Dashboard') : Landing),
-		childRoute('/landing', Landing),
-		childRoute('/gate', () => <Navigate to="/" replace />),
-		childRoute('/contacts', screenWithTitle('Contacts')),
-		childRoute('/people', screenWithTitle('Contacts')),
-		childRoute('/settings', screenWithTitle('Settings')),
-		childRoute('/bare', LateTitleScreen),
-		childRoute('/plain', () => <p>Plain screen</p>),
-		childRoute('/thread', Thread),
-		childRoute('/nested', () => (
-			<Page title="Settings">
-				<Page title="General">
-					<p>Fields</p>
-				</Page>
-			</Page>
-		)),
-		section.addChildren([
-			createRoute({ getParentRoute: () => section, path: 'one', component: screenWithTitle('One') }),
-			createRoute({ getParentRoute: () => section, path: 'two', component: LateTitleScreen }),
-		]),
-		childRoute('/contacts/$contactId', Record),
-		createRoute({
-			getParentRoute: () => rootRoute,
-			path: '/tools',
-			loader: () => options.tools,
-			component: screenWithTitle('Tools'),
-		}),
-		createRoute({ getParentRoute: () => rootRoute, path: '/later', component: lazyRouteComponent(() => laterChunk) }),
-		createRoute({
-			getParentRoute: () => rootRoute,
-			path: '/old',
-			beforeLoad: () => {
-				throw redirect({ to: '/settings' })
-			},
-		}),
-	]
-	return createRouter({
-		routeTree: rootRoute.addChildren(routes),
-		history: createMemoryHistory({ initialEntries: [path] }),
-		...routerDefaults(),
-	})
-}
-
 /** Draws the test admin at an address, waits for its canvas, and returns its router. */
-async function renderTitleApp(path: string, options: TitleAppOptions = {}) {
+async function renderTitleApp(path: string, { isStrictMode = false, ...options }: RenderTitleAppOptions = {}) {
 	const router = titleAppRouter(path, options)
 	const app = <RouterProvider router={router} />
-	renderAdmin(options.strict === true ? <StrictMode>{app}</StrictMode> : app)
+	renderAdmin(isStrictMode ? <StrictMode>{app}</StrictMode> : app)
 	await waitFor(() => expect(document.querySelector('.godmin-layout__canvas')).not.toBeNull())
 	await waitForAnimationFrames()
 	return router
+}
+
+/** Draws the test admin until the reader logs out, then the sign-in page in its place. */
+function AdminUntilLogOut({
+	router,
+	signInPage,
+}: {
+	router: ReturnType<typeof titleAppRouter>
+	signInPage: ReactNode
+}) {
+	const [isSignedIn, setIsSignedIn] = useState(true)
+	if (!isSignedIn) {
+		return signInPage
+	}
+	return (
+		<>
+			<button onClick={() => setIsSignedIn(false)}>Log out</button>
+			<RouterProvider router={router} />
+		</>
+	)
+}
+
+/** Draws a sign-in page that sets its own tab title in an effect. */
+function SignInPageTitledInEffect() {
+	useEffect(() => {
+		document.title = 'Log in to Acme'
+	}, [])
+	return <h1>Log in</h1>
+}
+
+/** Draws a sign-in page that sets its own tab title in a layout effect. */
+function SignInPageTitledInLayoutEffect() {
+	useLayoutEffect(() => {
+		document.title = 'Log in to Acme'
+	}, [])
+	return <h1>Log in</h1>
+}
+
+/** Draws a sign-in page that speaks a message in a layout effect. */
+function SignInPageThatSpeaks() {
+	useLayoutEffect(() => {
+		speak('You are logged out', 'assertive')
+	}, [])
+	return <h1>Log in</h1>
+}
+
+/** Draws a sign-in page that sets its own tab title through a title element, which leaves on a press. */
+function SignInPageWithTitleElement() {
+	const [hasTitleElement, setHasTitleElement] = useState(true)
+	return (
+		<>
+			{hasTitleElement ? <title>Log in to Acme</title> : null}
+			<h1>Log in</h1>
+			<button onClick={() => setHasTitleElement(false)}>Forgot password</button>
+		</>
+	)
 }
 
 /** Starts recording every message spoken assertively, and returns the reader of what was spoken so far. */
@@ -323,7 +167,7 @@ test('speaks the title of the Page a new path shows, once, assertive', async () 
 test.each([false, true])('keeps the first path silent, StrictMode %s', async (isStrictMode) => {
 	const assertiveMessages = recordAssertiveMessages()
 
-	await renderTitleApp('/contacts', { strict: isStrictMode })
+	await renderTitleApp('/contacts', { isStrictMode })
 
 	expect(assertiveMessages()).toEqual([])
 	expect(screen.getByRole('heading', { name: 'Contacts' })).not.toBeNull()
@@ -362,7 +206,7 @@ test.each([false, true])(
 	async (isStrictMode) => {
 		const landing = deferredPromise()
 		const assertiveMessages = recordAssertiveMessages()
-		const router = await renderTitleApp('/landing', { landing: landing.promise, strict: isStrictMode })
+		const router = await renderTitleApp('/landing', { landing: landing.promise, isStrictMode })
 
 		await act(async () => {
 			landing.resolve()
@@ -378,7 +222,7 @@ test.each([false, true])(
 test('keeps a first load silent through a gate that sends the reader home to a page', async () => {
 	const assertiveMessages = recordAssertiveMessages()
 
-	await renderTitleApp('/gate', { strict: true })
+	await renderTitleApp('/gate', { isStrictMode: true })
 	await screen.findByRole('heading', { name: 'Dashboard' })
 	await waitForAnimationFrames()
 
@@ -388,7 +232,7 @@ test('keeps a first load silent through a gate that sends the reader home to a p
 test('keeps a first load silent through a gate that sends the reader home to a landing', async () => {
 	const landing = deferredPromise()
 	const assertiveMessages = recordAssertiveMessages()
-	const router = await renderTitleApp('/gate', { home: 'landing', landing: landing.promise, strict: true })
+	const router = await renderTitleApp('/gate', { home: 'landing', landing: landing.promise, isStrictMode: true })
 	expect(router.state.location.pathname).toBe('/')
 
 	await act(async () => {
@@ -481,7 +325,7 @@ test('keeps a held loader silent until its release, then speaks its title once',
 })
 
 test('keeps a held code chunk silent until it loads, then speaks its title once', async () => {
-	const chunk = deferredPromise<Chunk>()
+	const chunk = deferredPromise<ScreenModule>()
 	const router = await renderTitleApp('/contacts', { laterChunk: chunk.promise })
 	const assertiveMessages = recordAssertiveMessages()
 
@@ -684,6 +528,30 @@ test('speaks only the second of two screens that show less than two frames apart
 	expect(assertiveMessages()).toEqual(['General'])
 })
 
+test.each([
+	{ path: '/settings', title: 'Settings' },
+	{ path: '/gone', title: 'Route not found' },
+])('keeps $title silent once a held move starts, until the reader comes back', async ({ path, title }) => {
+	const router = await renderTitleApp('/contacts', { tools: new Promise(() => {}) })
+	const assertiveMessages = recordAssertiveMessages()
+	holdFrames()
+
+	await act(() => router.navigate({ to: path }))
+	runFrame()
+	await act(async () => {
+		void router.navigate({ to: '/tools' })
+	})
+	runFrame()
+	runFrame()
+	runFrame()
+	expect(assertiveMessages()).toEqual([])
+	await act(() => router.navigate({ to: path }))
+	runFrame()
+	runFrame()
+
+	expect(assertiveMessages()).toEqual([title])
+})
+
 test('speaks both of two screens that show two frames apart, in order', async () => {
 	const router = await renderTitleApp('/contacts')
 	const assertiveMessages = recordAssertiveMessages()
@@ -803,6 +671,31 @@ test.each([
 	expect(assertiveMessages()).toEqual(messages)
 })
 
+/** Draws a frame around a screen at a path the router has shown. */
+function frameAround(shownPath: string, shownScreen: ReactNode) {
+	return (
+		<Frame.Root location={shownPath} shownPath={shownPath}>
+			<Frame.Canvas>{shownScreen}</Frame.Canvas>
+		</Frame.Root>
+	)
+}
+
+test.each([
+	{ placeholder: 'a Page holding one LoadingScreen', loadingRecord: <LoadingRecord layout="alone" /> },
+	{ placeholder: 'a bare LoadingScreen', loadingRecord: <LoadingScreen label="Loading contact" /> },
+])('speaks Route not found again for a record still missing after $placeholder', async ({ loadingRecord }) => {
+	const { rerender } = renderAdmin(frameAround('/contacts', <Page title="Contacts">List</Page>))
+	await waitForAnimationFrames()
+	const assertiveMessages = recordAssertiveMessages()
+
+	for (const shownScreen of [<RouteNotFound />, loadingRecord, <RouteNotFound />]) {
+		rerender(frameAround('/contacts/c1', shownScreen))
+		await waitForAnimationFrames()
+	}
+
+	expect(assertiveMessages()).toEqual(['Route not found', 'Route not found'])
+})
+
 test('speaks only the screen the reader went to when a record turns out missing during a held move', async () => {
 	const recordFetch = deferredPromise()
 	const toolsLoader = deferredPromise()
@@ -823,6 +716,26 @@ test('speaks only the screen the reader went to when a record turns out missing 
 	await waitForAnimationFrames()
 
 	expect(assertiveMessages()).toEqual(['Contact', 'Tools'])
+})
+
+test('speaks only the screen the reader went to when the name of a record arrives during a held move', async () => {
+	const recordFetch = deferredPromise()
+	const toolsLoader = deferredPromise()
+	const { router, assertiveMessages } = await moveToLoadingRecord(recordFetch.promise, { tools: toolsLoader.promise })
+	await startMove(router, '/tools')
+
+	await act(async () => {
+		recordFetch.resolve()
+	})
+	await waitForAnimationFrames()
+	expect(screen.getByRole('heading', { name: 'Maria Perez' })).not.toBeNull()
+	expect(assertiveMessages()).toEqual([])
+	await act(async () => {
+		toolsLoader.resolve()
+	})
+	await waitForAnimationFrames()
+
+	expect(assertiveMessages()).toEqual(['Tools'])
 })
 
 test('speaks Route not found once when the reader starts a move from it and comes back before it shows', async () => {
@@ -915,6 +828,186 @@ test('leaves the tab title alone in a frame given no app name', async () => {
 	await moveTo(router, '/settings')
 
 	expect(document.title).toBe('Static title')
+})
+
+/** Presses the button of a name. */
+function pressButton(name: string): void {
+	act(() => screen.getByRole('button', { name }).click())
+}
+
+/** Draws the test admin with a button that logs the reader out, and waits for its first screen. */
+async function renderAdminWithLogOut(
+	router: ReturnType<typeof titleAppRouter>,
+	signInPage: ReactNode,
+): Promise<void> {
+	renderAdmin(<AdminUntilLogOut router={router} signInPage={signInPage} />)
+	await waitFor(() => expect(document.querySelector('.godmin-layout__canvas')).not.toBeNull())
+	await waitForAnimationFrames()
+}
+
+/** Logs the reader out and waits for the sign-in page. */
+async function logOut(): Promise<void> {
+	pressButton('Log out')
+	await screen.findByRole('heading', { name: 'Log in' })
+}
+
+/** Draws an address of the test admin, logs the reader out, and returns the tab title before and after. */
+async function tabTitlesBeforeAndAfterLogOut(
+	path: string,
+	appName: string | undefined,
+	signInPage: ReactNode,
+): Promise<string[]> {
+	document.title = 'Static title'
+	await renderAdminWithLogOut(titleAppRouter(path, { appName }), signInPage)
+	const tabTitleBeforeLogOut = document.title
+	await logOut()
+	return [tabTitleBeforeLogOut, document.title]
+}
+
+test('names the tab after the app alone once the reader logs out on a record', async () => {
+	const tabTitles = await tabTitlesBeforeAndAfterLogOut('/contacts/c1', 'Acme', <h1>Log in</h1>)
+
+	expect(tabTitles).toEqual(['Maria Perez ‹ Acme', 'Acme'])
+})
+
+test.each([
+	{ source: 'an effect', signInPage: <SignInPageTitledInEffect /> },
+	{ source: 'a layout effect', signInPage: <SignInPageTitledInLayoutEffect /> },
+	{ source: 'a title element', signInPage: <SignInPageWithTitleElement /> },
+])('keeps the tab title a sign-in page sets through $source once the reader logs out', async ({ signInPage }) => {
+	const tabTitles = await tabTitlesBeforeAndAfterLogOut('/contacts/c1', 'Acme', signInPage)
+
+	expect(tabTitles).toEqual(['Maria Perez ‹ Acme', 'Log in to Acme'])
+})
+
+test('names the tab after the app alone once the title element of a sign-in page leaves', async () => {
+	await tabTitlesBeforeAndAfterLogOut('/contacts/c1', 'Acme', <SignInPageWithTitleElement />)
+
+	pressButton('Forgot password')
+
+	expect(document.title).toBe('Acme')
+})
+
+test.each([
+	{ frame: 'given no app name', path: '/contacts/c1', appName: undefined },
+	{ frame: 'whose screen reports no title', path: '/plain', appName: 'Acme' },
+])('leaves the tab title alone once the reader logs out of a frame $frame', async ({ path, appName }) => {
+	const tabTitles = await tabTitlesBeforeAndAfterLogOut(path, appName, <h1>Log in</h1>)
+
+	expect(tabTitles).toEqual(['Static title', 'Static title'])
+})
+
+/** Returns the message in the live region of an urgency, and whether the heading before the regions is hidden. */
+function liveRegionState(politeness: Politeness): { message: string; isHeadingHidden: boolean } {
+	return {
+		message: getAnnouncement(politeness),
+		isHeadingHidden: document.getElementById('a11y-speak-intro-text')?.hasAttribute('hidden') === true,
+	}
+}
+
+test.each([
+	{ message: 'the last title', paths: ['/contacts', '/contacts/c1'], spokenText: 'Maria Perez' },
+	{ message: 'a repeated title', paths: ['/contacts/c1', '/contacts', '/people'], spokenText: 'Contacts\u00a0' },
+])('empties $message out of the live region once the reader logs out', async ({ paths, spokenText }) => {
+	const router = titleAppRouter('/settings')
+	await renderAdminWithLogOut(router, <h1>Log in</h1>)
+	for (const path of paths) {
+		await moveTo(router, path)
+	}
+	const regionStateBeforeLogOut = liveRegionState('assertive')
+
+	await logOut()
+
+	expect(regionStateBeforeLogOut).toEqual({ message: spokenText, isHeadingHidden: false })
+	expect(liveRegionState('assertive')).toEqual({ message: '', isHeadingHidden: true })
+})
+
+test.each([
+	{ title: 'an empty title', path: '/untitled' },
+	{ title: 'a title of spaces', path: '/spaces' },
+])('empties the live region and hides its heading on a screen with $title', async ({ path }) => {
+	const router = titleAppRouter('/contacts')
+	await renderAdminWithLogOut(router, <h1>Log in</h1>)
+	await moveTo(router, '/contacts/c1')
+
+	await moveTo(router, path)
+
+	expect(liveRegionState('assertive')).toEqual({ message: '', isHeadingHidden: true })
+	await logOut()
+	expect(liveRegionState('assertive')).toEqual({ message: '', isHeadingHidden: true })
+})
+
+test.each([
+	{ lastScreen: 'the screen of that title', paths: ['/settings', '/contacts/c2'] },
+	{ lastScreen: 'an untitled screen', paths: ['/settings', '/contacts/c2', '/untitled'] },
+])('keeps a message with the words of an earlier title once the reader logs out on $lastScreen', async ({ paths }) => {
+	const router = titleAppRouter('/contacts')
+	await renderAdminWithLogOut(router, <h1>Log in</h1>)
+	for (const path of paths) {
+		await moveTo(router, path)
+	}
+	speak('Contact saved', 'assertive')
+	speak('Second contact', 'assertive')
+
+	await logOut()
+
+	expect(liveRegionState('assertive')).toEqual({ message: 'Second contact', isHeadingHidden: false })
+})
+
+test('keeps the last title spoken in the live region once it is emptied while its screen stays', async () => {
+	const { rerender } = renderAdmin(frameAround('/contacts', <Page title="Contacts">List</Page>))
+	await waitForAnimationFrames()
+	rerender(frameAround('/contacts/c1', <Page title="Maria Perez">184467235</Page>))
+	await waitForAnimationFrames()
+
+	rerender(frameAround('/contacts/c1', <Page title="">184467235</Page>))
+	await waitForAnimationFrames()
+
+	expect(liveRegionState('assertive')).toEqual({ message: 'Maria Perez', isHeadingHidden: false })
+})
+
+test.each(['assertive', 'polite'] as const)(
+	'keeps an %s message spoken after the last title once the reader logs out',
+	async (politeness) => {
+		const router = titleAppRouter('/contacts')
+		await renderAdminWithLogOut(router, <h1>Log in</h1>)
+		await moveTo(router, '/contacts/c1')
+		speak('Logging out', politeness)
+
+		await logOut()
+
+		expect(liveRegionState(politeness)).toEqual({ message: 'Logging out', isHeadingHidden: false })
+	},
+)
+
+test('keeps the message a sign-in page speaks as it takes the place of the frame', async () => {
+	const router = titleAppRouter('/contacts')
+	await renderAdminWithLogOut(router, <SignInPageThatSpeaks />)
+	await moveTo(router, '/contacts/c1')
+
+	await logOut()
+
+	expect(liveRegionState('assertive')).toEqual({ message: 'You are logged out', isHeadingHidden: false })
+})
+
+test.each([
+	{ frame: 'that spoke no title', path: '/contacts', message: 'Contact saved' },
+	{ frame: 'whose last title is empty', path: '/untitled', message: 'Contact moved to trash' },
+])('keeps a toast message once the reader logs out of a frame $frame', async ({ path, message }) => {
+	const router = titleAppRouter('/contacts')
+	await renderAdminWithLogOut(router, <h1>Log in</h1>)
+	await moveTo(router, path)
+	speak(message)
+
+	await logOut()
+
+	expect(liveRegionState('polite')).toEqual({ message, isHeadingHidden: false })
+})
+
+test('sets the tab title to the screen title and the app name under StrictMode', async () => {
+	await renderTitleApp('/contacts', { appName: 'Acme', isStrictMode: true })
+
+	expect(document.title).toBe('Contacts ‹ Acme')
 })
 
 test('reads the tab title pattern from the reader language, so a right to left catalogue can turn it', async () => {
@@ -1014,7 +1107,7 @@ test('speaks nothing and keeps the tab title as the window crosses 782px both wa
 test('keeps the first load silent under StrictMode, drawing one h1, in the box', async () => {
 	const assertiveMessages = recordAssertiveMessages()
 
-	await renderTitleApp('/contacts', { hasBar: true, strict: true })
+	await renderTitleApp('/contacts', { hasBar: true, isStrictMode: true })
 
 	const titles = screen.getAllByRole('heading', { level: 1 })
 	expect(assertiveMessages()).toEqual([])

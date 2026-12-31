@@ -3,22 +3,24 @@
 import { expect, test } from 'vitest'
 
 import { blockOf, blocksOf, ruleOf } from './css-rules.js'
-import { base, installedModuleWithStyles } from './styles.js'
+import { base } from './styles.js'
 
-/** The WPDS tooltip popup module and the stylesheets it imports. */
-const tooltipPopupWithStyles = installedModuleWithStyles('@wordpress/ui/build-module/tooltip/popup.mjs')
+/** A frame with a bar. */
+const BAR_FRAME = '.godmin-layout:has(> .godmin-bar)'
+
+/** The sidebar under a bar. */
+const BAR_SIDEBAR = `${BAR_FRAME} > .godmin-layout__sidebar`
 
 /** The canvas of a frame with a bar, weighed as the canvas class alone so the small window rules still win. */
-const BAR_CANVAS = ':where(.godmin-layout--bar) .godmin-layout__canvas'
+const BAR_CANVAS = `:where(${BAR_FRAME}) .godmin-layout__canvas`
 
 /** The canvas of a frame with a bar and no sidebar beside the canvas. */
-const BAR_CANVAS_WITHOUT_SIDEBAR =
-	':where(.godmin-layout--bar:not(:has(> .godmin-layout__sidebar))) .godmin-layout__canvas'
+const BAR_CANVAS_WITHOUT_SIDEBAR = `:where(${BAR_FRAME}:not(:has(> .godmin-layout__sidebar))) .godmin-layout__canvas`
 
 /** The rules of the stylesheet below 782px, where the bar takes its phone shape. */
 const smallViewportRules = () => blockOf('@media (max-width: 781px)')
 
-test('names the bar height on the root, 64px as the new admin draws its bar from 782px', () => {
+test('names the bar height on the root, 64px from 782px', () => {
 	expect(ruleOf(':root')).toMatch(/--godmin-bar-height:\s*64px;/)
 })
 
@@ -27,7 +29,7 @@ test('names the bar height 46px on the root below 782px, as WordPress draws its 
 })
 
 test('lays a frame with a bar out as a grid, the bar row over a row that holds the canvas alone', () => {
-	const frame = ruleOf('.godmin-layout--bar')
+	const frame = ruleOf(BAR_FRAME)
 
 	expect(frame).toMatch(/display:\s*grid;/)
 	expect(frame).toMatch(/grid-template-rows:\s*var\(--godmin-bar-height\) minmax\(0, 1fr\);/)
@@ -35,9 +37,9 @@ test('lays a frame with a bar out as a grid, the bar row over a row that holds t
 })
 
 test('gives the sidebar a column of its own width beside the canvas, under the bar', () => {
-	const sidebar = ruleOf('.godmin-layout--bar > .godmin-layout__sidebar')
+	const sidebar = ruleOf(BAR_SIDEBAR)
 
-	expect(ruleOf('.godmin-layout--bar:has(> .godmin-layout__sidebar)')).toMatch(
+	expect(ruleOf(`${BAR_FRAME}:has(> .godmin-layout__sidebar)`)).toMatch(
 		/grid-template-columns:\s*var\(--godmin-nav-sidebar-width\) minmax\(0, 1fr\);/,
 	)
 	expect(sidebar).toMatch(/grid-row:\s*2;/)
@@ -121,14 +123,14 @@ test('sets the places in flush slots below 782px, with no gap and no end padding
 	expect(group).toMatch(/padding-inline:\s*0;/)
 })
 
-test('squares every place as the WPDS icon button squares itself, its glyph 1px into the border', () => {
-	const button = ruleOf('.godmin-bar__button')
+test('squares every place as the WPDS icon button squares itself, leaving the glyph to that button', () => {
+	const buttonRule = ruleOf('.godmin-bar__button')
 
-	expect(button).toMatch(/--wp-ui-button-aspect-ratio:\s*1;/)
-	expect(button).toMatch(/--wp-ui-button-padding-inline:\s*0px;/)
-	expect(button).toMatch(/--wp-ui-button-min-width:\s*unset;/)
-	expect(button).toMatch(/(?:^|\s)flex:\s*none;/)
-	expect(ruleOf('.godmin-bar__button > svg')).toMatch(/(?:^|\s)margin:\s*-1px;/)
+	expect(buttonRule).toMatch(/--wp-ui-button-aspect-ratio:\s*1;/)
+	expect(buttonRule).toMatch(/--wp-ui-button-padding-inline:\s*0px;/)
+	expect(buttonRule).toMatch(/--wp-ui-button-min-width:\s*unset;/)
+	expect(buttonRule).toMatch(/(?:^|\s)flex:\s*none;/)
+	expect(base).not.toContain('.godmin-bar__button > svg')
 })
 
 test('fits every place below 782px to the 52 by 46 slot of Menu, square cornered and ringed inside it', () => {
@@ -150,29 +152,16 @@ test('leaves the colours of every place to the WPDS minimal neutral button, with
 	expect(base).not.toMatch(/\.godmin-bar__button:/)
 })
 
-test('draws the panel of the bell 280px wide, its title 4px over the line under it', () => {
-	expect(ruleOf('.godmin-bar__notifications')).toMatch(/inline-size:\s*280px;/)
-	expect(ruleOf('.godmin-bar__notifications-title')).toMatch(
-		/margin-block-end:\s*var\(--wpds-dimension-gap-xs\);/,
-	)
-})
-
 test('stacks the canvas over the sidebar under a bar, so the canvas covers the sidebar where they meet', () => {
 	const canvas = ruleOf(BAR_CANVAS)
 
-	expect(ruleOf('.godmin-layout--bar > .godmin-layout__sidebar')).toMatch(/z-index:\s*0;/)
+	expect(ruleOf(BAR_SIDEBAR)).toMatch(/z-index:\s*0;/)
 	expect(canvas).toMatch(/position:\s*relative;/)
 	expect(canvas).toMatch(/z-index:\s*1;/)
 })
 
-test('lifts the tooltips of the frame over the canvas, through the property the installed WPDS tooltip reads', () => {
-	expect(ruleOf('.godmin-layout')).toMatch(/--wp-ui-tooltip-z-index:\s*2;/)
-	expect(tooltipPopupWithStyles).toMatch(/z-index:var\(--wp-ui-tooltip-z-index,/)
-})
-
-test('maps the bar tooltips from the two tokens the installed WPDS tooltip still paints with', () => {
-	expect(tooltipPopupWithStyles).toMatch(/background-color:var\(--wpds-color-background-surface-neutral-strong,/)
-	expect(tooltipPopupWithStyles).toMatch(/(?:^|[;{])color:var\(--wpds-color-foreground-content-neutral,/)
+test('leaves the tooltips of the bar to WPDS, with no colour and no stacking of their own', () => {
+	expect(base).not.toMatch(/godmin-(?:bar|layout)[\w-]*tip|--wp-ui-tooltip/)
 })
 
 test('sets the canvas flush under the bar and beside the sidebar, 8px from the window end and bottom', () => {
@@ -192,7 +181,7 @@ test('keeps the canvas 8px from the start edge too in a frame with a bar and no 
 const MOVING_CANVAS = ':where(.godmin-layout--menu-moving) .godmin-layout__canvas'
 
 /** The sidebar under a bar once a reader hid it with Menu. */
-const HIDDEN_SIDEBAR = '.godmin-layout--bar > .godmin-layout__sidebar--hidden'
+const HIDDEN_SIDEBAR = `${BAR_FRAME} > .godmin-layout__sidebar--hidden`
 
 /** The motion rules of the stylesheet, which reduced motion leaves out. */
 const motionRules = () => blocksOf('@media not (prefers-reduced-motion)').join('\n')
@@ -227,7 +216,7 @@ test('moves and fades the sidebar out over 200ms as it hides, then hides it once
 })
 
 test('slides the canvas over a hidden sidebar to 8px from the window start, in 200ms on the balanced curve', () => {
-	expect(ruleOf('.godmin-layout--bar.godmin-layout--menu-hidden .godmin-layout__canvas')).toMatch(
+	expect(ruleOf('.godmin-layout--menu-hidden:has(> .godmin-bar) .godmin-layout__canvas')).toMatch(
 		/margin-inline-start:\s*calc\(8px - var\(--godmin-nav-sidebar-width\)\);/,
 	)
 	expect(ruleOf(MOVING_CANVAS, motionRules())).toMatch(
@@ -238,14 +227,14 @@ test('slides the canvas over a hidden sidebar to 8px from the window start, in 2
 test('moves the sidebar and the canvas only while a Menu press moves them, never as the frame draws or folds', () => {
 	const motion = motionRules()
 
-	for (const selector of ['.godmin-layout--bar > .godmin-layout__sidebar', HIDDEN_SIDEBAR, BAR_CANVAS]) {
+	for (const selector of [BAR_SIDEBAR, HIDDEN_SIDEBAR, BAR_CANVAS]) {
 		expect(motion, selector).not.toContain(`${selector} {`)
 	}
-	expect(motion).not.toContain('.godmin-layout--bar:has(> .godmin-layout__sidebar)')
+	expect(motion).not.toContain(`${BAR_FRAME}:has(> .godmin-layout__sidebar)`)
 })
 
 test('moves nothing under the bar outside the motion rules, so reduced motion hides and shows at once', () => {
-	for (const selector of ['.godmin-layout--bar > .godmin-layout__sidebar', HIDDEN_SIDEBAR, BAR_CANVAS]) {
+	for (const selector of [BAR_SIDEBAR, HIDDEN_SIDEBAR, BAR_CANVAS]) {
 		expect(ruleOf(selector), selector).not.toMatch(/transition/)
 	}
 })

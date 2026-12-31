@@ -289,6 +289,19 @@ async function staysFrozen() {
 	await waitFor(() => expect(find('.dataviews-view-table')).toHaveClass('has-columns-after'))
 }
 
+/** Checks a wide table beside the menu on a narrow window scrolls its title too and pins only its actions. */
+async function scrollsItsTitle() {
+	await waitFor(() => find('.godmin-page__list--wide'), { timeout: WAIT })
+	await meetsTheCanvas()
+	const edgesBeforeScroll = edgesOf('Report 1')
+	find(SCROLLER).scrollLeft = SHIFT
+	const edgesAfterScroll = edgesOf('Report 1')
+	await meets(edgesAfterScroll.title.box.left, edgesBeforeScroll.title.box.left - SHIFT, 'the title moves')
+	await meets(edgesAfterScroll.first.box.left, edgesBeforeScroll.first.box.left - SHIFT, 'the other columns move')
+	await meets(edgesAfterScroll.actions.box.right, edgesBeforeScroll.actions.box.right, 'the actions stay')
+	await waitFor(() => expect(find('.dataviews-view-table')).toHaveClass('has-columns-after'))
+}
+
 /** Checks the empty state pads nothing and sits in the middle of the box from the toolbar to the canvas bottom. */
 async function centredUnderTheToolbar() {
 	const empty = find('.godmin-empty')
@@ -348,7 +361,7 @@ export const WideTableMedium: Story = {
 		a11y: TICKED_ROW_A11Y,
 		argos: { modes: { desktop: { disabled: true }, medium: { viewport: 'medium' } } },
 	},
-	play: staysFrozen,
+	play: scrollsItsTitle,
 }
 
 export const EmptyList: Story = {

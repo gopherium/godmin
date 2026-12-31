@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { bell, plus } from '@wordpress/icons'
-import { Icon, Menu } from '@wordpress/ui'
+import { plus } from '@wordpress/icons'
+import { Icon, IconButton, Menu } from '@wordpress/ui'
 import type { ReactElement, ReactNode } from 'react'
 import { expect, test, vi } from 'vitest'
 
@@ -11,18 +11,13 @@ import { buttonClasses, installTestEnvironment, renderAdmin } from '../src/testi
 
 installTestEnvironment()
 
-/** The reader the tests' bar shows, with the two rows of the new admin's Account menu. */
+/** The reader the tests' bar shows, with the one row of the Account menu. */
 const ACCOUNT: FrameBarAccount = {
 	name: 'Maria Perez',
 	menu: (
-		<>
-			<Menu.Item disabled>
-				<Menu.ItemLabel>Edit profile</Menu.ItemLabel>
-			</Menu.Item>
-			<Menu.Item>
-				<Menu.ItemLabel>Log out</Menu.ItemLabel>
-			</Menu.Item>
-		</>
+		<Menu.Item>
+			<Menu.ItemLabel>Log out</Menu.ItemLabel>
+		</Menu.Item>
 	),
 }
 
@@ -97,17 +92,16 @@ function barButton(name: string): HTMLElement {
 	return screen.getByRole('button', { name })
 }
 
-test('draws New, Notifications and Account at the end of the bar in that order, and no Search', () => {
+test('draws New and Account at the end of the bar in that order, with no Search and no bell', () => {
 	renderBar({ newMenu: newMenuItems(), account: ACCOUNT })
 
-	expect(endButtonNames()).toEqual(['New', 'Notifications', 'Account'])
-	expect(screen.queryByRole('button', { name: 'Search' })).toBeNull()
+	expect(endButtonNames()).toEqual(['New', 'Account'])
 })
 
-test('draws the bell in every bar, New only with rows to create and Account only with a reader', () => {
+test('draws no place in a bar with no rows to create and no reader', () => {
 	renderBar()
 
-	expect(endButtonNames()).toEqual(['Notifications'])
+	expect(endButtonNames()).toEqual([])
 })
 
 test.each([
@@ -121,7 +115,7 @@ test.each([
 ])('draws no New in a bar given $label for its rows', ({ newMenu }) => {
 	renderBar({ newMenu })
 
-	expect(endButtonNames()).toEqual(['Notifications'])
+	expect(endButtonNames()).toEqual([])
 })
 
 /**
@@ -139,7 +133,7 @@ function* contactRows(): Generator<ReactElement> {
 test('draws New in a bar given a generator of its rows', () => {
 	renderBar({ newMenu: contactRows() })
 
-	expect(endButtonNames()).toEqual(['New', 'Notifications'])
+	expect(endButtonNames()).toEqual(['New'])
 })
 
 test('draws the bar and the canvas while the rows of New are a promise that has not settled', async () => {
@@ -149,29 +143,33 @@ test('draws the bar and the canvas while the rows of New are a promise that has 
 		renderBar({ newMenu })
 	})
 
-	expect(endButtonNames()).toEqual(['New', 'Notifications'])
+	expect(endButtonNames()).toEqual(['New'])
 	expect(screen.getByText('Canvas content')).not.toBeNull()
 })
 
-test('draws every place as a minimal neutral WPDS button squared by the place class', () => {
-	const wpdsClasses = buttonClasses('minimal', undefined, 'neutral')
-	renderBar({ newMenu: newMenuItems(), account: ACCOUNT })
-
-	for (const name of endButtonNames()) {
-		expect([...barButton(name).classList], name).toEqual([...wpdsClasses, 'godmin-bar__button'])
-	}
-})
-
-test('draws the WordPress plus glyph in New and the bell in Notifications, at 24px', () => {
-	const plusAndBellMarkup = [plus, bell].map((icon) => {
-		const renderResult = render(<Icon icon={icon} />)
-		const markup = renderResult.container.innerHTML
-		renderResult.unmount()
-		return markup
-	})
+test('draws New as a minimal neutral WPDS icon button with the place class', () => {
+	const renderResult = render(<IconButton variant="minimal" tone="neutral" label="Glyph" icon={plus} />)
+	const iconButtonClasses = [...barButton('Glyph').classList]
+	renderResult.unmount()
 	renderBar({ newMenu: newMenuItems() })
 
-	expect([barButton('New').innerHTML, barButton('Notifications').innerHTML]).toEqual(plusAndBellMarkup)
+	expect([...barButton('New').classList]).toEqual([...iconButtonClasses, 'godmin-bar__button'])
+})
+
+test('draws Account as a minimal neutral WPDS button squared by the place class', () => {
+	const wpdsClasses = buttonClasses('minimal', undefined, 'neutral')
+	renderBar({ account: ACCOUNT })
+
+	expect([...barButton('Account').classList]).toEqual([...wpdsClasses, 'godmin-bar__button'])
+})
+
+test('draws the WordPress plus glyph in New, at 24px', () => {
+	const plusGlyph = render(<Icon icon={plus} />).container.querySelector('svg') as SVGSVGElement
+	renderBar({ newMenu: newMenuItems() })
+
+	const newButtonGlyph = barButton('New').querySelector('svg') as SVGSVGElement
+	expect(newButtonGlyph.innerHTML).toBe(plusGlyph.innerHTML)
+	expect(newButtonGlyph.getAttribute('width')).toBe('24')
 })
 
 test('opens the rows of New in a menu, the trigger saying it opens one', async () => {
@@ -196,38 +194,14 @@ test('closes the menu of New once a row is pressed, after the row runs its press
 	await waitFor(() => expect(screen.queryByRole('menu')).toBeNull())
 })
 
-test('opens a dialog from the bell titled Notifications that says the reader is all caught up', async () => {
-	renderBar()
-
-	expect(barButton('Notifications').getAttribute('aria-haspopup')).toBe('dialog')
-	fireEvent.click(barButton('Notifications'))
-
-	const panel = await screen.findByRole('dialog', { name: 'Notifications' })
-	expect(within(panel).getByText('You’re all caught up.')).not.toBeNull()
-	expect(panel.classList.contains('godmin-bar__notifications')).toBe(true)
-	expect(within(panel).getByText('Notifications').classList.contains('godmin-bar__notifications-title')).toBe(true)
-})
-
-test('puts the focus back on the bell once Escape closes its dialog', async () => {
-	renderBar()
-	act(() => barButton('Notifications').focus())
-	await userEvent.setup().keyboard('{Enter}')
-	await screen.findByRole('dialog', { name: 'Notifications' })
-
-	await userEvent.setup().keyboard('{Escape}')
-
-	await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
-	expect(document.activeElement).toBe(barButton('Notifications'))
-})
-
-test('names Account and gives it no tooltip, as the new admin draws it', async () => {
+test('names Account and gives it no tooltip', async () => {
 	renderBar({ account: ACCOUNT })
 
 	act(() => barButton('Account').focus())
 
 	expect(barButton('Account').getAttribute('aria-haspopup')).toBe('menu')
 	await act(async () => new Promise((resolve) => setTimeout(resolve, 50)))
-	expect(document.querySelector('.godmin-bar__tip')).toBeNull()
+	expect(screen.queryByText('Account')).toBeNull()
 })
 
 test('shows the initials of the reader in Account while no picture shows, from the first and last name', async () => {
@@ -243,47 +217,15 @@ test('hides the avatar of the reader from a screen reader, since the button is n
 	expect(within(barButton('Account')).queryByRole('img')).toBeNull()
 })
 
-test('keeps Edit profile in the Account menu out of use, and lands a keyboard open on Log out', async () => {
+test('lands a keyboard open of Account on Log out, its one row', async () => {
 	renderBar({ account: ACCOUNT })
 	act(() => barButton('Account').focus())
 
 	await userEvent.setup().keyboard('{Enter}')
 
 	const menu = await screen.findByRole('menu')
-	expect(within(menu).getByRole('menuitem', { name: 'Edit profile' }).getAttribute('aria-disabled')).toBe('true')
+	expect(within(menu).getAllByRole('menuitem').map((row) => row.textContent)).toEqual(['Log out'])
 	await waitFor(() => expect(document.activeElement).toBe(within(menu).getByRole('menuitem', { name: 'Log out' })))
-})
-
-test('reaches Edit profile with the up arrow and does nothing on Enter there, the menu still open', async () => {
-	const onEdit = vi.fn()
-	const account: FrameBarAccount = {
-		name: 'Maria Perez',
-		menu: (
-			<>
-				<Menu.Item disabled onClick={onEdit}>
-					<Menu.ItemLabel>Edit profile</Menu.ItemLabel>
-				</Menu.Item>
-				<Menu.Item>
-					<Menu.ItemLabel>Log out</Menu.ItemLabel>
-				</Menu.Item>
-			</>
-		),
-	}
-	renderBar({ account })
-	act(() => barButton('Account').focus())
-	const user = userEvent.setup()
-	await user.keyboard('{Enter}')
-	const menu = await screen.findByRole('menu')
-	await waitFor(() => expect(document.activeElement).toBe(within(menu).getByRole('menuitem', { name: 'Log out' })))
-
-	await user.keyboard('{ArrowUp}')
-	const editProfileItem = within(menu).getByRole('menuitem', { name: 'Edit profile' })
-	await waitFor(() => expect(document.activeElement).toBe(editProfileItem))
-	await user.keyboard('{Enter}')
-
-	expect(onEdit).not.toHaveBeenCalled()
-	expect(screen.getByRole('menu')).toBe(menu)
-	expect(document.activeElement).toBe(editProfileItem)
 })
 
 test('puts the focus back on New once Escape closes its menu', async () => {
@@ -310,13 +252,14 @@ test('puts the focus back on Account once Escape closes its menu', async () => {
 	expect(document.activeElement).toBe(barButton('Account'))
 })
 
-test.each(['New', 'Notifications'])('shows the name of %s in a tooltip drawn inside the frame', async (name) => {
+test('shows the name of New in the WPDS tooltip, outside the frame', async () => {
 	renderBar({ newMenu: newMenuItems() })
 
-	act(() => barButton(name).focus())
+	act(() => barButton('New').focus())
 
-	const tip = await screen.findByText(name, { selector: '.godmin-bar__tip' })
-	expect(tip.closest('.godmin-layout')).not.toBeNull()
+	const tooltip = await screen.findByText('New')
+	expect(tooltip.closest('.godmin-layout')).toBeNull()
+	expect([...tooltip.classList].filter((className) => className.startsWith('godmin'))).toEqual([])
 })
 
 test('keeps an open popup of the bar open as the frame moves to another location', async () => {
@@ -334,7 +277,7 @@ test('keeps the order of the places on a right to left page', () => {
 	try {
 		renderBar({ newMenu: newMenuItems(), account: ACCOUNT })
 
-		expect(endButtonNames()).toEqual(['New', 'Notifications', 'Account'])
+		expect(endButtonNames()).toEqual(['New', 'Account'])
 	} finally {
 		document.documentElement.removeAttribute('dir')
 	}

@@ -515,6 +515,38 @@ test('draws the not found screen of the frame route in place of the frame when a
 	expect(document.querySelector('.godmin-layout')).toBeNull()
 })
 
+test.each([
+	{ place: 'an address no route serves', address: '/gone' },
+	{ place: 'a page whose beforeLoad throws notFound()', address: '/before-load' },
+	{ place: 'a page whose loader throws notFound()', address: '/loader' },
+])('shows the not found screen inside the frame the root route draws, at $place', async ({ address }) => {
+	const throwNotFound = () => {
+		throw notFound()
+	}
+	const rootRoute = createRootRoute({
+		component: () => (
+			<Frame.Root>
+				<Frame.Canvas>
+					<Outlet />
+				</Frame.Canvas>
+			</Frame.Root>
+		),
+	})
+	const router = createRouter({
+		routeTree: rootRoute.addChildren([
+			createRoute({ getParentRoute: () => rootRoute, path: '/before-load', beforeLoad: throwNotFound }),
+			createRoute({ getParentRoute: () => rootRoute, path: '/loader', loader: throwNotFound }),
+		]),
+		history: createMemoryHistory({ initialEntries: [address] }),
+		...routerDefaults(),
+	})
+
+	renderAdmin(<RouterProvider router={router} />)
+
+	const heading = await screen.findByRole('heading', { level: 1, name: 'Route not found' })
+	expect(heading.closest('.godmin-layout__canvas')).not.toBeNull()
+})
+
 test('a router spread with the defaults loads a hovered link before the click, as WordPress does', async () => {
 	const loader = vi.fn()
 	function Shell() {

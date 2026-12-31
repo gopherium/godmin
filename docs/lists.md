@@ -230,9 +230,9 @@ WordPress list does. A reader adds and removes columns in View
 options.
 
 When the columns need more room than the list has, the table scrolls
-sideways inside the list. A table with checkboxes keeps its checkbox
-and title columns frozen at the start edge while the other columns
-scroll under them, as
+sideways inside the list. Where the list is wide enough, a table with
+checkboxes keeps its checkbox and title columns frozen at the start
+edge while the other columns scroll under them, as
 [a wide table](./design-system/lists.md#a-wide-table) shows. You add
 nothing for it.
 
@@ -1422,8 +1422,8 @@ fill:
 A list page puts its actions in `actions`. From `EDGE_BREAKPOINT` up,
 in a frame with a bar, they sit at the end of the bar's title box.
 Below that width, or in a frame with no bar, they sit beside the
-title in the page header. As in WordPress's new admin, a screen shows
-one main action, then a More options menu with every other action:
+title in the page header. A screen shows one main action, then a More
+options menu with every other action:
 
 - The main action is an outline, neutral, compact button. It shows a
   short word and keeps a longer hidden name, such as "Add" named "Add
@@ -1453,7 +1453,9 @@ import { IconButton, Menu } from '@wordpress/ui'
 					render={<IconButton variant="minimal" tone="neutral" size="compact" icon={moreHorizontal} label="More options" />}
 				/>
 				<Menu.Popup positioner={<Menu.Positioner align="end" />}>
-					<Menu.Item onClick={exportAll}>Export</Menu.Item>
+					<Menu.Item onClick={exportAll}>
+						<Menu.ItemLabel>Export</Menu.ItemLabel>
+					</Menu.Item>
 				</Menu.Popup>
 			</Menu.Root>
 		</>

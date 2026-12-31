@@ -6,11 +6,15 @@ import { EDGE_BREAKPOINT } from '../src/breakpoints.js'
 import { blockOf, ruleOf, unlayered } from './css-rules.js'
 import { base, dataviews } from './styles.js'
 
-/** The gate of every frozen column rule: the table with its checkbox column in a wide list region showing its title. */
-const frozenGate = '.godmin-page__list--wide:has(td .dataviews-title-field) .dataviews-view-table.has-bulk-actions'
+/** The selector every frozen column rule starts with, a table with checkboxes in a wide list that shows its title. */
+const frozenTableSelector =
+	'.godmin-page__list--wide:has(td .dataviews-title-field) .dataviews-view-table.has-bulk-actions'
 
-/** The query of the block that freezes the columns of a wide list, at any width past the edge. */
-const frozenQuery = `@media (width > ${EDGE_BREAKPOINT}px)`
+/** The query of the window widths the frozen column rules ask for. */
+const windowWidthQuery = `@media (width > ${EDGE_BREAKPOINT}px)`
+
+/** The query of the list widths the frozen column rules ask for, inside the window query. */
+const listWidthQuery = '@container dataviews-wrapper (width > 750px)'
 
 /** The two frozen cells of a row, the checkbox cell and the title cell after it. */
 const frozenCells = ':is(.dataviews-view-table__checkbox-column, .dataviews-view-table__checkbox-column + *)'
@@ -27,12 +31,12 @@ const dataviewsCheckboxCells =
 	'.dataviews-view-table th.dataviews-view-table__checkbox-column'
 
 /**
- * Returns the declarations of a rule of the frozen columns block, given what its selector adds to the gate.
- * @param rest - The selector after the gate, such as ` .dataviews-view-table__checkbox-column`.
+ * Returns the declarations of a frozen column rule, given what its selector adds after the frozen table.
+ * @param selectorEnd - The end of the selector, such as ` .dataviews-view-table__checkbox-column`.
  * @returns The text between the rule's braces.
  */
-function frozen(rest: string): string {
-	return ruleOf(`${frozenGate}${rest}`, blockOf(frozenQuery))
+function frozenRuleOf(selectorEnd: string): string {
+	return ruleOf(`${frozenTableSelector}${selectorEnd}`, blockOf(listWidthQuery))
 }
 
 /**
@@ -55,18 +59,25 @@ function propertiesIn(block: string): string[] {
 }
 
 test(
-	'freezes the columns of a wide list only wider than EDGE_BREAKPOINT, in a width > 782px block outside every layer',
+	'freezes the columns of a wide list only in a window wider than EDGE_BREAKPOINT, in a block outside every layer',
 	() => {
-		const outside = base.replace(blockOf(frozenQuery), '')
-
-		expect(frozenQuery).toBe('@media (width > 782px)')
-		expect(unlayered(frozenQuery)).toBe(true)
-		expect(outside).not.toMatch(/godmin-page__list--wide/)
+		expect(windowWidthQuery).toBe('@media (width > 782px)')
+		expect(unlayered(windowWidthQuery)).toBe(true)
+		expect(blockOf(windowWidthQuery)).toContain(`${listWidthQuery} {`)
 	},
 )
 
+test('freezes the columns only in a list wider than 750px, so a narrower one keeps room for the others', () => {
+	const cssOutsideFrozenBlock = base.replace(blockOf(listWidthQuery), '')
+
+	expect(cssOutsideFrozenBlock).not.toMatch(/godmin-page__list--wide/)
+	expect(ruleOf('.dataviews-wrapper,\n.dataviews-picker-wrapper', dataviews)).toMatch(
+		/container:\s*dataviews-wrapper\s*\/\s*inline-size;/,
+	)
+})
+
 test('freezes the checkbox column after the 24px start gutter DataViews keeps, on the list background', () => {
-	const checkboxRule = frozen(' .dataviews-view-table__checkbox-column')
+	const checkboxRule = frozenRuleOf(' .dataviews-view-table__checkbox-column')
 
 	expect(checkboxRule).toMatch(/position:\s*sticky/)
 	expect(checkboxRule).toMatch(/inset-inline-start:\s*var\(--wpds-dimension-padding-2xl\);/)
@@ -79,35 +90,35 @@ test('freezes the checkbox column after the 24px start gutter DataViews keeps, o
 })
 
 test('freezes the title after the checkbox column, and only in a wide table with checkboxes whose title shows', () => {
-	const title = frozen(' .dataviews-view-table__checkbox-column + *')
-	const ungated = selectorsIn(blockOf(frozenQuery)).filter(
-		(selector) => selector !== frozenGate && !selector.startsWith(`${frozenGate} `),
+	const titleRule = frozenRuleOf(' .dataviews-view-table__checkbox-column + *')
+	const selectorsOutsideFrozenTable = selectorsIn(blockOf(listWidthQuery)).filter(
+		(selector) => selector !== frozenTableSelector && !selector.startsWith(`${frozenTableSelector} `),
 	)
 
-	expect(title).toMatch(/position:\s*sticky/)
-	expect(title).toMatch(/inset-inline-start:\s*var\(--godmin-list-frozen-start\)/)
-	expect(title).toMatch(
+	expect(titleRule).toMatch(/position:\s*sticky/)
+	expect(titleRule).toMatch(/inset-inline-start:\s*var\(--godmin-list-frozen-start\)/)
+	expect(titleRule).toMatch(
 		/background-color:\s*var\(--wp-dataviews-color-background, var\(--wpds-color-background-surface-neutral-strong\)\)/,
 	)
-	expect(ungated).toEqual([])
+	expect(selectorsOutsideFrozenTable).toEqual([])
 })
 
 test('keeps a frozen title at least 280px wide, with the 2xl padding at its end and a 1px weak line there', () => {
-	const title = frozen(' .dataviews-view-table__checkbox-column + *')
-	const line = frozen(' .dataviews-view-table__checkbox-column + *::after')
+	const titleRule = frozenRuleOf(' .dataviews-view-table__checkbox-column + *')
+	const lineRule = frozenRuleOf(' .dataviews-view-table__checkbox-column + *::after')
 
-	expect(title).toMatch(/min-inline-size:\s*280px/)
-	expect(title).toMatch(/padding-inline-end:\s*var\(--wpds-dimension-padding-2xl\)/)
-	expect(line).toMatch(/content:\s*''/)
-	expect(line).toMatch(/position:\s*absolute/)
-	expect(line).toMatch(/inset-block:\s*0/)
-	expect(line).toMatch(/inset-inline-end:\s*0/)
-	expect(line).toMatch(/inline-size:\s*var\(--wpds-border-width-xs\)/)
-	expect(line).toMatch(/background-color:\s*var\(--wpds-color-stroke-surface-neutral-weak\)/)
+	expect(titleRule).toMatch(/min-inline-size:\s*280px/)
+	expect(titleRule).toMatch(/padding-inline-end:\s*var\(--wpds-dimension-padding-2xl\)/)
+	expect(lineRule).toMatch(/content:\s*''/)
+	expect(lineRule).toMatch(/position:\s*absolute/)
+	expect(lineRule).toMatch(/inset-block:\s*0/)
+	expect(lineRule).toMatch(/inset-inline-end:\s*0/)
+	expect(lineRule).toMatch(/inline-size:\s*var\(--wpds-border-width-xs\)/)
+	expect(lineRule).toMatch(/background-color:\s*var\(--wpds-color-stroke-surface-neutral-weak\)/)
 })
 
 test('starts the frozen title after the DataViews 24px gutter and 16px checkbox column, sizing no column', () => {
-	expect(ruleOf(frozenGate, blockOf(frozenQuery))).toMatch(
+	expect(ruleOf(frozenTableSelector, blockOf(listWidthQuery))).toMatch(
 		/--godmin-list-frozen-start:\s*calc\(var\(--wpds-dimension-padding-2xl\) \+ var\(--wpds-dimension-size-2xs\)\)/,
 	)
 	expect(ruleOf(dataviewsGutterCells, dataviews)).toMatch(/width:\s*var\(--wpds-dimension-padding-2xl, 24px\);/)
@@ -117,7 +128,7 @@ test('starts the frozen title after the DataViews 24px gutter and 16px checkbox 
 })
 
 test('repeats the neutral tint DataViews paints a selected row with on both frozen cells', () => {
-	expect(frozen(` .dataviews-view-table__row.is-selected > ${frozenCells}`)).toMatch(
+	expect(frozenRuleOf(` .dataviews-view-table__row.is-selected > ${frozenCells}`)).toMatch(
 		/background-color:\s*var\(--wpds-color-background-interactive-neutral-weak-active\)/,
 	)
 	expect(ruleOf('.dataviews-view-table tr.is-selected', dataviews)).toMatch(
@@ -126,18 +137,18 @@ test('repeats the neutral tint DataViews paints a selected row with on both froz
 })
 
 test('lifts the frozen cells to the z-index of the DataViews start gutter they follow, under the header row', () => {
-	expect(frozen(' .dataviews-view-table__checkbox-column')).toMatch(/z-index:\s*1;/)
-	expect(frozen(' .dataviews-view-table__checkbox-column + *')).toMatch(/z-index:\s*1;/)
-	expect(frozen(` thead .dataviews-view-table__row > ${frozenCells}`)).toMatch(/z-index:\s*2/)
-	expect(propertiesIn(blockOf(frozenQuery)).filter((property) => property === 'z-index')).toHaveLength(3)
+	expect(frozenRuleOf(' .dataviews-view-table__checkbox-column')).toMatch(/z-index:\s*1;/)
+	expect(frozenRuleOf(' .dataviews-view-table__checkbox-column + *')).toMatch(/z-index:\s*1;/)
+	expect(frozenRuleOf(` thead .dataviews-view-table__row > ${frozenCells}`)).toMatch(/z-index:\s*2/)
+	expect(propertiesIn(blockOf(listWidthQuery)).filter((property) => property === 'z-index')).toHaveLength(3)
 	expect(ruleOf('.dataviews-view-table tr::before', dataviews)).toMatch(/z-index:\s*1;/)
 	expect(ruleOf('.dataviews-view-table thead', dataviews)).toMatch(/z-index:\s*2;/)
 })
 
 test('writes the frozen columns with logical properties only', () => {
-	const physical = /^(?:left|right|top|bottom)$|(?:^|-)(?:left|right|top|bottom|width|height)(?:-|$)/
-	const properties = propertiesIn(blockOf(frozenQuery))
+	const physicalProperty = /^(?:left|right|top|bottom)$|(?:^|-)(?:left|right|top|bottom|width|height)(?:-|$)/
+	const properties = propertiesIn(blockOf(listWidthQuery))
 
 	expect(properties.length).toBeGreaterThan(0)
-	expect(properties.filter((property) => physical.test(property))).toEqual([])
+	expect(properties.filter((property) => physicalProperty.test(property))).toEqual([])
 })

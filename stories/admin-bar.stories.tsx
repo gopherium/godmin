@@ -163,18 +163,17 @@ function barButton(name: string): HTMLElement {
 }
 
 /**
- * Opens a popup of the bar with a press no pointer makes, so no tooltip shows over it, and waits for it to rest.
+ * Opens a menu of the bar with a press no pointer makes, so no tooltip shows over it, and waits for it to rest.
  * @param name - The name of the button that opens it.
- * @param role - The role of the popup.
- * @returns The popup element.
+ * @returns The menu element.
  */
-async function openBarPopup(name: string, role: 'menu' | 'dialog'): Promise<HTMLElement> {
+async function openBarMenu(name: string): Promise<HTMLElement> {
 	barButton(name).click()
-	const popup = await within(document.body).findByRole(role, {}, { timeout: WAIT })
-	await waitFor(() => expect(getComputedStyle(popup).opacity, 'the popup has faded in').toBe('1'), { timeout: WAIT })
+	const menu = await within(document.body).findByRole('menu', {}, { timeout: WAIT })
+	await waitFor(() => expect(getComputedStyle(menu).opacity, 'the menu has faded in').toBe('1'), { timeout: WAIT })
 	await waitForNoAnimations()
-	await expect(document.querySelector('.godmin-bar__tip'), 'no tooltip over the popup').toBeNull()
-	return popup
+	await expect(within(document.body).queryByText(name), 'no tooltip over the menu').toBeNull()
+	return menu
 }
 
 /**
@@ -198,7 +197,7 @@ export const TheBar: Story = {
 		const titleBox = within(find('.godmin-bar__box'))
 		await expect(titleBox.getByRole('heading', { level: 1, name: 'Contacts' })).toBeInTheDocument()
 		await expect(titleBox.getByRole('button', { name: 'Add contact' })).toHaveTextContent(/^Add$/)
-		for (const name of ['Menu', 'New', 'Notifications', 'Account']) {
+		for (const name of ['Menu', 'New', 'Account']) {
 			await expect(barButton(name)).toBeInTheDocument()
 		}
 		await expect(barButton('Account')).toHaveTextContent('MP')
@@ -227,7 +226,7 @@ export const MenuHidden: Story = {
 		barButton('Menu').blur()
 		await waitForNoAnimations()
 		await expect(barButton('Menu')).toHaveAttribute('aria-expanded', 'false')
-		await expect(document.querySelector('.godmin-bar__tip'), 'no tooltip in the shot').toBeNull()
+		await expect(within(document.body).queryByText('Menu'), 'no tooltip in the shot').toBeNull()
 	},
 }
 
@@ -235,19 +234,8 @@ export const NewOpen: Story = {
 	name: 'New open',
 	globals: DESKTOP,
 	play: async () => {
-		const items = within(await openBarPopup('New', 'menu')).getAllByRole('menuitem')
-		await expect(items.map((item) => item.textContent)).toEqual(['Post', 'Media', 'User'])
-		await expect(items[1]).toHaveAttribute('aria-disabled', 'true')
-	},
-}
-
-export const NotificationsOpen: Story = {
-	name: 'Notifications open',
-	globals: DESKTOP,
-	play: async () => {
-		const panel = await openBarPopup('Notifications', 'dialog')
-		await expect(panel).toHaveAccessibleName('Notifications')
-		await expect(panel).toHaveTextContent('You’re all caught up.')
+		const items = within(await openBarMenu('New')).getAllByRole('menuitem')
+		await expect(items.map((item) => item.textContent)).toEqual(['Post', 'User'])
 	},
 }
 
@@ -255,9 +243,8 @@ export const AccountOpen: Story = {
 	name: 'Account open',
 	globals: DESKTOP,
 	play: async () => {
-		const items = within(await openBarPopup('Account', 'menu')).getAllByRole('menuitem')
-		await expect(items.map((item) => item.textContent)).toEqual(['Edit profile', 'Log out'])
-		await expect(items[0]).toHaveAttribute('aria-disabled', 'true')
+		const items = within(await openBarMenu('Account')).getAllByRole('menuitem')
+		await expect(items.map((item) => item.textContent)).toEqual(['Log out'])
 	},
 }
 

@@ -31,12 +31,12 @@ calls `:focus-visible`. A mouse click draws none of them. A checkbox
 or a button from `@wordpress/components` draws WordPress's own focus
 style on any focus, a mouse click included.
 
-Menu and the places of the bar, New, Notifications and Account, are
-buttons from `@wordpress/ui`. They ring the way `@wordpress/ui` does,
-on any focus except while they are pressed. So a browser that focuses
-a button on a click leaves the button ringed after one. Safari and
-Firefox do not always focus a button on a click, so no ring shows
-there. [Menu](./admin-bar.md#menu) and
+Menu and the places of the bar, New and Account, are buttons from
+`@wordpress/ui`. They ring the way `@wordpress/ui` does, on any focus
+except while they are pressed. So a browser that focuses a button on a
+click leaves the button ringed after one. Safari and Firefox do not
+always focus a button on a click, so no ring shows there.
+[Menu](./admin-bar.md#menu) and
 [the places](./admin-bar.md#the-places) on the admin bar page say
 where each button sits.
 
@@ -55,6 +55,7 @@ same line,
 | A sidebar row, and Back on a sidebar screen | Outside the part, as far out as the ring is wide. A row's ring sits in the 4px gap to the next row |
 | Menu and the places of the bar | Outside the button from `EDGE_BREAKPOINT` (782px). Below it, inside the button's slot, as far in as the ring is wide |
 | Menu in the top bar of a frame with no bar | Inside its slot, as far in as the ring is wide |
+| The canvas, once it takes the focus as the screen changes, or with Tab on a screen taller than the canvas, in Chrome when it holds only text, in Firefox always, in Safari never | Around its edge from `EDGE_BREAKPOINT` (782px). Below it, inside its edge, as far in as the ring is wide. There a part that reaches the edges, such as a list, can cover the ring beside it |
 | The title link of a `godmin-table` and the label that opens one of its rows | Outside the part, as far out as the ring is wide |
 | A `godmin-table-scroll` box and a row of `RepeatRows` | 2px outside the part |
 | A page tab | Around its label, not around the whole height of the tab |
@@ -76,17 +77,19 @@ said above.
 In the sidebar menu, a drilldown row is a row that opens a sub menu.
 The drawer is the panel that holds the sidebar on a small screen. On
 a wide screen, Menu on the bar hides the menu and shows it again. The
-sidebar and Menu move focus in these cases only:
+frame moves focus in these cases only:
 
 | The reader | Focus goes to |
 | --- | --- |
 | Opens a sub menu with a drilldown row | Back. On a screen with no Back, the first control the Tab key reaches. On a screen with no control, the screen itself, so focus stays in the sidebar |
 | Presses Back | The drilldown row that opened the sub menu, even after the reader opened pages inside it. When that row is gone, or the sub menu opened another way, the first control of the screen Back lands on |
-| Opens a page with any other link | Nowhere. The sidebar moves no focus, and a drawer it closes gives the focus back to nothing |
+| Opens another page any other way, such as with a link, a button or the browser's Back | It stays on a control that stays. When the control leaves with the old screen, its sub menu or the drawer, the focus goes to the canvas, which holds the new screen, in a frame given `shownPath` |
+| Is on a record as the not found screen takes its place on the same path | It stays on a control that stays. When the control leaves with the record, the focus goes to the canvas, in a frame given `shownPath` |
+| Logs in again after a log out | It stays on a field the screen focuses as it opens. With no such field, the focus goes to the canvas, in a frame given `shownPath` |
 | Shows the hidden menu with Enter or Space on Menu | The first link or button of the menu that is not disabled, such as Back on a sub menu |
-| Shows the hidden menu with a click or a tap, or hides the menu | Menu |
+| Shows the hidden menu with a click or a tap, or hides the menu | It stays on Menu |
 | Closes the drawer with Escape, its close button or a tap on the backdrop | Menu. After a tap, Chrome on Android and Samsung Internet give it back to nothing |
-| Presses Escape in the popup of New, Notifications or Account | The place that opened the popup |
+| Presses Escape in the popup of New or Account, or picks a row in it, even one that opens a page | The place that opened the popup |
 | Widens the window to `EDGE_BREAKPOINT` or more with the drawer open | Menu in a frame with a bar. Nowhere in a frame with no bar. The drawer shuts and the sidebar takes its place |
 | Resizes the window across `EDGE_BREAKPOINT` with the focus on an action of the page header or the title box | It stays on the action, which moves between the two |
 | Resizes the window across `EDGE_BREAKPOINT` with the focus on a breadcrumb of the page header or the title box | Nowhere in a frame with a bar. The breadcrumbs are drawn again in the other place, so the link that held the focus is gone. In a frame with no bar it stays on the link |
@@ -96,11 +99,13 @@ page shows how Menu hides the menu, and
 [the title box](./admin-bar.md#the-title-box) shows where the actions
 sit.
 
-The title of a sidebar screen never takes focus. A move to another
-screen moves no focus either, the not found screen included. A screen
-reader hears the new screen's title instead, as
+The frame never moves the focus to the title of a screen, in the
+sidebar or in the canvas. A screen reader hears the title of each new
+screen instead, as
 [what a screen reader hears when the screen changes](./frame.md#what-a-screen-reader-hears-when-the-screen-changes)
 says.
+[Where the focus goes when the screen changes](./frame.md#where-the-focus-goes-when-the-screen-changes)
+says when the canvas takes the focus, on the not found screen too.
 
 Tab stops on a screen that holds only text and is taller than the
 canvas, so the keyboard can scroll it. Safari does not stop there, so
@@ -240,9 +245,9 @@ picture such as an icon, is never the name:
 - The avatar in Account is hidden too, the picture and the initials
   alike. The button says "Account".
 - While Account shows initials, such as MP, its name is still
-  "Account", as in WordPress's new admin. Someone who works the page
-  by voice says "Account", not the letters they see.
-  [Account](./admin-bar.md#account) says what an axe check reports.
+  "Account". Someone who works the page by voice says "Account", not
+  the letters they see. [Account](./admin-bar.md#account) says what an
+  axe check reports.
 
 The current page carries `aria-current="page"`. A sidebar row turns
 bold from that mark, so what the eye sees and what a screen reader
@@ -274,10 +279,8 @@ aloud when it changes.
 
 | Part | What a screen reader hears | Set up in |
 | --- | --- | --- |
-| A new screen | Its title, assertively, once the path changes. Nothing on the first load | [What a screen reader hears when the screen changes](./frame.md#what-a-screen-reader-hears-when-the-screen-changes) |
+| A new screen | Its title, assertively, once the path changes, and after a log out and a log in on the same path too. Nothing on the first load | [What a screen reader hears when the screen changes](./frame.md#what-a-screen-reader-hears-when-the-screen-changes) |
 | Menu | "Menu, button", with your `menuLabel` in place of Menu when you pass one, and whether it is expanded or collapsed. From `EDGE_BREAKPOINT` (782px) that says whether the menu shows. Below it, whether the drawer is open | [Menu](./admin-bar.md#menu) |
-| A row of New or Account that cannot be used yet | Its name, and that it is dimmed or unavailable. The arrow keys still reach it, and a press does nothing | [New](./admin-bar.md#new) |
-| Notifications | Its name, Notifications, and that it opens a dialog. Pressed, a dialog titled Notifications that says "You’re all caught up." | [Notifications](./admin-bar.md#notifications) |
 | A toast | Its message, politely. Never its action | [What a screen reader hears](./toasts.md#what-a-screen-reader-hears) |
 | A loading screen | The `label` sentence, from a visually hidden status. The spinner is hidden | [What a screen reader hears](./loading.md#what-a-screen-reader-hears) |
 | A list that loads | Nothing on its first load, as in WordPress. A table or a grid is marked busy on a later load | [What a screen reader hears](./loading.md#what-a-screen-reader-hears) |
