@@ -558,7 +558,10 @@ reader lists among the
 
 The frame compares the path of `location` with `shownPath`. While the
 two differ, the reader is still on the way to the next screen, so the
-first load does not end then.
+first load does not end then. Without `location`, or when the two never
+differ, the frame cannot see that a move has started. The first frame
+your app draws then counts as a first load, also when the reader comes
+from a screen with no frame.
 
 With TanStack Router, `@gopherium/godmin/router` gives you the strings
 and lets each route declare the canvas it wants:

@@ -268,10 +268,10 @@ function speakLater(title: string, shownPaths: ShownPaths): () => void {
  * Tells whether a move to another path has started and not shown yet.
  * @param location - The address the router moves to, its path before any search or hash.
  * @param shownPath - The path the router has finished showing.
- * @returns Whether the path of the address differs from the shown path, never without an address.
+ * @returns Whether the path of the address differs from the shown path, never without an address or a shown path.
  */
-export function isMovePending(location: string | undefined, shownPath: string): boolean {
-	return location !== undefined && location.split(/[?#]/)[0] !== shownPath
+export function isMovePending(location: string | undefined, shownPath: string | undefined): boolean {
+	return location !== undefined && shownPath !== undefined && location.split(/[?#]/)[0] !== shownPath
 }
 
 /**
@@ -294,7 +294,7 @@ export function useFramePaths(location: string | undefined, shownPath: string | 
 		const isLaterFrame = hasShownTitle?.current === true
 		return {
 			pathBeforeFrame: isLaterFrame ? undefined : shownPath,
-			isFirstLoadOver: (isLaterFrame || shownPath !== undefined) && hasReaderUsedPage(),
+			isFirstLoadOver: (isLaterFrame || isMovePending(location, shownPath)) && hasReaderUsedPage(),
 		}
 	})
 	return { shownPath, location, ...pageBeforeFrame }
@@ -315,7 +315,7 @@ function useSpokenTitle(
 ): void {
 	const hasShownTitle = useContext(TitleShownContext)
 	const shownPaths = useRef<ShownPaths>({ path: pathBeforeFrame, isFirstLoadOver, shouldSpeakTitle: false })
-	const isPending = shownPath !== undefined && isMovePending(location, shownPath)
+	const isPending = isMovePending(location, shownPath)
 	useEffect(() => {
 		if (shownPath === undefined) {
 			return

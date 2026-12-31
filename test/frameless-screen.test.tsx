@@ -70,6 +70,15 @@ function expectScreenOpenedSilently(title: string, openedBy = 'the app'): void {
 	expect(document.activeElement, `the focus once ${openedBy} opens the frame`).toBe(document.body)
 }
 
+/** Draws a frame around a screen at a path the router has shown. */
+function frameAround(shownPath: string, shownScreen: ReactNode) {
+	return (
+		<Frame.Root location={shownPath} shownPath={shownPath}>
+			<Frame.Canvas>{shownScreen}</Frame.Canvas>
+		</Frame.Root>
+	)
+}
+
 test('keeps the sidebar hidden once the reader comes back from a screen with no frame', async () => {
 	await renderEditorApp('/contacts')
 	fireEvent.click(screen.getByRole('button', { name: 'Menu' }))
@@ -99,18 +108,11 @@ test('hides the sidebar of a frame outside any AdminRoot', () => {
 })
 
 test('speaks the title of the next screen in a frame outside any AdminRoot', async () => {
-	const frameAt = (path: string, title: string) => (
-		<Frame.Root location={path} shownPath={path}>
-			<Frame.Canvas>
-				<Page title={title}>Maria Perez</Page>
-			</Frame.Canvas>
-		</Frame.Root>
-	)
-	const { rerender } = render(frameAt('/contacts', 'Contacts'))
+	const { rerender } = render(frameAround('/contacts', <Page title="Contacts">Maria Perez</Page>))
 	await waitForAnimationFrames()
 	expect(assertiveText()).toBe('')
 
-	rerender(frameAt('/settings', 'Settings'))
+	rerender(frameAround('/settings', <Page title="Settings">Language</Page>))
 	await waitForAnimationFrames()
 
 	expect(assertiveText()).toBe('Settings')
@@ -259,14 +261,10 @@ test.each([
 })
 
 test('speaks nothing and moves no focus as a record that loads after the first log in turns out missing', async () => {
-	const frameAround = (shownScreen: ReactNode) => (
-		<Frame.Root location="/contacts/one" shownPath="/contacts/one">
-			<Frame.Canvas>{shownScreen}</Frame.Canvas>
-		</Frame.Root>
-	)
 	setHasReaderUsedPage(true)
 	const { rerender } = renderAdmin(
 		frameAround(
+			'/contacts/one',
 			<Page title="Contact">
 				<LoadingScreen label="Loading contact" />
 			</Page>,
@@ -274,10 +272,21 @@ test('speaks nothing and moves no focus as a record that loads after the first l
 	)
 	await waitForAnimationFrames()
 
-	rerender(frameAround(<RouteNotFound />))
+	rerender(frameAround('/contacts/one', <RouteNotFound />))
 	await waitForAnimationFrames()
 
 	expectScreenOpenedSilently('Route not found', 'the first log in')
+})
+
+test('speaks nothing and moves no focus as the first log in opens a landing that sends the reader on', async () => {
+	setHasReaderUsedPage(true)
+	const { rerender } = renderAdmin(frameAround('/landing', <LoadingScreen label="Loading" />))
+	await waitForAnimationFrames()
+
+	rerender(frameAround('/contacts', <Page title="Contacts">Maria Perez</Page>))
+	await waitForAnimationFrames()
+
+	expectScreenOpenedSilently('Contacts', 'the first log in')
 })
 
 test.each([
