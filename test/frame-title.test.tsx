@@ -937,6 +937,23 @@ test.each([
 	expect(liveRegionState('assertive')).toEqual({ message: '', isHeadingHidden: true })
 })
 
+test.each([
+	{ lastScreen: 'the screen of that title', paths: ['/settings', '/contacts/c2'] },
+	{ lastScreen: 'an untitled screen', paths: ['/settings', '/contacts/c2', '/untitled'] },
+])('keeps a message with the words of an earlier title once the reader logs out on $lastScreen', async ({ paths }) => {
+	const router = titleAppRouter('/contacts')
+	await renderAdminWithLogOut(router, <h1>Log in</h1>)
+	for (const path of paths) {
+		await moveTo(router, path)
+	}
+	speak('Contact saved', 'assertive')
+	speak('Second contact', 'assertive')
+
+	await logOut()
+
+	expect(liveRegionState('assertive')).toEqual({ message: 'Second contact', isHeadingHidden: false })
+})
+
 test.each(['assertive', 'polite'] as const)(
 	'keeps an %s message spoken after the last title once the reader logs out',
 	async (politeness) => {

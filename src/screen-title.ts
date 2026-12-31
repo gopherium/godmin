@@ -209,8 +209,8 @@ interface ShownPaths extends ShownScreen {
 	isFirstLoadOver: boolean
 	/** Whether the title of the path shown is still to be spoken. */
 	shouldSpeakTitle: boolean
-	/** The text the last title put in the assertive region, undefined before the first is spoken. */
-	spokenText?: string
+	/** The text node of the last title in the assertive region, undefined before the first is spoken. */
+	spokenTitleNode?: ChildNode | null
 }
 
 /**
@@ -231,10 +231,9 @@ function noteScreen(shownPaths: ShownPaths, path: string, isNotFound: boolean | 
  * Empties the assertive region and hides the live region heading while the region holds the last title spoken.
  * @param shownPaths - What the frame keeps of the paths shown.
  */
-function clearSpokenTitle({ spokenText }: ShownPaths): void {
-	const region = document.getElementById(ASSERTIVE_REGION_ID)
-	if (spokenText && region?.textContent === spokenText) {
-		region.textContent = ''
+function clearSpokenTitle({ spokenTitleNode }: ShownPaths): void {
+	if (spokenTitleNode?.isConnected) {
+		spokenTitleNode.remove()
 		hideAnnouncerHeading()
 	}
 }
@@ -255,7 +254,7 @@ function speakLater(title: string, shownPaths: ShownPaths): () => void {
 				return
 			}
 			speak(title, 'assertive')
-			shownPaths.spokenText = document.getElementById(ASSERTIVE_REGION_ID)?.textContent
+			shownPaths.spokenTitleNode = document.getElementById(ASSERTIVE_REGION_ID)?.firstChild
 		})
 	})
 	return () => {
