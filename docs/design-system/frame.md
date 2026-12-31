@@ -300,9 +300,11 @@ shows how.
   only a screen reader meets, until another message takes its place.
   When the frame leaves the page, such as after a log out, the frame
   takes that title out. So the sign-in page does not keep the title of
-  the last record there. A screen whose title is empty or only spaces
-  takes it out too, and says nothing. A message spoken after that
-  title stays, such as a toast's.
+  the last record there. A new screen whose title is empty or only
+  spaces takes it out too, and says nothing. A message spoken after
+  that title stays, such as a toast's. When a title already spoken
+  changes while its screen stays, the new one is not spoken, so the
+  old one stays there.
 - When the focus moves to the canvas, a screen reader also says the
   canvas's name. That is the same title, or the kind of record while a
   record loads. The next section says when the focus moves there.

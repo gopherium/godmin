@@ -954,6 +954,18 @@ test.each([
 	expect(liveRegionState('assertive')).toEqual({ message: 'Second contact', isHeadingHidden: false })
 })
 
+test('keeps the last title spoken in the live region once it is emptied while its screen stays', async () => {
+	const { rerender } = renderAdmin(frameAround('/contacts', <Page title="Contacts">List</Page>))
+	await waitForAnimationFrames()
+	rerender(frameAround('/contacts/c1', <Page title="Maria Perez">184467235</Page>))
+	await waitForAnimationFrames()
+
+	rerender(frameAround('/contacts/c1', <Page title="">184467235</Page>))
+	await waitForAnimationFrames()
+
+	expect(liveRegionState('assertive')).toEqual({ message: 'Maria Perez', isHeadingHidden: false })
+})
+
 test.each(['assertive', 'polite'] as const)(
 	'keeps an %s message spoken after the last title once the reader logs out',
 	async (politeness) => {
