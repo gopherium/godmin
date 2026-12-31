@@ -38,6 +38,7 @@ test.each([
 	['Temperature (ºC)', 'temperatureC', 'temperature-c'],
 	['Order Nº', 'orderNo', 'order-no'],
 	['Acme™ Plan', 'acmePlan', 'acme-plan'],
+	['Price€Tax£Total', 'priceTaxTotal', 'price-tax-total'],
 	['ℹ️ Notes', 'notes', 'notes'],
 	['Revenue 2025¹', 'revenue2025', 'revenue-2025'],
 	['1½ hours', 'field1Hours', 'field-1-hours'],
@@ -75,11 +76,17 @@ test.each([
 	['Ə', 'e'],
 	['ŋ', 'n'],
 	['Ŋ', 'n'],
+	['ĸ', 'k'],
+	['ɑ', 'a'],
+	['Ɑ', 'a'],
+	['ǝ', 'e'],
+	['Ǝ', 'e'],
 	['·', ''],
 	['­', ''],
 	['​', ''],
 	['⁠', ''],
 ])('folds the letter %j inside a word into %j', (letter, folded) => {
+	expect(keyFromLabel(`Pre${letter}post`, { style: 'camel' })).toBe(`pre${folded}post`)
 	expect(keyFromLabel(`Pre${letter}post`, { style: 'kebab' })).toBe(`pre${folded}post`)
 })
 

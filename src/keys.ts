@@ -17,6 +17,7 @@ const LEAD = 'field'
 /** The plain letters a key spells each listed lowercase Latin letter with, since none of them decomposes. */
 const FOLDS: Readonly<Record<string, string>> = {
 	ß: 'ss', æ: 'ae', œ: 'oe', ø: 'o', ł: 'l', ı: 'i', đ: 'd', ð: 'd', þ: 'th', ħ: 'h', ŧ: 't', ƒ: 'f', ə: 'e', ŋ: 'n',
+	ĸ: 'k', ɑ: 'a', ǝ: 'e',
 }
 
 /**
@@ -33,7 +34,7 @@ function wordsOf(label: string): string[] {
 		.replace(/[\p{M}\p{Default_Ignorable_Code_Point}]/gu, '')
 		.toLowerCase()
 		.replace(/['‘’ʼ`·]/g, '')
-		.replace(/[ßæœøłıđðþħŧƒəŋ]/g, (letter) => FOLDS[letter] as string)
+		.replace(/[ßæœøłıđðþħŧƒəŋĸɑǝ]/g, (letter) => FOLDS[letter] as string)
 	return plain.split(/[^a-z0-9]+/).filter((word) => word !== '')
 }
 
