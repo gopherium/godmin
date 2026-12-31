@@ -248,24 +248,24 @@ test('the build page has a browser test wait for the crossfade alone, never for 
 	expect(page).toContain('a spinner, or the fade of a `LoadingScreen`, can stay in that list')
 })
 
-test('the upgrade notes open with the last release and name what each Breaking line of Unreleased names', () => {
+test('the upgrade notes open with the release before the newest section and name what its Breaking lines name', () => {
 	const page = pages.get('build-and-versioning.md')?.text ?? ''
-	const heading = `## Upgrading from godmin ${/\n## \[(\d+\.\d+\.\d+)\]/.exec(changelog)?.[1]}`
-	const section = sectionOf(page, heading).replace(/\s+/g, ' ')
-	const breaking = sectionOf(changelog, '## [Unreleased]')
+	const [[newestHeading], [, previousVersion]] = [...changelog.matchAll(/^## \[(.+?)\].*$/gm)]
+	const upgradeHeading = `## Upgrading from godmin ${previousVersion}`
+	const upgradeNotes = sectionOf(page, upgradeHeading).replace(/\s+/g, ' ')
+	const breakingLines = sectionOf(changelog, newestHeading)
 		.split('\n')
 		.filter((line) => line.startsWith('- **Breaking.** '))
-	const missing = breaking.flatMap((line) =>
+	const missingNames = breakingLines.flatMap((line) =>
 		namesOf(line)
-			.filter((name) => !section.includes(`\`${name}\``))
+			.filter((name) => !upgradeNotes.includes(`\`${name}\``))
 			.map((name) => `\`${name}\` of ${line}`),
 	)
+	const firstUpgradeHeading = /^## Upgrading from .*$/m.exec(page)?.[0]
 
-	expect(breaking.filter((line) => namesOf(line).length === 0), 'a Breaking line names nothing').toEqual([])
-	expect(breaking.length === 0 || page.indexOf('\n## Upgrading from ') === page.indexOf(`\n${heading}\n`), heading).toBe(
-		true,
-	)
-	expect(missing).toEqual([])
+	expect(breakingLines.filter((line) => namesOf(line).length === 0), 'a Breaking line names nothing').toEqual([])
+	expect(breakingLines.length === 0 || firstUpgradeHeading === upgradeHeading, upgradeHeading).toBe(true)
+	expect(missingNames).toEqual([])
 })
 
 test.each(ROWS_WITHOUT_ARROWS)(
