@@ -127,6 +127,21 @@ stylesheet and the one of `@wordpress/components`, as a DataViews list
 already does. A list built on another release gets a peer warning when
 it installs godmin.
 
+## Upgrading from godmin 0.37.0
+
+`FileButton` can show its icon alone. Change your code in these
+places, TypeScript points at each:
+
+- Give a `FileButton` children that are never `undefined`, `null` or
+  a boolean. To show the icon alone, leave them out and pass `icon`
+  and `label`, as [an upload button](./lists.md#an-upload-button)
+  shows.
+- `FileButtonProps` is a union type. Where an interface of yours
+  extends it, write a type that joins the two with `&`. Where a type
+  of yours takes props out of it with `Omit`, take `children` out too
+  and name your own, such as
+  `Omit<FileButtonProps, 'onChoose' | 'children'> & { children: string }`.
+
 ## Upgrading from godmin 0.36.0
 
 This release adds an admin bar and folds the menu into the drawer

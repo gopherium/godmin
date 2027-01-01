@@ -4,6 +4,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 versioning follows [Semantic Versioning](https://semver.org/). While at 0.x,
 minor releases may break. Releases are tagged `vX.Y.Z` and publish from CI.
 
+## [Unreleased]
+
+### Added
+
+- `FileButton` shows its `icon` alone when it has a `label` and no children, with the `label` in a tooltip.
+
+### Changed
+
+- **Breaking.** `FileButtonProps` is a union type, and the children of a `FileButton` can no longer be `null` or a boolean, or `undefined` without an `icon` and a `label`.
+
 ## [0.37.0] - 2026-12-31
 
 ### Added

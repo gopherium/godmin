@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { people, upload } from '@wordpress/icons'
 import { Icon } from '@wordpress/ui'
 import type { ComponentProps } from 'react'
-import { expect, test, vi } from 'vitest'
+import { expect, expectTypeOf, test, vi } from 'vitest'
 
 import { FileButton } from '../src/index'
 import type { FileButtonProps } from '../src/index'
-import { buttonClasses, installTestEnvironment, renderAdmin } from '../src/testing.js'
+import { buttonClasses, getAnnouncement, installTestEnvironment, renderAdmin } from '../src/testing.js'
 
 installTestEnvironment()
 
@@ -26,6 +26,20 @@ function renderButton(props: Partial<FileButtonProps> = {}) {
 	)
 	const input = container.querySelector('input[type="file"]') as HTMLInputElement
 	return { button: screen.getByRole('button', { name: 'Upload media' }), input, onChoose }
+}
+
+/**
+ * Renders a button that shows an icon alone, the upload icon unless given another, with a spy taking the chosen files.
+ * @param props - The icon, the look and the loading flag.
+ * @returns The button, its hidden input and the spy.
+ */
+function renderIconButton(
+	props: Pick<FileButtonProps, 'variant' | 'tone' | 'size' | 'loading'> & { icon?: typeof upload } = {},
+) {
+	const onChoose = vi.fn()
+	renderAdmin(<FileButton onChoose={onChoose} icon={upload} label="Insert image" inputLabel="Image file" {...props} />)
+	const input = screen.getByLabelText<HTMLInputElement>('Image file')
+	return { button: screen.getByRole('button', { name: 'Insert image' }), input, onChoose }
 }
 
 /**
@@ -102,6 +116,19 @@ test('carries no name of its own with no full name given, its label naming it', 
 	expect(button.hasAttribute('aria-label')).toBe(false)
 })
 
+test('asks for a word to show, or an icon with a full name', () => {
+	type HandlerProps = Pick<FileButtonProps, 'onChoose'>
+	type IconAndHandlerProps = HandlerProps & { icon: typeof upload }
+	expectTypeOf<HandlerProps & { children: string }>().toExtend<FileButtonProps>()
+	expectTypeOf<IconAndHandlerProps & { label: string }>().toExtend<FileButtonProps>()
+	expectTypeOf<IconAndHandlerProps & { label: string; children: string }>().toExtend<FileButtonProps>()
+	expectTypeOf<IconAndHandlerProps>().not.toExtend<FileButtonProps>()
+	expectTypeOf<IconAndHandlerProps & { children: undefined }>().not.toExtend<FileButtonProps>()
+	expectTypeOf<IconAndHandlerProps & { children: null }>().not.toExtend<FileButtonProps>()
+	expectTypeOf<IconAndHandlerProps & { children: false }>().not.toExtend<FileButtonProps>()
+	expectTypeOf<HandlerProps & { label: string }>().not.toExtend<FileButtonProps>()
+})
+
 test('draws the variant, tone and size it is given, as a dialog header button', () => {
 	const { button } = renderButton({ variant: 'minimal', tone: 'neutral', size: 'default' })
 
@@ -110,11 +137,11 @@ test('draws the variant, tone and size it is given, as a dialog header button', 
 
 test('opens the file dialog of its input when pressed', () => {
 	const { button, input } = renderButton()
-	const open = vi.spyOn(input, 'click')
+	const inputClick = vi.spyOn(input, 'click')
 
 	fireEvent.click(button)
 
-	expect(open).toHaveBeenCalledOnce()
+	expect(inputClick).toHaveBeenCalledOnce()
 })
 
 test('hands every chosen file to the handler', () => {
@@ -144,23 +171,23 @@ test('hands nothing over when the input reports no file list', () => {
 
 test('empties its input after a choice, so the same file can be chosen again', () => {
 	const { input } = renderButton()
-	const written: string[] = []
-	Object.defineProperty(input, 'value', { configurable: true, get: () => '', set: (value) => written.push(value) })
+	const writtenValues: string[] = []
+	Object.defineProperty(input, 'value', { configurable: true, get: () => '', set: (value) => writtenValues.push(value) })
 
 	fireEvent.change(input, { target: { files: [fileNamed('first.png')] } })
 
-	expect(written).toEqual([''])
+	expect(writtenValues).toEqual([''])
 })
 
 test('empties its input before it hands the files over, so a failing handler lets the reader choose again', () => {
-	const written: string[] = []
-	const seen: string[][] = []
-	const { input } = renderButton({ onChoose: () => seen.push([...written]) })
-	Object.defineProperty(input, 'value', { configurable: true, get: () => '', set: (value) => written.push(value) })
+	const writtenValues: string[] = []
+	const valuesAtHandOver: string[][] = []
+	const { input } = renderButton({ onChoose: () => valuesAtHandOver.push([...writtenValues]) })
+	Object.defineProperty(input, 'value', { configurable: true, get: () => '', set: (value) => writtenValues.push(value) })
 
 	fireEvent.change(input, { target: { files: [fileNamed('first.png')] } })
 
-	expect(seen).toEqual([['']])
+	expect(valuesAtHandOver).toEqual([['']])
 })
 
 test('takes the file types it is given and one file by default', () => {
@@ -186,10 +213,10 @@ test.each([
 	['people', people],
 ])('draws the %s icon it is given before the label, as the WordPress Upload media button', (_name, icon) => {
 	const { button } = renderButton({ icon })
-	const drawn = button.firstElementChild as Element
+	const svg = button.firstElementChild as Element
 
-	expect(drawn.tagName.toLowerCase()).toBe('svg')
-	expect(outlines(drawn)).toEqual(iconOutlines(icon))
+	expect(svg.tagName.toLowerCase()).toBe('svg')
+	expect(outlines(svg)).toEqual(iconOutlines(icon))
 	expect(button.textContent).toBe('Upload media')
 })
 
@@ -199,10 +226,86 @@ test('draws no icon when none is given', () => {
 
 test('keeps the button from a second press while an upload runs', () => {
 	const { button, input } = renderButton({ loading: true })
-	const open = vi.spyOn(input, 'click')
+	const inputClick = vi.spyOn(input, 'click')
 
 	fireEvent.click(button)
 
+	expect(getAnnouncement().trim()).toBe('Loading')
 	expect(button.getAttribute('aria-disabled')).toBe('true')
-	expect(open).not.toHaveBeenCalled()
+	expect(inputClick).not.toHaveBeenCalled()
+})
+
+test.each([
+	['upload', upload],
+	['people', people],
+])('shows the %s icon alone, named by its full name, when it has no word to show', (_name, icon) => {
+	const { button } = renderIconButton({ icon })
+
+	expect(button.textContent).toBe('')
+	expect(outlines(button)).toEqual(iconOutlines(icon))
+})
+
+test('shows its full name in a tooltip when it shows its icon alone', async () => {
+	const { button } = renderIconButton()
+	expect(screen.queryByText('Insert image')).toBeNull()
+
+	act(() => button.focus())
+
+	expect(button.contains(await screen.findByText('Insert image'))).toBe(false)
+})
+
+test('keeps its word and its icon in view when it has a full name', () => {
+	renderAdmin(
+		<FileButton onChoose={vi.fn()} icon={upload} label="Upload file and import">
+			Upload
+		</FileButton>,
+	)
+
+	const button = screen.getByRole('button', { name: 'Upload file and import' })
+	expect(button.textContent).toBe('Upload')
+	expect(outlines(button)).toEqual(iconOutlines(upload))
+})
+
+test('draws an icon shown alone outline, neutral and compact unless told otherwise', () => {
+	expect([...renderIconButton().button.classList]).toEqual(
+		expect.arrayContaining(buttonClasses('outline', 'compact', 'neutral')),
+	)
+})
+
+test('draws an icon shown alone in the variant, tone and size it is given', () => {
+	const { button } = renderIconButton({ variant: 'minimal', tone: 'brand', size: 'small' })
+
+	expect([...button.classList]).toEqual(expect.arrayContaining(buttonClasses('minimal', 'small', 'brand')))
+})
+
+test('opens the file dialog of its input when its icon alone is pressed', () => {
+	const { button, input } = renderIconButton()
+	const inputClick = vi.spyOn(input, 'click')
+
+	fireEvent.click(button)
+
+	expect(inputClick).toHaveBeenCalledOnce()
+})
+
+test('hands the chosen file over and empties its input when it shows its icon alone', () => {
+	const { input, onChoose } = renderIconButton()
+	const writtenValues: string[] = []
+	Object.defineProperty(input, 'value', { configurable: true, get: () => '', set: (value) => writtenValues.push(value) })
+	const photo = fileNamed('photo.png')
+
+	fireEvent.change(input, { target: { files: [photo] } })
+
+	expect(onChoose).toHaveBeenCalledWith([photo])
+	expect(writtenValues).toEqual([''])
+})
+
+test('keeps an icon shown alone from a second press while an upload runs', () => {
+	const { button, input } = renderIconButton({ loading: true })
+	const inputClick = vi.spyOn(input, 'click')
+
+	fireEvent.click(button)
+
+	expect(getAnnouncement().trim()).toBe('Loading')
+	expect(button.getAttribute('aria-disabled')).toBe('true')
+	expect(inputClick).not.toHaveBeenCalled()
 })
