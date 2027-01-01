@@ -86,9 +86,9 @@ test.each([
 	['­', ''],
 	['​', ''],
 	['⁠', ''],
-])('folds the letter %j inside a word into %j', (letter, folded) => {
-	expect(keyFromLabel(`Pre${letter}post`, { style: 'camel' })).toBe(`pre${folded}post`)
-	expect(keyFromLabel(`Pre${letter}post`, { style: 'kebab' })).toBe(`pre${folded}post`)
+])('folds the letter %j inside a word into %j', (letter, spelling) => {
+	expect(keyFromLabel(`Pre${letter}post`, { style: 'camel' })).toBe(`pre${spelling}post`)
+	expect(keyFromLabel(`Pre${letter}post`, { style: 'kebab' })).toBe(`pre${spelling}post`)
 })
 
 test('adds the first free number when the camel key is taken', () => {
