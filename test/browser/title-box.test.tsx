@@ -227,9 +227,8 @@ function titleCount(): number {
 test.each([
 	{ width: 1920, box: [720, 12, 480, 40] },
 	{ width: 1280, box: [400, 12, 480, 40] },
-	{ width: 1024, box: [307.2, 12, 409.6, 40] },
-	{ width: 850, box: [255, 12, 340, 40] },
-	{ width: 782, box: [221, 12, 340, 40] },
+	{ width: 1024, box: [272, 12, 480, 40] },
+	{ width: 782, box: [151, 12, 480, 40] },
 ])('centres a $box.2 wide box on the bar at $width, 40px tall at y 12, padded 8px then 4px', async ({ width, box }) => {
 	await drawAt(width, <Contact />)
 
@@ -484,7 +483,17 @@ test.for([1920, 1280, 1024, 782])(
 	},
 )
 
-/** Three links longer together than the box at any width. */
+test.each([1024, 782])('leaves a long title as much room at %ipx as at 1280px', async (width) => {
+	await drawAt(1280, <Contact title={LONG_TITLE} />)
+	const titleWidthAt1280 = find('.godmin-bar__box h1').clientWidth
+
+	await page.viewport(width, 800)
+
+	await expect.poll(() => window.innerWidth).toBe(width)
+	expect(find('.godmin-bar__box h1').clientWidth).toBe(titleWidthAt1280)
+})
+
+/** Three links longer together than the room the box leaves them. */
 const LONG_LINKS = ['Customer accounts receivable', 'Northern region invoices', 'Quarterly statements filed']
 
 test.each([1920, 1280, 1024, 782])('leaves the title no room behind three long links at %ipx', async (width) => {
@@ -516,13 +525,16 @@ test.each([1920, 1280, 1024, 782])('ends a trail too long for the box before Sav
 	}
 })
 
+/** Three links whose last one is cut by the end of the box. */
+const SETTINGS_LINKS = ['Workspace settings', 'Email channels', 'Northern region, its branches and their warehouses']
+
 test.each([1280, 782])(
 	'shows each link of a long trail whole, 4px around it for its ring, as Tab and Shift+Tab reach it at %ipx',
 	async (width) => {
-		await drawAt(width, <Contact links={LONG_LINKS} />)
+		await drawAt(width, <Contact links={SETTINGS_LINKS} />)
 		const trailColumn = find('.godmin-bar__box-trail')
 		const focusedLinks: (string | null)[] = []
-		within(trailColumn).getByRole('link', { name: LONG_LINKS[0] }).focus()
+		within(trailColumn).getByRole('link', { name: SETTINGS_LINKS[0] }).focus()
 
 		for (const shift of [false, false, true, true]) {
 			await userEvent.tab({ shift })
@@ -536,7 +548,7 @@ test.each([1280, 782])(
 			focusedLinks.push(link.textContent)
 		}
 
-		expect(focusedLinks).toEqual([LONG_LINKS[1], LONG_LINKS[2], LONG_LINKS[1], LONG_LINKS[0]])
+		expect(focusedLinks).toEqual([SETTINGS_LINKS[1], SETTINGS_LINKS[2], SETTINGS_LINKS[1], SETTINGS_LINKS[0]])
 	},
 )
 
@@ -550,9 +562,6 @@ test('goes on to Save with Tab after a click on the title, which takes no focus 
 	expect(activeElementAfterClick).toBe(document.body)
 	expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Save' }))
 })
-
-/** Three links whose last one is cut by the end of the box at 782px. */
-const SETTINGS_LINKS = ['Settings', 'Email channels', 'Northern region']
 
 test('follows a link cut by the end of the box once its visible part is pressed, the trail staying still', async () => {
 	await drawAt(782, <Contact links={SETTINGS_LINKS} />)
