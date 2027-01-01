@@ -46,6 +46,7 @@ test.each([
 	['m² area', 'm2Area', 'm2-area'],
 	['Encyclopædia entry', 'encyclopaediaEntry', 'encyclopaedia-entry'],
 	['Manœuvre notes', 'manoeuvreNotes', 'manoeuvre-notes'],
+	['Ligatures æœ', 'ligaturesAeoe', 'ligatures-aeoe'],
 	['Þe olde shop', 'theOldeShop', 'the-olde-shop'],
 	['Proﬁle', 'profile', 'profile'],
 ])('keeps the words of the label %j whole', (label, camel, kebab) => {
