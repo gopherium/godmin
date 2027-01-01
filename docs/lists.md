@@ -1417,6 +1417,27 @@ fill:
 </FileButton>
 ```
 
+To show the icon alone, as a toolbar does, leave the children out:
+
+```tsx
+import { FileButton } from '@gopherium/godmin'
+import { inlineImage } from '@wordpress/icons'
+
+<FileButton
+	accept="image/*"
+	variant="minimal"
+	icon={inlineImage}
+	label="Insert image"
+	inputLabel="Image file"
+	onChoose={insertImage}
+/>
+```
+
+The button is square and shows `label` in a tooltip. TypeScript asks
+for both `icon` and `label`, so the button always has a name. Keep
+one look while the button is on screen. A change between a word and
+the icon alone draws a new button, and the old one loses the focus.
+
 ## Buttons in the list header
 
 A list page puts its actions in `actions`. From `EDGE_BREAKPOINT` up,
