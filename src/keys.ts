@@ -34,7 +34,7 @@ function wordsOf(label: string): string[] {
 		.replace(/[\p{M}\p{Default_Ignorable_Code_Point}]/gu, '')
 		.toLowerCase()
 		.replace(/['‘’ʼ`·]/g, '')
-		.replace(/[ßæœøłıđðþħŧƒəŋĸɑǝ]/g, (letter) => FOLDS[letter] as string)
+		.replace(/\P{ASCII}/gu, (character) => FOLDS[character] ?? character)
 	return plain.split(/[^a-z0-9]+/).filter((word) => word !== '')
 }
 
