@@ -38,6 +38,7 @@ test.each([
 	['Temperature (ºC)', 'temperatureC', 'temperature-c'],
 	['Order Nº', 'orderNo', 'order-no'],
 	['Acme™ Plan', 'acmePlan', 'acme-plan'],
+	['Price€Tax£Total', 'priceTaxTotal', 'price-tax-total'],
 	['ℹ️ Notes', 'notes', 'notes'],
 	['Revenue 2025¹', 'revenue2025', 'revenue-2025'],
 	['1½ hours', 'field1Hours', 'field-1-hours'],
@@ -45,6 +46,7 @@ test.each([
 	['m² area', 'm2Area', 'm2-area'],
 	['Encyclopædia entry', 'encyclopaediaEntry', 'encyclopaedia-entry'],
 	['Manœuvre notes', 'manoeuvreNotes', 'manoeuvre-notes'],
+	['Ligatures æœ', 'ligaturesAeoe', 'ligatures-aeoe'],
 	['Þe olde shop', 'theOldeShop', 'the-olde-shop'],
 	['Proﬁle', 'profile', 'profile'],
 ])('keeps the words of the label %j whole', (label, camel, kebab) => {
@@ -75,12 +77,18 @@ test.each([
 	['Ə', 'e'],
 	['ŋ', 'n'],
 	['Ŋ', 'n'],
+	['ĸ', 'k'],
+	['ɑ', 'a'],
+	['Ɑ', 'a'],
+	['ǝ', 'e'],
+	['Ǝ', 'e'],
 	['·', ''],
 	['­', ''],
 	['​', ''],
 	['⁠', ''],
-])('folds the letter %j inside a word into %j', (letter, folded) => {
-	expect(keyFromLabel(`Pre${letter}post`, { style: 'kebab' })).toBe(`pre${folded}post`)
+])('folds the letter %j inside a word into %j', (letter, spelling) => {
+	expect(keyFromLabel(`Pre${letter}post`, { style: 'camel' })).toBe(`pre${spelling}post`)
+	expect(keyFromLabel(`Pre${letter}post`, { style: 'kebab' })).toBe(`pre${spelling}post`)
 })
 
 test('adds the first free number when the camel key is taken', () => {

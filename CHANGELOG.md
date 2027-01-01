@@ -15,6 +15,10 @@ minor releases may break. Releases are tagged `vX.Y.Z` and publish from CI.
 - `--godmin-bar-box-width`, the width of the title box, is 480px, in place of `clamp(340px, 40vw, 480px)`.
 - **Breaking.** `FileButtonProps` is a union type, and the children of a `FileButton` can no longer be `null` or a boolean, or `undefined` without an `icon` and a `label`.
 
+### Fixed
+
+- `keyFromLabel` spells ĸ, ɑ and ǝ as k, a and e, where each of them split the word it was in.
+
 ## [0.37.0] - 2026-12-31
 
 ### Added

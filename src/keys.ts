@@ -14,9 +14,10 @@ export interface KeyOptions {
 /** The word a key starts with when the label gives none, or starts with a digit. */
 const LEAD = 'field'
 
-/** The plain letters a key spells each listed lowercase Latin letter with, since none of them decomposes. */
-const FOLDS: Readonly<Record<string, string>> = {
+/** The a to z spelling of some lowercase Latin letters that do not decompose. */
+const LETTER_FOLDS: Readonly<Record<string, string>> = {
 	ß: 'ss', æ: 'ae', œ: 'oe', ø: 'o', ł: 'l', ı: 'i', đ: 'd', ð: 'd', þ: 'th', ħ: 'h', ŧ: 't', ƒ: 'f', ə: 'e', ŋ: 'n',
+	ĸ: 'k', ɑ: 'a', ǝ: 'e',
 }
 
 /**
@@ -25,7 +26,7 @@ const FOLDS: Readonly<Record<string, string>> = {
  * @returns The words in order.
  */
 function wordsOf(label: string): string[] {
-	const plain = label
+	const foldedLabel = label
 		.replace(/[´ʻ]/g, '')
 		.replace(/(?<!\p{L})[ºª]|[™℠ℹⓂ]/gu, ' ')
 		.replace(/(?<=\p{Nd})\p{No}+/gu, ' ')
@@ -33,8 +34,8 @@ function wordsOf(label: string): string[] {
 		.replace(/[\p{M}\p{Default_Ignorable_Code_Point}]/gu, '')
 		.toLowerCase()
 		.replace(/['‘’ʼ`·]/g, '')
-		.replace(/[ßæœøłıđðþħŧƒəŋ]/g, (letter) => FOLDS[letter] as string)
-	return plain.split(/[^a-z0-9]+/).filter((word) => word !== '')
+		.replace(/\P{ASCII}/gu, (character) => LETTER_FOLDS[character] ?? character)
+	return foldedLabel.split(/[^a-z0-9]+/).filter((word) => word !== '')
 }
 
 /**
