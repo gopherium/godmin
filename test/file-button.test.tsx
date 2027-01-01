@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { people, upload } from '@wordpress/icons'
 import { Icon } from '@wordpress/ui'
 import type { ComponentProps } from 'react'
@@ -8,7 +8,7 @@ import { expect, expectTypeOf, test, vi } from 'vitest'
 
 import { FileButton } from '../src/index'
 import type { FileButtonProps } from '../src/index'
-import { buttonClasses, installTestEnvironment, renderAdmin } from '../src/testing.js'
+import { buttonClasses, getAnnouncement, installTestEnvironment, renderAdmin } from '../src/testing.js'
 
 installTestEnvironment()
 
@@ -26,6 +26,20 @@ function renderButton(props: Partial<FileButtonProps> = {}) {
 	)
 	const input = container.querySelector('input[type="file"]') as HTMLInputElement
 	return { button: screen.getByRole('button', { name: 'Upload media' }), input, onChoose }
+}
+
+/**
+ * Renders a button that shows an icon alone, the upload icon unless given another, with a spy taking the chosen files.
+ * @param props - The icon, the look and the loading flag.
+ * @returns The button, its hidden input and the spy.
+ */
+function renderIconButton(
+	props: Pick<FileButtonProps, 'variant' | 'tone' | 'size' | 'loading'> & { icon?: typeof upload } = {},
+) {
+	const onChoose = vi.fn()
+	renderAdmin(<FileButton onChoose={onChoose} icon={upload} label="Insert image" inputLabel="Image file" {...props} />)
+	const input = screen.getByLabelText<HTMLInputElement>('Image file')
+	return { button: screen.getByRole('button', { name: 'Insert image' }), input, onChoose }
 }
 
 /**
@@ -216,45 +230,82 @@ test('keeps the button from a second press while an upload runs', () => {
 
 	fireEvent.click(button)
 
+	expect(getAnnouncement().trim()).toBe('Loading')
 	expect(button.getAttribute('aria-disabled')).toBe('true')
 	expect(inputClick).not.toHaveBeenCalled()
 })
 
-test('draws an icon-only button with an accessible label when given icon and label without children', () => {
-	const onChoose = vi.fn()
-	const { container } = renderAdmin(
-		<FileButton onChoose={onChoose} icon={upload} label="Insert image" inputLabel="Image file" />,
-	)
+test.each([
+	['upload', upload],
+	['people', people],
+])('shows the %s icon alone, named by its full name, when it has no word to show', (_name, icon) => {
+	const { button } = renderIconButton({ icon })
 
-	const button = screen.getByRole('button', { name: 'Insert image' })
 	expect(button.textContent).toBe('')
-	const drawn = button.querySelector('svg') as Element
-	expect(drawn).not.toBeNull()
-	expect(outlines(drawn)).toEqual(iconOutlines(upload))
-
-	const input = container.querySelector('input[type="file"]') as HTMLInputElement
-	const open = vi.spyOn(input, 'click')
-	fireEvent.click(button)
-	expect(open).toHaveBeenCalledOnce()
-
-	const written: string[] = []
-	Object.defineProperty(input, 'value', { configurable: true, get: () => '', set: (value) => written.push(value) })
-	const file = fileNamed('photo.png')
-	fireEvent.change(input, { target: { files: [file] } })
-	expect(written).toEqual([''])
-	expect(onChoose).toHaveBeenCalledWith([file])
+	expect(outlines(button)).toEqual(iconOutlines(icon))
 })
 
-test('shows a busy state on an icon-only button while an upload runs', () => {
-	const { container } = renderAdmin(
-		<FileButton onChoose={vi.fn()} icon={upload} label="Insert image" loading />,
+test('shows its full name in a tooltip when it shows its icon alone', async () => {
+	const { button } = renderIconButton()
+	expect(screen.queryByText('Insert image')).toBeNull()
+
+	act(() => button.focus())
+
+	expect(button.contains(await screen.findByText('Insert image'))).toBe(false)
+})
+
+test('keeps its word and its icon in view when it has a full name', () => {
+	renderAdmin(
+		<FileButton onChoose={vi.fn()} icon={upload} label="Upload file and import">
+			Upload
+		</FileButton>,
 	)
 
-	const button = screen.getByRole('button', { name: 'Insert image' })
-	const input = container.querySelector('input[type="file"]') as HTMLInputElement
-	const open = vi.spyOn(input, 'click')
+	const button = screen.getByRole('button', { name: 'Upload file and import' })
+	expect(button.textContent).toBe('Upload')
+	expect(outlines(button)).toEqual(iconOutlines(upload))
+})
+
+test('draws an icon shown alone outline, neutral and compact unless told otherwise', () => {
+	expect([...renderIconButton().button.classList]).toEqual(
+		expect.arrayContaining(buttonClasses('outline', 'compact', 'neutral')),
+	)
+})
+
+test('draws an icon shown alone in the variant, tone and size it is given', () => {
+	const { button } = renderIconButton({ variant: 'minimal', tone: 'brand', size: 'small' })
+
+	expect([...button.classList]).toEqual(expect.arrayContaining(buttonClasses('minimal', 'small', 'brand')))
+})
+
+test('opens the file dialog of its input when its icon alone is pressed', () => {
+	const { button, input } = renderIconButton()
+	const inputClick = vi.spyOn(input, 'click')
+
 	fireEvent.click(button)
 
+	expect(inputClick).toHaveBeenCalledOnce()
+})
+
+test('hands the chosen file over and empties its input when it shows its icon alone', () => {
+	const { input, onChoose } = renderIconButton()
+	const writtenValues: string[] = []
+	Object.defineProperty(input, 'value', { configurable: true, get: () => '', set: (value) => writtenValues.push(value) })
+	const photo = fileNamed('photo.png')
+
+	fireEvent.change(input, { target: { files: [photo] } })
+
+	expect(onChoose).toHaveBeenCalledWith([photo])
+	expect(writtenValues).toEqual([''])
+})
+
+test('keeps an icon shown alone from a second press while an upload runs', () => {
+	const { button, input } = renderIconButton({ loading: true })
+	const inputClick = vi.spyOn(input, 'click')
+
+	fireEvent.click(button)
+
+	expect(getAnnouncement().trim()).toBe('Loading')
 	expect(button.getAttribute('aria-disabled')).toBe('true')
-	expect(open).not.toHaveBeenCalled()
+	expect(inputClick).not.toHaveBeenCalled()
 })
