@@ -4,6 +4,7 @@ import { Button, IconButton } from '@wordpress/ui'
 import { useRef } from 'react'
 import type { ChangeEvent, ComponentProps, ReactNode } from 'react'
 
+/** What every file button needs. */
 interface FileButtonBaseProps {
 	/** The file types the dialog offers, as the input `accept` attribute takes them. */
 	accept?: string
@@ -23,26 +24,27 @@ interface FileButtonBaseProps {
 	onChoose: (files: File[]) => void
 }
 
-/** Props for a text file button, with an optional leading icon and accessible full name. */
-export interface TextFileButtonProps extends FileButtonBaseProps {
+/** A file button that shows a label. */
+interface TextFileButtonProps extends FileButtonBaseProps {
 	/** The icon drawn before the label. */
 	icon?: ComponentProps<typeof Button.Icon>['icon']
 	/** The full name a screen reader says for a button that shows a short word, such as "Upload file and import". */
 	label?: string
 	/** The button label. */
-	children: ReactNode
+	children: Exclude<ReactNode, undefined | null | boolean>
 }
 
-/** Props for an icon-only file button, which requires an icon and an accessible label. */
-export interface IconFileButtonProps extends FileButtonBaseProps {
-	/** The icon drawn inside the button. */
+/** A file button that shows its icon alone. */
+interface IconFileButtonProps extends FileButtonBaseProps {
+	/** The icon the button shows. */
 	icon: ComponentProps<typeof IconButton>['icon']
-	/** The accessible name and tooltip of the icon button. */
+	/** The full name a screen reader says and a tooltip shows. */
 	label: string
-	/** Omitted for an icon-only button. */
-	children?: undefined
+	/** None, since the button shows its icon alone. */
+	children?: never
 }
 
+/** What a file button needs, a label to show or an icon with a full name. */
 export type FileButtonProps = TextFileButtonProps | IconFileButtonProps
 
 /**
@@ -79,34 +81,23 @@ export function FileButton({
 	children,
 }: FileButtonProps) {
 	const input = useRef<HTMLInputElement>(null)
-	const openDialog = () => (input.current as HTMLInputElement).click()
-	const trigger =
-		children === undefined && icon !== undefined && label !== undefined ? (
-			<IconButton
-				icon={icon}
-				label={label}
-				variant={variant}
-				tone={tone}
-				size={size}
-				loading={loading}
-				onClick={openDialog}
-			/>
-		) : (
-			<Button
-				variant={variant}
-				tone={tone}
-				size={size}
-				aria-label={label}
-				loading={loading}
-				onClick={openDialog}
-			>
-				{icon === undefined ? null : <Button.Icon icon={icon} />}
-				{children}
-			</Button>
-		)
+	const buttonProps = {
+		variant,
+		tone,
+		size,
+		loading,
+		onClick: () => (input.current as HTMLInputElement).click(),
+	}
 	return (
 		<>
-			{trigger}
+			{children === undefined ? (
+				<IconButton {...buttonProps} icon={icon} label={label} />
+			) : (
+				<Button {...buttonProps} aria-label={label}>
+					{icon === undefined ? null : <Button.Icon icon={icon} />}
+					{children}
+				</Button>
+			)}
 			<input
 				ref={input}
 				type="file"

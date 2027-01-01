@@ -4,7 +4,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { people, upload } from '@wordpress/icons'
 import { Icon } from '@wordpress/ui'
 import type { ComponentProps } from 'react'
-import { expect, test, vi } from 'vitest'
+import { expect, expectTypeOf, test, vi } from 'vitest'
 
 import { FileButton } from '../src/index'
 import type { FileButtonProps } from '../src/index'
@@ -100,6 +100,19 @@ test('carries no name of its own with no full name given, its label naming it', 
 	const { button } = renderButton()
 
 	expect(button.hasAttribute('aria-label')).toBe(false)
+})
+
+test('asks for a word to show, or an icon with a full name', () => {
+	type HandlerProps = Pick<FileButtonProps, 'onChoose'>
+	type IconAndHandlerProps = HandlerProps & { icon: typeof upload }
+	expectTypeOf<HandlerProps & { children: string }>().toExtend<FileButtonProps>()
+	expectTypeOf<IconAndHandlerProps & { label: string }>().toExtend<FileButtonProps>()
+	expectTypeOf<IconAndHandlerProps & { label: string; children: string }>().toExtend<FileButtonProps>()
+	expectTypeOf<IconAndHandlerProps>().not.toExtend<FileButtonProps>()
+	expectTypeOf<IconAndHandlerProps & { children: undefined }>().not.toExtend<FileButtonProps>()
+	expectTypeOf<IconAndHandlerProps & { children: null }>().not.toExtend<FileButtonProps>()
+	expectTypeOf<IconAndHandlerProps & { children: false }>().not.toExtend<FileButtonProps>()
+	expectTypeOf<HandlerProps & { label: string }>().not.toExtend<FileButtonProps>()
 })
 
 test('draws the variant, tone and size it is given, as a dialog header button', () => {
