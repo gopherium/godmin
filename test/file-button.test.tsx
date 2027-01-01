@@ -123,11 +123,11 @@ test('draws the variant, tone and size it is given, as a dialog header button', 
 
 test('opens the file dialog of its input when pressed', () => {
 	const { button, input } = renderButton()
-	const open = vi.spyOn(input, 'click')
+	const inputClick = vi.spyOn(input, 'click')
 
 	fireEvent.click(button)
 
-	expect(open).toHaveBeenCalledOnce()
+	expect(inputClick).toHaveBeenCalledOnce()
 })
 
 test('hands every chosen file to the handler', () => {
@@ -157,23 +157,23 @@ test('hands nothing over when the input reports no file list', () => {
 
 test('empties its input after a choice, so the same file can be chosen again', () => {
 	const { input } = renderButton()
-	const written: string[] = []
-	Object.defineProperty(input, 'value', { configurable: true, get: () => '', set: (value) => written.push(value) })
+	const writtenValues: string[] = []
+	Object.defineProperty(input, 'value', { configurable: true, get: () => '', set: (value) => writtenValues.push(value) })
 
 	fireEvent.change(input, { target: { files: [fileNamed('first.png')] } })
 
-	expect(written).toEqual([''])
+	expect(writtenValues).toEqual([''])
 })
 
 test('empties its input before it hands the files over, so a failing handler lets the reader choose again', () => {
-	const written: string[] = []
-	const seen: string[][] = []
-	const { input } = renderButton({ onChoose: () => seen.push([...written]) })
-	Object.defineProperty(input, 'value', { configurable: true, get: () => '', set: (value) => written.push(value) })
+	const writtenValues: string[] = []
+	const valuesAtHandOver: string[][] = []
+	const { input } = renderButton({ onChoose: () => valuesAtHandOver.push([...writtenValues]) })
+	Object.defineProperty(input, 'value', { configurable: true, get: () => '', set: (value) => writtenValues.push(value) })
 
 	fireEvent.change(input, { target: { files: [fileNamed('first.png')] } })
 
-	expect(seen).toEqual([['']])
+	expect(valuesAtHandOver).toEqual([['']])
 })
 
 test('takes the file types it is given and one file by default', () => {
@@ -199,10 +199,10 @@ test.each([
 	['people', people],
 ])('draws the %s icon it is given before the label, as the WordPress Upload media button', (_name, icon) => {
 	const { button } = renderButton({ icon })
-	const drawn = button.firstElementChild as Element
+	const svg = button.firstElementChild as Element
 
-	expect(drawn.tagName.toLowerCase()).toBe('svg')
-	expect(outlines(drawn)).toEqual(iconOutlines(icon))
+	expect(svg.tagName.toLowerCase()).toBe('svg')
+	expect(outlines(svg)).toEqual(iconOutlines(icon))
 	expect(button.textContent).toBe('Upload media')
 })
 
@@ -212,12 +212,12 @@ test('draws no icon when none is given', () => {
 
 test('keeps the button from a second press while an upload runs', () => {
 	const { button, input } = renderButton({ loading: true })
-	const open = vi.spyOn(input, 'click')
+	const inputClick = vi.spyOn(input, 'click')
 
 	fireEvent.click(button)
 
 	expect(button.getAttribute('aria-disabled')).toBe('true')
-	expect(open).not.toHaveBeenCalled()
+	expect(inputClick).not.toHaveBeenCalled()
 })
 
 test('draws an icon-only button with an accessible label when given icon and label without children', () => {
